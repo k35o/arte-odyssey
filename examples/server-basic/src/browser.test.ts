@@ -68,6 +68,13 @@ const refusedBy = async (page: Page): Promise<() => Promise<string[]>> => {
 describe.each(browserTypes)('the built application in $name', ({ type }) => {
   beforeAll(async () => {
     browser = await type.launch();
+    // Playwright は Firefox をウィンドウ無しで起動し、立ち上げの残りと、最初に
+    // 開く Web ページとこのアプリのスクリプトの読み込みは、最初のページが払う。
+    // それがどれかのテストの持ち時間に入らないよう、ここで開いて hydrate してから閉じる
+    const page = await browser.newPage();
+    await page.goto(server.url);
+    await hydrated(page);
+    await page.close();
   });
 
   afterAll(async () => {
