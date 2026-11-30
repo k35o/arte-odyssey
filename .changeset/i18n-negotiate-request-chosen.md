@@ -4,7 +4,7 @@
 
 `negotiateRequest`の`cookie`オプションをなくし、訪問者が前に選んだ言語の値を受け取る`chosen`にしました。`@k8ordo/framework`のguardでは`locales.negotiateRequest(request, { chosen: cookies().get('locale') })`と書きます。`chosen`は`Accept-Language`より先に使われ、`null`と`undefined`は選択が無いものとして扱います。1つ目の引数は`headers`を持つものなら何でもよく、`Request`のほか、ページが受け取る`request`も渡せます。
 
-これまでは`cookie`にCookieの名前を渡すと、`@k8ordo/i18n`が`Cookie`ヘッダーから生の値を読んでいました。値がタグそのままのCookieしか読めず、`@k8ordo/state`の`defineCookieState`のようにJSONで書くCookieや、ログインした訪問者のプロフィールの言語は渡せませんでした。いまは選択をどこに置くかをアプリが決め、`@k8ordo/i18n`はCookieを読みません。
+これまでは`cookie`にCookieの名前を渡すと、`@k8ordo/i18n`が`Cookie`ヘッダーから生の値を読んでいました。値がタグそのままのCookieしか読めず、ログインした訪問者のプロフィールの言語のように、Cookieの外にある選択は渡せませんでした。いまは選択をどこに置くかをアプリが決め、`@k8ordo/i18n`はCookieを読みません。
 
 移行するには、次のように書き換えます。
 
