@@ -1,5 +1,26 @@
 # @k8ordo/color-scheme
 
+## 4.0.0
+
+### Patch Changes
+
+- ガイドの「Contrast」の説明を、`@k8ordo/ui`の今のスタイルシートに合わせました。これまでは、ハイコントラストの値が`:root`と`.dark`の両方に宣言されていると書いていました。いまは`@media (prefers-contrast: more)`の中の`:root`に`light-dark()`の組で1回だけ宣言され、クラスから決まる`color-scheme`がどちらの値にするかを選びます。自分のスタイルシートで対応するときも、同じ書き方をすればよいことを書き添えました。
+
+- `@k8ordo/framework`のガイドに「Preferences」の節を足し、訪問者の設定をどこに置くかを3つの規則にまとめました。見た目だけを変える設定は`defineLocalState`に置き、`inlineRead()`のインラインスクリプトで描く前に当てます。サーバーが値で応答を変える設定は、serverモードで`defineCookieState`に置き、`parseCookies`で読み、`cookie(patch, current)`か`update()`で書きます。言語の選択は素のCookieに置き、`negotiateRequest`の`chosen`に渡します。`@k8ordo/state`の例で密度をCookieに置いているのは、JavaScriptの無いフォームで変え、それを受けるServer ActionがCookieにしか書けないからだと、2つ目の規則に書きました。
+
+  これまでは、`@k8ordo/color-scheme`のガイドが表示の設定をlocalStorageに置くよう勧め、`@k8ordo/state`のガイドとexampleは密度をCookieに置いていて、どちらを選ぶかの基準がありませんでした。`@k8ordo/state`、`@k8ordo/color-scheme`、`@k8ordo/i18n`のガイドからは、この節へ1文で案内します。docsサイトでは、frameworkの`request`のページに同じ節を足し、stateのCookieとcolor-schemeの保存先のページから案内します。
+
+  `request`を読む例（`references/guards.md`）は、素の`theme`のCookieから`data-theme`を、`Accept-Language`から`<html lang>`を書いていて、この規則と`getLocale()`で`lang`を書く決まりの両方に反していました。Cookieの状態を`parseCookies(request.cookies)`で読んで`initialCookie`に渡し、ヘッダーは`Sec-GPC`を読む例に書き換えました。
+
+- `resetStateRegistry`を、本体の`@k8ordo/state`からテスト用の入り口`@k8ordo/state/testing`に移しました。テストでしか使わない関数が、アプリがimportする本体から出ていて、同じテスト用の`mountPageUrl`とは別の入り口に分かれていました。`mountPageUrl`の後始末も`resetStateRegistry`を呼ぶので、2つを同じ入り口にそろえました。
+
+  移行するには、`import { resetStateRegistry } from '@k8ordo/state'`を`import { resetStateRegistry } from '@k8ordo/state/testing'`に書き換えます。Storybookの`preview`で呼んでいる場合も同じです。
+
+  `@k8ordo/color-scheme`のガイドの「Testing」も、`resetStateRegistry()`を`@k8ordo/state/testing`から読む書き方にしました。
+
+- Updated dependencies:
+  - @k8ordo/state@4.0.0
+
 ## 3.0.0
 
 ### Patch Changes
