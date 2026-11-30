@@ -3,7 +3,7 @@ import path from 'node:path';
 import { serve } from '@k8ordo/framework/serve';
 import type { Server } from '@k8ordo/framework/serve';
 import { chromium, firefox, webkit } from 'playwright';
-import type { Browser } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vite-plus/test';
 
 // CI はエンジンごとにジョブを分けて並べるので、TEST_BROWSER で 1 つに絞れる
@@ -29,6 +29,19 @@ beforeAll(async () => {
 afterAll(async () => {
   await server.close();
 });
+
+// hydrate 前の送信は JS なしの経路を通るので、クライアントの state が
+// 動いたことで JS が握ったのを確かめる
+const hydrated = async (page: Page): Promise<void> => {
+  const counter = page.getByTestId('counter');
+  await vi.waitFor(
+    async () => {
+      await counter.click();
+      expect(await counter.textContent()).not.toBe('count 0');
+    },
+    { timeout: 10_000 },
+  );
+};
 
 // ページの HTML が読み込むクライアントのスクリプトの URL
 const scriptOf = (html: string): string =>
@@ -80,6 +93,13 @@ describe.each(browserTypes)(
   ({ type }) => {
     beforeAll(async () => {
       browser = await type.launch();
+      // Playwright は Firefox をウィンドウ無しで起動し、立ち上げの残りと、最初に
+      // 開く Web ページとこのアプリのスクリプトの読み込みは、最初のページが払う。
+      // それがどれかのテストの持ち時間に入らないよう、ここで開いて hydrate してから閉じる
+      const page = await browser.newPage();
+      await page.goto(`${server.url}/site/`);
+      await hydrated(page);
+      await page.close();
     });
 
     afterAll(async () => {
@@ -89,16 +109,7 @@ describe.each(browserTypes)(
     it('navigates in place below the base, and follows an action that redirected there', async () => {
       const page = await browser.newPage();
       await page.goto(`${server.url}/site/`);
-      // hydrate 前の送信は JS なしの経路を通るので、クライアントの state が
-      // 動いたことで JS が握ったのを確かめる
-      const counter = page.getByTestId('counter');
-      await vi.waitFor(
-        async () => {
-          await counter.click();
-          expect(await counter.textContent()).not.toBe('count 0');
-        },
-        { timeout: 10_000 },
-      );
+      await hydrated(page);
       // 文書の読み込みが起きれば window ごと入れ替わり、この印は消える
       await page.evaluate(() => {
         Object.assign(window, { stayed: true });
@@ -110,12 +121,10 @@ describe.each(browserTypes)(
 
       await page.getByRole('link', { name: 'home' }).click();
       await page.getByRole('button', { name: 'leave' }).click();
-      await page
-        .getByRole('heading', { name: 'products' })
-        .waitFor({ timeout: 5000 });
+      await page.getByRole('heading', { name: 'products' }).waitFor();
       expect(new URL(page.url()).pathname).toBe('/site/products');
       expect(await page.evaluate(() => 'stayed' in window)).toBe(true);
       await page.close();
-    }, 30_000);
+    });
   },
 );
