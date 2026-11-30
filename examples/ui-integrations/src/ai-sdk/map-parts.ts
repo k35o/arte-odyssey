@@ -19,23 +19,28 @@ export type MappedPart =
       state: ToolState;
       input?: unknown;
       output?: unknown;
-      errorText?: string;
-      approval?: ToolApproval;
+      errorText?: string | undefined;
+      approval?: ToolApproval | undefined;
       /** AI SDK の part そのもの。MCP App を描く `MCPAppRenderer` に渡す */
       part: ToolUIPart | DynamicToolUIPart;
     }
-  | { kind: 'file'; url: string; mediaType: string; filename?: string }
+  | {
+      kind: 'file';
+      url: string;
+      mediaType: string;
+      filename?: string | undefined;
+    }
   | {
       kind: 'source';
       id: string;
       /** `source-url` のときだけある */
       url?: string;
-      title?: string;
+      title?: string | undefined;
       /** `source-document` のときだけある */
       mediaType?: string;
-      filename?: string;
+      filename?: string | undefined;
     }
-  | { kind: 'data'; name: string; id?: string; data: unknown };
+  | { kind: 'data'; name: string; id?: string | undefined; data: unknown };
 
 /**
  * AI SDK の `UIMessage.parts` を @k8ordo/ui の AI チャットコンポーネントに

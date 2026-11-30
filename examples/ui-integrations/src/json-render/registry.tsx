@@ -113,7 +113,7 @@ export const JsonRenderProvider: FC<{
   onStateChange?: (changes: StateChanges) => void;
   onToAssistant?: ToAssistant;
   children: ReactNode;
-}> = ({ spec, onStateChange, onToAssistant, children }) => {
+}> = ({ spec, onToAssistant, ...props }) => {
   // json-render の ActionProvider は最初に渡された handlers を握ったまま
   // 差し替えを読まない。最新の onToAssistant を呼ぶ handler を 1 つだけ渡す
   const latest = useRef(onToAssistant);
@@ -130,13 +130,11 @@ export const JsonRenderProvider: FC<{
   );
   return (
     <JSONUIProvider
+      {...props}
       handlers={handlers}
-      initialState={spec?.state ?? undefined}
-      onStateChange={onStateChange}
+      initialState={spec?.state ?? {}}
       registry={registry}
-    >
-      {children}
-    </JSONUIProvider>
+    />
   );
 };
 
@@ -150,12 +148,8 @@ export const JsonRenderUI: FC<{
   loading?: boolean;
   onStateChange?: (changes: StateChanges) => void;
   onToAssistant?: ToAssistant;
-}> = ({ spec, loading, onStateChange, onToAssistant }) => (
-  <JsonRenderProvider
-    onStateChange={onStateChange}
-    onToAssistant={onToAssistant}
-    spec={spec}
-  >
+}> = ({ spec, loading = false, ...props }) => (
+  <JsonRenderProvider {...props} spec={spec}>
     <Renderer loading={loading} registry={registry} spec={spec} />
   </JsonRenderProvider>
 );
