@@ -24,6 +24,7 @@ export type ServerOptions = EngineOptions & {
  */
 export type FrameworkOptions = StaticOptions | ServerOptions;
 
+export { scriptHash } from './documents';
 export type { ContentSecurityPolicy } from './documents';
 export type { StaticOptions } from './static';
 

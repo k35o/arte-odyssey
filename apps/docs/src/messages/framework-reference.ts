@@ -21,8 +21,8 @@ export const entriesList = [
     en: '`@k8ordo/framework`: the types and functions the application’s code imports.',
   }),
   message({
-    ja: '`@k8ordo/framework/vite`：`vite.config.ts`で使うプラグイン`framework()`です。Viteを読み込みます。',
-    en: '`@k8ordo/framework/vite`: `framework()`, the plugin for `vite.config.ts`. It loads Vite.',
+    ja: '`@k8ordo/framework/vite`：`vite.config.ts`で使うプラグイン`framework()`と、インラインスクリプトのハッシュを作る`scriptHash()`です。Viteを読み込みます。',
+    en: '`@k8ordo/framework/vite`: `framework()`, the plugin for `vite.config.ts`, and `scriptHash()`, which hashes an inline script. It loads Vite.',
   }),
   message({
     ja: '`@k8ordo/framework/server`：serverモードだけ。ハンドラの中で動くコードがimportする関数と型です。staticモードで値をimportするとビルドがエラーになります。Node.jsから使うのは`AsyncLocalStorage`だけなので、ハンドラが動くランタイムならどこでも動きます。',
@@ -72,8 +72,8 @@ export const frameworkSite = message({
 });
 
 export const frameworkCsp = message({
-  ja: 'staticモードだけ。各ページに書くContent-Security-Policyです。ディレクティブごとにソースの配列を渡します。ビルドがフレームワークのスクリプトのハッシュを足して、`<meta>`に書きます。',
-  en: 'Static mode only. The Content-Security-Policy every page carries, as an array of sources per directive. The build adds the hashes of the framework’s scripts and writes it into a `<meta>`.',
+  ja: 'staticモードだけ。各ページに書くContent-Security-Policyです。ディレクティブごとにソースの配列を渡します。ビルドがフレームワークのスクリプトのハッシュを足して、`<meta>`に書きます。アプリ自身のインラインスクリプトは、ハッシュをここに書いて許可します。アプリが書いたスクリプトのハッシュは`@k8ordo/framework/vite`の`scriptHash()`が、`@k8ordo/color-scheme`のスクリプトのハッシュは`colorSchemeScriptHash()`が返します。',
+  en: 'Static mode only. The Content-Security-Policy every page carries, as an array of sources per directive. The build adds the hashes of the framework’s scripts and writes it into a `<meta>`. The application’s own inline scripts are allowed by writing their hashes here: `scriptHash()` from `@k8ordo/framework/vite` returns the hash of a script the application writes, and `colorSchemeScriptHash()` that of the `@k8ordo/color-scheme` script.',
 });
 
 export const frameworkReturns = message({
@@ -101,6 +101,32 @@ export const frameworkCaveats = [
   message({
     ja: "`csp`に`<meta>`では効かないディレクティブか`'strict-dynamic'`を渡すと、`framework()`を呼んだ時点で`the \"csp\" option cannot go into a page's <meta> as it is`のエラーになります。",
     en: "When `csp` holds a directive that works only from a header, or `'strict-dynamic'`, `framework()` fails as soon as it is called, with the error `the \"csp\" option cannot go into a page's <meta> as it is`.",
+  }),
+] as const;
+
+export const scriptHashSummary = message({
+  ja: "インラインスクリプトの本文のSHA-256を、CSPのソースの形（`'sha256-…'`）で返します。staticモードの`csp`に入れます。",
+  en: "Resolves to the SHA-256 of an inline script’s text as a CSP source, `'sha256-…'`. Put it in static mode’s `csp`.",
+});
+
+export const scriptHashText = message({
+  ja: '`<script>`に渡している本文です。',
+  en: 'The text the `<script>` is given.',
+});
+
+export const scriptHashReturns = message({
+  ja: "`'sha256-…'`のように、前後の引用符を含んだCSPのソースです。",
+  en: "A CSP source such as `'sha256-…'`, quotes included.",
+});
+
+export const scriptHashCaveats = [
+  message({
+    ja: '本文はそのままハッシュにします。空白が1つ違っても別のスクリプトになり、ブロックされます。',
+    en: 'The text is hashed as it is. A single space more or less makes another script, and it is blocked.',
+  }),
+  message({
+    ja: '改行はブラウザと同じく、CR LFを1つのLFとして数えます。CR LFのファイルから読んだ本文も、ページで動くスクリプトと同じハッシュになります。',
+    en: 'A line break counts as the browser parses the page, a CR LF as one LF, so a text read from a file with CR LF hashes as the script that runs.',
   }),
 ] as const;
 

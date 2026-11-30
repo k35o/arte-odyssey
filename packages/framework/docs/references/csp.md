@@ -112,8 +112,11 @@ made from `default-src` — unless the policy lets it in already with
 `'unsafe-inline'`: a hash beside that would turn `'unsafe-inline'` off for
 every `style` attribute as well.
 
-An inline script of the application's is allowed by its hash in that policy,
-as `colorSchemeScriptHash()` gives `@k8ordo/color-scheme`'s (pass it the
+An inline script of the application's is allowed by its hash in that policy:
+`scriptHash(text)` from `@k8ordo/framework/vite` resolves to the source,
+`'sha256-…'`, for the text its `<script>` is given
+([A script of the application's that runs before the first paint](#a-script-of-the-applications-that-runs-before-the-first-paint)),
+as `colorSchemeScriptHash()` does for `@k8ordo/color-scheme`'s (pass it the
 props `ColorSchemeScript` is given, `nonce` aside); any other inline script
 on the page — one that reached it from content — is refused. The framework's module
 script is allowed by where it comes from (`'self'`), since nothing in a file
@@ -158,8 +161,8 @@ way `@k8ordo/color-scheme` writes its own, under either mode:
   build the text from its module.
 - **The nonce as a prop.** The root layout passes `nonce()` under server
   mode. Under static mode it passes nothing, and `csp` names the hash of the
-  same text, which a module without a directive exports for both the
-  component and `vite.config.ts`.
+  same text, `scriptHash(densityScript)`, which a module without a directive
+  exports for both the component and `vite.config.ts`.
 
 ```ts
 // src/lib/density-script.ts
@@ -194,18 +197,34 @@ export function DensityScript({ nonce }: { nonce?: string }) {
 
 ```ts
 // vite.config.ts — static mode
+import { colorSchemeScriptHash } from '@k8ordo/color-scheme';
+import { framework, scriptHash } from '@k8ordo/framework/vite';
+import { defineConfig } from 'vite';
+
 import { densityScript } from './src/lib/density-script';
 
-const hashOf = async (text: string): Promise<string> => {
-  const digest = await crypto.subtle.digest(
-    'SHA-256',
-    new TextEncoder().encode(text),
-  );
-  return `'sha256-${btoa(String.fromCodePoint(...new Uint8Array(digest)))}'`;
-};
-
-// csp: { 'script-src': ["'self'", await colorSchemeScriptHash(), await hashOf(densityScript)], … }
+export default defineConfig({
+  plugins: [
+    framework({
+      mode: 'static',
+      site: 'https://example.com',
+      csp: {
+        'script-src': [
+          "'self'",
+          await colorSchemeScriptHash(),
+          await scriptHash(densityScript),
+        ],
+      },
+    }),
+  ],
+});
 ```
+
+`scriptHash()` hashes the text as it is, so give it the very string the
+`<script>` is given: a character more or less, a space included, is another
+script, and the policy refuses it. A line break counts as the browser parses
+the page, a CR LF as one LF, so a text read from a file checked out with
+CR LF hashes as the script that runs.
 
 The script changes `<html>` before React hydrates it, so `<html>` carries
 `suppressHydrationWarning`, as it does for `@k8ordo/color-scheme`.

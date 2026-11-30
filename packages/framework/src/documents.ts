@@ -193,10 +193,25 @@ const ORDER_STYLE = new RegExp(
 const CHARSET = /^<meta(?:\s[^>]*)?\scharset=[^>]*>/iu;
 
 // ブラウザは改行を LF に揃えてからハッシュを取る
+const asParsed = (source: string): string =>
+  source.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+
 const hashOf = (source: string): string =>
-  `'sha256-${createHash('sha256')
-    .update(source.replaceAll('\r\n', '\n').replaceAll('\r', '\n'))
-    .digest('base64')}'`;
+  `'sha256-${createHash('sha256').update(asParsed(source)).digest('base64')}'`;
+
+/**
+ * An inline script of the application's as a CSP source, `'sha256-…'`: the
+ * hash of `text`, the string its `<script>` is given, for static mode's
+ * `csp` option, which adds the hashes of the framework's own scripts alone.
+ * A line break counts as the browser parses the page, a CR LF as one LF.
+ */
+export const scriptHash = async (text: string): Promise<string> => {
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(asParsed(text)),
+  );
+  return `'sha256-${btoa(String.fromCodePoint(...new Uint8Array(digest)))}'`;
+};
 
 /**
  * The policy as the page's `<meta>` says it: the application's directives,

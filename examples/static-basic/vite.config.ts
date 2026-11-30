@@ -1,6 +1,8 @@
 import { colorSchemeScriptHash } from '@k8ordo/color-scheme';
-import { framework } from '@k8ordo/framework/vite';
+import { framework, scriptHash } from '@k8ordo/framework/vite';
 import { defineConfig } from 'vite';
+
+import { densityScript } from './src/lib/density-script';
 
 export default defineConfig({
   plugins: [
@@ -13,9 +15,13 @@ export default defineConfig({
       headers: { 'X-Content-Type-Options': 'nosniff' },
       // ポリシーはアプリが決める。フレームワークは自分のインラインスクリプトと
       // head に書く空の style のハッシュを足して、ページごとの <meta> に書く。
-      // アプリのインラインスクリプト（color-scheme）は、そのハッシュをここで許す
+      // アプリのインラインスクリプト（color-scheme と密度）は、そのハッシュをここで許す
       csp: {
-        'script-src': ["'self'", await colorSchemeScriptHash()],
+        'script-src': [
+          "'self'",
+          await colorSchemeScriptHash(),
+          await scriptHash(densityScript),
+        ],
         'style-src': ["'self'"],
         'object-src': ["'none'"],
         'base-uri': ["'none'"],

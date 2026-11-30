@@ -372,7 +372,8 @@ pnpm check         # check:write to auto-fix
   that lets it in, a hash would turn that off for every `style` attribute
   too. Nothing else is hashed, so an inline script that reached a page from
   content stays refused, and the application allows its own by hash in the
-  policy (`colorSchemeScriptHash`). `nonce()` lives on `./server`, which
+  policy (`scriptHash` on `./vite`, which hashes line breaks as `asFile`
+  does, and `colorSchemeScriptHash`). `nonce()` lives on `./server`, which
   static mode refuses, for the same reason. A policy the `<meta>` cannot
   carry (`frame-ancestors`, `report-uri`, `sandbox`, which it ignores, and
   `report-to`, whose endpoint only a `Reporting-Endpoints` response header
@@ -573,7 +574,8 @@ src/
   index.ts          the root: the router's application-facing names, re-exported,
                     and the Paths and RedirectTarget types
   generated.ts      ./generated: what .k8ordo/ imports (defineRoutes, Register, …)
-  vite.ts           ./vite: framework() — the engine, plus static mode or server mode
+  vite.ts           ./vite: framework() — the engine, plus static mode or server mode —
+                    and scriptHash, re-exported from documents.ts
   static.ts         staticMode: the refusals (dev in resolveId / transform, the
                     build's in buildApp), prerendering into files, vite dev
                     answering as the build's host will (devPlan,
@@ -599,7 +601,8 @@ src/
                     markup; clientFiles — the list a navigation links ahead
                     of a payload; asFile / policyProblems — a page as a file: its
                     nonce off, its Content-Security-Policy <meta> with the
-                    framework's hashes; writtenOutsideScripts — what a
+                    framework's hashes; scriptHash — an application's inline
+                    script hashed the same way; writtenOutsideScripts — what a
                     layout wrote into a shell, outside its scripts
   static-file.ts    safeJoin — request pathname → path inside the build output
                     (pure); isFile

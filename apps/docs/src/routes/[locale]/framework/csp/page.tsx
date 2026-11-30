@@ -28,18 +28,10 @@ export function DensityScript({ nonce }: { nonce?: string }) {
 }`;
 
 const PREPAINT_HASH = `import { colorSchemeScriptHash } from '@k8ordo/color-scheme';
-import { framework } from '@k8ordo/framework/vite';
+import { framework, scriptHash } from '@k8ordo/framework/vite';
 import { defineConfig } from 'vite';
 
 import { densityScript } from './src/lib/density-script';
-
-const hashOf = async (text: string): Promise<string> => {
-  const digest = await crypto.subtle.digest(
-    'SHA-256',
-    new TextEncoder().encode(text),
-  );
-  return \`'sha256-\${btoa(String.fromCodePoint(...new Uint8Array(digest)))}'\`;
-};
 
 export default defineConfig({
   plugins: [
@@ -50,7 +42,7 @@ export default defineConfig({
         'script-src': [
           "'self'",
           await colorSchemeScriptHash(),
-          await hashOf(densityScript),
+          await scriptHash(densityScript),
         ],
       },
     }),
@@ -293,11 +285,14 @@ export default function FrameworkCspPage() {
         <CodeBlock
           code={PREPAINT_HASH}
           lang="ts"
-          marks={{ 5: 'highlight', 24: 'highlight' }}
+          marks={{ 2: 'highlight', 5: 'highlight', 16: 'highlight' }}
           title="vite.config.ts"
         />
         <p>
           <Rich>{t.prepaintHash()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.prepaintExact()}</Rich>
         </p>
         <p>
           <Rich>{t.prepaintSuppress()}</Rich>
