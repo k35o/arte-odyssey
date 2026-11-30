@@ -266,8 +266,10 @@ The package is split by where the code runs.
   `RedirectTarget` (a `redirect.ts`). `useParams` and `useRoute` are not among them: they
   read a `<Router>` the framework never renders, and a page receives
   `params` as a prop instead.
-- `@k8ordo/framework/vite` — `framework()`, for `vite.config.ts` only. It
-  loads Vite.
+- `@k8ordo/framework/vite` — `framework()`, and `scriptHash()`, the hash
+  of an inline script of the application's for the `csp` option
+  ([Content Security Policy](references/csp.md#static-mode-hashes-in-a-meta)).
+  For `vite.config.ts` only: it loads Vite.
 - `@k8ordo/framework/server` — server mode only. What code inside the
   request handler imports: `cookies()`, `responseHeaders()`,
   `requestHeaders()`, `redirect()`, `nonce()`, `waitUntil()`, and the types

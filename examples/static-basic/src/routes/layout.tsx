@@ -2,8 +2,12 @@ import { ColorSchemeProvider, ColorSchemeScript } from '@k8ordo/color-scheme';
 import { href, matchPath } from '@k8ordo/framework';
 import type { LayoutProps } from '@k8ordo/framework';
 
+import { DensityToggle } from '../components/density';
+import { DensityScript } from '../components/density-script';
 import { SchemeToggle } from '../components/scheme';
 import { locales } from '../i18n';
+
+import styles from '../styles/layout.module.css';
 
 // ディレクティブなし = Server Component（既定）
 export default function RootLayout({ children, pathname }: LayoutProps<'/'>) {
@@ -12,7 +16,7 @@ export default function RootLayout({ children, pathname }: LayoutProps<'/'>) {
   const inProducts =
     matchPath('/products/*', pathname, { inclusive: true }) !== null;
   return (
-    // スクリプトがサーバーの描いていない dark を足すので、その差分は報告させない
+    // スクリプトがサーバーの描いていない dark と data-density を足すので、その差分は報告させない
     <html
       dir={locales.definitions[locale].dir}
       lang={locale}
@@ -20,10 +24,11 @@ export default function RootLayout({ children, pathname }: LayoutProps<'/'>) {
     >
       <head>
         <meta charSet="utf-8" />
-        {/* このインラインスクリプトは、ハッシュを vite.config.ts の csp で許す */}
+        {/* どちらのインラインスクリプトも、ハッシュを vite.config.ts の csp で許す */}
         <ColorSchemeScript />
+        <DensityScript />
       </head>
-      <body>
+      <body className={styles.body}>
         <ColorSchemeProvider>
           <nav>
             {/* Navigation API の下では素の <a> がそのままクライアント遷移 */}
@@ -71,7 +76,7 @@ export default function RootLayout({ children, pathname }: LayoutProps<'/'>) {
             >
               about
             </a>{' '}
-            <SchemeToggle />
+            <SchemeToggle /> <DensityToggle />
           </nav>
           <main>{children}</main>
         </ColorSchemeProvider>

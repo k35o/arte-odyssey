@@ -26,6 +26,23 @@ export default defineConfig({
   ],
 });`;
 
+const SCRIPT_HASH = `import { framework, scriptHash } from '@k8ordo/framework/vite';
+import { defineConfig } from 'vite';
+
+import { densityScript } from './src/lib/density-script';
+
+export default defineConfig({
+  plugins: [
+    framework({
+      mode: 'static',
+      site: 'https://example.com',
+      csp: {
+        'script-src': ["'self'", await scriptHash(densityScript)],
+      },
+    }),
+  ],
+});`;
+
 const ROOT = `import {
   bindParams,
   href,
@@ -177,6 +194,21 @@ export default function FrameworkReferencePage() {
         summary={t.frameworkSummary}
       >
         <CodeBlock code={CONFIG} lang="ts" title="vite.config.ts" />
+      </ApiEntry>
+
+      <ApiEntry
+        caveats={t.scriptHashCaveats}
+        from="@k8ordo/framework/vite"
+        id="script-hash"
+        name="scriptHash"
+        params={[
+          { name: 'text', type: 'string', description: t.scriptHashText },
+        ]}
+        returns={{ type: 'Promise<string>', description: t.scriptHashReturns }}
+        signature="scriptHash(text: string): Promise<string>"
+        summary={t.scriptHashSummary}
+      >
+        <CodeBlock code={SCRIPT_HASH} lang="ts" title="vite.config.ts" />
       </ApiEntry>
 
       <DocSection id="files" title={t.filesTitle}>

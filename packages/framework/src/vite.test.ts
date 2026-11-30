@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
 import type { TAKEN } from './options';
-import { framework } from './vite';
+import { framework, scriptHash } from './vite';
 import type { FrameworkOptions, ServerOptions, StaticOptions } from './vite';
 
 const pluginNames = (options: FrameworkOptions): string[] =>
@@ -166,6 +166,20 @@ describe('framework', () => {
     // @ts-expect-error a mode is one of the two names, spelt as they are
     expect(() => framework({ mode: 'Static' })).toThrow(
       "framework() needs mode: 'static' or 'server', and got 'Static'",
+    );
+  });
+});
+
+describe('scriptHash', () => {
+  it('gives the hash of the text as a CSP source, quotes included', async () => {
+    expect(await scriptHash('')).toBe(
+      "'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='",
+    );
+  });
+
+  it('hashes line breaks as the browser parses them, so a text read with CR LF is the script that runs', async () => {
+    expect(await scriptHash('a\r\nb\rc')).toBe(
+      "'sha256-6n+wi3otxGGf+3x7s42VogR5NfoWXXGxLv04UqLm0Mw='",
     );
   });
 });

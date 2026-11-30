@@ -298,8 +298,8 @@ describe('the static build', () => {
         /^script-src 'self'( 'sha256-[A-Za-z0-9+/]{43}=')+; style-src 'self' 'sha256-47DEQpj8HBSa\+\/TImW\+5JCeuQeRkm5NMpJWZG3hSuFU='; object-src 'none'; base-uri 'none'$/u,
       );
       const inline = inlineScriptsIn(html);
-      // color-scheme と、書き込んだペイロード
-      expect(inline.length).toBeGreaterThanOrEqual(2);
+      // color-scheme と密度と、書き込んだペイロード
+      expect(inline.length).toBeGreaterThanOrEqual(3);
       for (const source of inline) {
         expect(policy).toContain(
           `'sha256-${createHash('sha256').update(source).digest('base64')}'`,
@@ -864,7 +864,7 @@ describe.each(browserTypes)('a written page in $name', ({ type }) => {
     return page;
   };
 
-  it('runs under the policy its <meta> states: nothing refused, through hydration and a navigation', async () => {
+  it('runs under the policy its <meta> states, the application’s own inline script included: nothing refused, through hydration and a navigation', async () => {
     const page = await browser.newPage();
     await page.addInitScript(() => {
       const refused: string[] = [];
@@ -872,9 +872,33 @@ describe.each(browserTypes)('a written page in $name', ({ type }) => {
       document.addEventListener('securitypolicyviolation', (event) => {
         refused.push(`${event.effectiveDirective} ${event.blockedURI}`);
       });
+      localStorage.setItem(
+        'k8ordo-state:density',
+        JSON.stringify({ density: 'compact' }),
+      );
     });
     await page.goto(origin);
     await page.getByText(/time zone: (?!not yet)/u).waitFor();
+    const density = () =>
+      page.evaluate(() => ({
+        attribute: document.documentElement.dataset.density,
+        margin: getComputedStyle(document.body).marginTop,
+      }));
+    // 押す前の data-density を書くのは、scriptHash() のハッシュで許した密度のスクリプトだけ
+    expect(await density()).toStrictEqual({
+      attribute: 'compact',
+      margin: '8px',
+    });
+
+    await page.getByTestId('density').getByText('density: compact').click();
+    await page
+      .getByTestId('density')
+      .getByText('density: comfortable')
+      .waitFor();
+    expect(await density()).toStrictEqual({
+      attribute: 'comfortable',
+      margin: '32px',
+    });
 
     await page.getByRole('link', { name: 'product 1' }).click();
     await page.getByTestId('product-id').getByText('number:1').waitFor();

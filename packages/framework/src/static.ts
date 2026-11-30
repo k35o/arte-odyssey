@@ -109,9 +109,10 @@ export type StaticOptions = EngineOptions & {
    * their sources. The framework decides no policy: it writes this one into
    * each page's `<meta>`, adding to `script-src` the hashes of its own inline
    * scripts on that page — the payload and React's. An inline script of the
-   * application's is allowed by its hash here, as
-   * `colorSchemeScriptHash()` gives `@k8ordo/color-scheme`'s. Without it, no
-   * policy is written.
+   * application's is allowed by its hash here: `scriptHash()` from
+   * `@k8ordo/framework/vite` gives the hash of one the application writes,
+   * as `colorSchemeScriptHash()` gives `@k8ordo/color-scheme`'s. Without it,
+   * no policy is written.
    */
   readonly csp?: ContentSecurityPolicy;
 };

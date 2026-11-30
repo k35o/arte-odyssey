@@ -61,8 +61,8 @@ export const ownTitle = message({
 });
 
 export const ownHash = message({
-  ja: 'アプリ自身のインラインスクリプトは、ハッシュをポリシーに書いて許可します。10行目の`colorSchemeScriptHash()`が、`@k8ordo/color-scheme`のスクリプトのハッシュを返します。',
-  en: 'The application’s own inline scripts are allowed by writing their hashes into the policy. On line 10, `colorSchemeScriptHash()` returns the hash of the `@k8ordo/color-scheme` script.',
+  ja: 'アプリ自身のインラインスクリプトは、ハッシュをポリシーに書いて許可します。10行目の`colorSchemeScriptHash()`が、`@k8ordo/color-scheme`のスクリプトのハッシュを返します。アプリが書いたスクリプトのハッシュは、`scriptHash()`で作ります。',
+  en: 'The application’s own inline scripts are allowed by writing their hashes into the policy. On line 10, `colorSchemeScriptHash()` returns the hash of the `@k8ordo/color-scheme` script. A script the application writes itself is hashed with `scriptHash()`.',
 });
 
 export const ownPreference = message({
@@ -206,8 +206,13 @@ export const prepaintNonce = message({
 });
 
 export const prepaintHash = message({
-  ja: 'staticモードでは、同じ本文のハッシュを`csp`に書きます。本文はディレクティブの無いモジュールからexportし、コンポーネントと`vite.config.ts`の両方で読みます。',
-  en: 'Under static mode, the `csp` option names the hash of the same text. Export the text from a module without a directive, and read it from both the component and `vite.config.ts`.',
+  ja: 'staticモードでは、同じ本文のハッシュを`csp`に書きます。本文はディレクティブの無いモジュールからexportし、コンポーネントと`vite.config.ts`の両方で読みます。16行目で、その本文を`@k8ordo/framework/vite`の`scriptHash()`に渡します。',
+  en: 'Under static mode, the `csp` option names the hash of the same text. Export the text from a module without a directive, and read it from both the component and `vite.config.ts`. Line 16 passes that text to `scriptHash()` from `@k8ordo/framework/vite`.',
+});
+
+export const prepaintExact = message({
+  ja: '`scriptHash()`は本文をそのままハッシュにします。空白が1つ違っても別のスクリプトになり、ブロックされます。改行はブラウザと同じく、CR LFを1つのLFとして数えます。',
+  en: '`scriptHash()` hashes the text as it is. A single space more or less makes another script, and it is blocked. A line break counts as the browser parses it, a CR LF as one LF.',
 });
 
 export const prepaintSuppress = message({
