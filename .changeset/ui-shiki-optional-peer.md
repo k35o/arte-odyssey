@@ -6,4 +6,4 @@ shikiを`dependencies`から任意の`peerDependencies`（`>=4.6.0`）に移し�
 
 移行するときは、`@k8ordo/ui/code-block`を使うアプリで`pnpm add shiki`を実行します。
 
-2026-09-25に決めた「shikiはpeerでなく`dependencies`に置く」を改めます。
+2.1.0で`CodeBlock`を足したときの「shikiのオブジェクトはパッケージの外に出ないので、peerにはしない」という判断を改めます。

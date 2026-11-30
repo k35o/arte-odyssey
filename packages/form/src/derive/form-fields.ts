@@ -170,11 +170,11 @@ const warnDropped = (
 /**
  * Derive input attributes and messages from one zod object schema.
  *
- * Call this on the server — in a Server Component or at module scope. The
- * result is plain data, so it crosses to the client as props and zod never
- * enters the bundle. Messages are read when it runs — zod's, and a rule's
- * function message — so when one follows the request (its locale, say), call
- * it during the render, not at module scope.
+ * Call this on the server, during the render of the Server Component that
+ * hands its result to the form. The result is plain data, so it crosses to
+ * the client as props and zod never enters the bundle. Messages are read when
+ * it runs — zod's, and a rule's function message — so a call in the render
+ * words them for the request being answered.
  */
 export const formFields = <Source extends ObjectSchema | FormDefinition>(
   input: Source,

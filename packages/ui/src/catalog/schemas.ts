@@ -132,15 +132,15 @@ type IconButtonIntegrationProps = {
   icon: z.infer<typeof iconName>;
   label: ComponentProps<typeof IconButton>['label'];
   size?: ComponentProps<typeof IconButton>['size'];
-  variant?: ComponentProps<typeof IconButton>['variant'];
   color?: ComponentProps<typeof IconButton>['color'];
+  variant?: ComponentProps<typeof IconButton>['variant'];
 };
 export const iconButtonProps = z.object({
   icon: iconName,
   label: z.string(),
   size: z.enum(['sm', 'md', 'lg']).optional(),
-  variant: z.enum(['solid', 'skeleton']).optional(),
   color: z.enum(['base', 'primary', 'secondary']).optional(),
+  variant: z.enum(['solid', 'skeleton']).optional(),
 }) satisfies z.ZodType<IconButtonIntegrationProps>;
 
 type CopyButtonIntegrationProps = {

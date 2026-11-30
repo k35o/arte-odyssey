@@ -10,3 +10,9 @@
 - `Card`は`interactive`を持たなくなり、`href`（安全なURLだけ）を持ちます。`href`があるとカード全体がリンクに、`press`が結ばれていると1つのボタンになり、押せる見た目もそこから決まります。OpenUI Langの位置引数では、`size`の次が`href`になります。
 - `Form`は`action`を持たなくなりました。生成したフォームは何も送信せず、入力欄でEnterを押してもページを読み直しません。送信は中の`Button`の`press`で伝えます。モデルが書いたフォームが、任意のURLへ送れなくなります。
 - `href`を持つ`Button`はリンクのままで、`press`を出しません。
+
+移行するときは、保存したspecやプロンプトを次のように書き換えます。
+
+- `DropdownMenu`の`items`の1つずつを、子の`DropdownMenuItem`（`label`）にする
+- `Card`の`interactive`を消す。カード全体を押せるようにするときは、`href`を書くか`press`を結ぶ。OpenUI Langでは3番目の`interactive`を消して`size`を3番目に詰め、`Card("full", "shadow", true, "lg", [body])`を`Card("full", "shadow", "lg", null, [body])`にする
+- `Form`の`action`を消し、送信は中の`Button`に`press`を結んで伝える。OpenUI Langでは`Form("/signup", [fields])`を`Form([fields])`にする
