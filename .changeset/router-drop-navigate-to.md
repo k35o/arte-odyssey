@@ -15,4 +15,4 @@
 
 `navigateTo`は既定で`push`でしたが、`navigation.navigate()`の既定の`'auto'`は、別のURLなら`push`、今と同じURLなら`replace`です。リンクのクリックと同じ振る舞いで、今のページを選び直しても同じエントリが2つ積まれることはありません。
 
-この変更は、2026-09-03に決めた「ページを変えるのは`navigateTo`、状態を変えるのは`update`」を「ページを変えるのは`navigation.navigate(href(…))`、状態を変えるのは`update()`」に置き換えます。
+ドキュメントの使い分けも、ページを変えるのは`navigation.navigate(href(…))`、状態を変えるのは`@k8ordo/state`の`update()`になりました。
