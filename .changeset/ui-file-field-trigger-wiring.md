@@ -24,3 +24,5 @@
 ```
 
 `FormControl`で包むときは`labelAs="group"`を付けます。ボタンは`required`を持てず、`required`の付いた見えない入力欄は読み上げられません。`'group'`では必須の印が見出しの名前に入り、ボタンはその見出しを名前として読むので、「添付ファイル 必須 ファイルを選択」のように必須が伝わります。
+
+移行するときは、`renderItem`で`invalid`を読んでいたら消し、受け取ったものをボタンに展開します（`<Button {...wiring}>`）。`FormControl`で包んでいたら`labelAs="group"`を付けます。見えない入力欄にTabで止まることを確かめていたテストは、`FileField.Trigger`のボタンに止まる形に書き換えます。

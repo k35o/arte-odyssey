@@ -6,4 +6,4 @@
 
 `catalog`は、コンポーネントの名前ごとに説明とpropsのzodスキーマを持ちます。子を並べるコンポーネントには`children`が、入力欄には値を持つpropを示す`value`が付きます。`renderers`は同じ名前で、コンポーネントの描き方を持ちます。形式とのつなぎは、この2つを回して作ります。これまでは部品を1つ足すたびに形式ごとの登録を手で直し、説明文も形式ごとに写していました。
 
-json-render、OpenUI、AI SDKのつなぎは、リポジトリの`examples/ui-integrations`にあります。移行するときは、使う形式のつなぎをアプリに写します。`validateGeneratedSpec`、`JsonRenderUI`、`UISpec`はjson-renderのつなぎに、`mapMessageParts`はAI SDKのつなぎにあります。propsの検査は`catalogPropIssues`に、`uiRules`は`catalogRules`になりました。
+json-render、OpenUI、AI SDKのつなぎは、リポジトリの`examples/ui-integrations`にあります。移行するときは、使う形式のつなぎをアプリに写します。`validateGeneratedSpec`、`JsonRenderUI`、`UISpec`はjson-renderのつなぎに、`mapMessageParts`はAI SDKのつなぎにあります。propsの検査は`catalogPropIssues`に、`uiRules`は`catalogRules`になりました。`@k8ordo/ui/json-render`の`ComponentName`と`ComponentProps<K>`は、`@k8ordo/ui/catalog`の`CatalogName`と`CatalogProps<N>`にします。`@k8ordo/ui/ai-sdk`からimportしていた`ChatStatus`、`ToolState`、`ToolApproval`、`ToolApprovalResponse`は、`@k8ordo/ui/ai`からimportします。
