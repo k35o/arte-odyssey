@@ -15,8 +15,8 @@
   "dependencies": {
     "@a2ui/react": "0.16.1",
     "@a2ui/web_core": "0.16.1",
-    "@ai-sdk/mcp": "2.0.102",
-    "@ai-sdk/react": "4.0.183",
+    "@ai-sdk/mcp": "2.0.103",
+    "@ai-sdk/react": "4.0.184",
     "@json-render/core": "catalog:",
     "@json-render/react": "catalog:",
     "@k8ordo/ui": "workspace:^",
