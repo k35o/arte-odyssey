@@ -17,8 +17,8 @@ type Props = {
   state: ToolState;
   input?: unknown;
   output?: ReactNode;
-  errorText?: string;
-  approval?: ToolApproval;
+  errorText?: string | undefined;
+  approval?: ToolApproval | undefined;
   // AI SDK の addToolApprovalResponse は PromiseLike を返すので、Promise に
   // 狭めるとそのまま渡せなくなる。
   onApprovalResponse?: (

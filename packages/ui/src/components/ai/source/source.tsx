@@ -33,8 +33,8 @@ const webUrl = (href: string | undefined): URL | undefined => {
 };
 
 type ItemProps = {
-  href?: string;
-  title?: string;
+  href?: string | undefined;
+  title?: string | undefined;
 };
 
 export const Item: FC<ItemProps> = ({ href, title }) => {

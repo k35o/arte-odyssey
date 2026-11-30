@@ -26,7 +26,7 @@ export const List: FC<ListProps> = ({ label, children }) => {
 type ItemProps = {
   url: string;
   mediaType: string;
-  filename?: string;
+  filename?: string | undefined;
 };
 
 export const Item: FC<ItemProps> = ({ url, mediaType, filename }) => (
