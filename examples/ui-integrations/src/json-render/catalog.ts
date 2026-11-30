@@ -83,7 +83,7 @@ export type UISpec = {
 
 export type GeneratedSpecIssue = {
   /** The element the issue is in (none for an issue with the whole spec). */
-  elementKey?: string;
+  elementKey?: string | undefined;
   message: string;
 };
 

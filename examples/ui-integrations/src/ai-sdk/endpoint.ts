@@ -80,7 +80,7 @@ export const answerWithClaude = async ({
   request: { messages, modelContext },
   instructions,
   tools,
-  convertDataPart,
+  convertDataPart = () => undefined,
 }: {
   response: ServerResponse;
   request: ChatRequest;

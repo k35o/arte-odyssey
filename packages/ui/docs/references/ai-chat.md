@@ -468,20 +468,25 @@ type MappedPart =
       state: ToolState;
       input?: unknown;
       output?: unknown;
-      errorText?: string;
-      approval?: ToolApproval; // the part's own approval object, id included
+      errorText?: string | undefined;
+      approval?: ToolApproval | undefined; // the part's own approval object, id included
       part: ToolUIPart | DynamicToolUIPart; // the AI SDK part itself, for MCPAppRenderer
     }
-  | { kind: 'file'; url: string; mediaType: string; filename?: string }
+  | {
+      kind: 'file';
+      url: string;
+      mediaType: string;
+      filename?: string | undefined;
+    }
   | {
       kind: 'source'; // both source-url and source-document
       id: string;
       url?: string; // source-url only
-      title?: string;
+      title?: string | undefined;
       mediaType?: string; // source-document only
-      filename?: string; // source-document only
+      filename?: string | undefined; // source-document only
     }
-  | { kind: 'data'; name: string; id?: string; data: unknown }; // `data-weather` → name 'weather'
+  | { kind: 'data'; name: string; id?: string | undefined; data: unknown }; // `data-weather` → name 'weather'
 ```
 
 Order is preserved. `step-start`, `custom`, and `reasoning-file` parts are skipped.
