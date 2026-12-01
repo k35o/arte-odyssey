@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "An application declaring its environment in src/env.ts, with a .env file, a layout reading env (the runtime's, by a relative path) at its module's top level and a page reading a public variable from a Server Component and a client component, which runtime/env-handler.test.ts builds in both modes and serves under vite dev.",
+  "type": "module"
+}

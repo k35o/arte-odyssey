@@ -45,6 +45,10 @@
       "types": "./dist/runtime/server.d.mts",
       "default": "./dist/runtime/server.mjs"
     },
+    "./env": {
+      "types": "./dist/runtime/env.d.mts",
+      "default": "./dist/runtime/env.mjs"
+    },
     "./serve": {
       "types": "./dist/serve.d.mts",
       "default": "./dist/serve.mjs"

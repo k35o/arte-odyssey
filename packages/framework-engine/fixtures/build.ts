@@ -34,8 +34,8 @@ export type BuiltFixture = {
 };
 
 /**
- * A directory holding the runtime's three entries, as `@k8ordo/framework`
- * lays out its own: this package's source, not `dist`, so a fix to the
+ * A directory holding the runtime's three entries, and the module the
+ * environment is held in, as `@k8ordo/framework` lays out its own: this package's source, not `dist`, so a fix to the
  * runtime is what gets tried.
  */
 const linkRuntime = async (): Promise<string> => {
@@ -44,11 +44,12 @@ const linkRuntime = async (): Promise<string> => {
   // によって、何も export しない entry.browser が丸ごと落とされる。リンクなら
   // Vite が実体へ解決し、ソースそのものがエントリになる
   await Promise.all(
-    ['entry.rsc', 'entry.ssr', 'entry.browser'].map((entry) =>
-      symlink(
-        fileURLToPath(new URL(`../src/runtime/${entry}.tsx`, import.meta.url)),
-        path.join(runtimeDir, `${entry}.mjs`),
-      ),
+    ['entry.rsc.tsx', 'entry.ssr.tsx', 'entry.browser.tsx', 'env-store.ts'].map(
+      (file) =>
+        symlink(
+          fileURLToPath(new URL(`../src/runtime/${file}`, import.meta.url)),
+          path.join(runtimeDir, file.replace(/\.tsx?$/u, '.mjs')),
+        ),
     ),
   );
   return runtimeDir;

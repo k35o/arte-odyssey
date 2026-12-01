@@ -35,7 +35,7 @@ dependencies in either mode: the build bundles what the application runs.
 
 | Package               | Version           | Required | Needed for                                 |
 | --------------------- | ----------------- | -------- | ------------------------------------------ |
-| `@k8ordo/router`      | ^4.0.0            | yes      | routing, re-exported by the framework      |
+| `@k8ordo/router`      | ^4.1.0            | yes      | routing, re-exported by the framework      |
 | `react`               | ≥19.3.0           | yes      | rendering                                  |
 | `react-dom`           | ≥19.3.0           | yes      | rendering                                  |
 | `vite`                | ≥8.1.0            | yes      | the build (`framework()` is a Vite plugin) |
@@ -139,6 +139,20 @@ but `AsyncLocalStorage`, so Node.js, Bun, Deno and Cloudflare Workers
 (`nodejs_compat`) all run it, and `vercel()` from `@k8ordo/framework/vercel`
 writes a build for Vercel.
 
+The environment is declared once, in `src/env.ts`, with any Standard
+Schema: `server` for what code the handler runs reads, through `env` from
+`@k8ordo/framework/env`, and `client` for Vite's public variables, whose
+output the build writes into `import.meta.env`. Both are typed in
+`.k8ordo/`, and a module the browser loads that imports `env` is refused:
+
+```ts
+// src/env.ts
+import { z } from 'zod';
+
+export const server = z.object({ DATABASE_URL: z.url() });
+export const client = z.object({ VITE_PAGE_SIZE: z.coerce.number() });
+```
+
 Under `mode: 'static'` there is no request, so the build refuses by name
 whatever needs one — a `'use server'` module, a `guard.ts`, an import of
 `@k8ordo/framework/server` — in `vite dev` as well: `this application wants
@@ -174,9 +188,12 @@ components go in `src/components/` and every other module (Server Actions,
 schemas, state definitions, data, helpers) in `src/lib/`, since a
 `_`-prefixed directory there is a URL segment, not a private one. Never
 edit `.k8ordo/` — it is generated, with the `Register` augmentations: the
-route table's, and `@k8ordo/i18n`'s when `src/i18n.ts` exports the locale
+route table's, `@k8ordo/i18n`'s when `src/i18n.ts` exports the locale
 set by the name `locales` (write that one by hand only when the set lives
-elsewhere). Import from `@k8ordo/framework` (never
+elsewhere), and the environment's when `src/env.ts` exports `server` or
+`client`. Read the server's environment from `env` in
+`@k8ordo/framework/env`, never `process.env`, and a public variable from
+`import.meta.env`, declared in `client`. Import from `@k8ordo/framework` (never
 `@k8ordo/router`), and the request API from `@k8ordo/framework/server`,
 which `mode: 'static'` refuses. Build links with `href()`; search params
 are `@k8ordo/state`'s.

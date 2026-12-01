@@ -125,6 +125,36 @@ export default { plugins: [framework({ mode: 'server' })] };
     );
   });
 
+  it('writes the types src/env.ts declares without the environment a build reads', async () => {
+    const refusing = `{
+  '~standard': {
+    version: 1,
+    vendor: 'test',
+    validate: () => ({ issues: [{ message: 'Required', path: ['NAME'] }] }),
+  },
+}`;
+    const root = await app(
+      `import { framework } from '@k8ordo/framework/vite';
+
+export default { plugins: [framework({ mode: 'server' })] };
+`,
+      {
+        'src/routes/layout.tsx': ROUTE,
+        'src/routes/page.tsx': ROUTE,
+        'src/env.ts': `export const server = ${refusing};\nexport const client = ${refusing};\n`,
+      },
+    );
+
+    const { code } = await k8ordo(root, 'generate');
+
+    expect(code).toBe(0);
+    const register = await generated(root, 'register.gen.ts');
+    expect(register).toContain('env: Produced<typeof server>;');
+    expect(register).toContain(
+      'interface ImportMetaEnv extends Readonly<Produced<typeof client>> {}',
+    );
+  });
+
   it('fails naming every problem in routes/, as the build does, and writes nothing', async () => {
     const root = await app(
       `import { framework } from '@k8ordo/framework/vite';

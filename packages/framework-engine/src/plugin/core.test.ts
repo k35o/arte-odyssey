@@ -38,12 +38,19 @@ const enginePlugin = (): Plugin | undefined =>
         each.name === 'k8ordo:engine',
     );
 
+// Vite が解いた設定のうち、エンジンが base と root のほかに読むもの
+const RESOLVED = {
+  command: 'build',
+  mode: 'production',
+  envDir: false,
+} as const;
+
 // Vite が解いた設定を、エンジンのプラグインにそのまま渡す
 const resolveWith = (base: string): void => {
   const hook = enginePlugin()?.configResolved as
     | ((config: ResolvedConfig) => void)
     | undefined;
-  hook?.({ base, root: '/app' } as ResolvedConfig);
+  hook?.({ ...RESOLVED, base, root: '/app' } as ResolvedConfig);
 };
 
 type Resolved = {
@@ -60,6 +67,7 @@ const resolvedAt = (root: string): Resolved => {
     | ((config: ResolvedConfig) => void)
     | undefined;
   configResolved?.({
+    ...RESOLVED,
     base: '/',
     root,
     logger: {
@@ -126,12 +134,16 @@ const appWithI18n = async (): Promise<string> => {
 };
 
 // vite dev のときに、エンジンが client 環境の事前バンドルへ渡す設定
-const clientOptimizeDeps = (): { include: string[]; exclude: string[] } => {
+const clientOptimizeDeps = async (): Promise<{
+  include: string[];
+  exclude: string[];
+}> => {
   const hook = enginePlugin()?.config as
-    | ((config: UserConfig, env: ConfigEnv) => UserConfig)
+    | ((config: UserConfig, env: ConfigEnv) => Promise<UserConfig>)
     | undefined;
-  const optimizeDeps = hook?.({}, { command: 'serve', mode: 'development' })
-    .environments?.client?.optimizeDeps;
+  const optimizeDeps = (
+    await hook?.({}, { command: 'serve', mode: 'development' })
+  )?.environments?.client?.optimizeDeps;
   return {
     include: optimizeDeps?.include ?? [],
     exclude: optimizeDeps?.exclude ?? [],
@@ -139,13 +151,14 @@ const clientOptimizeDeps = (): { include: string[]; exclude: string[] } => {
 };
 
 // rsc と ssr で外部に残さないパッケージの指定
-const serverNoExternal = (name: 'rsc' | 'ssr'): FilterPattern => {
+const serverNoExternal = async (
+  name: 'rsc' | 'ssr',
+): Promise<FilterPattern> => {
   const hook = enginePlugin()?.config as
-    | ((config: UserConfig, env: ConfigEnv) => UserConfig)
+    | ((config: UserConfig, env: ConfigEnv) => Promise<UserConfig>)
     | undefined;
-  return hook?.({}, { command: 'serve', mode: 'development' }).environments?.[
-    name
-  ]?.resolve?.noExternal as FilterPattern;
+  return (await hook?.({}, { command: 'serve', mode: 'development' }))
+    ?.environments?.[name]?.resolve?.noExternal as FilterPattern;
 };
 
 const packagesDir = path.resolve(import.meta.dirname, '../../..');
@@ -243,7 +256,7 @@ describe('the engine plugin', () => {
 
   it('keeps every published package that ships or re-exports a client module out of the browser prebundle', async () => {
     const shipping = await packagesShippingClientModules();
-    const { include, exclude } = clientOptimizeDeps();
+    const { include, exclude } = await clientOptimizeDeps();
     expect(exclude.toSorted()).toStrictEqual(shipping.toSorted());
     expect(include.filter((name) => shipping.includes(name))).toStrictEqual([]);
   });
@@ -253,7 +266,7 @@ describe('the engine plugin', () => {
     'bundles every published package into %s, even one the application does not list',
     async (name) => {
       // Vite と同じく、noExternal に当たる名前は外部に残らない
-      const external = createFilter(undefined, serverNoExternal(name), {
+      const external = createFilter(undefined, await serverNoExternal(name), {
         resolve: false,
       });
       const kept = (await publishedPackages()).filter((pkg) => external(pkg));

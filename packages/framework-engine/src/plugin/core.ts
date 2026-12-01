@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import react from '@vitejs/plugin-react';
 import rsc, { getPluginApi } from '@vitejs/plugin-rsc';
+import { resolveEnvPrefix } from 'vite';
 import type {
   Logger,
   Plugin,
@@ -13,9 +14,17 @@ import type {
 } from 'vite';
 
 import { LOCALES_MODULE, ROUTES_DIR } from '../generate/emit';
-import { generate } from '../generate/write';
+import { envModuleOf, generate } from '../generate/write';
 import { FRAMEWORK } from '../host';
 import type { EngineOptions, Mode } from '../host';
+import { ENV_MODULE } from '../runtime/env-schema';
+import {
+  ENV_ENTRY,
+  envImportRefusal,
+  envModuleSource,
+  publicEnv,
+  publishEnvSource,
+} from './env';
 import { mdxCss } from './mdx-css';
 import { sharedDir } from './shared-dir';
 import { newlyAvailableTargets } from './targets';
@@ -43,6 +52,8 @@ export type EngineApi = {
 const VIRTUAL_ROUTES = 'virtual:k8ordo/routes';
 const VIRTUAL_LOCALES = 'virtual:k8ordo/locales';
 const NO_LOCALES = `\0${VIRTUAL_LOCALES}`;
+const VIRTUAL_ENV = 'virtual:k8ordo/env';
+const RESOLVED_ENV = `\0${VIRTUAL_ENV}`;
 
 /**
  * The warning a module gets when the RSC plugin's list of Server Actions is
@@ -145,6 +156,15 @@ export const engine = (
   let root = '';
   let routesDir = '';
   let localesModule = '';
+  let envModule = '';
+  let envPrefix: readonly string[] = [];
+  // 設定を読んだときに client スキーマが拒んだこと。投げずに持っておき、ビルドは
+  // 始まるときに、vite dev はどのリクエストにも答える。型を書くだけの
+  // k8ordo generate は何も動かさないので、言わない
+  let clientProblem: string | null = null;
+  // vite dev と静的ビルドの handler は、このプロセスで渡した環境を読む
+  let published = false;
+  const envImporters = new Set<string>();
   let outDir = '';
   let logger: Logger;
   let devServer: ViteDevServer | undefined;
@@ -180,7 +200,11 @@ export const engine = (
     // to resolve to the generated file before anything else claims it.
     enforce: 'pre',
 
-    config(config, env) {
+    async config(config, env) {
+      const appRoot =
+        config.root === undefined ? process.cwd() : path.resolve(config.root);
+      const publicVariables = await publicEnv(appRoot, config, env.mode);
+      clientProblem = publicVariables.problem;
       return {
         // Vite は config フックが返した値でアプリの値を上書きするので、アプリが
         // 決めていないものだけを返す。CSS の target を最上位に置くのは、RSC
@@ -213,6 +237,7 @@ export const engine = (
           'import.meta.env.K8ORDO_HEADERS': JSON.stringify(
             options.headers ?? {},
           ),
+          ...publicVariables.define,
         },
         // The engine's runtime lives in node_modules while the application's
         // pages live in its own tree; without this they resolve React
@@ -317,6 +342,10 @@ export const engine = (
       ({ root, logger } = config);
       routesDir = path.resolve(root, ROUTES_DIR);
       localesModule = path.resolve(root, LOCALES_MODULE);
+      envModule = path.resolve(root, ENV_MODULE);
+      envPrefix = resolveEnvPrefix({ envPrefix: config.envPrefix });
+      published = config.command === 'serve' || host.mode === 'static';
+      if (published) publishEnvSource(root, config.mode, config.envDir);
       outDir = path.resolve(root, OUT_DIR);
     },
 
@@ -329,6 +358,9 @@ export const engine = (
       // After the RSC plugin's own buildApp, which builds every environment.
       order: 'post',
       async handler(builder) {
+        if (envImporters.size > 0) {
+          throw new Error(envImportRefusal([...envImporters].toSorted()));
+        }
         const dirOf = (name: string): string => {
           const out = builder.environments[name]?.config.build.outDir;
           if (out === undefined) {
@@ -356,6 +388,9 @@ export const engine = (
     api,
 
     async buildStart() {
+      if (this.environment.mode === 'build' && clientProblem !== null) {
+        throw new Error(clientProblem);
+      }
       await api.generate();
     },
 
@@ -370,6 +405,12 @@ export const engine = (
     configureServer(server) {
       server.watcher.add(routesDir);
       devServer = server;
+      if (clientProblem !== null) logger.error(`k8ordo: ${clientProblem}`);
+      // 公開変数の値は define として設定と一緒に決まるので、src/env.ts が
+      // 変わったら、.env が変わったときの Vite と同じく設定から読み直す
+      server.watcher.on('all', (_event, file) => {
+        if (path.resolve(file) === envModule) void server.restart();
+      });
     },
 
     // Vite waits for this hook before it moves a change through the module
@@ -385,7 +426,8 @@ export const engine = (
       // `routes` と `routes-x` を取り違えないよう、区切りまで含めて見る
       if (
         !changed.startsWith(`${routesDir}${path.sep}`) &&
-        changed !== localesModule
+        changed !== localesModule &&
+        changed !== envModule
       ) {
         return;
       }
@@ -402,8 +444,9 @@ export const engine = (
         logger.error(`routes/${problem.path}: ${problem.message}`);
       }
       for (const warning of warnings) logger.warnOnce(`k8ordo: ${warning}`);
-      // src/i18n.ts で変わりうるのは型だけの register.gen.ts で、表は変わらない
-      if (changed === localesModule) return;
+      // src/i18n.ts と src/env.ts で変わりうるのは型だけの register.gen.ts で、
+      // 表は変わらない
+      if (changed === localesModule || changed === envModule) return;
       // The update that follows only soft-invalidates the table, as an
       // importer of the file that changed: it keeps the code it compiled
       // from the old table, imports of a deleted file included.
@@ -416,7 +459,26 @@ export const engine = (
       }
     },
 
-    resolveId(source) {
+    resolveId(source, importer) {
+      if (source === VIRTUAL_ENV) return RESOLVED_ENV;
+      if (
+        source === ENV_ENTRY &&
+        importer !== undefined &&
+        this.environment.name !== 'rsc'
+      ) {
+        const [module = importer] = importer.split('?');
+        // The RSC plugin resolves a specifier that lands in node_modules a
+        // second time, from the root's index.html, to see whether the root
+        // sees the same package — an importer no application has.
+        if (module !== path.join(root, 'index.html')) {
+          const file = path.relative(root, module);
+          // vite dev は使われた時点で、ビルドは全部集めてから名指しする
+          if (this.environment.mode === 'dev') {
+            throw new Error(envImportRefusal([file]));
+          }
+          envImporters.add(file);
+        }
+      }
       if (source === VIRTUAL_ROUTES) {
         // Resolves to the real generated file rather than an in-memory
         // module, so the table is something a person can open, TypeScript can
@@ -429,8 +491,19 @@ export const engine = (
       return null;
     },
 
-    load(id) {
-      return id === NO_LOCALES ? 'export {};' : null;
+    async load(id) {
+      if (id === NO_LOCALES) return 'export {};';
+      if (id !== RESOLVED_ENV) return null;
+      const declared = await envModuleOf(root);
+      return envModuleSource({
+        root,
+        store: runtime('env-store'),
+        serverModule: declared?.server === true ? declared.module : null,
+        envPrefix,
+        clientProblem,
+        published,
+        lenient: this.environment.mode === 'dev',
+      });
     },
   };
 
