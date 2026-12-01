@@ -429,12 +429,18 @@ model instead:
   submits nothing, and `Pagination`, which is not a field to fill in. In
   `DatePicker`, `ColorPicker`, `Combobox`, and `Switch`, `required` comes before
   `helpText`; every other entry gained it later, so there it follows `helpText`.
-- **Select** always holds one of its options: the first, unless `defaultValue`
-  names another. Written with `placeholder`, it draws a first option that
-  stands for no choice, with that label and the value `''`, and starts on it
-  unless `defaultValue` names an option; the user can go back to it. A
-  required `Select` is written with one, or it holds a choice before the user
-  makes any. `placeholder` was added after `required`, so it is the last key.
+- **Single choices** hold `''` while nothing is chosen, and start that way
+  unless `defaultValue` names an option: `Radio` and `RadioCard` with no
+  option checked, `ListBox` with a built-in prompt on its button, `Combobox`
+  with an empty field. `''` among the values a press reports means the field
+  was left alone, which is what the application checks a required one for.
+- **Select** is the exception, as a `<select>` is. It always holds one of its
+  options: the first, unless `defaultValue` names another. Written with
+  `placeholder`, it draws a first option that stands for no choice, with that
+  label and the value `''`, and starts on it unless `defaultValue` names an
+  option; the user can go back to it. A required `Select` is written with one,
+  or it holds a choice before the user makes any. `placeholder` was added after
+  `required`, so it is the last key.
 - **Toasts** are a `Toast` entry, standing in for `useToast`: a widget whose
   `triggerLabel` button opens the toast through your application's
   `ToastProvider` (see [Drawing](#drawing)).

@@ -173,6 +173,22 @@ describe('選ぶ欄の、何も結ばないときの最初の値', () => {
       }),
     ).toBe('m');
   });
+
+  it.each(['Radio', 'RadioCard', 'ListBox'] as const)(
+    'defaultValue を書かない %s は、未選択の空文字から始まる',
+    (name) => {
+      expect(catalog[name].value?.initial(props)).toBe('');
+    },
+  );
+
+  it.each(['Radio', 'RadioCard', 'ListBox'] as const)(
+    'defaultValue を書いた %s は、その値から始まる',
+    (name) => {
+      expect(
+        catalog[name].value?.initial({ ...props, defaultValue: 'm' }),
+      ).toBe('m');
+    },
+  );
 });
 
 describe('入力欄の値のスキーマ', () => {

@@ -57,11 +57,6 @@ const entry = <
 
 const press = (description: string) => ({ press: description }) as const;
 
-const firstOption = (props: {
-  defaultValue?: string | undefined;
-  options: ReadonlyArray<{ value: string }>;
-}): string => props.defaultValue ?? props.options[0]?.value ?? '';
-
 /**
  * `@k8ordo/ui/catalog` (server-safe)
  *
@@ -382,21 +377,32 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) =>
-        props.placeholder === undefined
-          ? firstOption(props)
-          : (props.defaultValue ?? ''),
+        props.defaultValue ??
+        (props.placeholder === undefined
+          ? (props.options[0]?.value ?? '')
+          : ''),
       schema: z.string(),
     },
   }),
   Radio: entry({
-    description: 'Radio buttons for a single choice.',
+    description:
+      'Radio buttons for a single choice. None is chosen at the start unless defaultValue names an option.',
     props: s.radioProps,
-    value: { prop: 'defaultValue', initial: firstOption, schema: z.string() },
+    value: {
+      prop: 'defaultValue',
+      initial: (props) => props.defaultValue ?? '',
+      schema: z.string(),
+    },
   }),
   RadioCard: entry({
-    description: 'Single choice presented as cards.',
+    description:
+      'Single choice presented as cards. None is chosen at the start unless defaultValue names an option.',
     props: s.radioCardProps,
-    value: { prop: 'defaultValue', initial: firstOption, schema: z.string() },
+    value: {
+      prop: 'defaultValue',
+      initial: (props) => props.defaultValue ?? '',
+      schema: z.string(),
+    },
   }),
   CheckboxCard: entry({
     description: 'Multiple choice presented as cards.',
@@ -409,9 +415,13 @@ export const catalog = {
   }),
   ListBox: entry({
     description:
-      'Button showing the chosen option that opens a list in a popup for picking one; label names the button.',
+      'Button showing the chosen option that opens a list in a popup for picking one; label names the button. Until an option is chosen, or named by defaultValue, the button shows a built-in prompt.',
     props: s.listBoxProps,
-    value: { prop: 'defaultValue', initial: firstOption, schema: z.string() },
+    value: {
+      prop: 'defaultValue',
+      initial: (props) => props.defaultValue ?? '',
+      schema: z.string(),
+    },
   }),
   CheckboxGroup: entry({
     description: 'Group of checkboxes.',

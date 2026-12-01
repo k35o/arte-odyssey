@@ -107,6 +107,29 @@ it('placeholder を書いた Select は、データモデルが値を持たな�
     .toHaveValue('');
 });
 
+it('Radio は、データモデルが値を持たなければ、どれも選ばれていない状態から始まる', async () => {
+  const { screen } = await mount([
+    {
+      id: 'root',
+      component: 'Radio',
+      name: 'size',
+      label: 'サイズ',
+      options: [
+        { value: 's', label: 'S' },
+        { value: 'm', label: 'M' },
+      ],
+      defaultValue: { '@path': '/size' },
+    },
+  ]);
+
+  await expect
+    .element(screen.getByRole('radio', { name: 'S' }))
+    .not.toBeChecked();
+  await expect
+    .element(screen.getByRole('radio', { name: 'M' }))
+    .not.toBeChecked();
+});
+
 it('データモデルの値が入力欄の受け取る型でなければ、その欄だけ描かず、ほかは描く', async () => {
   const { screen } = await mount([
     { id: 'root', component: 'Stack', children: ['title', 'quantity'] },

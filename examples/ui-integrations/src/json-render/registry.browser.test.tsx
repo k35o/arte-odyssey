@@ -135,6 +135,40 @@ it('placeholder を書いた Select は未選択から始まり、press は空�
   expect(toAssistant).toHaveBeenCalledWith({ plan: '' });
 });
 
+it('defaultValue を書かない Radio は、どれも選ばれていない状態から始まる', async () => {
+  const screen = await render(
+    <ToastProvider>
+      <JsonRenderUI
+        spec={{
+          root: 'size',
+          elements: {
+            size: {
+              type: 'Radio',
+              props: {
+                name: 'size',
+                label: 'サイズ',
+                options: [
+                  { value: 's', label: 'S' },
+                  { value: 'm', label: 'M' },
+                ],
+                required: true,
+              },
+              children: [],
+            },
+          },
+        }}
+      />
+    </ToastProvider>,
+  );
+
+  await expect
+    .element(screen.getByRole('radio', { name: 'S' }))
+    .not.toBeChecked();
+  await expect
+    .element(screen.getByRole('radio', { name: 'M' }))
+    .not.toBeChecked();
+});
+
 it('state の値が入力欄の受け取る型でなければ、その欄だけ描かず、理由を伝える', async () => {
   const consoleError = vi.spyOn(console, 'error');
   const unparsed = vi.fn<UnparsedListener>();

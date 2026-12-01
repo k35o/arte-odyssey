@@ -104,7 +104,7 @@ examples/ui-integrations/
 │   │   ├── demo.tsx               # Scripted messages, a field bound to the data model
 │   │   ├── demo.test.ts           # The messages pass validation; an unbound field does not
 │   │   ├── demo.browser.test.tsx  # The surface renders and writes input back to the data model
-│   │   └── renderer.browser.test.tsx  # A bound press reaches the action handler; a required field is marked; a Select with a placeholder starts with no choice; a field whose data model value is of another type is left out; an unbound Card is no button
+│   │   └── renderer.browser.test.tsx  # A bound press reaches the action handler; a required field is marked; a Select with a placeholder and a Radio start with no choice; a field whose data model value is of another type is left out; an unbound Card is no button
 │   ├── playground/
 │   │   ├── server.ts              # /api/generate: streams Claude's answer as NDJSON (dev server only)
 │   │   ├── request.ts             # Checks a request before the key is used
@@ -153,7 +153,7 @@ examples/ui-integrations/
 │   │   ├── catalog.ts             # Glue: the json-render catalog, UISpec, validateGeneratedSpec (server-safe)
 │   │   ├── catalog.test.ts        # What validateGeneratedSpec accepts and reports
 │   │   ├── registry.tsx           # Glue: the registry, <JsonRenderProvider />, and <JsonRenderUI /> ('use client')
-│   │   ├── registry.browser.test.tsx  # The spec's state starts the bound fields; a required field is marked; a Select with a placeholder starts with no choice, and a press reports the empty string; a field whose state value is of another type is left out, with its reason; toAssistant reaches the app, setState does not; a null href is no link
+│   │   ├── registry.browser.test.tsx  # The spec's state starts the bound fields; a required field is marked; a Select with a placeholder starts with no choice, and a press reports the empty string; a Radio starts with no choice; a field whose state value is of another type is left out, with its reason; toAssistant reaches the app, setState does not; a null href is no link
 │   │   ├── demo.tsx               # Typed UISpec rendered with <JsonRenderUI />
 │   │   ├── demo.test.ts           # The spec passes validateGeneratedSpec with no fixes
 │   │   └── demo.browser.test.tsx  # The spec renders and keeps form state in a real browser
@@ -162,7 +162,7 @@ examples/ui-integrations/
 │   │   ├── library.tsx            # Glue: the library with renderers ('use client')
 │   │   ├── prompt.ts              # Glue: the system prompt, without React
 │   │   ├── library.test.ts        # Every container takes every container as a child; a field's label follows its name, required comes after helpText, and a Select's placeholder last
-│   │   ├── library.browser.test.tsx  # A press reaches onAction with the form state; a required written last marks the field; a placeholder written last starts a Select with no choice; a field whose form state holds a value of another type is left out; a label-less Card stays unpressable; a null prop is drawn as absent; an element whose props do not parse (an unknown key in a nested object included) is drawn as nothing
+│   │   ├── library.browser.test.tsx  # A press reaches onAction with the form state; a required written last marks the field; a placeholder written last starts a Select with no choice; a Radio starts with no choice; a field whose form state holds a value of another type is left out; a label-less Card stays unpressable; a null prop is drawn as absent; an element whose props do not parse (an unknown key in a nested object included) is drawn as nothing
 │   │   ├── demo.tsx               # OpenUI-Lang DSL rendered with library + Renderer
 │   │   ├── demo.test.ts           # The DSL parses and every statement reaches the tree
 │   │   └── demo.browser.test.tsx  # The DSL renders and keeps form state in a real browser

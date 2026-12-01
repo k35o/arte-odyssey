@@ -586,6 +586,45 @@ describe('入力欄の描画', () => {
     expect(html).not.toContain('<option value=""');
   });
 
+  it.each([
+    [
+      'Radio',
+      renderers.Radio({
+        props: { name: 'size', label: '名前', options },
+        children: [],
+        value: '',
+        setValue: ignore,
+      }),
+    ],
+    [
+      'RadioCard',
+      renderers.RadioCard({
+        props: { name: 'size', label: '名前', options },
+        children: [],
+        value: '',
+        setValue: ignore,
+      }),
+    ],
+  ])('%s は、値が空のあいだどの選択肢も選ばない', (_, node) => {
+    const html = renderToStaticMarkup(node);
+
+    expect(html.match(/<input /gu)).toHaveLength(2);
+    expect(html).not.toMatch(/<input (?:[^>]* )?checked=""/u);
+  });
+
+  it('ListBox は、値が空のあいだ選ぶよう促す組み込みの文言をボタンに出す', () => {
+    const html = renderToStaticMarkup(
+      renderers.ListBox({
+        props: { name: 'sort', label: '並び順', options },
+        children: [],
+        value: '',
+        setValue: ignore,
+      }),
+    );
+
+    expect(html).toMatch(/<button [^>]*>.*Select an option/u);
+  });
+
   it('ListBox の label は、リストを開くボタンの名前になる', () => {
     const html = renderToStaticMarkup(
       renderers.ListBox({

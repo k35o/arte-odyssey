@@ -919,7 +919,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
       label={props.label}
       onChange={setValue}
       options={props.options}
-      value={value === '' ? undefined : value}
+      value={value}
     />
   ),
   CheckboxGroup: ({ props, value, setValue }) =>
