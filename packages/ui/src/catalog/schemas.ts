@@ -980,7 +980,15 @@ type SelectIntegrationProps = LabelIntegrationProps & {
   required?: boolean;
   placeholder?: ComponentProps<typeof Select>['placeholder'];
 };
-const selectOption = z.strictObject({ value: z.string(), label: z.string() });
+const selectOption = z.strictObject({
+  value: z
+    .string()
+    .min(
+      1,
+      'Expected a non-empty value: an empty string stands for no choice, which a Select offers with placeholder',
+    ),
+  label: z.string(),
+});
 const radioCardOption = selectOption.extend({
   description: z.string().optional(),
   disabled: z.boolean().optional(),

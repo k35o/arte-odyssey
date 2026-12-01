@@ -218,6 +218,9 @@ export default function GenerativeUi() {
           <Rich>{t.validateAcross()}</Rich>
         </p>
         <p className={page.mute}>
+          <Rich>{t.validateChoice()}</Rich>
+        </p>
+        <p className={page.mute}>
           <Rich>{t.validateValue()}</Rich>
         </p>
         <p className={page.mute}>

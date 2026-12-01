@@ -238,6 +238,46 @@ describe('validateGeneratedSpec', () => {
     expect(withOptions([]).ok).toBe(false);
   });
 
+  it('選択肢の value に空文字を書いた spec を弾き、未選択は placeholder で書けると伝える', () => {
+    const result = validateGeneratedSpec(
+      specWithTarget({
+        type: 'Select',
+        props: {
+          name: 'plan',
+          label: 'プラン',
+          options: [
+            { value: '', label: '選択してください' },
+            { value: 'free', label: '無料' },
+          ],
+        },
+        children: [],
+      }),
+    );
+
+    expect(result.ok).toBe(false);
+    expect(messages(result)).toContainEqual(
+      'Select.options.0.value: Expected a non-empty value: an empty string stands for no choice, which a Select offers with placeholder',
+    );
+  });
+
+  it('placeholder で未選択を書いた Select を受け入れる', () => {
+    const result = validateGeneratedSpec(
+      specWithTarget({
+        type: 'Select',
+        props: {
+          name: 'plan',
+          label: 'プラン',
+          options: [{ value: 'free', label: '無料' }],
+          required: true,
+          placeholder: '選択してください',
+        },
+        children: [],
+      }),
+    );
+
+    expect(result).toMatchObject({ ok: true });
+  });
+
   it('スキーマに無いキーを未知のプロパティとして報告する', () => {
     const result = validateGeneratedSpec(
       specWithTarget({

@@ -460,6 +460,41 @@ describe('catalogPropIssues', () => {
     },
   );
 
+  it.each([
+    'Select',
+    'Radio',
+    'RadioCard',
+    'ListBox',
+    'Combobox',
+    'CheckboxGroup',
+    'CheckboxCard',
+    'Autocomplete',
+  ])(
+    '%s の選択肢の value に空文字を書くと、未選択を表す値だと伝えて報告する',
+    (type) => {
+      expect(
+        catalogPropIssues(type, {
+          name: 'sort',
+          label: '並び順',
+          options: [{ value: '', label: '選択してください' }, ...SORT_OPTIONS],
+        }),
+      ).toStrictEqual([
+        `${type}.options.0.value: Expected a non-empty value: an empty string stands for no choice, which a Select offers with placeholder`,
+      ]);
+    },
+  );
+
+  it('value が空文字の選択肢があれば、defaultValue は選択肢と比べない', () => {
+    expect(
+      catalogPropIssues('Radio', {
+        name: 'sort',
+        label: '並び順',
+        options: [{ value: '', label: '選択してください' }, ...SORT_OPTIONS],
+        defaultValue: '',
+      }),
+    ).toStrictEqual([expect.stringContaining('Radio.options.0.value')]);
+  });
+
   it('Select の placeholder そのものが誤っていれば、defaultValue は選択肢と比べない', () => {
     expect(
       catalogPropIssues('Select', {

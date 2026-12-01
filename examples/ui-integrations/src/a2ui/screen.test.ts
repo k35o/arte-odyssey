@@ -169,6 +169,30 @@ describe('screenIssues', () => {
     expect(issues[0]).toMatch(/^VALIDATION_FAILED: .*columns\.0.*'width'/);
   });
 
+  it('value が空文字の選択肢も、A2UI の言葉で返す', () => {
+    const issues = screenIssues({
+      kind: 'show',
+      screen: 'plan',
+      input: {
+        components: [
+          {
+            id: 'root',
+            component: 'Select',
+            name: 'plan',
+            label: 'プラン',
+            options: [
+              { value: '', label: '選択してください' },
+              { value: 'free', label: '無料' },
+            ],
+          },
+        ],
+      },
+    });
+
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatch(/^VALIDATION_FAILED: .*options\.0\.value/);
+  });
+
   it('JSON Schema が通しても、描くときに外す部品は catalog の検査で返す', () => {
     expect(
       screenIssues({
