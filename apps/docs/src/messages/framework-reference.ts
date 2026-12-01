@@ -29,6 +29,10 @@ export const entriesList = [
     en: '`@k8ordo/framework/server`: server mode only. The functions and types that code inside the handler imports. In static mode, a module that imports a value from it fails the build. It needs nothing from Node.js but `AsyncLocalStorage`, so it runs wherever the handler does.',
   }),
   message({
+    ja: '`@k8ordo/framework/env`：両モードで使えます。`src/env.ts`の`server`スキーマが作った、サーバーの環境変数`env`です。ハンドラが動かすコードから読みます。ブラウザが読み込むモジュールからimportすると、ビルドがエラーになります。',
+    en: '`@k8ordo/framework/env`: either mode. `env`, the server’s environment as the `server` schema in `src/env.ts` produced it, for code the handler runs. A module the browser loads that imports it fails the build.',
+  }),
+  message({
     ja: '`@k8ordo/framework/serve`：ビルドをNode.jsで動かす`serve()`です。serverモードの`dist/server.js`が呼ぶ関数で、自前のサーバーからも使えます。staticモードのビルドは、静的ホスティングと同じように配信します。',
     en: '`@k8ordo/framework/serve`: `serve()`, which runs a build on Node.js. A server mode build’s `dist/server.js` calls it, and a server of your own can too. A static mode build it serves the way a static host does.',
   }),

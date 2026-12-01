@@ -14,6 +14,9 @@ import {
   renderToReadableStream,
 } from '@vitejs/plugin-rsc/rsc/server';
 import type { ReactNode } from 'react';
+// 環境は、アプリのどのモジュールより先に読む。レイアウトがモジュールの最上位で
+// env を読んでも、決まった値が見える
+import { envProblem } from 'virtual:k8ordo/env';
 // locale の集合は評価されたときに自分を登録する。下の表が読み込むレイアウト
 // より先に評価させないと、集合を import しないルートの文言が集合を知らない
 import 'virtual:k8ordo/locales';
@@ -460,6 +463,14 @@ const plainNotFound = (body: string): Response =>
   });
 
 const respond = async (request: Request): Promise<Response> => {
+  // 本番では、環境が満たさなければ handler は読み込めない。ここに来るのは
+  // vite dev だけで、サーバーを止めずに理由を答え続ける
+  if (envProblem !== null) {
+    return new Response(envProblem, {
+      status: 500,
+      headers: { 'content-type': 'text/plain;charset=utf-8' },
+    });
+  }
   const url = new URL(request.url);
   // 表は base の下の pathname で書かれている。base の外はこのアプリの URL ではない
   const own = withoutBase(url.pathname);

@@ -54,4 +54,9 @@ describe('the types of the entries a route file reads', () => {
       expect(await packagesReachedBy(entry)).toStrictEqual(['@k8ordo/router']);
     },
   );
+
+  // register.gen.ts はこの入口の Register を書き足すので、型検査はその宣言を読む
+  it('runtime/env.d.mts reaches no package', async () => {
+    expect(await packagesReachedBy('runtime/env.d.mts')).toStrictEqual([]);
+  });
 });

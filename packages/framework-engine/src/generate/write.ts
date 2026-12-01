@@ -8,6 +8,7 @@ import { parseRouteTree, slotOf } from '../grammar/tree';
 import type { Problem } from '../grammar/tree';
 import { FRAMEWORK } from '../host';
 import type { Mode } from '../host';
+import { ENV_MODULE } from '../runtime/env-schema';
 import { ROUTE_METHODS } from '../runtime/route';
 import {
   emitRegisterModule,
@@ -226,6 +227,34 @@ export const localeSetOf = async (root: string): Promise<LocaleSet | null> => {
   return { module, exportsLocales: exportsOf(source, module).has('locales') };
 };
 
+export type EnvModule = {
+  readonly module: string;
+  readonly server: boolean;
+  readonly client: boolean;
+};
+
+/**
+ * Where the application declares its environment: `null` when there is no
+ * {@link ENV_MODULE}. Its exports are read from its syntax, as a route
+ * file's are, since importing it would run the application's code before
+ * anything is compiled.
+ */
+export const envModuleOf = async (root: string): Promise<EnvModule | null> => {
+  const module = path.join(root, ENV_MODULE);
+  let source: string;
+  try {
+    source = await readFile(module, 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    throw error;
+  }
+  const names = exportsOf(source, module);
+  return { module, server: names.has('server'), client: names.has('client') };
+};
+
+// 黙って何も生成しないと、宣言したつもりの環境が読まれず型も付かない
+const ENV_UNEXPORTED = `${ENV_MODULE} exports neither server nor client by name (\`export *\` and a type-only export do not count), so nothing in it is read — export the schemas as server and client`;
+
 /**
  * Without the generated `Register`, `@k8ordo/i18n` holds a message to no
  * locale set, and nothing else would say so.
@@ -267,6 +296,9 @@ export const generate = async (
 
   const toRoutes = importPath(options.outDir, options.routesDir);
   const localeSet = await localeSetOf(options.root);
+  const envModule = await envModuleOf(options.root);
+  const declaresEnv =
+    envModule !== null && (envModule.server || envModule.client);
   const routesSource = emitRoutesModule(tree, {
     importPrefix: toRoutes,
     mode: options.mode,
@@ -283,6 +315,16 @@ export const generate = async (
       localeSet?.exportsLocales === true
         ? importPath(options.outDir, localeSet.module.replace(/\.ts$/u, ''))
         : null,
+    envModule: declaresEnv
+      ? {
+          specifier: importPath(
+            options.outDir,
+            envModule.module.replace(/\.ts$/u, ''),
+          ),
+          server: envModule.server,
+          client: envModule.client,
+        }
+      : null,
     mode: options.mode,
   });
 
@@ -303,7 +345,10 @@ export const generate = async (
 
   return {
     problems,
-    warnings: localeSet?.exportsLocales === false ? [LOCALES_UNEXPORTED] : [],
+    warnings: [
+      ...(localeSet?.exportsLocales === false ? [LOCALES_UNEXPORTED] : []),
+      ...(envModule !== null && !declaresEnv ? [ENV_UNEXPORTED] : []),
+    ],
     routesModule,
   };
 };

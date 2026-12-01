@@ -32,7 +32,7 @@ pnpm add @k8ordo/state zod
 | ---------------- | ------- | -------- | ---------------------------------------------------------------------- |
 | `react`          | ≥19.3.0 | yes      | `useAppState`                                                          |
 | `zod`            | ^4.6.6  | yes      | the schemas (`zod/mini` works, and is the lighter pick)                |
-| `@k8ordo/router` | ^4.0.0  | optional | page state that stays with the page on screen while the next one loads |
+| `@k8ordo/router` | ^4.1.0  | optional | page state that stays with the page on screen while the next one loads |
 | `typescript`     | ≥7.0.0  | optional | the shipped type declarations                                          |
 | `@types/react`   | ≥19.3.0 | optional | the shipped type declarations                                          |
 

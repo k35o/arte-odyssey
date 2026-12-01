@@ -8,6 +8,16 @@
  */
 declare module 'virtual:k8ordo/locales' {}
 
+/**
+ * The environment, read against the application's `src/env.ts` as the
+ * handler loads. `envProblem` is what stands in the way under `vite dev`,
+ * which answers it to every request; anywhere else a problem is thrown as
+ * the handler loads, so it is `null`.
+ */
+declare module 'virtual:k8ordo/env' {
+  export const envProblem: string | null;
+}
+
 declare module 'virtual:k8ordo/routes' {
   import type { Routes } from '@k8ordo/router';
 

@@ -708,6 +708,11 @@ the HTML's), whether `@k8ordo/i18n` is a dependency or not. The set is
 registered wherever a message is called, even in a module that never imports
 it.
 
+It types the environment too, when `src/env.ts` exports a `server` or a
+`client` schema: `env` from `@k8ordo/framework/env` and Vite's
+`import.meta.env` take the schemas' output
+([Environment variables](env.md#types)).
+
 Neither file names `@k8ordo/router`: they import from
 `@k8ordo/framework/generated`, so the application's code, generated or not,
 reads only the framework.

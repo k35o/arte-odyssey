@@ -33,6 +33,7 @@ describe('a static build that cannot be written', () => {
       ['request'],
       ['not-pages'],
       ['paths'],
+      ['env-client'],
     ];
     // 同じプロセスで描くので、1 つずつ
     for (const [name, options] of builds) {
@@ -117,6 +118,12 @@ describe('a static build that cannot be written', () => {
   it('refuses the request API, waitUntil() included, naming every module that imports it', () => {
     expect(said('request')).toContain(
       "static build cannot answer a request — a file is written once for every visitor, and these import @k8ordo/framework/server:\n  src/home.ts\n  src/later.ts\n  src/routes/page.tsx\n  src/visits.ts\nthis application wants mode: 'server'",
+    );
+  });
+
+  it('refuses @k8ordo/framework/env in what the browser loads, naming every module that imports it', () => {
+    expect(said('env-client')).toContain(
+      "@k8ordo/framework/env holds the server's environment, and a module the browser loads cannot read it — these are, and import it:\n  src/components/reads-env.tsx\n  src/lib/database.ts\npass what a client component needs as a prop, or declare a public variable in the client schema src/env.ts exports and read it as import.meta.env",
     );
   });
 
@@ -269,6 +276,47 @@ const modulesIn = (dir: string): string[] =>
 // 開発版を束ねる
 const COMPILER_RUNTIME =
   /\/react-compiler-runtime\.(?:production|development)\.js$/u;
+
+describe('vite dev in server mode', () => {
+  let server: ViteDevServer | undefined;
+
+  beforeAll(async () => {
+    server = await devServer('env-client', 'server');
+  }, 60_000);
+
+  afterAll(async () => {
+    await server?.close();
+  });
+
+  const transform = (
+    environment: 'rsc' | 'ssr' | 'client',
+    url: string,
+  ): Promise<unknown> => {
+    const target = server?.environments[environment];
+    if (target === undefined) throw new Error(`no ${environment} environment`);
+    return target.transformRequest(url);
+  };
+
+  it('refuses @k8ordo/framework/env in a module the browser loads, the moment it is compiled', async () => {
+    await expect(
+      transform('client', '/src/components/reads-env.tsx'),
+    ).rejects.toThrow(
+      /@k8ordo\/framework\/env holds the server's environment, and a module the browser loads cannot read it[\s\S]*src\/components\/reads-env\.tsx/u,
+    );
+  });
+
+  it('refuses it in the HTML render of a client component too, which runs where the handler never read the environment', async () => {
+    await expect(transform('ssr', '/src/lib/database.ts')).rejects.toThrow(
+      /@k8ordo\/framework\/env holds the server's environment, and a module the browser loads cannot read it[\s\S]*src\/lib\/database\.ts/u,
+    );
+  });
+
+  it('leaves a module the handler runs alone', async () => {
+    await expect(
+      transform('rsc', '/src/lib/database.ts'),
+    ).resolves.not.toBeNull();
+  });
+});
 
 describe('a static build with reactCompiler', () => {
   let out: Awaited<ReturnType<typeof compiledBuild>>;

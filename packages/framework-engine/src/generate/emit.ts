@@ -2,6 +2,7 @@ import { fallbackShapes, pathsFiles, slotOf } from '../grammar/tree';
 import type { Problem, RouteDir, Slot } from '../grammar/tree';
 import { FRAMEWORK } from '../host';
 import type { Mode } from '../host';
+import { ENV_MODULE } from '../runtime/env-schema';
 import { ROUTE_METHODS } from '../runtime/route';
 
 /**
@@ -943,9 +944,57 @@ export type RegisterOptions = {
    * depends on `@k8ordo/i18n` and that module exports it.
    */
   readonly localesModule?: string | null;
+  /**
+   * The module declaring the application's environment, e.g. `../src/env`,
+   * and which of its two schemas it exports. Present only when it exports
+   * one of them.
+   */
+  readonly envModule?: {
+    readonly specifier: string;
+    readonly server: boolean;
+    readonly client: boolean;
+  } | null;
   /** Whether a route file receives the request: only a running server has one. */
   readonly mode?: Mode;
 };
+
+const ENV_ENTRY = `${FRAMEWORK}/env`;
+
+// アプリが書くのはスキーマで、値の型はその出力。Standard Schema の型の形で
+// 制約するので、スキーマでないものを export すると生成したファイルが型エラーになる
+const PRODUCED = [
+  '// What a schema in src/env.ts produces.',
+  "type Produced<Schema extends { readonly '~standard': { readonly types?: { readonly output: unknown } | undefined } }> =",
+  "  NonNullable<Schema['~standard']['types']>['output'];",
+];
+
+const envLines = (env: NonNullable<RegisterOptions['envModule']>): string[] => [
+  '',
+  ...PRODUCED,
+  ...(env.server
+    ? [
+        '',
+        `declare module '${ENV_ENTRY}' {`,
+        '  interface Register {',
+        '    env: Produced<typeof server>;',
+        '  }',
+        '}',
+      ]
+    : []),
+  '',
+  'declare global {',
+  ...(env.client
+    ? [
+        '  // The public variables, as the build writes them in.',
+        '  interface ImportMetaEnv extends Readonly<Produced<typeof client>> {}',
+      ]
+    : []),
+  '  // A public variable src/env.ts does not declare is a type error.',
+  '  interface ViteTypeOptions {',
+  '    strictImportMetaEnv: unknown;',
+  '  }',
+  '}',
+];
 
 /**
  * The router reads the app's route table through declaration merging, so the
@@ -956,15 +1005,18 @@ export type RegisterOptions = {
  */
 export const emitRegisterModule = (options: RegisterOptions): string => {
   const localesModule = options.localesModule ?? null;
+  const envModule = options.envModule ?? null;
   // Under a running server a route file also receives the request, and
   // `PageProps` / `LayoutProps` from the router learn it from here — so a
   // page that reads it compiles under mode: 'server' and not under a build
   // into files.
   const withRequest = options.mode === 'server';
   const lines = [
-    localesModule === null
-      ? bannerFrom('routes/')
-      : bannerFrom('routes/', LOCALES_MODULE),
+    bannerFrom(
+      'routes/',
+      ...(localesModule === null ? [] : [LOCALES_MODULE]),
+      ...(envModule === null ? [] : [ENV_MODULE]),
+    ),
     '',
     `import type { ParsedParamsMap } from '${GENERATED_FROM}';`,
     ...(withRequest
@@ -976,6 +1028,14 @@ export const emitRegisterModule = (options: RegisterOptions): string => {
     ...(localesModule === null
       ? []
       : [`import type { locales } from '${localesModule}';`]),
+    ...(envModule === null
+      ? []
+      : [
+          `import type { ${[
+            ...(envModule.client ? ['client'] : []),
+            ...(envModule.server ? ['server'] : []),
+          ].join(', ')} } from '${envModule.specifier}';`,
+        ]),
     `import type { ParamSchemas, PathsSchemas, routes, SearchReads } from '${options.routesModule}';`,
     '',
     `declare module '${GENERATED_FROM}' {`,
@@ -1006,6 +1066,7 @@ export const emitRegisterModule = (options: RegisterOptions): string => {
       '}',
     );
   }
+  if (envModule !== null) lines.push(...envLines(envModule));
   lines.push('');
   return lines.join('\n');
 };

@@ -90,6 +90,57 @@ pnpm check         # check:write to auto-fix
   alone then, since only the type-only `register.gen.ts` can change. A
   hand-written augmentation left in an application still compiles:
   TypeScript accepts a property declared twice with one type.
+- **The environment is read against `src/env.ts`, once, where its values
+  are known.** `src/env.ts` exports `server` and `client`, Standard
+  Schemas told apart by Vite's `envPrefix`: `runtime/env-schema.ts`'s
+  `readEnv` hands each schema the variables of its side only, through a
+  Proxy that hides the other side's names (Object's own members aside) and
+  never lists the environment — Deno refuses a listing without full
+  `--allow-env` — and refuses a name the schema produces on the other side,
+  an asynchronous schema, and an output that is not an object. It words
+  every issue by its path, and a schema's message holding the value of the
+  variable it is about is replaced, so no value reaches a log. The public
+  side is Vite's: the `config` hook (`plugin/env.ts`'s `publicEnv`)
+  imports `src/env.ts` with Vite's `runnerImport` when it exports `client`,
+  runs that schema over `loadEnv(mode, envDir, envPrefix)`, and returns
+  `define['import.meta.env.NAME']` for each name it produced — Vite merges
+  an application's define over its own env in dev and in a build, so the
+  output replaces the string everywhere. A value that is not JSON is
+  refused. The refusal is kept, not thrown (`clientProblem`):
+  `buildStart` throws it in a build, `vite dev` logs it and answers every
+  request with it, and `k8ordo generate`, which resolves the config and
+  builds nothing, never says it. The server side is read in the RSC graph,
+  as the handler loads: `entry.rsc.tsx` imports `envProblem` from
+  `virtual:k8ordo/env` first among its imports, whose module imports
+  `settleEnv` from `runtime/env-store.ts` by the runtime directory's path
+  (the module `@k8ordo/framework/env`, `runtime/env.ts`, reads from) and
+  `server` from `src/env.ts`, and settles them — so a module the table
+  imports may read `env` at its top level. Its source is `process.env` in
+  a server build; under `vite dev` and a static build, which run the
+  handler in this process, it is `loadEnv(mode, envDir, '')` handed over
+  through `globalThis[Symbol.for('@k8ordo/framework/env-sources')]`, keyed
+  by root (`publishEnvSource` in `configResolved`), never written into
+  code, and `process.env` where that is absent (a static build's handler
+  imported by a test). Outside `vite dev` a problem throws as the handler
+  loads — a static build stops, `node dist/server.js` exits — and under it
+  `settleEnv` hands the problem back and `respond` answers every request
+  with a `500` saying it. `env` is a Proxy over what `settleEnv` kept: it
+  throws before the handler read the environment, with no `server` schema,
+  and under `vite dev` while a problem stands, and refuses writes.
+  `resolveId` refuses `@k8ordo/framework/env` in every environment but
+  `rsc` — the browser's, and the SSR render of client components, which
+  runs where the handler never read it — at once under `vite dev` and by
+  name in one error at the engine's `buildApp` (`post`, ahead of the
+  modes' own). The generator types both sides (`envModuleOf` reads the
+  exports by syntax): `register.gen.ts` augments `@k8ordo/framework/env`'s
+  `Register` with `env: Produced<typeof server>`, and Vite's global
+  `ImportMetaEnv` with `client`'s output and `ViteTypeOptions` with
+  `strictImportMetaEnv`, whenever either is exported; a `src/env.ts`
+  exporting neither is warned about. `vite dev` restarts on any change to
+  `src/env.ts`, as Vite does on a `.env` file, since the defines are
+  config. `runtime/env-schema.test.ts` and `runtime/env.test.ts` hold the
+  reading, `plugin/env.test.ts` the defines, and `runtime/env-handler.test.ts`
+  builds `fixtures/env/` in both modes and serves it under `vite dev`.
 - **Every environment loads `src/i18n.ts` before the application.** A
   locale set registers itself as it is evaluated, and a message of
   `@k8ordo/i18n` needs one registered where it is called
@@ -1038,7 +1089,11 @@ src/
   runtime/shell.ts           whether a matched request is a shell, and the params it fills
   runtime/page-shown.tsx     rendered behind the page's own content: tells the HTML render the page is in place
   runtime/cancel.ts          a stream whose reader giving up is told first, before the render behind it hears
-  runtime/virtual.d.ts       types of virtual:k8ordo/routes and K8ORDO_MODE
+  runtime/env-schema.ts      readEnv: a src/env.ts schema run over its side of the environment, refusals worded without a value
+  runtime/env-store.ts       settleEnv, run as the handler loads, and what env reads
+  runtime/env.ts             @k8ordo/framework/env: env, Register, Env
+  plugin/env.ts              publicEnv (the client schema's defines), the environment handed to vite dev and a static build, virtual:k8ordo/env, the import refusal
+  runtime/virtual.d.ts       types of virtual:k8ordo/routes, virtual:k8ordo/env and K8ORDO_MODE
   host.ts                    Mode, EngineOptions and FRAMEWORK, the package the engine is bundled into
   index.ts
 fixtures/
@@ -1117,6 +1172,12 @@ fixtures/
   head-scripts/src/routes/   a layout writing an inline script in <head> and
                              importing CSS, which runtime/head-scripts.test.ts
                              opens in each engine with the CSS held back
+  env/                       a src/env.ts of hand-written Standard Schemas,
+                             a .env, a layout reading env at its module's
+                             top level and a page reading a public variable
+                             from a Server and a client component, which
+                             runtime/env-handler.test.ts builds in both modes
+                             and serves under vite dev
   locales-first/src/         an i18n.ts that counts its evaluations, and a
                              layout, a page and a client component that never
                              import it and record the count as they load,

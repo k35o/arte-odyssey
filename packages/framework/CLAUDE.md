@@ -208,6 +208,12 @@ pnpm check         # check:write to auto-fix
   both imports; the built handler is `examples/server-basic`'s to hold. A
   dependency that `vite dev` or a static build leaves external is loaded by
   Node instead, with a copy of its own that no request reaches.
+  `./env` points at the engine's `runtime/env.ts` the same way, for the
+  same reason: the handler fills the module the application reads `env`
+  from (see the engine's `CLAUDE.md`). Either mode refuses it in a module
+  the browser loads, by name; `src/refusals.test.ts` builds and serves
+  `fixtures/env-client`, and `entry-types.test.ts` holds that its types
+  reach no package.
   `./serve` (`src/serve.ts`) is the Node server, and
   `./vercel` the Vercel plugin. The root and `./generated` are the router's
   names and the `Paths` and `RedirectTarget` types, nothing else. `examples/server-basic`'s handler test runs
