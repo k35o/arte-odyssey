@@ -14,6 +14,7 @@ import { rendererOf } from '@k8ordo/ui/catalog/render';
 import { Fragment, useCallback, useSyncExternalStore } from 'react';
 import type { ComponentProps, FC } from 'react';
 
+import { heldValueIssues } from '../catalog-checks';
 import { parseCatalogProps, Unparsed } from '../catalog-props';
 import { catalogDocument } from './catalog';
 
@@ -74,11 +75,16 @@ const viewOf = (name: CatalogName): View => {
       return render({ props: own, children, on });
     }
     const { prop } = entry.value;
+    const held = props[prop];
+    const issues = heldValueIssues(name, prop, held, 'the data model holds');
+    if (issues.length > 0) {
+      return <Unparsed issues={issues} />;
+    }
     return render({
       props: own,
       children,
       on,
-      value: props[prop] ?? entry.value.initial(own),
+      value: held ?? entry.value.initial(own),
       setValue: props[setterOf(prop)] as (next: unknown) => void,
     });
   };

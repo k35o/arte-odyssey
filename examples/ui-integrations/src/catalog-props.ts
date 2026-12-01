@@ -4,31 +4,12 @@ import { createContext, useContext, useEffect, useId } from 'react';
 import type { FC } from 'react';
 import type { z } from 'zod';
 
+import { withoutNulls } from './catalog-checks';
+
 /** The props a renderer takes, or why what the model wrote cannot be drawn. */
 export type ParsedProps =
   | { success: true; props: Record<string, unknown> }
   | { success: false; issues: readonly string[] };
-
-/**
- * Drops every `null` key, nested ones included, and keeps list items as they
- * are. A format writes `null` for a prop it leaves out (OpenUI Lang for an
- * omitted positional argument, json-render for a state path that holds
- * nothing), and a schema's optional prop takes no `null`, so a glue drops
- * them before it checks or draws.
- */
-export const withoutNulls = (value: unknown): unknown => {
-  if (Array.isArray(value)) {
-    return value.map(withoutNulls);
-  }
-  if (typeof value === 'object' && value !== null) {
-    return Object.fromEntries(
-      Object.entries(value).flatMap(([key, entry]) =>
-        entry === null ? [] : [[key, withoutNulls(entry)]],
-      ),
-    );
-  }
-  return value;
-};
 
 /**
  * Turns the props a format resolved for one component into the props its
@@ -38,8 +19,9 @@ export const withoutNulls = (value: unknown): unknown => {
  * check `pattern`), so what it lets through may still not fit.
  *
  * `bound` names a prop the format's state fills (a field's value bound to
- * state). It is left out of the parse: what the user entered is not what the
- * model wrote, and the renderer takes it as `value`.
+ * state). It is left out of the parse: the state holds it, first as the model
+ * wrote it and then as the user enters it, and the renderer takes it as
+ * `value`. Check what the state holds with `heldValueIssues`.
  */
 export const parseCatalogProps = (
   name: CatalogName,

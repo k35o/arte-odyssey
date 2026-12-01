@@ -12,6 +12,7 @@ import type { ActionPlan, ComponentRenderer } from '@openuidev/react-lang';
 import { Fragment } from 'react';
 import type { FC, ReactNode } from 'react';
 
+import { heldValueIssues } from '../catalog-checks';
 import { parseCatalogProps, Unparsed } from '../catalog-props';
 import { buildLibrary } from './defs';
 
@@ -67,7 +68,20 @@ const componentOf = (name: CatalogName): ComponentRenderer<OpenUIProps> => {
   }> = ({ own, written, children }) => {
     const field = useField(own);
     const on = useHandlers(written);
-    return render({ props: own, children, ...field, on });
+    const issues =
+      value === undefined
+        ? []
+        : heldValueIssues(
+            name,
+            value.prop,
+            field?.value,
+            `the form state holds for ${JSON.stringify(own.name ?? '')}`,
+          );
+    return issues.length > 0 ? (
+      <Unparsed issues={issues} />
+    ) : (
+      render({ props: own, children, ...field, on })
+    );
   };
 
   const Component: ComponentRenderer<OpenUIProps> = ({ props, renderNode }) => {

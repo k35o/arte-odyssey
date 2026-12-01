@@ -3,6 +3,8 @@ import { ToastProvider } from '@k8ordo/ui';
 import { expect, it, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-react';
 
+import { UnparsedContext } from '../catalog-props';
+import type { UnparsedListener } from '../catalog-props';
 import { JsonRenderUI } from './registry';
 
 const profileSpec = (state: Record<string, unknown>): Spec => ({
@@ -75,6 +77,55 @@ it('required を書いた欄は、必須の印を出して入力を必須にす�
     .element(screen.getByRole('textbox', { name: 'メール' }))
     .toBeRequired();
   await expect.element(screen.getByText('Required')).toBeInTheDocument();
+});
+
+it('state の値が入力欄の受け取る型でなければ、その欄だけ描かず、理由を伝える', async () => {
+  const consoleError = vi.spyOn(console, 'error');
+  const unparsed = vi.fn<UnparsedListener>();
+  const screen = await render(
+    <ToastProvider>
+      <UnparsedContext value={unparsed}>
+        <JsonRenderUI
+          spec={{
+            root: 'order',
+            elements: {
+              order: {
+                type: 'Stack',
+                props: { direction: 'column' },
+                children: ['title', 'quantity'],
+              },
+              title: {
+                type: 'Heading',
+                props: { label: '注文', level: 'h3' },
+                children: [],
+              },
+              quantity: {
+                type: 'NumberField',
+                props: {
+                  name: 'quantity',
+                  label: '数量',
+                  defaultValue: { $bindState: '/form/quantity' },
+                },
+                children: [],
+              },
+            },
+            state: { form: { quantity: '2' } },
+          }}
+        />
+      </UnparsedContext>
+    </ToastProvider>,
+  );
+
+  await expect
+    .element(screen.getByRole('heading', { name: '注文' }))
+    .toBeInTheDocument();
+  await expect
+    .poll(() => unparsed.mock.calls.map(([, issues]) => issues))
+    .toContainEqual([
+      'NumberField.defaultValue: Invalid input: expected number, received string (the value the state holds at "/form/quantity")',
+    ]);
+  expect(screen.getByLabelText('数量').elements()).toHaveLength(0);
+  expect(consoleError).not.toHaveBeenCalled();
 });
 
 const withButton = (press: ActionBinding): Spec => ({
