@@ -3,10 +3,9 @@ import { readdirSync } from 'node:fs';
 import path from 'node:path';
 
 import { chromium, firefox, webkit } from 'playwright';
-import type { Browser, BrowserContext, Page } from 'playwright';
+import type { BrowserContext, Page } from 'playwright';
 import { preview } from 'vite';
-import type { PreviewServer } from 'vite';
-import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
+import { beforeAll, describe, expect, it } from 'vite-plus/test';
 
 const root = path.resolve(import.meta.dirname, '..');
 const client = path.join(root, 'dist', 'client');
@@ -20,7 +19,6 @@ const browserTypes = [chromium, firefox, webkit]
   )
   .map((type) => ({ name: type.name(), type }));
 
-let server: PreviewServer;
 let origin = '';
 let written: string[] = [];
 
@@ -38,7 +36,7 @@ beforeAll(async () => {
     .filter((file) => path.basename(file) === 'index.html')
     .map((file) => path.join('/', path.dirname(file)))
     .toSorted();
-  server = await preview({
+  const server = await preview({
     root,
     configFile: path.join(root, 'vite.config.ts'),
     logLevel: 'silent',
@@ -49,11 +47,12 @@ beforeAll(async () => {
   const url = server.resolvedUrls?.local.at(0);
   if (url === undefined) throw new Error('vite preview is not listening');
   origin = url.slice(0, -1);
+  // 後始末は afterAll に置かない。ビルドが失敗したときにも走り、まだ無いサーバーを
+  // 閉じようとして、ビルドのエラーの後ろに別のエラーを重ねる
+  return async () => {
+    await server.close();
+  };
 }, 300_000);
-
-afterAll(async () => {
-  await server.close();
-});
 
 // 読み込みが終わった時点では、食い違いが報告されているとは限らない。どのページの
 // 本文も Suspense の境界の中にあり、React は境界の hydrate を後に回して、終わった
@@ -88,16 +87,14 @@ const failed = (
   );
 
 describe.each(browserTypes)('the built site in $name', ({ type }) => {
-  let browser: Browser;
   let context: BrowserContext;
 
   beforeAll(async () => {
-    browser = await type.launch();
+    const browser = await type.launch();
     context = await browser.newContext();
-  });
-
-  afterAll(async () => {
-    await browser.close();
+    return async () => {
+      await browser.close();
+    };
   });
 
   const open = async (pathname: string): Promise<Opened> => {
