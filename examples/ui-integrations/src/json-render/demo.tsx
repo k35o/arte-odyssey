@@ -290,7 +290,7 @@ export const jsonRenderSpec = {
     },
     nickname: {
       type: 'TextField',
-      props: { name: 'nickname', label: 'ニックネーム' },
+      props: { name: 'nickname', label: 'ニックネーム', required: true },
       children: [],
     },
     agree: {

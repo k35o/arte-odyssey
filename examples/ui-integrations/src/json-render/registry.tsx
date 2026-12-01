@@ -14,6 +14,7 @@ import { rendererOf } from '@k8ordo/ui/catalog/render';
 import { Children, useEffect, useMemo, useRef, useState } from 'react';
 import type { FC, ReactNode } from 'react';
 
+import { heldValueIssues } from '../catalog-checks';
 import { parseCatalogProps, Unparsed } from '../catalog-props';
 import { componentsCatalog, TO_ASSISTANT } from './catalog';
 
@@ -63,13 +64,26 @@ const componentOf = (name: CatalogName): ComponentFn => {
   }> = ({ own, path, written, children, on }) => {
     const [bound, setBound] = useBoundProp<unknown>(written, path);
     const [local, setLocal] = useState(() => value.initial(own));
-    return render({
-      props: own,
-      children: childrenOf(children),
-      value: path === undefined ? local : (bound ?? value.initial(own)),
-      setValue: path === undefined ? setLocal : setBound,
-      on: handlersOf(eventNames, on),
-    });
+    const issues =
+      path === undefined
+        ? []
+        : heldValueIssues(
+            name,
+            value.prop,
+            bound,
+            `the state holds at ${JSON.stringify(path)}`,
+          );
+    return issues.length > 0 ? (
+      <Unparsed issues={issues} />
+    ) : (
+      render({
+        props: own,
+        children: childrenOf(children),
+        value: path === undefined ? local : (bound ?? value.initial(own)),
+        setValue: path === undefined ? setLocal : setBound,
+        on: handlersOf(eventNames, on),
+      })
+    );
   };
   const FieldElement: ComponentFn = ({ props, children, bindings, on }) => {
     const binding = bindings?.[value.prop];

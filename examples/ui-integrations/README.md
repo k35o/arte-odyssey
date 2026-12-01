@@ -91,6 +91,7 @@ examples/ui-integrations/
 ├── src/
 │   ├── app.tsx                    # The page: the playground, the chat, and the MCP Apps chat, in three tabs
 │   ├── read-json.ts               # Reads a JSON request body on the dev server
+│   ├── catalog-checks.ts          # Glue: what validation and drawing both check, with no React: null keys dropped, and what a format's state holds for a prop
 │   ├── catalog-props.ts           # Glue: what a format resolved, parsed into the props a renderer takes, or drawn as nothing
 │   ├── prompt-language.test.ts    # The prompts the glue builds are English and say how a field binds
 │   ├── a2ui/
@@ -98,12 +99,12 @@ examples/ui-integrations/
 │   │   ├── catalog.test.ts        # The document holds every component and loads as an A2UI Catalog
 │   │   ├── prompt.ts              # Glue: the system prompt for A2UI messages (server-safe)
 │   │   ├── screen.ts              # Glue: a screen as a tool's input, its A2UI messages, and its checks (server-safe)
-│   │   ├── screen.test.ts         # What the checks report, on a new screen and on a change to one
+│   │   ├── screen.test.ts         # What the checks report, on a new screen and on a change to one, the values of the data model included
 │   │   ├── renderer.tsx           # Glue: the React catalog, <A2uiSurfaces />, and <A2uiSurfaceOf /> ('use client')
 │   │   ├── demo.tsx               # Scripted messages, a field bound to the data model
 │   │   ├── demo.test.ts           # The messages pass validation; an unbound field does not
 │   │   ├── demo.browser.test.tsx  # The surface renders and writes input back to the data model
-│   │   └── renderer.browser.test.tsx  # A bound press reaches the action handler; an unbound Card is no button
+│   │   └── renderer.browser.test.tsx  # A bound press reaches the action handler; a required field is marked; a field whose data model value is of another type is left out; an unbound Card is no button
 │   ├── playground/
 │   │   ├── server.ts              # /api/generate: streams Claude's answer as NDJSON (dev server only)
 │   │   ├── request.ts             # Checks a request before the key is used
@@ -152,7 +153,7 @@ examples/ui-integrations/
 │   │   ├── catalog.ts             # Glue: the json-render catalog, UISpec, validateGeneratedSpec (server-safe)
 │   │   ├── catalog.test.ts        # What validateGeneratedSpec accepts and reports
 │   │   ├── registry.tsx           # Glue: the registry, <JsonRenderProvider />, and <JsonRenderUI /> ('use client')
-│   │   ├── registry.browser.test.tsx  # The spec's state starts the bound fields; toAssistant reaches the app, setState does not; a null href is no link
+│   │   ├── registry.browser.test.tsx  # The spec's state starts the bound fields; a required field is marked; a field whose state value is of another type is left out, with its reason; toAssistant reaches the app, setState does not; a null href is no link
 │   │   ├── demo.tsx               # Typed UISpec rendered with <JsonRenderUI />
 │   │   ├── demo.test.ts           # The spec passes validateGeneratedSpec with no fixes
 │   │   └── demo.browser.test.tsx  # The spec renders and keeps form state in a real browser
@@ -160,8 +161,8 @@ examples/ui-integrations/
 │   │   ├── defs.ts                # Glue: builds the OpenUI library from the catalog
 │   │   ├── library.tsx            # Glue: the library with renderers ('use client')
 │   │   ├── prompt.ts              # Glue: the system prompt, without React
-│   │   ├── library.test.ts        # Every container takes every container as a child; a field's label follows its name
-│   │   ├── library.browser.test.tsx  # A press reaches onAction with the form state; a label-less Card stays unpressable; a null prop is drawn as absent; an element whose props do not parse (an unknown key in a nested object included) is drawn as nothing
+│   │   ├── library.test.ts        # Every container takes every container as a child; a field's label follows its name, and required comes last
+│   │   ├── library.browser.test.tsx  # A press reaches onAction with the form state; a required written last marks the field; a field whose form state holds a value of another type is left out; a label-less Card stays unpressable; a null prop is drawn as absent; an element whose props do not parse (an unknown key in a nested object included) is drawn as nothing
 │   │   ├── demo.tsx               # OpenUI-Lang DSL rendered with library + Renderer
 │   │   ├── demo.test.ts           # The DSL parses and every statement reaches the tree
 │   │   └── demo.browser.test.tsx  # The DSL renders and keeps form state in a real browser
@@ -201,7 +202,16 @@ leaving out a field's value bound to the format's state. The format's own
 validation lets more through: JSON Schema carries none of zod's own checks, and
 OpenUI does not check `pattern`. An element whose props do not parse is drawn
 as nothing (`<Unparsed />`), and its issues reach an `UnparsedContext` if one
-is provided, which the playground shows beside the format's own. An unknown key
+is provided, which the playground shows beside the format's own. What the
+state holds for a field goes through `heldValueIssues`
+(`src/catalog-checks.ts`) instead, which checks it with the entry's
+`value.schema`: the model writes the state a field starts from (a json-render
+spec's `state`, an A2UI data model), no format checks its type, and several
+renderers throw on a value of another type. A field whose state holds such a
+value is drawn as nothing too, and `validateGeneratedSpec` and `screenIssues`
+report it to the model with where the value is held. `validateGeneratedSpec`
+checks the same way what the state holds for any other prop read with
+`$state`. An unknown key
 inside an object nested in the props (a `Table` column, an option) fails the
 parse; an unknown prop at the top is dropped, and the element is drawn without
 it. Every format

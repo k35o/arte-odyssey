@@ -38,6 +38,38 @@ it('press に書いた @ToAssistant は、フォームの状態を付けて届�
   expect(JSON.stringify(onAction.mock.lastCall)).toContain('ordo');
 });
 
+it('最後の引数に書いた required は、必須の印を出して入力を必須にする', async () => {
+  const { screen } = await mount(
+    'root = TextField("email", "メール", null, null, null, null, null, "email", null, true)',
+  );
+
+  await expect
+    .element(screen.getByRole('textbox', { name: 'メール' }))
+    .toBeRequired();
+  await expect.element(screen.getByText('Required')).toBeInTheDocument();
+});
+
+it('同じ name の欄に打った値が、もう一方の欄の受け取る型でなければ、その欄だけ描かない', async () => {
+  const consoleError = vi.spyOn(console, 'error');
+  const { screen } = await mount(
+    [
+      'root = Stack("column", "md", null, null, null, [note, amount])',
+      'note = TextField("amount", "メモ")',
+      'amount = NumberField("amount", "数量")',
+    ].join('\n'),
+  );
+
+  await screen.getByRole('textbox', { name: 'メモ' }).fill('abc');
+
+  await expect
+    .poll(() => screen.getByLabelText('数量').elements())
+    .toHaveLength(0);
+  await expect
+    .element(screen.getByRole('textbox', { name: 'メモ' }))
+    .toHaveValue('abc');
+  expect(consoleError).not.toHaveBeenCalled();
+});
+
 it('action の無いボタンは、ラベルを Claude に送る', async () => {
   const { screen, onAction } = await mount('root = Button("送信")');
 

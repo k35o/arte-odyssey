@@ -463,7 +463,7 @@ pnpm add zod
 import { catalog, catalogPropIssues, catalogRules } from '@k8ordo/ui/catalog';
 
 catalog.Button.description; // 'Action button. With href it renders as a link (<a>) and reports no press.'
-catalog.TextField.value; // { prop: 'defaultValue', initial: (props) => … }
+catalog.TextField.value; // { prop: 'defaultValue', initial: (props) => …, schema: z.string() }
 catalogPropIssues('Button', { label: 'OK', colour: 'primary' });
 // ['Button: Unknown prop "colour". Allowed props: label, variant, …']
 ```

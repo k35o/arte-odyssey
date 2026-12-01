@@ -650,6 +650,16 @@ type LabelIntegrationProps = { label: string; helpText?: string };
 const fieldLabel = () => z.string().describe('Visible label of the field');
 const fieldHelpText = () =>
   z.string().optional().describe('Help text shown under the field');
+const fieldRequired = () =>
+  z
+    .boolean()
+    .optional()
+    .describe('Marks the field as required, next to its label');
+const toggleRequired = () =>
+  z
+    .boolean()
+    .optional()
+    .describe('Announces the input as required; no mark is drawn');
 
 // TextField と Textarea はキーが揃っているが、`textareaProps = textFieldProps`
 // のようにインスタンスを共有してはいけない（冒頭「スキーマの実体が同一性」参照）。
@@ -723,6 +733,7 @@ const defaultValueFitsType = (
 type TextFieldIntegrationProps = TextInputIntegrationProps &
   LabelIntegrationProps & {
     type?: TextInputType;
+    required?: boolean;
   };
 export const textFieldProps = z
   .object({
@@ -745,6 +756,7 @@ export const textFieldProps = z
         'Kind of value the field takes (text when omitted); a date or time kind holds the input format, such as YYYY-MM-DD for date',
       ),
     helpText: fieldHelpText(),
+    required: fieldRequired(),
   })
   .superRefine(defaultValueFitsType, {
     when: whenParsed('type', 'defaultValue'),
@@ -754,6 +766,7 @@ type TextareaIntegrationProps = TextInputIntegrationProps &
   LabelIntegrationProps & {
     rows?: ComponentProps<typeof Textarea>['rows'];
     autoResize?: ComponentProps<typeof Textarea>['autoResize'];
+    required?: boolean;
   };
 export const textareaProps = z.object({
   ...textInputShape,
@@ -768,6 +781,7 @@ export const textareaProps = z.object({
     .optional()
     .describe('Grow the height to fit the text'),
   helpText: fieldHelpText(),
+  required: fieldRequired(),
 }) satisfies z.ZodType<TextareaIntegrationProps>;
 
 type PasswordInputIntegrationProps = LabelIntegrationProps & {
@@ -776,6 +790,7 @@ type PasswordInputIntegrationProps = LabelIntegrationProps & {
   defaultValue?: string;
   invalid?: boolean;
   disabled?: boolean;
+  required?: boolean;
 };
 export const passwordInputProps = z.object({
   name: z.string(),
@@ -785,6 +800,7 @@ export const passwordInputProps = z.object({
   invalid: z.boolean().optional(),
   disabled: z.boolean().optional(),
   helpText: fieldHelpText(),
+  required: fieldRequired(),
 }) satisfies z.ZodType<PasswordInputIntegrationProps>;
 
 // NumberField と Slider も同様に、インスタンスではなく形だけを共有する。
@@ -799,7 +815,7 @@ const numericInputShape = {
   disabled: z.boolean().optional(),
 };
 
-type NumberFieldIntegrationProps = LabelIntegrationProps & {
+type NumericInputIntegrationProps = LabelIntegrationProps & {
   name: string;
   defaultValue?: number;
   min?: number;
@@ -808,12 +824,17 @@ type NumberFieldIntegrationProps = LabelIntegrationProps & {
   invalid?: boolean;
   disabled?: boolean;
 };
+
+type NumberFieldIntegrationProps = NumericInputIntegrationProps & {
+  required?: boolean;
+};
 export const numberFieldProps = z.object({
   ...numericInputShape,
   helpText: fieldHelpText(),
+  required: fieldRequired(),
 }) satisfies z.ZodType<NumberFieldIntegrationProps>;
 
-type SliderIntegrationProps = NumberFieldIntegrationProps;
+type SliderIntegrationProps = NumericInputIntegrationProps;
 export const sliderProps = z.object({
   ...numericInputShape,
   min: z.number().optional().describe('Lower bound (0 when omitted)'),
@@ -842,7 +863,7 @@ export const datePickerProps = z.object({
   max: isoDate().optional().describe('Latest date that can be entered'),
   invalid: z.boolean().optional(),
   disabled: z.boolean().optional(),
-  required: z.boolean().optional(),
+  required: fieldRequired(),
   helpText: fieldHelpText(),
 }) satisfies z.ZodType<DatePickerIntegrationProps>;
 
@@ -913,7 +934,7 @@ export const colorPickerProps = z.object({
     .describe('Preset colors offered as buttons'),
   invalid: z.boolean().optional(),
   disabled: z.boolean().optional(),
-  required: z.boolean().optional(),
+  required: fieldRequired(),
   helpText: fieldHelpText(),
 }) satisfies z.ZodType<ColorPickerIntegrationProps>;
 
@@ -923,6 +944,7 @@ type CheckboxIntegrationProps = {
   defaultChecked?: boolean;
   disabled?: boolean;
   helpText?: ComponentProps<typeof Checkbox>['helpText'];
+  required?: boolean;
 };
 export const checkboxProps = z.object({
   name: z.string(),
@@ -930,6 +952,7 @@ export const checkboxProps = z.object({
   defaultChecked: z.boolean().optional(),
   disabled: z.boolean().optional(),
   helpText: fieldHelpText(),
+  required: toggleRequired(),
 }) satisfies z.ZodType<CheckboxIntegrationProps>;
 
 type SwitchIntegrationProps = {
@@ -947,7 +970,7 @@ export const switchProps = z.object({
   defaultChecked: z.boolean().optional(),
   disabled: z.boolean().optional(),
   invalid: z.boolean().optional(),
-  required: z.boolean().optional(),
+  required: toggleRequired(),
   helpText: fieldHelpText(),
 }) satisfies z.ZodType<SwitchIntegrationProps>;
 
@@ -958,6 +981,7 @@ type SelectIntegrationProps = LabelIntegrationProps & {
   defaultValue?: string;
   invalid?: boolean;
   disabled?: boolean;
+  required?: boolean;
 };
 const selectOption = z.strictObject({ value: z.string(), label: z.string() });
 const radioCardOption = selectOption.extend({
@@ -1010,6 +1034,7 @@ export const selectProps = z
     invalid: z.boolean().optional(),
     disabled: z.boolean().optional(),
     helpText: fieldHelpText(),
+    required: fieldRequired(),
   })
   .superRefine(
     defaultValueIsOption,
@@ -1021,6 +1046,7 @@ type RadioIntegrationProps = LabelIntegrationProps & {
   options: readonly SelectOption[];
   defaultValue?: string;
   disabled?: boolean;
+  required?: boolean;
 };
 export const radioProps = z
   .object({
@@ -1030,6 +1056,7 @@ export const radioProps = z
     defaultValue: z.string().optional(),
     disabled: z.boolean().optional(),
     helpText: fieldHelpText(),
+    required: fieldRequired(),
   })
   .superRefine(
     defaultValueIsOption,
@@ -1046,6 +1073,7 @@ type RadioCardIntegrationProps = LabelIntegrationProps & {
   defaultValue?: string;
   invalid?: boolean;
   disabled?: boolean;
+  required?: boolean;
 };
 export const radioCardProps = z
   .object({
@@ -1056,6 +1084,7 @@ export const radioCardProps = z
     invalid: z.boolean().optional(),
     disabled: z.boolean().optional(),
     helpText: fieldHelpText(),
+    required: fieldRequired(),
   })
   .superRefine(
     defaultValueIsOption,
@@ -1068,6 +1097,7 @@ type CheckboxCardIntegrationProps = LabelIntegrationProps & {
   defaultValue?: readonly string[];
   invalid?: boolean;
   disabled?: boolean;
+  required?: boolean;
 };
 export const checkboxCardProps = z
   .object({
@@ -1078,6 +1108,7 @@ export const checkboxCardProps = z
     invalid: z.boolean().optional(),
     disabled: z.boolean().optional(),
     helpText: fieldHelpText(),
+    required: fieldRequired(),
   })
   .superRefine(
     defaultValueIsOption,
@@ -1110,6 +1141,7 @@ type CheckboxGroupIntegrationProps = LabelIntegrationProps & {
   name: string;
   options: readonly SelectOption[];
   defaultValue?: readonly string[];
+  required?: boolean;
 };
 export const checkboxGroupProps = z
   .object({
@@ -1118,6 +1150,7 @@ export const checkboxGroupProps = z
     options: z.array(selectOption).min(1),
     defaultValue: z.array(z.string()).optional(),
     helpText: fieldHelpText(),
+    required: fieldRequired(),
   })
   .superRefine(
     defaultValueIsOption,
@@ -1130,6 +1163,7 @@ type AutocompleteIntegrationProps = LabelIntegrationProps & {
   defaultValue?: readonly string[];
   invalid?: boolean;
   disabled?: boolean;
+  required?: boolean;
 };
 export const autocompleteProps = z.object({
   name: z.string(),
@@ -1139,6 +1173,7 @@ export const autocompleteProps = z.object({
   invalid: z.boolean().optional(),
   disabled: z.boolean().optional(),
   helpText: fieldHelpText(),
+  required: fieldRequired(),
 }) satisfies z.ZodType<AutocompleteIntegrationProps>;
 
 // search は関数なので生成 UI からは渡せない。決まった候補の絞り込みだけを載せる
@@ -1162,7 +1197,7 @@ export const comboboxProps = z.object({
   placeholder: z.string().optional(),
   invalid: z.boolean().optional(),
   disabled: z.boolean().optional(),
-  required: z.boolean().optional(),
+  required: fieldRequired(),
   helpText: fieldHelpText(),
 }) satisfies z.ZodType<ComboboxIntegrationProps>;
 
@@ -1172,6 +1207,7 @@ type FileFieldIntegrationProps = LabelIntegrationProps & {
   maxFiles?: number;
   clearable?: boolean;
   dropzone?: boolean;
+  required?: boolean;
 };
 export const fileFieldProps = z.object({
   label: fieldLabel(),
@@ -1190,6 +1226,7 @@ export const fileFieldProps = z.object({
     .optional()
     .describe('Show an area files can be dropped onto, with the button in it'),
   helpText: fieldHelpText(),
+  required: fieldRequired(),
 }) satisfies z.ZodType<FileFieldIntegrationProps>;
 
 export const formProps = z.object({});

@@ -68,6 +68,43 @@ it('press に結んだ event は、context をデータモデルの値にして�
   });
 });
 
+it('required を書いた欄は、必須の印を出して入力を必須にする', async () => {
+  const { screen } = await mount([
+    {
+      id: 'root',
+      component: 'TextField',
+      name: 'nickname',
+      label: 'ニックネーム',
+      defaultValue: { '@path': '/nickname' },
+      required: true,
+    },
+  ]);
+
+  await expect
+    .element(screen.getByRole('textbox', { name: 'ニックネーム' }))
+    .toBeRequired();
+  await expect.element(screen.getByText('Required')).toBeInTheDocument();
+});
+
+it('データモデルの値が入力欄の受け取る型でなければ、その欄だけ描かず、ほかは描く', async () => {
+  const { screen } = await mount([
+    { id: 'root', component: 'Stack', children: ['title', 'quantity'] },
+    { id: 'title', component: 'Heading', label: '注文', level: 'h3' },
+    {
+      id: 'quantity',
+      component: 'NumberField',
+      name: 'quantity',
+      label: '数量',
+      defaultValue: { '@path': '/nickname' },
+    },
+  ]);
+
+  await expect
+    .element(screen.getByRole('heading', { name: '注文' }))
+    .toBeInTheDocument();
+  expect(screen.getByLabelText('数量').elements()).toHaveLength(0);
+});
+
 it('press を結んでいない Card はボタンにならない', async () => {
   const { screen } = await mount([
     { id: 'root', component: 'Card', children: ['title'] },

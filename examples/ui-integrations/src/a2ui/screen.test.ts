@@ -30,6 +30,24 @@ const form: ScreenInput = {
 
 const shown: ScreenStep = { kind: 'show', screen: 'profile', input: form };
 
+const order = (quantity: unknown): ScreenStep => ({
+  kind: 'show',
+  screen: 'order',
+  input: {
+    components: [
+      { id: 'root', component: 'Stack', children: ['quantity'] },
+      {
+        id: 'quantity',
+        component: 'NumberField',
+        name: 'quantity',
+        label: '数量',
+        defaultValue: { '@path': '/quantity' },
+      },
+    ],
+    dataModel: { quantity },
+  },
+});
+
 const kindsOf = (step: ScreenStep) =>
   screenMessages(step).map((message) =>
     Object.keys(message).filter((key) => key !== 'version'),
@@ -174,6 +192,31 @@ describe('screenIssues', () => {
 
   it('@path で結んだ値は、描く前の形のまま catalog の検査を通す', () => {
     expect(screenIssues(shown)).toStrictEqual([]);
+  });
+
+  it('データモデルの最初の値が、結んだ入力欄の受け取る型でなければ、位置を付けて返す', () => {
+    expect(screenIssues(order('2'))).toStrictEqual([
+      '[quantity] NumberField.defaultValue: Invalid input: expected number, received string (the value the data model holds at "/quantity")',
+    ]);
+  });
+
+  it('データモデルの最初の値が、結んだ入力欄の受け取る型なら何も言わない', () => {
+    expect(screenIssues(order(2))).toStrictEqual([]);
+  });
+
+  it('変更で置いた値も、前に出した画面で結ばれている入力欄の型で確かめる', () => {
+    expect(
+      screenIssues(
+        {
+          kind: 'update',
+          screen: 'order',
+          input: { values: { '/quantity': '3' } },
+        },
+        [order(2)],
+      ),
+    ).toStrictEqual([
+      '[quantity] NumberField.defaultValue: Invalid input: expected number, received string (the value the data model holds at "/quantity")',
+    ]);
   });
 
   it('前に出した画面への変更は、その画面の上で確かめる', () => {

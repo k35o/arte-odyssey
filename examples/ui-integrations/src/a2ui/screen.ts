@@ -1,7 +1,9 @@
 import { Catalog, MessageProcessor } from '@a2ui/web_core';
 import { catalog, catalogPropIssues, isCatalogName } from '@k8ordo/ui/catalog';
+import type { AnyCatalogEntry } from '@k8ordo/ui/catalog';
 import { z } from 'zod';
 
+import { heldValueIssues } from '../catalog-checks.ts';
 import { CATALOG_ID, catalogDocument } from './catalog.ts';
 
 const components = z.array(
@@ -106,7 +108,9 @@ const schemas = Catalog.fromJson(catalogDocument);
 /**
  * What A2UI refuses in `step`, carried out after the steps `before`, checked
  * against the catalog's schemas; once A2UI accepts it, what the catalog's own
- * checks refuse, which the glue would leave undrawn.
+ * checks refuse, which the glue would leave undrawn: the props of the step's
+ * components, and what the data model then holds for every field of the
+ * screen bound to it.
  */
 export const screenIssues = (
   step: ScreenStep,
@@ -148,12 +152,56 @@ export const screenIssues = (
     return refused;
   }
   // JSON Schema は zod の検査（Table の行と列、options に無い defaultValue）を
-  // 持たない。描くときに外す部品を、ここでモデルに返す
-  return (step.input.components ?? []).flatMap(propIssuesOf);
+  // 持たず、A2UI はデータモデルの値の型も見ない。描くときに外す部品を、ここで
+  // モデルに返す
+  return [
+    ...(step.input.components ?? []).flatMap(propIssuesOf),
+    ...heldIssuesOf(processor, step.screen),
+  ];
 };
 
 const isBound = (value: unknown): boolean =>
   typeof value === 'object' && value !== null && '@path' in value;
+
+// テンプレートの中の相対の path は、描くときの位置で指す先が決まる。データ
+// モデルだけからは読めないので、/ で始まる path だけを読む
+const absolutePathOf = (value: unknown): string | undefined => {
+  if (typeof value !== 'object' || value === null || !('@path' in value)) {
+    return undefined;
+  }
+  const path = value['@path'];
+  return typeof path === 'string' && path.startsWith('/') ? path : undefined;
+};
+
+const heldIssuesOf = (
+  processor: MessageProcessor,
+  screen: string,
+): string[] => {
+  const surface = processor.model.getSurface(screen);
+  if (surface === undefined) {
+    return [];
+  }
+  return [...surface.componentsModel.entries].flatMap(
+    ([id, { type, properties }]) => {
+      if (!isCatalogName(type)) {
+        return [];
+      }
+      const { value }: AnyCatalogEntry = catalog[type];
+      if (value === undefined) {
+        return [];
+      }
+      const path = absolutePathOf(properties[value.prop]);
+      return path === undefined
+        ? []
+        : heldValueIssues(
+            type,
+            value.prop,
+            surface.dataModel.get(path),
+            `the data model holds at ${JSON.stringify(path)}`,
+          ).map((issue) => `[${id}] ${issue}`);
+    },
+  );
+};
 
 const propIssuesOf = ({
   id,

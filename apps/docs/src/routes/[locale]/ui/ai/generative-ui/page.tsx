@@ -17,7 +17,7 @@ const CATALOG = `import { catalog } from '@k8ordo/ui/catalog';
 
 catalog.TextField.description; // 'Single-line text input. type picks …'
 catalog.TextField.props; // z.object({ name, label, placeholder, … })
-catalog.TextField.value; // { prop: 'defaultValue', initial: (props) => … }
+catalog.TextField.value; // { prop: 'defaultValue', initial, schema }
 catalog.Button.events; // { press: 'The user pressed the button.' }
 catalog.Stack.children; // true`;
 
@@ -52,10 +52,16 @@ export const catalog = defineCatalog(schema, {
   actions: {},
 });`;
 
-const VALIDATE = `import { catalogPropIssues } from '@k8ordo/ui/catalog';
+const VALIDATE = `import {
+  catalogPropIssues,
+  catalogValueIssues,
+} from '@k8ordo/ui/catalog';
 
 catalogPropIssues('Button', { label: 'OK', colour: 'primary' });
-// ['Button: Unknown prop "colour". Allowed props: label, variant, …']`;
+// ['Button: Unknown prop "colour". Allowed props: label, variant, …']
+
+catalogValueIssues('NumberField', '2');
+// ['NumberField.defaultValue: Invalid input: expected number, …']`;
 
 const PROMPT_LANGUAGE = `import { catalogRules } from '@k8ordo/ui/catalog';
 
@@ -135,7 +141,13 @@ export default function GenerativeUi() {
           <Rich>{t.renderValue()}</Rich>
         </p>
         <p className={page.mute}>
+          <Rich>{t.renderValueCheck()}</Rich>
+        </p>
+        <p className={page.mute}>
           <Rich>{t.renderLabel()}</Rich>
+        </p>
+        <p className={page.mute}>
+          <Rich>{t.renderRequired()}</Rich>
         </p>
         <p className={page.mute}>
           <Rich>{t.renderEvents()}</Rich>
@@ -188,7 +200,11 @@ export default function GenerativeUi() {
         <Heading level="h2">
           <Rich>{t.validateTitle()}</Rich>
         </Heading>
-        <CodeBlock code={VALIDATE} lang="ts" marks={{ 3: 'highlight' }} />
+        <CodeBlock
+          code={VALIDATE}
+          lang="ts"
+          marks={{ 6: 'highlight', 9: 'highlight' }}
+        />
         <p className={page.mute}>
           <Rich>{t.validateDescription()}</Rich>
         </p>
@@ -197,6 +213,9 @@ export default function GenerativeUi() {
         </p>
         <p className={page.mute}>
           <Rich>{t.validateAcross()}</Rich>
+        </p>
+        <p className={page.mute}>
+          <Rich>{t.validateValue()}</Rich>
         </p>
         <p className={page.mute}>
           <Rich>{t.validateRepair()}</Rich>

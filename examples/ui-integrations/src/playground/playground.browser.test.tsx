@@ -104,7 +104,7 @@ it('A2UI: 途中で切れて届いたメッセージを組み立てて描き、�
     .element(screen.getByRole('region', { name: '検査' }))
     .toMatchTextContent(/カタログどおり/);
 
-  await screen.getByLabelText('ニックネーム').fill('ordo');
+  await screen.getByRole('textbox', { name: 'ニックネーム' }).fill('ordo');
 
   await expect.element(state).toMatchTextContent(/"nickname": "ordo"/);
 });

@@ -11,6 +11,13 @@ export type CatalogValue<P, V> = {
   prop: keyof P & string;
   /** The value the field starts from when the format binds nothing to `prop`. */
   initial: (props: P) => V;
+  /**
+   * What the format's state may hold for the field: the `value` its renderer
+   * takes. It checks the type alone. The `props` schema asks more of what the
+   * model writes at `prop` (a date's format, the value of an option), which
+   * the state need not keep while the user edits the field.
+   */
+  schema: z.ZodType<V>;
 };
 
 /** One component of the catalog, described without any generative-UI format. */
@@ -93,7 +100,7 @@ export const catalog = {
   }),
   Form: entry({
     description:
-      'Wrapper for form elements (a vertical layout). It submits nothing by itself, Enter included: report a submission with the press of a Button inside it.',
+      'Wrapper for form elements (a vertical layout). It submits nothing and validates nothing by itself, Enter included: report a submission with the press of a Button inside it, and check the values that press reports.',
     props: s.formProps,
     children: true,
   }),
@@ -133,7 +140,11 @@ export const catalog = {
   Pagination: entry({
     description: 'Pagination.',
     props: s.paginationProps,
-    value: { prop: 'defaultPage', initial: (props) => props.defaultPage ?? 1 },
+    value: {
+      prop: 'defaultPage',
+      initial: (props) => props.defaultPage ?? 1,
+      schema: z.number(),
+    },
   }),
   Stepper: entry({
     description:
@@ -256,6 +267,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
+      schema: z.string(),
     },
   }),
   Textarea: entry({
@@ -264,6 +276,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
+      schema: z.string(),
     },
   }),
   PasswordInput: entry({
@@ -272,6 +285,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
+      schema: z.string(),
     },
   }),
   NumberField: entry({
@@ -280,6 +294,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props): number | null => props.defaultValue ?? null,
+      schema: z.number().nullable(),
     },
   }),
   Slider: entry({
@@ -288,6 +303,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? props.min ?? 0,
+      schema: z.number(),
     },
   }),
   RangeSlider: entry({
@@ -298,6 +314,7 @@ export const catalog = {
       prop: 'defaultValue',
       initial: (props): readonly [number, number] =>
         props.defaultValue ?? [props.min ?? 0, props.max ?? 100],
+      schema: z.tuple([z.number(), z.number()]).readonly(),
     },
   }),
   DatePicker: entry({
@@ -307,6 +324,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
+      schema: z.string(),
     },
   }),
   Calendar: entry({
@@ -316,6 +334,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
+      schema: z.string(),
     },
   }),
   ColorPicker: entry({
@@ -325,6 +344,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
+      schema: z.string(),
     },
   }),
   Combobox: entry({
@@ -334,6 +354,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
+      schema: z.string(),
     },
   }),
   Checkbox: entry({
@@ -342,6 +363,7 @@ export const catalog = {
     value: {
       prop: 'defaultChecked',
       initial: (props) => props.defaultChecked ?? false,
+      schema: z.boolean(),
     },
   }),
   Switch: entry({
@@ -350,22 +372,23 @@ export const catalog = {
     value: {
       prop: 'defaultChecked',
       initial: (props) => props.defaultChecked ?? false,
+      schema: z.boolean(),
     },
   }),
   Select: entry({
     description: 'Dropdown select.',
     props: s.selectProps,
-    value: { prop: 'defaultValue', initial: firstOption },
+    value: { prop: 'defaultValue', initial: firstOption, schema: z.string() },
   }),
   Radio: entry({
     description: 'Radio buttons for a single choice.',
     props: s.radioProps,
-    value: { prop: 'defaultValue', initial: firstOption },
+    value: { prop: 'defaultValue', initial: firstOption, schema: z.string() },
   }),
   RadioCard: entry({
     description: 'Single choice presented as cards.',
     props: s.radioCardProps,
-    value: { prop: 'defaultValue', initial: firstOption },
+    value: { prop: 'defaultValue', initial: firstOption, schema: z.string() },
   }),
   CheckboxCard: entry({
     description: 'Multiple choice presented as cards.',
@@ -373,13 +396,14 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props): string[] => props.defaultValue ?? [],
+      schema: z.array(z.string()),
     },
   }),
   ListBox: entry({
     description:
       'Button showing the chosen option that opens a list in a popup for picking one; label names the button.',
     props: s.listBoxProps,
-    value: { prop: 'defaultValue', initial: firstOption },
+    value: { prop: 'defaultValue', initial: firstOption, schema: z.string() },
   }),
   CheckboxGroup: entry({
     description: 'Group of checkboxes.',
@@ -387,6 +411,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props): string[] => props.defaultValue ?? [],
+      schema: z.array(z.string()),
     },
   }),
   Autocomplete: entry({
@@ -395,6 +420,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props): string[] => props.defaultValue ?? [],
+      schema: z.array(z.string()),
     },
   }),
   FileField: entry({
@@ -447,6 +473,7 @@ export type AnyCatalogEntry = {
     // どれもそのまま代入できる。関数型のプロパティで書くと 1 つも代入できない
     // oxlint-disable-next-line typescript/method-signature-style -- 上のとおり
     initial(props: Record<string, unknown>): unknown;
+    schema: z.ZodType;
   };
   events?: Readonly<Record<string, string>>;
 };
@@ -459,6 +486,7 @@ export const catalogRules: readonly string[] = [
   'Every row in rows of a Table or DataTable must have exactly as many cells as there are columns.',
   'An href must be an absolute URL starting with https:// or http://, or a path starting with a single /.',
   'The content of Tabs and Accordion must be plain text; components cannot be nested inside it.',
+  'required only marks a field as required: a press is reported while the field is empty too, so check the values a press reports.',
 ];
 
 /** Tells whether `name` names an entry of `catalog`, and types it as one. */
@@ -468,6 +496,12 @@ export const isCatalogName = (name: string): name is CatalogName =>
 /** The name of every entry of `catalog`, in its order. */
 export const catalogNames: readonly CatalogName[] =
   Object.keys(catalog).filter(isCatalogName);
+
+const unknownType = (type: string): string =>
+  `Unknown component type "${type}". Use one of: ${catalogNames.join(', ')}.`;
+
+const dotted = (path: readonly PropertyKey[]): string =>
+  path.map((key) => `.${String(key)}`).join('');
 
 const unknownProps = (
   at: string,
@@ -544,9 +578,7 @@ export const catalogPropIssues = (
   options: CatalogPropIssuesOptions = {},
 ): string[] => {
   if (!isCatalogName(type)) {
-    return [
-      `Unknown component type "${type}". Use one of: ${Object.keys(catalog).join(', ')}.`,
-    ];
+    return [unknownType(type)];
   }
   const full: z.ZodObject = catalog[type].props;
   const unresolved = (options.unresolved ?? []).filter((key) =>
@@ -566,7 +598,7 @@ export const catalogPropIssues = (
   const issues = parsed.success
     ? []
     : parsed.error.issues.flatMap((issue) => {
-        const at = `${type}${issue.path.map((key) => `.${String(key)}`).join('')}`;
+        const at = `${type}${dotted(issue.path)}`;
         return issue.code === 'unrecognized_keys'
           ? unknownProps(at, issue.keys, keysAt(full, issue.path))
           : [`${at}: ${issue.message}`];
@@ -576,4 +608,36 @@ export const catalogPropIssues = (
     typeof props === 'object' && props !== null ? Object.keys(props) : [];
   issues.push(...unknownProps(type, given, Object.keys(full.shape)));
   return issues;
+};
+
+/**
+ * Checks a value a format's state holds for the field `type` and returns what
+ * is wrong with it, in English, ready to send back to the model. An empty
+ * array means the field's renderer takes the value.
+ *
+ * A value bound to state is not among the props `catalogPropIssues` checks:
+ * the state holds it, first as the model wrote it and then as the user enters
+ * it. Check it here instead, both when validating what the model wrote and
+ * before drawing the field. Each issue is under the prop that carries the
+ * value (`NumberField.defaultValue: …`), where the model bound it.
+ *
+ * @example
+ * catalogValueIssues('NumberField', '2');
+ * // ['NumberField.defaultValue: Invalid input: expected number, received string']
+ */
+export const catalogValueIssues = (type: string, value: unknown): string[] => {
+  if (!isCatalogName(type)) {
+    return [unknownType(type)];
+  }
+  const { value: field }: AnyCatalogEntry = catalog[type];
+  if (field === undefined) {
+    return [`${type} is not a field: it holds no value.`];
+  }
+  const parsed = field.schema.safeParse(value);
+  return parsed.success
+    ? []
+    : parsed.error.issues.map(
+        (issue) =>
+          `${type}.${field.prop}${dotted(issue.path)}: ${issue.message}`,
+      );
 };

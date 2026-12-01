@@ -255,12 +255,13 @@ function JsonRenderPanes({
             ? issue.message
             : `[${issue.elementKey}] ${issue.message}`,
         );
-    // validateGeneratedSpec は $state などの式を描く前の形のまま通すので、
-    // 解いた値が合わずに描かなかった要素はこちらにしか出ない
+    // validateGeneratedSpec が state を読む式について見るのは、spec の state の
+    // 最初の値まで。そのあと変わった値が合わずに描かなかった要素は、こちらに
+    // しか出ない。同じ指摘は、検査のほうが値の置き場所を足して言う
     return [
       ...checked,
       ...unparsed.filter(
-        (issue) => !checked.some((line) => line.endsWith(issue)),
+        (issue) => !checked.some((line) => line.includes(issue)),
       ),
     ];
   }, [spec, session.isStreaming, unparsed]);

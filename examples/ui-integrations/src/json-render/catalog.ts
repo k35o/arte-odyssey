@@ -1,12 +1,17 @@
 import {
   autoFixSpec,
   defineCatalog,
+  getByPath,
   isNonEmptySpec,
   validateSpec,
 } from '@json-render/core';
 import type { Spec, UIElement } from '@json-render/core';
 import { schema } from '@json-render/react/schema';
-import { catalog as k8ordo, catalogPropIssues } from '@k8ordo/ui/catalog';
+import {
+  catalog as k8ordo,
+  catalogPropIssues,
+  isCatalogName,
+} from '@k8ordo/ui/catalog';
 import type {
   AnyCatalogEntry,
   CatalogName,
@@ -14,7 +19,7 @@ import type {
 } from '@k8ordo/ui/catalog';
 import { z } from 'zod';
 
-import { withoutNulls } from '../catalog-props';
+import { heldValueIssues, withoutNulls } from '../catalog-checks';
 
 type JsonRenderComponent<N extends CatalogName> = {
   props: (typeof k8ordo)[N]['props'];
@@ -99,6 +104,36 @@ const isExpression = (value: unknown): boolean =>
   !Array.isArray(value) &&
   Object.keys(value).some((key) => key.startsWith('$'));
 
+// state を読む式のうち、path をそのまま書く 2 つだけを読む。$item や $cond は
+// 描くときの文脈で値が決まるので、spec の state からは決められない
+const statePathOf = (value: unknown): string | undefined => {
+  if (typeof value !== 'object' || value === null) {
+    return undefined;
+  }
+  const path =
+    '$bindState' in value
+      ? value.$bindState
+      : '$state' in value
+        ? value.$state
+        : undefined;
+  return typeof path === 'string' ? path : undefined;
+};
+
+const heldIssuesOf = ({ type, props }: UIElement, state: unknown): string[] =>
+  isCatalogName(type)
+    ? Object.entries(props).flatMap(([prop, written]) => {
+        const path = statePathOf(written);
+        return path === undefined
+          ? []
+          : heldValueIssues(
+              type,
+              prop,
+              getByPath(state, path),
+              `the state holds at ${JSON.stringify(path)}`,
+            );
+      })
+    : [];
+
 const buildRepairPrompt = (issues: GeneratedSpecIssue[]): string =>
   [
     'The generated UI spec is invalid. Fix the following issues and return the corrected spec:',
@@ -111,8 +146,9 @@ const buildRepairPrompt = (issues: GeneratedSpecIssue[]): string =>
 
 /**
  * Validates a spec a model wrote: json-render's mechanical fixes and
- * structural checks, then `@k8ordo/ui`'s own check of every element's props.
- * A broken spec comes back with a repair prompt to send to the model.
+ * structural checks, then `@k8ordo/ui`'s own check of every element's props,
+ * and of what the spec's `state` holds for the props bound to it. A broken
+ * spec comes back with a repair prompt to send to the model.
  *
  * `catalog.validate()` is not used: it rejects valid specs in the current
  * json-render, and lets unknown props through.
@@ -137,11 +173,14 @@ export const validateGeneratedSpec = (
       message: issue.message,
     })),
     ...Object.entries(spec.elements).flatMap(([elementKey, element]) =>
-      catalogPropIssues(element.type, withoutNulls(element.props), {
-        unresolved: Object.entries(element.props)
-          .filter(([, value]) => isExpression(value))
-          .map(([key]) => key),
-      }).map((message) => ({ elementKey, message })),
+      [
+        ...catalogPropIssues(element.type, withoutNulls(element.props), {
+          unresolved: Object.entries(element.props)
+            .filter(([, value]) => isExpression(value))
+            .map(([key]) => key),
+        }),
+        ...heldIssuesOf(element, spec.state),
+      ].map((message) => ({ elementKey, message })),
     ),
   ];
 

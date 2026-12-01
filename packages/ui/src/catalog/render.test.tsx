@@ -70,6 +70,9 @@ const controlOf = (html: string, label: string): string | undefined => {
     : new RegExp(`<[a-z]+ [^>]*id="${escaped(id)}"[^>]*>`, 'u').exec(html)?.[0];
 };
 
+const markOf = (html: string, label: string): string | undefined =>
+  new RegExp(`>${label}<span[^>]*>([^<]*)</span>`, 'u').exec(html)?.[1];
+
 const describedBy = (
   html: string,
   control: string | undefined,
@@ -322,6 +325,191 @@ describe('入力欄の描画', () => {
     ],
   ])('%s の helpText は、自分の欄の説明になる', (_, node) => {
     expect(inputDescriptionOf(renderToStaticMarkup(node))).toBe('あとで外せる');
+  });
+
+  it.each([
+    [
+      'TextField',
+      renderers.TextField({
+        props: { name: 'nickname', label: '名前', required: true },
+        children: [],
+        value: '',
+        setValue: ignore,
+      }),
+      / required=""/u,
+    ],
+    [
+      'Textarea',
+      renderers.Textarea({
+        props: { name: 'bio', label: '名前', required: true },
+        children: [],
+        value: '',
+        setValue: ignore,
+      }),
+      / required=""/u,
+    ],
+    [
+      'PasswordInput',
+      renderers.PasswordInput({
+        props: { name: 'secret', label: '名前', required: true },
+        children: [],
+        value: '',
+        setValue: ignore,
+      }),
+      / required=""/u,
+    ],
+    [
+      'NumberField',
+      renderers.NumberField({
+        props: { name: 'count', label: '名前', required: true },
+        children: [],
+        value: null,
+        setValue: ignore,
+      }),
+      / required=""/u,
+    ],
+    [
+      'Select',
+      renderers.Select({
+        props: { name: 'size', label: '名前', options, required: true },
+        children: [],
+        value: 's',
+        setValue: ignore,
+      }),
+      / required=""/u,
+    ],
+    [
+      'Autocomplete',
+      renderers.Autocomplete({
+        props: { name: 'tags', label: '名前', options, required: true },
+        children: [],
+        value: [],
+        setValue: ignore,
+      }),
+      / aria-required="true"/u,
+    ],
+  ])(
+    '%s に required を書くと、ラベルに必須の印が出て、入力する要素が必須になる',
+    (_, node, required) => {
+      const html = renderToStaticMarkup(node);
+
+      expect(markOf(html, '名前')).toBe('Required');
+      expect(controlOf(html, '名前')).toMatch(required);
+    },
+  );
+
+  it.each([
+    [
+      'Radio',
+      renderers.Radio({
+        props: { name: 'size', label: '名前', options, required: true },
+        children: [],
+        value: 's',
+        setValue: ignore,
+      }),
+    ],
+    [
+      'RadioCard',
+      renderers.RadioCard({
+        props: { name: 'size', label: '名前', options, required: true },
+        children: [],
+        value: 's',
+        setValue: ignore,
+      }),
+    ],
+    [
+      'CheckboxGroup',
+      renderers.CheckboxGroup({
+        props: { name: 'sizes', label: '名前', options, required: true },
+        children: [],
+        value: [],
+        setValue: ignore,
+      }),
+    ],
+    [
+      'CheckboxCard',
+      renderers.CheckboxCard({
+        props: { name: 'sizes', label: '名前', options, required: true },
+        children: [],
+        value: [],
+        setValue: ignore,
+      }),
+    ],
+    [
+      'FileField',
+      renderers.FileField({
+        props: { label: '名前', required: true },
+        children: [],
+      }),
+    ],
+  ])('%s に required を書くと、グループの見出しに必須の印が出る', (_, node) => {
+    expect(markOf(renderToStaticMarkup(node), '名前')).toBe('Required');
+  });
+
+  it.each([
+    [
+      'Radio',
+      renderers.Radio({
+        props: { name: 'size', label: '名前', options, required: true },
+        children: [],
+        value: 's',
+        setValue: ignore,
+      }),
+      2,
+    ],
+    [
+      'RadioCard',
+      renderers.RadioCard({
+        props: { name: 'size', label: '名前', options, required: true },
+        children: [],
+        value: 's',
+        setValue: ignore,
+      }),
+      2,
+    ],
+    [
+      'FileField',
+      renderers.FileField({
+        props: { label: '名前', required: true },
+        children: [],
+      }),
+      1,
+    ],
+  ])(
+    '%s に required を書くと、送る値を持つ input が必須になる',
+    (_, node, inputs) => {
+      expect(
+        renderToStaticMarkup(node).match(/<input (?:[^>]* )?required=""/gu),
+      ).toHaveLength(inputs);
+    },
+  );
+
+  it('Checkbox に required を書くと、印は出ずに input が必須になる', () => {
+    const html = renderToStaticMarkup(
+      renderers.Checkbox({
+        props: { name: 'agree', label: '同意する', required: true },
+        children: [],
+        value: false,
+        setValue: ignore,
+      }),
+    );
+
+    expect(html).toMatch(/<input (?:[^>]* )?required=""/u);
+    expect(html).not.toContain('Required');
+  });
+
+  it('required を書かない欄には、印も必須の指定も出ない', () => {
+    const html = renderToStaticMarkup(
+      renderers.TextField({
+        props: { name: 'nickname', label: '名前' },
+        children: [],
+        value: '',
+        setValue: ignore,
+      }),
+    );
+
+    expect(markOf(html, '名前')).toBeUndefined();
+    expect(controlOf(html, '名前')).not.toMatch(/ required=""/u);
   });
 
   it('ListBox の label は、リストを開くボタンの名前になる', () => {

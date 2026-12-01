@@ -26,8 +26,8 @@ export const catalogDescription = message({
 });
 
 export const catalogValue = message({
-  ja: '`value.prop`は値を持つpropの名前です。`value.initial(props)`は、何も結び付けないときの値です。',
-  en: '`value.prop` names the prop that holds the value. `value.initial(props)` is the value when nothing is bound to it.',
+  ja: '`value.prop`は値を持つpropの名前です。`value.initial(props)`は、何も結び付けないときの値です。`value.schema`は、入力欄が受け取る値のスキーマです。',
+  en: '`value.prop` names the prop that holds the value. `value.initial(props)` is the value when nothing is bound to it. `value.schema` is the schema of the value the field takes.',
 });
 
 export const catalogEvents = message({
@@ -60,9 +60,19 @@ export const renderValue = message({
   en: 'A field also takes its value and a function that sets it. Where the value lives is up to the glue.',
 });
 
+export const renderValueCheck = message({
+  ja: '形式の状態に結び付けた値は、モデルが最初の値を書き、そのあと利用者が書き換えます。つなぎは描く前に`value.schema`で確かめ、値がスキーマに合わない入力欄は描きません。',
+  en: 'A value bound to the format’s state starts as what the model wrote and then holds what the user enters. The glue parses it with `value.schema` before drawing, and leaves out a field whose value does not fit.',
+});
+
 export const renderLabel = message({
   ja: '入力欄は`label`を必須で持ち、`FormControl`で描きます。`label`は欄を指す`<label>`になり、ラジオボタンのようなグループではグループの名前になります。任意の`helpText`は欄の下に出て、欄の説明になります。`Checkbox`と`Switch`は`FormControl`を使わず、`label`と`helpText`を自分で描きます。',
   en: 'A field takes a required `label` and is drawn through `FormControl`. The label is a `<label>` that points at the field, or the name of a group such as radio buttons. An optional `helpText` appears under the field and describes it. `Checkbox` and `Switch` skip `FormControl` and draw their `label` and `helpText` themselves.',
+});
+
+export const renderRequired = message({
+  ja: '`required`を書いた入力欄は、ラベルに必須の印が付きます。`Checkbox`と`Switch`は印を描かず、入力の`required`属性だけを付けます。いつも値を持つ`Slider`と`RangeSlider`には書けません。`required`は検証をしません。`Form`はブラウザの入力チェックを出さず、空のまま`Button`を押しても`press`は伝わるので、値はアプリで確かめます。',
+  en: 'A field written with `required` gets the mark of a required field on its label. `Checkbox` and `Switch` draw no mark and only set the input’s `required` attribute. `Slider` and `RangeSlider` always hold a value and take no `required`. `required` checks nothing: `Form` shows no browser validation, and `press` is reported while the field is empty too, so the application checks the values.',
 });
 
 export const renderEvents = message({
@@ -133,6 +143,11 @@ export const validateUnknown = message({
 export const validateAcross = message({
   ja: 'propどうしの関係も確かめ、ほかの誤りと一緒に返します。`Table`と`DataTable`にセルの数が列の数と違う行があれば、`Table.rows.1`のように行の位置を付けて返します。日付や時刻の`type`を持つ`TextField`では、`defaultValue`がその種類の書式に合うかを確かめます。`Select`や`Radio`のように選択肢を持つ入力欄では、`defaultValue`が`options`のどれかの`value`かを確かめます。',
   en: 'Props are checked against each other too, and those issues come back with the rest. A row of a `Table` or `DataTable` whose number of cells differs from the number of columns comes back with its position, as `Table.rows.1`. A `TextField` with a date or time `type` must have a `defaultValue` in that kind’s format. On a field with `options`, such as `Select` or `Radio`, the `defaultValue` must be the `value` of one of them.',
+});
+
+export const validateValue = message({
+  ja: '状態に結び付けた入力欄の値は、`catalogValueIssues`で確かめます。モデルが書いた最初の状態の値を渡すと、誤りを`NumberField.defaultValue`のように値を持つpropの位置で返します。',
+  en: 'Check the value of a field bound to state with `catalogValueIssues`. Pass it what the state the model wrote holds, and it reports under the prop that carries the value, as `NumberField.defaultValue`.',
 });
 
 export const validateRepair = message({

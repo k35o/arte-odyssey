@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { z } from 'zod';
 
-import { catalog, catalogPropIssues, catalogRules } from './index';
+import {
+  catalog,
+  catalogPropIssues,
+  catalogRules,
+  catalogValueIssues,
+} from './index';
 
 // LLM が読む文言はアプリのロケールと関係なく英語で書く
 const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
@@ -50,6 +55,17 @@ describe('LLM に渡す文言', () => {
         expect.stringContaining('Table.columns.0: Unknown prop "width"'),
       ]),
     );
+    expect(japaneseLines(issues.join('\n'))).toStrictEqual([]);
+  });
+
+  it('値の検査が返す文言に日本語が無い', () => {
+    const issues = [
+      ...catalogValueIssues('NumberField', '2'),
+      ...catalogValueIssues('Button', 'OK'),
+      ...catalogValueIssues('Marquee', 'OK'),
+    ];
+
+    expect(issues).toHaveLength(3);
     expect(japaneseLines(issues.join('\n'))).toStrictEqual([]);
   });
 });

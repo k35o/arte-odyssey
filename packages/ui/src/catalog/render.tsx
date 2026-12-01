@@ -399,7 +399,11 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
       <div className={CARD_PADDING_CLASS[props.size ?? 'md']}>{children}</div>
     </Card>
   ),
-  Form: ({ children }) => <Form onSubmit={submitNothing}>{children}</Form>,
+  Form: ({ children }) => (
+    <Form noValidate onSubmit={submitNothing}>
+      {children}
+    </Form>
+  ),
   // 子の 1 つずつが 1 枚のスライドになる。位置で固定の列なので index キーでよい
   Carousel: ({ props, children = [] }) => (
     <Carousel.Root label={props.label} slideSize={props.slideSize}>
@@ -837,6 +841,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
       label={props.label}
       name={props.name}
       onChange={setValue}
+      required={props.required}
     />
   ),
   Switch: ({ props, value, setValue }) => (

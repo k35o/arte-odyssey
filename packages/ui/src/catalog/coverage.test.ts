@@ -150,6 +150,52 @@ const section = (markdown: string, heading: string): string => {
 const namesIn = (text: string): string[] =>
   [...text.matchAll(/`(?<name>\w+)`/gu)].map((m) => m.groups?.name ?? '');
 
+const bullet = (markdown: string, title: string): string => {
+  const start = markdown.indexOf(`\n- **${title}**`);
+  if (start === -1) {
+    return '';
+  }
+  const end = markdown.indexOf('\n- **', start + 1);
+  return markdown.slice(start, end === -1 ? undefined : end);
+};
+
+const RANGE =
+  'range は必ず値を持つので、求めるものが無い。HTML も range に required を許さない';
+
+const NOT_REQUIRABLE: ReadonlyMap<string, string> = new Map([
+  ['Slider', RANGE],
+  ['RangeSlider', RANGE],
+  [
+    'ListBox',
+    'リストを開くボタンで、部品が required を持たない。ボタンは必須を伝える属性を持てない',
+  ],
+  [
+    'Calendar',
+    '日を選ぶだけで値を送らない。フォームに置く日付の欄は DatePicker',
+  ],
+  ['Pagination', 'ページの位置で、利用者が埋める欄ではない'],
+]);
+
+const keysOf = (name: string): string[] =>
+  Object.entries(catalog).flatMap(([entryName, entry]) =>
+    entryName === name ? Object.keys(entry.props.shape) : [],
+  );
+
+const fields = Object.entries(catalog)
+  .filter(([, entry]) => 'value' in entry || 'helpText' in entry.props.shape)
+  .map(([name]) => name);
+
+const takesRequired = (name: string): boolean =>
+  keysOf(name).includes('required');
+
+const fieldsWithoutRequired = (): string[] =>
+  fields.filter((name) => !takesRequired(name) && !NOT_REQUIRABLE.has(name));
+
+const staleNotRequirable = (): string[] =>
+  [...NOT_REQUIRABLE.keys()].filter(
+    (name) => !fields.includes(name) || takesRequired(name),
+  );
+
 describe('カタログと公開している部品の対応', () => {
   it('公開している部品はどれもカタログに載るか、理由付きで除外されている', () => {
     expect(unaccounted()).toStrictEqual([]);
@@ -175,4 +221,54 @@ describe('カタログと公開している部品の対応', () => {
       [...LEFT_OUT.keys()].filter((name) => !namedInDocs.includes(name)),
     ).toStrictEqual([]);
   });
+});
+
+describe('入力欄と required', () => {
+  it('入力欄はどれも required を持つか、理由付きで持たない', () => {
+    expect(fieldsWithoutRequired()).toStrictEqual([]);
+  });
+
+  it('required を持たない理由の表は、required を持たない入力欄だけを指している', () => {
+    expect(staleNotRequirable()).toStrictEqual([]);
+  });
+
+  it('required を持たない入力欄はどれも generative-ui.md の Required fields の項に名前がある', () => {
+    const namedInDocs = namesIn(
+      bullet(
+        section(
+          readDoc('docs/references/generative-ui.md'),
+          'What the catalog covers',
+        ),
+        'Required fields',
+      ),
+    );
+
+    expect(
+      [...NOT_REQUIRABLE.keys()].filter((name) => !namedInDocs.includes(name)),
+    ).toStrictEqual([]);
+  });
+
+  it.each([
+    'TextField',
+    'Textarea',
+    'PasswordInput',
+    'NumberField',
+    'Select',
+    'Radio',
+    'RadioCard',
+    'CheckboxGroup',
+    'CheckboxCard',
+    'Autocomplete',
+    'FileField',
+    'Checkbox',
+  ])('%s は、あとから足した required を helpText の後ろに置く', (name) => {
+    expect(keysOf(name).slice(-2)).toStrictEqual(['helpText', 'required']);
+  });
+
+  it.each(['DatePicker', 'ColorPicker', 'Combobox', 'Switch'])(
+    '%s は、4.0.0 の並びのまま required の後ろに helpText を置く',
+    (name) => {
+      expect(keysOf(name).slice(-2)).toStrictEqual(['required', 'helpText']);
+    },
+  );
 });
