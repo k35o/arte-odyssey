@@ -279,7 +279,11 @@ that kind, as `DatePicker` does: a real calendar day as `YYYY-MM-DD` for
 seconds for `datetime-local`, `YYYY-MM` for `month`, and `YYYY-Www` for
 `week`. The `defaultValue` of `Select`, `Radio`,
 `RadioCard`, `ListBox`, `CheckboxGroup`, and `CheckboxCard` must be the `value`
-of one of its `options` (each entry of it, for the two that take an array):
+of one of its `options` (each entry of it, for the two that take an array); a
+`Select` with a `placeholder` also takes `''`, the value of the option the
+placeholder draws. No option's own `value` may be `''`, which is what a single
+choice holds while nothing is chosen; the issue says so, and names
+`placeholder` as how a `Select` offers no choice:
 
 ```ts
 catalogPropIssues('Table', {
@@ -302,6 +306,16 @@ catalogPropIssues('CheckboxGroup', {
   defaultValue: ['news', 'Blog'],
 });
 // ['CheckboxGroup.defaultValue.1: Expected the value of an option ("news" | "blog"), received "Blog"']
+
+catalogPropIssues('Select', {
+  name: 'plan',
+  label: 'Plan',
+  options: [
+    { value: '', label: 'Choose a plan' },
+    { value: 'pro', label: 'Pro' },
+  ],
+});
+// ['Select.options.0.value: Expected a non-empty value: an empty string stands for no choice, which a Select offers with placeholder']
 ```
 
 A prop the format resolves later, such as one a json-render spec binds with
@@ -419,14 +433,27 @@ model instead:
   through `FormControl` gets the mark of a required field next to its label,
   and its input the `required` attribute; a group (`Radio`, `RadioCard`,
   `CheckboxGroup`, `CheckboxCard`, `FileField`) carries the mark in its name.
-  `Checkbox` and `Switch` set the attribute and draw no mark. The mark is all
+  `Checkbox` and `Switch` draw the mark after their own label. The mark is all
   there is to it: a press is reported while a required field is empty, so the
   application checks the values a press reports, and `catalogRules` tells the
   model so. `Slider` and `RangeSlider` take no `required`, since a range always
   holds a value. Nor do `ListBox`, whose component has none, `Calendar`, which
   submits nothing, and `Pagination`, which is not a field to fill in. In
   `DatePicker`, `ColorPicker`, `Combobox`, and `Switch`, `required` comes before
-  `helpText`; every other entry gained it later, so there it is the last key.
+  `helpText`; every other entry gained it later, so there it follows `helpText`.
+- **Single choices** hold `''` while nothing is chosen, and start that way
+  unless `defaultValue` names an option: `Radio` and `RadioCard` with no
+  option checked, `ListBox` with a built-in prompt on its button, `Combobox`
+  with an empty field. `''` among the values a press reports means the field
+  was left alone, which is what the application checks a required one for. No
+  option can have `''` as its `value`, so it is never a choice.
+- **Select** is the exception, as a `<select>` is. It always holds one of its
+  options: the first, unless `defaultValue` names another. Written with
+  `placeholder`, it draws a first option that stands for no choice, with that
+  label and the value `''`, and starts on it unless `defaultValue` names an
+  option; the user can go back to it. A required `Select` is written with one,
+  or it holds a choice before the user makes any. `placeholder` was added after
+  `required`, so it is the last key.
 - **Toasts** are a `Toast` entry, standing in for `useToast`: a widget whose
   `triggerLabel` button opens the toast through your application's
   `ToastProvider` (see [Drawing](#drawing)).

@@ -313,6 +313,10 @@ export const checkbox = {
     ja: '制御モード',
     en: 'Controlled',
   }),
+  requiredTitle: message({
+    ja: '必須',
+    en: 'Required',
+  }),
   helpTextTitle: message({
     ja: 'ヘルプテキスト',
     en: 'Help text',
@@ -366,6 +370,10 @@ export const switchInput = {
   controlledTitle: message({
     ja: '制御モード',
     en: 'Controlled',
+  }),
+  requiredTitle: message({
+    ja: '必須',
+    en: 'Required',
   }),
   helpTextTitle: message({
     ja: 'ヘルプテキスト',

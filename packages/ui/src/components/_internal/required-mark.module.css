@@ -1,0 +1,7 @@
+.mark {
+  margin-inline-start: calc(var(--spacing) * 2);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-fg-error);
+  /* 「必須」は 2 文字のあいだで折り返せるので、長い名前の横では 1 文字ずつに割れる */
+  white-space: nowrap;
+}

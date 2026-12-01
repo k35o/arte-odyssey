@@ -5,6 +5,7 @@ import type { ChangeEvent, FC, InputHTMLAttributes, Ref } from 'react';
 import { useId } from 'react';
 import { useFormStatus } from 'react-dom';
 
+import { getMessages } from '../../../i18n/current';
 import {
   describedByWith,
   FieldMessage,
@@ -14,6 +15,7 @@ import { ignoreClick } from '../../_internal/ignore-changes';
 
 import fieldMessage from '../../_internal/field-message.module.css';
 import highContrast from '../../_internal/high-contrast.module.css';
+import requiredMark from '../../_internal/required-mark.module.css';
 import srOnly from '../../_internal/sr-only.module.css';
 import styles from './switch.module.css';
 
@@ -66,6 +68,7 @@ export const Switch: FC<Props> = ({
   ref,
   ...rest
 }) => {
+  const messages = getMessages();
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const message = { id: inputId, errorText, helpText };
@@ -118,7 +121,16 @@ export const Switch: FC<Props> = ({
             />
           </span>
         </span>
-        {label ? <span>{label}</span> : null}
+        {label ? (
+          <span>
+            {label}
+            {required && (
+              <span aria-hidden className={requiredMark.mark}>
+                {messages.required}
+              </span>
+            )}
+          </span>
+        ) : null}
       </label>
       <FieldMessage {...message} />
     </span>

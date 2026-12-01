@@ -5739,7 +5739,7 @@
     },
     {
       "key": "required",
-      "usedBy": ["FormControl"]
+      "usedBy": ["FormControl", "Checkbox", "Switch"]
     },
     {
       "key": "loading",

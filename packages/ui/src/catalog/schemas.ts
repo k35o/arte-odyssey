@@ -17,6 +17,7 @@ import type { Skeleton } from '../components/feedback/skeleton';
 import type { Spinner } from '../components/feedback/spinner';
 import type { Checkbox } from '../components/form/checkbox';
 import type { ColorPicker } from '../components/form/color-picker';
+import type { Select } from '../components/form/select';
 import type { Switch } from '../components/form/switch';
 import type { TextInputType } from '../components/form/text-field';
 import type { Textarea } from '../components/form/textarea';
@@ -655,11 +656,6 @@ const fieldRequired = () =>
     .boolean()
     .optional()
     .describe('Marks the field as required, next to its label');
-const toggleRequired = () =>
-  z
-    .boolean()
-    .optional()
-    .describe('Announces the input as required; no mark is drawn');
 
 // TextField と Textarea はキーが揃っているが、`textareaProps = textFieldProps`
 // のようにインスタンスを共有してはいけない（冒頭「スキーマの実体が同一性」参照）。
@@ -952,7 +948,7 @@ export const checkboxProps = z.object({
   defaultChecked: z.boolean().optional(),
   disabled: z.boolean().optional(),
   helpText: fieldHelpText(),
-  required: toggleRequired(),
+  required: fieldRequired(),
 }) satisfies z.ZodType<CheckboxIntegrationProps>;
 
 type SwitchIntegrationProps = {
@@ -970,7 +966,7 @@ export const switchProps = z.object({
   defaultChecked: z.boolean().optional(),
   disabled: z.boolean().optional(),
   invalid: z.boolean().optional(),
-  required: toggleRequired(),
+  required: fieldRequired(),
   helpText: fieldHelpText(),
 }) satisfies z.ZodType<SwitchIntegrationProps>;
 
@@ -982,8 +978,17 @@ type SelectIntegrationProps = LabelIntegrationProps & {
   invalid?: boolean;
   disabled?: boolean;
   required?: boolean;
+  placeholder?: ComponentProps<typeof Select>['placeholder'];
 };
-const selectOption = z.strictObject({ value: z.string(), label: z.string() });
+const selectOption = z.strictObject({
+  value: z
+    .string()
+    .min(
+      1,
+      'Expected a non-empty value: an empty string stands for no choice, which a Select offers with placeholder',
+    ),
+  label: z.string(),
+});
 const radioCardOption = selectOption.extend({
   description: z.string().optional(),
   disabled: z.boolean().optional(),
@@ -991,21 +996,24 @@ const radioCardOption = selectOption.extend({
 
 // rowsFitColumns と同じく、options が無いまま呼ばれることもある
 const defaultValueIsOption = (
-  props: { options?: unknown; defaultValue?: unknown },
+  props: { options?: unknown; defaultValue?: unknown; placeholder?: unknown },
   ctx: z.RefinementCtx,
 ): void => {
-  const { options, defaultValue } = props;
+  const { options, defaultValue, placeholder } = props;
   if (!Array.isArray(options)) {
     return;
   }
-  const values = (options as unknown[]).flatMap((option) =>
-    typeof option === 'object' &&
-    option !== null &&
-    'value' in option &&
-    typeof option.value === 'string'
-      ? [option.value]
-      : [],
-  );
+  const values = [
+    ...(placeholder === undefined ? [] : ['']),
+    ...(options as unknown[]).flatMap((option) =>
+      typeof option === 'object' &&
+      option !== null &&
+      'value' in option &&
+      typeof option.value === 'string'
+        ? [option.value]
+        : [],
+    ),
+  ];
   const chosen: ReadonlyArray<readonly [Array<string | number>, unknown]> =
     Array.isArray(defaultValue)
       ? (defaultValue as unknown[]).map((value, index) => [
@@ -1035,11 +1043,16 @@ export const selectProps = z
     disabled: z.boolean().optional(),
     helpText: fieldHelpText(),
     required: fieldRequired(),
+    placeholder: z
+      .string()
+      .optional()
+      .describe(
+        'Label of a first option that stands for no choice; the select starts on it unless defaultValue names an option',
+      ),
   })
-  .superRefine(
-    defaultValueIsOption,
-    whenOptionsParsed,
-  ) satisfies z.ZodType<SelectIntegrationProps>;
+  .superRefine(defaultValueIsOption, {
+    when: whenParsed('options', 'defaultValue', 'placeholder'),
+  }) satisfies z.ZodType<SelectIntegrationProps>;
 
 type RadioIntegrationProps = LabelIntegrationProps & {
   name: string;

@@ -49,6 +49,29 @@ it('最後の引数に書いた required は、必須の印を出して入力を
   await expect.element(screen.getByText('Required')).toBeInTheDocument();
 });
 
+it('最後の引数に書いた placeholder で、Select は未選択から始まる', async () => {
+  const { screen } = await mount(
+    'root = Select("plan", "プラン", [{value: "free", label: "無料"}, {value: "pro", label: "プロ"}], null, null, null, null, null, "選択してください")',
+  );
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'プラン' }))
+    .toHaveValue('');
+});
+
+it('defaultValue を書かない Radio は、どれも選ばれていない状態から始まる', async () => {
+  const { screen } = await mount(
+    'root = Radio("size", "サイズ", [{value: "s", label: "S"}, {value: "m", label: "M"}])',
+  );
+
+  await expect
+    .element(screen.getByRole('radio', { name: 'S' }))
+    .not.toBeChecked();
+  await expect
+    .element(screen.getByRole('radio', { name: 'M' }))
+    .not.toBeChecked();
+});
+
 it('同じ name の欄に打った値が、もう一方の欄の受け取る型でなければ、その欄だけ描かない', async () => {
   const consoleError = vi.spyOn(console, 'error');
   const { screen } = await mount(

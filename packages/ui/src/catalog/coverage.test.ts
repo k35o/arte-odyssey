@@ -253,7 +253,6 @@ describe('入力欄と required', () => {
     'Textarea',
     'PasswordInput',
     'NumberField',
-    'Select',
     'Radio',
     'RadioCard',
     'CheckboxGroup',
@@ -263,6 +262,14 @@ describe('入力欄と required', () => {
     'Checkbox',
   ])('%s は、あとから足した required を helpText の後ろに置く', (name) => {
     expect(keysOf(name).slice(-2)).toStrictEqual(['helpText', 'required']);
+  });
+
+  it('Select は、required よりあとに足した placeholder を、その後ろに置く', () => {
+    expect(keysOf('Select').slice(-3)).toStrictEqual([
+      'helpText',
+      'required',
+      'placeholder',
+    ]);
   });
 
   it.each(['DatePicker', 'ColorPicker', 'Combobox', 'Switch'])(

@@ -6,6 +6,7 @@ import type { ChangeEvent, FC, InputHTMLAttributes, Ref } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { mergeRefs } from '../../../helpers/merge-refs';
+import { getMessages } from '../../../i18n/current';
 import {
   describedByWith,
   FieldMessage,
@@ -16,6 +17,7 @@ import { CheckIcon } from '../../icons/check';
 import { MinusIcon } from '../../icons/minus';
 
 import fieldMessage from '../../_internal/field-message.module.css';
+import requiredMark from '../../_internal/required-mark.module.css';
 import srOnly from '../../_internal/sr-only.module.css';
 import styles from './checkbox.module.css';
 
@@ -63,12 +65,14 @@ export const Checkbox: FC<Props> = ({
   invalid = false,
   label,
   labelHidden = false,
+  required = false,
   checked,
   defaultChecked,
   onChange,
   ref,
   ...rest
 }) => {
+  const messages = getMessages();
   const { pending } = useFormStatus();
   const messageId = useId();
   const message = { id: messageId, errorText, helpText };
@@ -110,6 +114,7 @@ export const Checkbox: FC<Props> = ({
             onChange?.(event.target.checked, event);
           }}
           ref={mergedRef}
+          required={required}
           type="checkbox"
         />
         <span
@@ -120,6 +125,11 @@ export const Checkbox: FC<Props> = ({
         </span>
         <span className={labelHidden ? srOnly.srOnly : styles.label}>
           {label}
+          {required && !labelHidden && (
+            <span aria-hidden className={requiredMark.mark}>
+              {messages.required}
+            </span>
+          )}
         </span>
       </label>
       <FieldMessage {...message} />
