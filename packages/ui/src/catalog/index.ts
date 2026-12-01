@@ -552,6 +552,11 @@ const keysAt = (schema: unknown, path: readonly PropertyKey[]): string[] => {
   return [];
 };
 
+// 後で解決する prop は、取り除かずにこの印を検査へ渡す。取り除くと、prop を
+// またぐ検査が「書かれていない」と見分けられない（Select の placeholder は、
+// 書かれていないときだけ defaultValue の '' を誤りにする）
+const UNRESOLVED = Symbol('unresolved');
+
 /** Options of `catalogPropIssues`. */
 export type CatalogPropIssuesOptions = {
   /**
@@ -609,9 +614,12 @@ export const catalogPropIssues = (
   );
   const values =
     typeof props === 'object' && props !== null
-      ? Object.fromEntries(
-          Object.entries(props).filter(([key]) => !unresolved.includes(key)),
-        )
+      ? {
+          ...Object.fromEntries(
+            Object.entries(props).filter(([key]) => !unresolved.includes(key)),
+          ),
+          ...Object.fromEntries(unresolved.map((key) => [key, UNRESOLVED])),
+        }
       : props;
   const parsed = schema.safeParse(values);
   const issues = parsed.success

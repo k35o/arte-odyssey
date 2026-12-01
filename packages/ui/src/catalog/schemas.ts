@@ -1004,7 +1004,7 @@ const defaultValueIsOption = (
     return;
   }
   const values = [
-    ...(typeof placeholder === 'string' ? [''] : []),
+    ...(placeholder === undefined ? [] : ['']),
     ...(options as unknown[]).flatMap((option) =>
       typeof option === 'object' &&
       option !== null &&

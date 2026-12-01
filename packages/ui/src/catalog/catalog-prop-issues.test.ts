@@ -460,6 +460,40 @@ describe('catalogPropIssues', () => {
     },
   );
 
+  it('Select の placeholder を形式が後で解決するときは、defaultValue の空文字を選択肢と比べない', () => {
+    expect(
+      catalogPropIssues(
+        'Select',
+        {
+          name: 'sort',
+          label: '並び順',
+          options: SORT_OPTIONS,
+          placeholder: { $state: '/labels/unset' },
+          defaultValue: '',
+        },
+        { unresolved: ['placeholder'] },
+      ),
+    ).toStrictEqual([]);
+  });
+
+  it('Select の placeholder を形式が後で解決するときも、選択肢に無い defaultValue は報告する', () => {
+    expect(
+      catalogPropIssues(
+        'Select',
+        {
+          name: 'sort',
+          label: '並び順',
+          options: SORT_OPTIONS,
+          placeholder: { $state: '/labels/unset' },
+          defaultValue: '人気順',
+        },
+        { unresolved: ['placeholder'] },
+      ),
+    ).toStrictEqual([
+      'Select.defaultValue: Expected the value of an option ("" | "new" | "popular"), received "人気順"',
+    ]);
+  });
+
   it.each([
     'Select',
     'Radio',
