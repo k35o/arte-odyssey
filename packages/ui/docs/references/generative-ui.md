@@ -22,7 +22,12 @@ pnpm add zod
 - `@k8ordo/ui/catalog/render` is `'use client'`: how each component is drawn.
 
 ```ts
-import { catalog, catalogRules, catalogPropIssues } from '@k8ordo/ui/catalog';
+import {
+  catalog,
+  catalogRules,
+  catalogPropIssues,
+  catalogValueIssues,
+} from '@k8ordo/ui/catalog';
 ```
 
 ```tsx
@@ -41,6 +46,9 @@ import { renderers } from '@k8ordo/ui/catalog/render';
 - `value`: present on a field. `value.prop` is the prop that carries the value
   the field starts from (`defaultValue`, `defaultChecked`, or `defaultPage`), and
   `value.initial(props)` is what it starts from when nothing is bound to it.
+  `value.schema` is a zod schema of what the format's state may hold for the
+  field, the `value` its renderer takes: a string for a `TextField`, a number
+  or `null` for a `NumberField`, an array of strings for a `CheckboxGroup`.
 - `events`: present on a component the user acts on in a way the application
   should hear about. It maps each event's name to a description for the model.
   `Button`, `IconButton`, `Card`, and `DropdownMenuItem` have one, `press`.
@@ -50,7 +58,11 @@ catalog.TextField;
 // {
 //   description: 'Single-line text input. type picks the kind of value: …',
 //   props: z.object({ name, label, placeholder, … }),
-//   value: { prop: 'defaultValue', initial: (props) => props.defaultValue ?? '' },
+//   value: {
+//     prop: 'defaultValue',
+//     initial: (props) => props.defaultValue ?? '',
+//     schema: z.string(),
+//   },
 // }
 ```
 
@@ -112,8 +124,16 @@ nothing; while a spec streams in, it appears once they do. That includes an
 element with an unknown key inside an object nested in its props (a `Table`
 column, an `Accordion` item, an option): the schema refuses the key. An
 unknown prop at the top of the props is dropped instead, and the element is
-drawn without it. A field's value bound to the format's state is left out of
-the parse, since the user, not the model, wrote it.
+drawn without it.
+
+A field's value bound to the format's state is left out of that parse: the
+state holds it, and it changes without the props changing. The model writes
+what it starts from (the `state` of a json-render spec, the data model an A2UI
+agent sends), and the user what it holds after. The glue parses what the state
+holds with the entry's `value.schema` before it hands it to the renderer as
+`value`, and draws nothing for a field whose state holds something else, such
+as a `NumberField` bound to the string `"2"`. Several renderers throw on a
+value of the wrong type, so one left unchecked can take the whole screen down.
 
 `Form` submits nothing, not even on Enter in a field: a submission is the press
 of a `Button` inside it. It validates nothing either. It is drawn with
@@ -144,7 +164,8 @@ The glue for a format does three things, each by mapping over `catalog`:
    the format's own state) is the format's.
 3. **Draw** each component through `renderers`: drop the `null` keys, parse
    the rest with the entry's `props` schema, and hand the renderer what the
-   parse returns. Draw nothing for an element that fails (see
+   parse returns. For a field, parse what the state holds with
+   `value.schema` too. Draw nothing for an element that fails either (see
    [Drawing](#drawing)).
 
 Since no step names a component, a component added to `@k8ordo/ui` reaches
@@ -174,11 +195,10 @@ const draw = (name: CatalogName, args: AnyRenderArgs) => {
   const entry: AnyCatalogEntry = catalog[name];
   const parsed = entry.props.safeParse(args.props);
   if (!parsed.success) return null;
-  return rendererOf(name)({
-    ...args,
-    props: parsed.data,
-    value: args.value ?? entry.value?.initial(parsed.data),
-  });
+  // args.value: what the format's state holds for a field, if anything
+  const value = args.value ?? entry.value?.initial(parsed.data);
+  if (entry.value?.schema.safeParse(value).success === false) return null;
+  return rendererOf(name)({ ...args, props: parsed.data, value });
 };
 ```
 
@@ -302,12 +322,38 @@ catalogPropIssues(
 // []
 ```
 
+What a bound prop starts from is still something the model wrote: the `state`
+of a json-render spec, the data model an A2UI agent sends. Check it in the same
+round. For a field's value, `catalogValueIssues(type, value)` checks what the
+state holds with `value.schema`, and reports under the prop that carries the
+value:
+
+```ts
+catalogValueIssues('NumberField', '2');
+// ['NumberField.defaultValue: Invalid input: expected number, received string']
+```
+
+For any other prop bound to state, such as a `Badge`'s `label` read with
+`{ "$state": "/status" }`, hand `catalogPropIssues` what the state holds as
+that prop alone, with every other prop of the entry in `unresolved`. Add to
+each of these issues where the value came from, since the model has to fix the
+state and not the element. A path that holds nothing yet has nothing to check.
+
+```ts
+catalogPropIssues(
+  'Badge',
+  { label: 3 },
+  { unresolved: ['tone', 'variant', 'size'] },
+);
+// ['Badge.label: Invalid input: expected string, received number']
+```
+
 ## Prompt language
 
 Everything the catalog hands the model — the descriptions, the schemas'
-descriptions, `catalogRules`, and the issues `catalogPropIssues` returns — is
-English, whatever your application's locale. The model reads it; your users
-never see it.
+descriptions, `catalogRules`, and the issues `catalogPropIssues` and
+`catalogValueIssues` return — is English, whatever your application's locale.
+The model reads it; your users never see it.
 
 `catalogRules` holds the cross-cutting constraints a model most often breaks
 (a `Table` row with as many cells as there are columns, the `href` format, plain
@@ -440,10 +486,10 @@ These exports are left out on purpose, so a model cannot place them:
 
 ## Exports at a glance
 
-| Export                      | Kind           | Contents                                                                                                                                                     |
-| --------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@k8ordo/ui/catalog`        | server-safe    | `catalog`, `catalogNames`, `isCatalogName`, `catalogRules`, `catalogPropIssues`, types (`CatalogName`, `CatalogProps`, `CatalogEntry`, `AnyCatalogEntry`, …) |
-| `@k8ordo/ui/catalog/render` | `'use client'` | `renderers`, `rendererOf`, types (`RenderArgs`, `Renderer`, `AnyRenderArgs`, `AnyRenderer`)                                                                  |
+| Export                      | Kind           | Contents                                                                                                                                                                           |
+| --------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@k8ordo/ui/catalog`        | server-safe    | `catalog`, `catalogNames`, `isCatalogName`, `catalogRules`, `catalogPropIssues`, `catalogValueIssues`, types (`CatalogName`, `CatalogProps`, `CatalogEntry`, `AnyCatalogEntry`, …) |
+| `@k8ordo/ui/catalog/render` | `'use client'` | `renderers`, `rendererOf`, types (`RenderArgs`, `Renderer`, `AnyRenderArgs`, `AnyRenderer`)                                                                                        |
 
 > The drawn components assume you have loaded `@k8ordo/ui/styles.css` (or
 > `@k8ordo/ui/tailwind.css` after Tailwind, in a Tailwind CSS 4 project).

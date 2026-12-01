@@ -26,8 +26,8 @@ export const catalogDescription = message({
 });
 
 export const catalogValue = message({
-  ja: '`value.prop`は値を持つpropの名前です。`value.initial(props)`は、何も結び付けないときの値です。',
-  en: '`value.prop` names the prop that holds the value. `value.initial(props)` is the value when nothing is bound to it.',
+  ja: '`value.prop`は値を持つpropの名前です。`value.initial(props)`は、何も結び付けないときの値です。`value.schema`は、入力欄が受け取る値のスキーマです。',
+  en: '`value.prop` names the prop that holds the value. `value.initial(props)` is the value when nothing is bound to it. `value.schema` is the schema of the value the field takes.',
 });
 
 export const catalogEvents = message({
@@ -58,6 +58,11 @@ export const renderNull = message({
 export const renderValue = message({
   ja: '入力欄には、値とそれを書き換える関数も渡します。値をどこに置くかは、つなぎが決めます。',
   en: 'A field also takes its value and a function that sets it. Where the value lives is up to the glue.',
+});
+
+export const renderValueCheck = message({
+  ja: '形式の状態に結び付けた値は、モデルが最初の値を書き、そのあと利用者が書き換えます。つなぎは描く前に`value.schema`で確かめ、値がスキーマに合わない入力欄は描きません。',
+  en: 'A value bound to the format’s state starts as what the model wrote and then holds what the user enters. The glue parses it with `value.schema` before drawing, and leaves out a field whose value does not fit.',
 });
 
 export const renderLabel = message({
@@ -138,6 +143,11 @@ export const validateUnknown = message({
 export const validateAcross = message({
   ja: 'propどうしの関係も確かめ、ほかの誤りと一緒に返します。`Table`と`DataTable`にセルの数が列の数と違う行があれば、`Table.rows.1`のように行の位置を付けて返します。日付や時刻の`type`を持つ`TextField`では、`defaultValue`がその種類の書式に合うかを確かめます。`Select`や`Radio`のように選択肢を持つ入力欄では、`defaultValue`が`options`のどれかの`value`かを確かめます。',
   en: 'Props are checked against each other too, and those issues come back with the rest. A row of a `Table` or `DataTable` whose number of cells differs from the number of columns comes back with its position, as `Table.rows.1`. A `TextField` with a date or time `type` must have a `defaultValue` in that kind’s format. On a field with `options`, such as `Select` or `Radio`, the `defaultValue` must be the `value` of one of them.',
+});
+
+export const validateValue = message({
+  ja: '状態に結び付けた入力欄の値は、`catalogValueIssues`で確かめます。モデルが書いた最初の状態の値を渡すと、誤りを`NumberField.defaultValue`のように値を持つpropの位置で返します。',
+  en: 'Check the value of a field bound to state with `catalogValueIssues`. Pass it what the state the model wrote holds, and it reports under the prop that carries the value, as `NumberField.defaultValue`.',
 });
 
 export const validateRepair = message({
