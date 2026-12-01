@@ -79,6 +79,62 @@ it('required を書いた欄は、必須の印を出して入力を必須にす�
   await expect.element(screen.getByText('Required')).toBeInTheDocument();
 });
 
+it('placeholder を書いた Select は未選択から始まり、press は空文字を伝える', async () => {
+  const toAssistant = vi.fn();
+  const screen = await render(
+    <ToastProvider>
+      <JsonRenderUI
+        onToAssistant={toAssistant}
+        spec={{
+          root: 'form',
+          elements: {
+            form: {
+              type: 'Stack',
+              props: { direction: 'column' },
+              children: ['plan', 'save'],
+            },
+            plan: {
+              type: 'Select',
+              props: {
+                name: 'plan',
+                label: 'プラン',
+                options: [
+                  { value: 'free', label: '無料' },
+                  { value: 'pro', label: 'プロ' },
+                ],
+                required: true,
+                placeholder: '選択してください',
+                defaultValue: { $bindState: '/form/plan' },
+              },
+              children: [],
+            },
+            save: {
+              type: 'Button',
+              props: { label: '保存' },
+              on: {
+                press: {
+                  action: 'toAssistant',
+                  params: { plan: { $state: '/form/plan' } },
+                },
+              },
+              children: [],
+            },
+          },
+          state: { form: { plan: '' } },
+        }}
+      />
+    </ToastProvider>,
+  );
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'プラン' }))
+    .toHaveValue('');
+  await screen.getByRole('button', { name: '保存' }).click();
+
+  await expect.poll(() => toAssistant.mock.calls.length).toBe(1);
+  expect(toAssistant).toHaveBeenCalledWith({ plan: '' });
+});
+
 it('state の値が入力欄の受け取る型でなければ、その欄だけ描かず、理由を伝える', async () => {
   const consoleError = vi.spyOn(console, 'error');
   const unparsed = vi.fn<UnparsedListener>();

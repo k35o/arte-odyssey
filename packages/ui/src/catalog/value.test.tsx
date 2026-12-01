@@ -148,6 +148,33 @@ const acceptedButThrowing = (): string[] =>
     ).map((value) => `${name}: ${JSON.stringify(value)}`),
   );
 
+describe('選ぶ欄の、何も結ばないときの最初の値', () => {
+  const props = { name: 'size', label: 'サイズ', options };
+
+  it('placeholder を書いた Select は、未選択の空文字から始まる', () => {
+    expect(
+      catalog.Select.value?.initial({
+        ...props,
+        placeholder: '選択してください',
+      }),
+    ).toBe('');
+  });
+
+  it('placeholder を書かない Select は、先頭の選択肢から始まる', () => {
+    expect(catalog.Select.value?.initial(props)).toBe('s');
+  });
+
+  it('defaultValue を書いた Select は、placeholder があってもその値から始まる', () => {
+    expect(
+      catalog.Select.value?.initial({
+        ...props,
+        placeholder: '選択してください',
+        defaultValue: 'm',
+      }),
+    ).toBe('m');
+  });
+});
+
 describe('入力欄の値のスキーマ', () => {
   it('どの入力欄も、何も結ばないときの最初の値を受け取る', () => {
     expect(startsOutsideSchema()).toStrictEqual([]);

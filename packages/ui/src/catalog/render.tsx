@@ -866,6 +866,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
           setValue(event.target.value);
         }}
         options={props.options}
+        placeholder={props.placeholder}
         value={value}
       />
     )),

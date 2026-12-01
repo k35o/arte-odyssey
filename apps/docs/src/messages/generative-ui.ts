@@ -75,6 +75,11 @@ export const renderRequired = message({
   en: 'A field written with `required` gets the mark of a required field on its label. `Checkbox` and `Switch` draw it after their own label. `Slider` and `RangeSlider` always hold a value and take no `required`. `required` checks nothing: `Form` shows no browser validation, and `press` is reported while the field is empty too, so the application checks the values.',
 });
 
+export const renderChoice = message({
+  ja: '`Select`はいつも選択肢のどれかを選んでいて、`defaultValue`が無ければ先頭の選択肢から始まります。`placeholder`を書くと、値が空文字の選択肢が先頭に加わり、何も選んでいない状態から始まります。必須の`Select`には`placeholder`を書きます。',
+  en: 'A `Select` always holds one of its options, the first unless `defaultValue` names another. With `placeholder` it gains a first option whose value is an empty string, and starts on it with nothing chosen. Write a required `Select` with one.',
+});
+
 export const renderEvents = message({
   ja: '`events`を持つコンポーネントには、モデルが結び付けた操作の関数を`on`で渡します。結び付いていない`Card`は、押せる形になりません。',
   en: 'A component with `events` also takes `on`, the function of each event the model bound. A `Card` with nothing bound is not pressable.',

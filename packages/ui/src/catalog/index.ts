@@ -376,9 +376,17 @@ export const catalog = {
     },
   }),
   Select: entry({
-    description: 'Dropdown select.',
+    description:
+      'Dropdown select. One option is always chosen, the first unless defaultValue names another; with placeholder it starts with none chosen instead.',
     props: s.selectProps,
-    value: { prop: 'defaultValue', initial: firstOption, schema: z.string() },
+    value: {
+      prop: 'defaultValue',
+      initial: (props) =>
+        props.placeholder === undefined
+          ? firstOption(props)
+          : (props.defaultValue ?? ''),
+      schema: z.string(),
+    },
   }),
   Radio: entry({
     description: 'Radio buttons for a single choice.',
@@ -566,7 +574,8 @@ export type CatalogPropIssuesOptions = {
  * time `type` against that kind's input format (`TextField.defaultValue: …`),
  * and the `defaultValue` of `Select`, `Radio`, `RadioCard`, `ListBox`,
  * `CheckboxGroup`, and `CheckboxCard` against the values of the options
- * (`CheckboxGroup.defaultValue.1: …`).
+ * (`CheckboxGroup.defaultValue.1: …`), where a `Select` with a `placeholder`
+ * also takes `''`, the value of the option the placeholder draws.
  *
  * @example
  * catalogPropIssues('Button', { label: 'OK', colour: 'primary' });

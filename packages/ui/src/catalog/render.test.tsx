@@ -553,6 +553,39 @@ describe('入力欄の描画', () => {
     expect(controlOf(html, '名前')).not.toMatch(/ required=""/u);
   });
 
+  it('Select の placeholder は、値が空の先頭の選択肢として描かれ、値が空のあいだ選ばれている', () => {
+    const html = renderToStaticMarkup(
+      renderers.Select({
+        props: {
+          name: 'size',
+          label: '名前',
+          options,
+          placeholder: '選択してください',
+        },
+        children: [],
+        value: '',
+        setValue: ignore,
+      }),
+    );
+
+    expect(html).toMatch(
+      /<select [^>]*><option value="" selected="">選択してください<\/option><option value="s">S<\/option>/u,
+    );
+  });
+
+  it('placeholder を書かない Select には、値が空の選択肢を描かない', () => {
+    const html = renderToStaticMarkup(
+      renderers.Select({
+        props: { name: 'size', label: '名前', options },
+        children: [],
+        value: 's',
+        setValue: ignore,
+      }),
+    );
+
+    expect(html).not.toContain('<option value=""');
+  });
+
   it('ListBox の label は、リストを開くボタンの名前になる', () => {
     const html = renderToStaticMarkup(
       renderers.ListBox({

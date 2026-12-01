@@ -17,6 +17,7 @@ import type { Skeleton } from '../components/feedback/skeleton';
 import type { Spinner } from '../components/feedback/spinner';
 import type { Checkbox } from '../components/form/checkbox';
 import type { ColorPicker } from '../components/form/color-picker';
+import type { Select } from '../components/form/select';
 import type { Switch } from '../components/form/switch';
 import type { TextInputType } from '../components/form/text-field';
 import type { Textarea } from '../components/form/textarea';
@@ -977,6 +978,7 @@ type SelectIntegrationProps = LabelIntegrationProps & {
   invalid?: boolean;
   disabled?: boolean;
   required?: boolean;
+  placeholder?: ComponentProps<typeof Select>['placeholder'];
 };
 const selectOption = z.strictObject({ value: z.string(), label: z.string() });
 const radioCardOption = selectOption.extend({
@@ -986,21 +988,24 @@ const radioCardOption = selectOption.extend({
 
 // rowsFitColumns と同じく、options が無いまま呼ばれることもある
 const defaultValueIsOption = (
-  props: { options?: unknown; defaultValue?: unknown },
+  props: { options?: unknown; defaultValue?: unknown; placeholder?: unknown },
   ctx: z.RefinementCtx,
 ): void => {
-  const { options, defaultValue } = props;
+  const { options, defaultValue, placeholder } = props;
   if (!Array.isArray(options)) {
     return;
   }
-  const values = (options as unknown[]).flatMap((option) =>
-    typeof option === 'object' &&
-    option !== null &&
-    'value' in option &&
-    typeof option.value === 'string'
-      ? [option.value]
-      : [],
-  );
+  const values = [
+    ...(typeof placeholder === 'string' ? [''] : []),
+    ...(options as unknown[]).flatMap((option) =>
+      typeof option === 'object' &&
+      option !== null &&
+      'value' in option &&
+      typeof option.value === 'string'
+        ? [option.value]
+        : [],
+    ),
+  ];
   const chosen: ReadonlyArray<readonly [Array<string | number>, unknown]> =
     Array.isArray(defaultValue)
       ? (defaultValue as unknown[]).map((value, index) => [
@@ -1030,11 +1035,16 @@ export const selectProps = z
     disabled: z.boolean().optional(),
     helpText: fieldHelpText(),
     required: fieldRequired(),
+    placeholder: z
+      .string()
+      .optional()
+      .describe(
+        'Label of a first option that stands for no choice; the select starts on it unless defaultValue names an option',
+      ),
   })
-  .superRefine(
-    defaultValueIsOption,
-    whenOptionsParsed,
-  ) satisfies z.ZodType<SelectIntegrationProps>;
+  .superRefine(defaultValueIsOption, {
+    when: whenParsed('options', 'defaultValue', 'placeholder'),
+  }) satisfies z.ZodType<SelectIntegrationProps>;
 
 type RadioIntegrationProps = LabelIntegrationProps & {
   name: string;

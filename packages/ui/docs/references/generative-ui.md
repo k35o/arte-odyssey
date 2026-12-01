@@ -279,7 +279,9 @@ that kind, as `DatePicker` does: a real calendar day as `YYYY-MM-DD` for
 seconds for `datetime-local`, `YYYY-MM` for `month`, and `YYYY-Www` for
 `week`. The `defaultValue` of `Select`, `Radio`,
 `RadioCard`, `ListBox`, `CheckboxGroup`, and `CheckboxCard` must be the `value`
-of one of its `options` (each entry of it, for the two that take an array):
+of one of its `options` (each entry of it, for the two that take an array); a
+`Select` with a `placeholder` also takes `''`, the value of the option the
+placeholder draws:
 
 ```ts
 catalogPropIssues('Table', {
@@ -426,7 +428,13 @@ model instead:
   holds a value. Nor do `ListBox`, whose component has none, `Calendar`, which
   submits nothing, and `Pagination`, which is not a field to fill in. In
   `DatePicker`, `ColorPicker`, `Combobox`, and `Switch`, `required` comes before
-  `helpText`; every other entry gained it later, so there it is the last key.
+  `helpText`; every other entry gained it later, so there it follows `helpText`.
+- **Select** always holds one of its options: the first, unless `defaultValue`
+  names another. Written with `placeholder`, it draws a first option that
+  stands for no choice, with that label and the value `''`, and starts on it
+  unless `defaultValue` names an option; the user can go back to it. A
+  required `Select` is written with one, or it holds a choice before the user
+  makes any. `placeholder` was added after `required`, so it is the last key.
 - **Toasts** are a `Toast` entry, standing in for `useToast`: a widget whose
   `triggerLabel` button opens the toast through your application's
   `ToastProvider` (see [Drawing](#drawing)).
