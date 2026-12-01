@@ -61,7 +61,9 @@ pnpm check         # check:write to auto-fix
   `responseHeaders()`, `nonce()` and `waitUntil()` refuse with the same last
   line when called. The `request` prop is the same promise: the generated `Register`
   carries it only under `mode: 'server'`, and under `mode: 'static'` a page
-  is handed `fileRequest`, whose getters refuse.
+  is handed `fileRequest`, whose getters refuse — a Server Component one:
+  the engine hands a route file that is a client reference no `request` in
+  either mode, so one that reads it finds `undefined`.
 - **`'use server'` is refused through the registry, not the text.** The RSC
   pipeline compiles an action in either mode, so "static has no Server
   Actions" is only true because this package says no — at build time by name

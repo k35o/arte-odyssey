@@ -142,7 +142,8 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   `responseHeaders()`, `cookies()` and its defaults, `waitUntil(promise)`
   for work that goes on after the answer (what it means, where it may be
   called, a rejection logged once), and the read-only `request` a page
-  receives.
+  receives — a Server Component one: a route file that is a Client
+  Component is handed none.
 - [Content Security Policy](references/csp.md): `nonce()` in a header a
   guard writes under server mode, in `style-src` too for the framework's
   one `<style>`; the `csp` option, `scriptHash()` and

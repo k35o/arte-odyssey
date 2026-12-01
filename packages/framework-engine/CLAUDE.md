@@ -919,7 +919,24 @@ pnpm check         # check:write to auto-fix
   defined by the host; the handler attaches `request` (headers, cookies) only
   under `'server'`, and the generator emits the field only there; under
   `'static'` a page gets `fileRequest`, whose non-enumerable getters refuse,
-  so a page read past the types names the mode. Under
+  so a page read past the types names the mode. In either mode it reaches a
+  Server Component alone: `renderMatch` and `renderNotFound` hand `request`
+  to no route file that is a client reference (`isClientReference`,
+  `runtime/client-reference.ts`, read off the component, so a file that
+  re-exports a client component counts). A client component's props are
+  written into the payload, and React writes `Headers` there as its entries
+  and the cookies as a `Map`: handed on, every header and cookie of the
+  request was in the HTML and the payload of a `'use client'` page, layout
+  or not-found, with nothing reported. Under `'static'` it was `fileRequest`
+  that crossed, as `{}`, and React's development build reported its getters
+  (`Only plain objects can be passed to Client Components`) on every such
+  page under `vite dev`. The generated types cannot tell such a file apart
+  and still carry the field; the docs say it finds `undefined`.
+  `runtime/render.test.ts` holds both renderers, and
+  `runtime/client-routes.test.ts` builds `fixtures/client-routes/` in both
+  modes — the server one in production, since React's development build
+  writes a Server Component's props into the payload for DevTools — and
+  serves it under `vite dev`. Under
   `'static'` the handler also buffers the HTML and answers 500 with the
   thrown message when a page failed to render, so the build stops naming the
   page instead of writing it. A throw inside a Suspense boundary leaves the
@@ -1082,6 +1099,7 @@ src/
   runtime/guard.ts           Guard / GuardContext, runGuards (outer first, the first that ends it ends it)
   runtime/route.ts           ROUTE_METHODS, which export answers a method, 405, running it in the route phase, its body read inside the request
   runtime/render.tsx         the matched stack, nested through children; the framework's own not-found, inside the root layout
+  runtime/client-reference.ts  whether a component is a client reference, by React's own mark
   runtime/page-watch.ts      a page called as the render calls it, its answer watched
   runtime/page-boundary.tsx  a navigation's late notFound() → a document load; anything else on to error.tsx
   runtime/fallback-boundary.tsx  around a fallback.tsx: the URL read in the browser, its notFound() shown in place
@@ -1159,6 +1177,12 @@ fixtures/
                              posts without JavaScript
   file-payload/src/routes/   one page, which runtime/file-payload.test.ts
                              builds into files and asks for its document
+  client-routes/src/routes/  a page, a not-found.tsx and a layout that are
+                             each a 'use client' module, and a page that
+                             re-exports one, each saying whether it was
+                             handed a request, which
+                             runtime/client-routes.test.ts builds in both
+                             modes and serves under vite dev
   mdx-css/src/routes/        a page importing an .mdx and one reading another
                              through a glob, each .mdx importing CSS, which
                              runtime/mdx-css.test.ts builds with a stand-in

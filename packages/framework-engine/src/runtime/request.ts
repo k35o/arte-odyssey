@@ -56,7 +56,8 @@ const unreadable = (name: keyof RouteRequest) => ({
  * have none. An object rather than `undefined`, so that reading it names the
  * mode instead of failing on `undefined` a line later, or rendering the
  * fallback of a `request?.` the build then writes for everyone. Its getters
- * are not enumerable: React, handing the props on, sees an empty object.
+ * are not enumerable: React's development build, writing a Server
+ * Component's props into the payload for DevTools, sees an empty object.
  */
 export const fileRequest: RouteRequest = Object.defineProperties(
   {},

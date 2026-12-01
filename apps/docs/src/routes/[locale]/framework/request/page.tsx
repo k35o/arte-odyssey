@@ -1,4 +1,4 @@
-import { Note } from '../../../../components/callout';
+import { Note, Pitfall } from '../../../../components/callout';
 import { CodeBlock } from '../../../../components/code-block';
 import { DocPage, DocSection } from '../../../../components/doc-page';
 import { LocaleAnchor } from '../../../../components/locale-anchor';
@@ -150,6 +150,11 @@ export default function FrameworkRequestPage() {
           </LocaleAnchor>
           <Rich>{t.see()}</Rich>
         </p>
+        <Pitfall>
+          <p>
+            <Rich>{t.readClient()}</Rich>
+          </p>
+        </Pitfall>
       </DocSection>
 
       <DocSection id="cookies" title={t.cookiesTitle}>

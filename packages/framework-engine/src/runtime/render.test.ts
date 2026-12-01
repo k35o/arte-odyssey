@@ -7,9 +7,15 @@ import { buildTable } from '../generate/emit';
 import { parseRouteTree } from '../grammar/tree';
 import { FallbackBoundary } from './fallback-boundary';
 import { renderMatch, renderNotFound } from './render';
+import type { RouteRequest } from './request';
 
 type Rendered = ReactElement<{
   readonly params: Readonly<Record<string, unknown>>;
+  readonly children?: ReactNode;
+}>;
+
+type Handed = ReactElement<{
+  readonly request?: RouteRequest;
   readonly children?: ReactNode;
 }>;
 
@@ -26,6 +32,20 @@ const component = (file: string): FC => {
 
 const { tree } = parseRouteTree(['layout.tsx', 'products/[id]/page.tsx']);
 const routes = defineRoutes(buildTable(tree, component));
+
+const clientReferences = new Map<string, FC>();
+const clientReference = (file: string): FC => {
+  const existing = clientReferences.get(file);
+  if (existing !== undefined) return existing;
+  const made: FC = Object.assign(() => null, {
+    $$typeof: Symbol.for('react.client.reference'),
+  });
+  clientReferences.set(file, made);
+  return made;
+};
+const clientRoutes = defineRoutes(buildTable(tree, clientReference));
+
+const request: RouteRequest = { headers: new Headers(), cookies: new Map() };
 
 describe('renderMatch', () => {
   it('hands the page the parsed params and the layouts above it the strings', () => {
@@ -68,6 +88,45 @@ describe('renderMatch with a search', () => {
   });
 });
 
+describe('renderMatch with a request', () => {
+  it('hands it to every Server Component in the stack', () => {
+    const rendered = renderMatch(routes.match('/products/7') as Match, {
+      pathname: '/products/7',
+      request,
+    }) as Handed;
+
+    expect(rendered.props.request).toBe(request);
+    expect((rendered.props.children as Handed).props.request).toBe(request);
+  });
+
+  it('hands it to no Client Component in the stack, whose props are written into the page', () => {
+    const rendered = renderMatch(clientRoutes.match('/products/7') as Match, {
+      pathname: '/products/7',
+      request,
+    }) as Handed;
+
+    expect(rendered.type).toBe(clientReference('layout.tsx'));
+    expect('request' in rendered.props).toBe(false);
+    const page = rendered.props.children as Handed;
+    expect(page.type).toBe(clientReference('products/[id]/page.tsx'));
+    expect('request' in page.props).toBe(false);
+  });
+
+  it('hands it to a Server Component above a Client Component page', () => {
+    const rendered = renderMatch(routes.match('/products/7') as Match, {
+      pathname: '/products/7',
+      request,
+      page: clientReference('products/[id]/page.tsx'),
+    }) as Handed;
+
+    expect(rendered.props.request).toBe(request);
+    const boundary = rendered.props.children as Handed;
+    const page = boundary.props.children as Handed;
+    expect(page.type).toBe(clientReference('products/[id]/page.tsx'));
+    expect('request' in page.props).toBe(false);
+  });
+});
+
 const shell: FC = () => null;
 
 describe('renderMatch for a shell', () => {
@@ -106,5 +165,22 @@ describe('renderNotFound', () => {
     const rendered = renderNotFound(bare, '/nowhere') as Rendered;
 
     expect(rendered.type).toBe('html');
+  });
+
+  it('hands a Server Component root layout the request', () => {
+    const rendered = renderNotFound(routes, '/nowhere', request) as Handed;
+
+    expect(rendered.props.request).toBe(request);
+  });
+
+  it('hands a Client Component root layout no request', () => {
+    const rendered = renderNotFound(
+      clientRoutes,
+      '/nowhere',
+      request,
+    ) as Handed;
+
+    expect(rendered.type).toBe(clientReference('layout.tsx'));
+    expect('request' in rendered.props).toBe(false);
   });
 });

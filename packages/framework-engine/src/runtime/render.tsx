@@ -1,6 +1,7 @@
 import type { Match, RouteNode, Routes } from '@k8ordo/router';
 import type { ComponentType, ReactNode } from 'react';
 
+import { isClientReference } from './client-reference';
 import { FallbackBoundary } from './fallback-boundary';
 import { PageBoundary } from './page-boundary';
 import type { RouteRequest } from './request';
@@ -46,6 +47,20 @@ export type Rendering = {
    */
   readonly shell?: boolean;
 };
+
+/**
+ * The request as a route file's prop, for a Server Component alone. A Client
+ * Component's props are written into the payload for the browser to render
+ * it with, and what the request carried is not the browser's to read: a
+ * cookie kept from scripts, a header a proxy added. Under a build into files
+ * it would be `fileRequest`, whose getters React's development build reports
+ * as an object it cannot pass.
+ */
+const requestFor = (
+  component: unknown,
+  request: RouteRequest | undefined,
+): { readonly request?: RouteRequest | undefined } =>
+  isClientReference(component) ? {} : { request };
 
 /**
  * Nests the matched stack the way Server Components require: a layout
@@ -100,7 +115,7 @@ export const renderMatch = (
       <Component
         params={leaf ? params : match.params}
         pathname={pathname}
-        request={request}
+        {...requestFor(Component, request)}
         {...(leaf && search !== undefined ? { search } : {})}
       >
         {node}
@@ -148,7 +163,7 @@ export const renderNotFound = (
     );
   }
   return (
-    <Layout params={{}} pathname={pathname} request={request}>
+    <Layout params={{}} pathname={pathname} {...requestFor(Layout, request)}>
       <NotFoundBody />
     </Layout>
   );
