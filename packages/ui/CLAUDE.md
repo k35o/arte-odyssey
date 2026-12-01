@@ -259,7 +259,8 @@ wrapped into `@layer components` by its plugin, in Vite and in `vp pack` alike.
   modifier class instead, since the query does not see its own class.
 - Shared looks are shared modules in `src/components/_internal/`:
   `focus-ring.module.css` (`ring`, `ringNoBorder`, `ringWithin`),
-  `high-contrast.module.css` (`edge`), `sr-only.module.css` (`srOnly`).
+  `high-contrast.module.css` (`edge`), `sr-only.module.css` (`srOnly`),
+  `required-mark.module.css` (`mark`).
 
 ### Icons
 
@@ -371,6 +372,10 @@ unchanged (each field's `WithForm` story holds it to that). Five rules follow:
   (`field-message.module.css`) `FormControl` shares. The wrapper is always
   rendered: adding it only when a message appears would remount the input
   and drop the focus the form just moved there after a failed submission.
+  They draw the required mark too, after the label text and with the look
+  `FormControl`'s has (`required-mark.module.css`): `aria-hidden`, since the
+  input's own `required` says it, and absent where no label is drawn
+  (`Checkbox`'s `labelHidden`, a `Switch` with an empty `label`).
 
 A field that is a group itself (`Radio`, `RadioCard`, `CheckboxGroup`,
 `CheckboxCard`, `RangeSlider`: a `radiogroup` or `group` element) is named,

@@ -292,6 +292,29 @@ export const Indeterminate: Story = {
   },
 };
 
+export const Required: Story = {
+  args: {
+    label: '規約に同意する',
+    required: true,
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('checkbox', { name: '規約に同意する' }),
+    ).toBeRequired();
+    await expect(canvas.getByText('必須')).toBeVisible();
+  },
+};
+
+export const RequiredWithHiddenLabel: Story = {
+  render: () => <Checkbox label="行を選択" labelHidden required />,
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('checkbox', { name: '行を選択' }),
+    ).toBeRequired();
+    await expect(canvas.queryByText('必須')).not.toBeInTheDocument();
+  },
+};
+
 // 表のセルのように文字を並べられない場所では、名前を読み上げだけに渡す
 export const LabelHidden: Story = {
   render: () => <Checkbox label="行を選択" labelHidden />,
@@ -338,6 +361,8 @@ export const WithForm: Story = {
   play: async ({ canvas, userEvent }) => {
     const submit = () =>
       userEvent.click(canvas.getByRole('button', { name: '送信' }));
+
+    await expect(canvas.getByText('必須')).toBeVisible();
 
     // チェックせずに送ると zod の文言を出し、チェックボックスへフォーカスを移す
     await submit();

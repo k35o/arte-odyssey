@@ -131,6 +131,15 @@ export default function SwitchPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
+            <Rich>{m.components.switchInput.requiredTitle()}</Rich>
+          </Heading>
+          <ComponentPreview code='<Switch label="Two-factor sign-in" required />'>
+            <Switch label="Two-factor sign-in" required />
+          </ComponentPreview>
+        </div>
+
+        <div className={page.stack}>
+          <Heading level="h3">
             <Rich>{m.components.switchInput.helpTextTitle()}</Rich>
           </Heading>
           <ComponentPreview

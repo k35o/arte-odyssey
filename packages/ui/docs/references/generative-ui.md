@@ -419,7 +419,7 @@ model instead:
   through `FormControl` gets the mark of a required field next to its label,
   and its input the `required` attribute; a group (`Radio`, `RadioCard`,
   `CheckboxGroup`, `CheckboxCard`, `FileField`) carries the mark in its name.
-  `Checkbox` and `Switch` set the attribute and draw no mark. The mark is all
+  `Checkbox` and `Switch` draw the mark after their own label. The mark is all
   there is to it: a press is reported while a required field is empty, so the
   application checks the values a press reports, and `catalogRules` tells the
   model so. `Slider` and `RangeSlider` take no `required`, since a range always

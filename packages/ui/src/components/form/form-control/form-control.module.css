@@ -7,16 +7,10 @@
 
 .label {
   display: flex;
-  gap: calc(var(--spacing) * 2);
   margin-bottom: calc(var(--spacing) * 1);
   padding-left: calc(var(--spacing) * 0.5);
   font-size: var(--font-size-md);
   line-height: var(--line-height-md);
   font-weight: var(--font-weight-bold);
   color: var(--color-fg-base);
-}
-
-.required {
-  font-weight: var(--font-weight-medium);
-  color: var(--color-fg-error);
 }

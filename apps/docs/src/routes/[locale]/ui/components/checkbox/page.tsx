@@ -91,6 +91,15 @@ export default function CheckboxPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
+            <Rich>{m.components.checkbox.requiredTitle()}</Rich>
+          </Heading>
+          <ComponentPreview code='<Checkbox label="I agree to the terms" required />'>
+            <Checkbox label="I agree to the terms" required />
+          </ComponentPreview>
+        </div>
+
+        <div className={page.stack}>
+          <Heading level="h3">
             <Rich>{m.components.checkbox.helpTextTitle()}</Rich>
           </Heading>
           <ComponentPreview

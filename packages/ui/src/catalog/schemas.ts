@@ -655,11 +655,6 @@ const fieldRequired = () =>
     .boolean()
     .optional()
     .describe('Marks the field as required, next to its label');
-const toggleRequired = () =>
-  z
-    .boolean()
-    .optional()
-    .describe('Announces the input as required; no mark is drawn');
 
 // TextField と Textarea はキーが揃っているが、`textareaProps = textFieldProps`
 // のようにインスタンスを共有してはいけない（冒頭「スキーマの実体が同一性」参照）。
@@ -952,7 +947,7 @@ export const checkboxProps = z.object({
   defaultChecked: z.boolean().optional(),
   disabled: z.boolean().optional(),
   helpText: fieldHelpText(),
-  required: toggleRequired(),
+  required: fieldRequired(),
 }) satisfies z.ZodType<CheckboxIntegrationProps>;
 
 type SwitchIntegrationProps = {
@@ -970,7 +965,7 @@ export const switchProps = z.object({
   defaultChecked: z.boolean().optional(),
   disabled: z.boolean().optional(),
   invalid: z.boolean().optional(),
-  required: toggleRequired(),
+  required: fieldRequired(),
   helpText: fieldHelpText(),
 }) satisfies z.ZodType<SwitchIntegrationProps>;
 

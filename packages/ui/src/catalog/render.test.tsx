@@ -484,18 +484,59 @@ describe('入力欄の描画', () => {
     },
   );
 
-  it('Checkbox に required を書くと、印は出ずに input が必須になる', () => {
-    const html = renderToStaticMarkup(
+  it.each([
+    [
+      'Checkbox',
       renderers.Checkbox({
-        props: { name: 'agree', label: '同意する', required: true },
+        props: { name: 'agree', label: '名前', required: true },
         children: [],
         value: false,
         setValue: ignore,
       }),
-    );
+    ],
+    [
+      'Switch',
+      renderers.Switch({
+        props: { name: 'notify', label: '名前', required: true },
+        children: [],
+        value: false,
+        setValue: ignore,
+      }),
+    ],
+  ])(
+    '%s に required を書くと、自分のラベルに必須の印が出て、input が必須になる',
+    (_, node) => {
+      const html = renderToStaticMarkup(node);
 
-    expect(html).toMatch(/<input (?:[^>]* )?required=""/u);
-    expect(html).not.toContain('Required');
+      expect(markOf(html, '名前')).toBe('Required');
+      expect(html).toMatch(/<input (?:[^>]* )?required=""/u);
+    },
+  );
+
+  it.each([
+    [
+      'Checkbox',
+      renderers.Checkbox({
+        props: { name: 'agree', label: '名前' },
+        children: [],
+        value: false,
+        setValue: ignore,
+      }),
+    ],
+    [
+      'Switch',
+      renderers.Switch({
+        props: { name: 'notify', label: '名前' },
+        children: [],
+        value: false,
+        setValue: ignore,
+      }),
+    ],
+  ])('required を書かない %s には、印も必須の指定も出ない', (_, node) => {
+    const html = renderToStaticMarkup(node);
+
+    expect(markOf(html, '名前')).toBeUndefined();
+    expect(html).not.toMatch(/<input (?:[^>]* )?required=""/u);
   });
 
   it('required を書かない欄には、印も必須の指定も出ない', () => {

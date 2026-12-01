@@ -6,6 +6,7 @@ import { getMessages } from '../../../i18n/current';
 import { hasErrorText } from '../../_internal/field-message';
 
 import fieldMessage from '../../_internal/field-message.module.css';
+import requiredMark from '../../_internal/required-mark.module.css';
 import styles from './form-control.module.css';
 
 type FormControlProps = {
@@ -55,7 +56,7 @@ export const FormControl: FC<FormControlProps> = ({
           {label}
           {required && (
             // 入力欄の required が必須を読み上げるので、印まで名前に入れると二重になる
-            <span aria-hidden className={styles.required}>
+            <span aria-hidden className={requiredMark.mark}>
               {messages.required}
             </span>
           )}
@@ -66,7 +67,7 @@ export const FormControl: FC<FormControlProps> = ({
         <span className={styles.label} id={labelId}>
           {label}
           {required && (
-            <span className={styles.required}>{messages.required}</span>
+            <span className={requiredMark.mark}>{messages.required}</span>
           )}
         </span>
       )}

@@ -8,7 +8,7 @@ import type { Messages } from './messages';
 export const messageUsage: Readonly<Record<keyof Messages, readonly string[]>> =
   {
     close: ['Alert', 'Dialog', 'Drawer', 'Response'],
-    required: ['FormControl'],
+    required: ['FormControl', 'Checkbox', 'Switch'],
     loading: ['Spinner', 'Progress', 'Combobox'],
     avatar: ['Avatar'],
     color: ['Code'],
