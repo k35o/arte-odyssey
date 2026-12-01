@@ -65,10 +65,13 @@ const saidBy = (child: ChildProcess): Promise<string> =>
     });
   });
 
-const start = (cwd: string): ChildProcess =>
+const start = (
+  cwd: string,
+  env: Readonly<Record<string, string>> = {},
+): ChildProcess =>
   spawn(process.execPath, ['server.js'], {
     cwd,
-    env: { PORT: '0', HOST: '127.0.0.1' },
+    env: { ...env, PORT: '0', HOST: '127.0.0.1' },
     stdio: ['ignore', 'ignore', 'pipe'],
   });
 
@@ -85,7 +88,8 @@ const scriptOf = (html: string): string =>
   /src="(\/assets\/[^"]+\.js)"/u.exec(html)?.[1] ?? '';
 
 // 組み上がったハンドラを Deno で呼び、答えを JSON で書き出す。読むのは
-// ファイルだけで、ネットワークも環境変数も許さない
+// ファイルと、src/env.ts が宣言した環境変数だけで、ネットワークもほかの
+// 環境変数も許さない
 const UNDER_DENO = `
 const { default: handler } = await import('./rsc/index.js');
 const answers = [];
@@ -221,12 +225,22 @@ describe('the build, copied alone to where nothing is installed', () => {
 
   it('hands Deno a handler that answers as it does under Node', () => {
     const answers = JSON.parse(
-      execFileSync('deno', ['run', '--allow-read', '--no-lock', '-'], {
-        cwd: deployed,
-        encoding: 'utf8',
-        input: UNDER_DENO,
-        stdio: 'pipe',
-      }),
+      execFileSync(
+        'deno',
+        [
+          'run',
+          '--allow-read',
+          '--allow-env=GUESTBOOK_LIMIT',
+          '--no-lock',
+          '-',
+        ],
+        {
+          cwd: deployed,
+          encoding: 'utf8',
+          input: UNDER_DENO,
+          stdio: 'pipe',
+        },
+      ),
     ) as Answer[];
     expect(
       answers.map(({ pathname, status, type, location }) => ({
@@ -267,6 +281,53 @@ describe('the build, copied alone to where nothing is installed', () => {
     // スキーマが AsyncLocalStorage の文脈の中で走り、id を数にしてから描いた
     expect(product?.body).toContain('number:2');
     expect(payload?.body).toContain('second product');
+  });
+});
+
+describe('the copied build, started with an environment of its own', () => {
+  let deployed: string;
+  let server: ChildProcess | undefined;
+
+  beforeAll(async () => {
+    deployed = await copyAlone(dist);
+  });
+
+  afterAll(async () => {
+    await stop(server);
+    await rm(deployed, { recursive: true, force: true });
+  });
+
+  it('reads the server variables src/env.ts declares from the process it runs in', async () => {
+    server = start(deployed, { GUESTBOOK_LIMIT: '1' });
+    const origin = await listeningOn(server);
+    for (const name of ['ada', 'grace']) {
+      const body = formDataOf(
+        await (await fetch(`${origin}/`)).text(),
+        'guestbook-form',
+      );
+      body.set('name', name);
+      const signed = await fetch(`${origin}/`, {
+        method: 'POST',
+        headers: { origin },
+        body,
+      });
+      expect(signed.status).toBe(200);
+    }
+    const html = await (await fetch(`${origin}/`)).text();
+    expect(
+      /<ul[^>]*data-testid="entries"[^>]*>([\s\S]*?)<\/ul>/u.exec(html)?.[1],
+    ).toBe('<li>grace</li>');
+  });
+
+  it('does not start when the environment does not satisfy src/env.ts, naming the variable and not its value', async () => {
+    await stop(server);
+    server = start(deployed, { GUESTBOOK_LIMIT: 'plenty' });
+    const said = await saidBy(server);
+    expect(server.exitCode).toBe(1);
+    expect(said).toContain(
+      'the environment does not satisfy the server schema src/env.ts exports:\n  GUESTBOOK_LIMIT: ',
+    );
+    expect(said).not.toContain('plenty');
   });
 });
 

@@ -13,7 +13,7 @@ export function Counter() {
       }}
       type="button"
     >
-      count {n}
+      {`${import.meta.env.VITE_COUNTER_LABEL} ${String(n)}`}
     </button>
   );
 }

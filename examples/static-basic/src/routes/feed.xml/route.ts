@@ -1,4 +1,5 @@
 import type { RouteContext } from '@k8ordo/framework';
+import { env } from '@k8ordo/framework/env';
 
 import { listProducts } from '../../lib/catalog.server';
 
@@ -13,7 +14,7 @@ export async function GET({ request }: RouteContext<'/feed.xml'>) {
     )
     .join('');
   return new Response(
-    `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>products</title>${items}</channel></rss>`,
+    `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${env.FEED_TITLE}</title>${items}</channel></rss>`,
     { headers: { 'content-type': 'application/rss+xml;charset=utf-8' } },
   );
 }

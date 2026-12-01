@@ -21,7 +21,7 @@ export function GuestbookForm({
     <form {...form.props} action={formAction} data-testid="guestbook-form">
       {/* required / minLength / maxLength はスキーマから来る属性 */}
       <input aria-label="name" {...name.input} />
-      <button type="submit">sign</button>
+      <button type="submit">{import.meta.env.VITE_SIGN_LABEL}</button>
       {name.error === undefined ? null : (
         <p data-testid="error">{name.error}</p>
       )}
