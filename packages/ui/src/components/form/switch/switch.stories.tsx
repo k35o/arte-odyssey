@@ -86,6 +86,33 @@ export const Disabled: Story = {
   },
 };
 
+export const Required: Story = {
+  args: {
+    label: '通知を受け取る',
+    required: true,
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('switch', { name: '通知を受け取る' }),
+    ).toBeRequired();
+    await expect(canvas.getByText('必須')).toBeVisible();
+  },
+};
+
+export const RequiredWithoutLabel: Story = {
+  args: {
+    'aria-label': '通知を受け取る',
+    label: '',
+    required: true,
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('switch', { name: '通知を受け取る' }),
+    ).toBeRequired();
+    await expect(canvas.queryByText('必須')).not.toBeInTheDocument();
+  },
+};
+
 // 送信中もフォーカスを持ち続け、押しても値は変えない。Enter で送ると
 // スイッチにフォーカスがあるまま送信中になる
 export const PendingKeepsFocus: Story = {

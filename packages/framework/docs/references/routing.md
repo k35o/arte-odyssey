@@ -55,7 +55,8 @@ src/lib/                every other module, flat
   the URL this render is for, which is how a component above a parameter can
   see the value that parameter names (above a `fallback.tsx`, the shell's
   own, `/posts/!fallback`). Under `mode: 'server'` both also
-  receive `request` ([Reading the request](guards.md#reading-the-request)).
+  receive `request`, unless the file is a Client Component
+  ([Reading the request](guards.md#reading-the-request)).
 - A parameter's values arrive with the request under `mode: 'server'`, and
   need no list. Under `mode: 'static'` the build has no request to take them
   from, and a `paths.ts` in the parameter's directory returns them, for

@@ -10,7 +10,7 @@
 - 選ぶ欄：`Select`、`Radio`、`RadioCard`、`CheckboxGroup`、`CheckboxCard`、`Autocomplete`
 - そのほか：`FileField`、`Checkbox`
 
-`FormControl`で描く入力欄は、`required: true`でラベルに必須の印が出て、入力に`required`属性が付きます。`Radio`や`CheckboxGroup`のようにグループになる入力欄と`FileField`では、印がグループの名前に入ります。`Checkbox`は`Switch`と同じで、印を描かずに`required`属性だけを付けます。
+`FormControl`で描く入力欄は、`required: true`でラベルに必須の印が出て、入力に`required`属性が付きます。`Radio`や`CheckboxGroup`のようにグループになる入力欄と`FileField`では、印がグループの名前に入ります。`Checkbox`は`Switch`と同じで、自分のラベルの後ろに印を描きます。
 
 `required`は検証をしません。空のまま`Button`を押しても`press`は伝わるので、値は操作を受け取った側で確かめます。モデルにそれを伝える1行を`catalogRules`に足しました。
 

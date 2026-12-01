@@ -484,18 +484,59 @@ describe('入力欄の描画', () => {
     },
   );
 
-  it('Checkbox に required を書くと、印は出ずに input が必須になる', () => {
-    const html = renderToStaticMarkup(
+  it.each([
+    [
+      'Checkbox',
       renderers.Checkbox({
-        props: { name: 'agree', label: '同意する', required: true },
+        props: { name: 'agree', label: '名前', required: true },
         children: [],
         value: false,
         setValue: ignore,
       }),
-    );
+    ],
+    [
+      'Switch',
+      renderers.Switch({
+        props: { name: 'notify', label: '名前', required: true },
+        children: [],
+        value: false,
+        setValue: ignore,
+      }),
+    ],
+  ])(
+    '%s に required を書くと、自分のラベルに必須の印が出て、input が必須になる',
+    (_, node) => {
+      const html = renderToStaticMarkup(node);
 
-    expect(html).toMatch(/<input (?:[^>]* )?required=""/u);
-    expect(html).not.toContain('Required');
+      expect(markOf(html, '名前')).toBe('Required');
+      expect(html).toMatch(/<input (?:[^>]* )?required=""/u);
+    },
+  );
+
+  it.each([
+    [
+      'Checkbox',
+      renderers.Checkbox({
+        props: { name: 'agree', label: '名前' },
+        children: [],
+        value: false,
+        setValue: ignore,
+      }),
+    ],
+    [
+      'Switch',
+      renderers.Switch({
+        props: { name: 'notify', label: '名前' },
+        children: [],
+        value: false,
+        setValue: ignore,
+      }),
+    ],
+  ])('required を書かない %s には、印も必須の指定も出ない', (_, node) => {
+    const html = renderToStaticMarkup(node);
+
+    expect(markOf(html, '名前')).toBeUndefined();
+    expect(html).not.toMatch(/<input (?:[^>]* )?required=""/u);
   });
 
   it('required を書かない欄には、印も必須の指定も出ない', () => {
@@ -510,6 +551,78 @@ describe('入力欄の描画', () => {
 
     expect(markOf(html, '名前')).toBeUndefined();
     expect(controlOf(html, '名前')).not.toMatch(/ required=""/u);
+  });
+
+  it('Select の placeholder は、値が空の先頭の選択肢として描かれ、値が空のあいだ選ばれている', () => {
+    const html = renderToStaticMarkup(
+      renderers.Select({
+        props: {
+          name: 'size',
+          label: '名前',
+          options,
+          placeholder: '選択してください',
+        },
+        children: [],
+        value: '',
+        setValue: ignore,
+      }),
+    );
+
+    expect(html).toMatch(
+      /<select [^>]*><option value="" selected="">選択してください<\/option><option value="s">S<\/option>/u,
+    );
+  });
+
+  it('placeholder を書かない Select には、値が空の選択肢を描かない', () => {
+    const html = renderToStaticMarkup(
+      renderers.Select({
+        props: { name: 'size', label: '名前', options },
+        children: [],
+        value: 's',
+        setValue: ignore,
+      }),
+    );
+
+    expect(html).not.toContain('<option value=""');
+  });
+
+  it.each([
+    [
+      'Radio',
+      renderers.Radio({
+        props: { name: 'size', label: '名前', options },
+        children: [],
+        value: '',
+        setValue: ignore,
+      }),
+    ],
+    [
+      'RadioCard',
+      renderers.RadioCard({
+        props: { name: 'size', label: '名前', options },
+        children: [],
+        value: '',
+        setValue: ignore,
+      }),
+    ],
+  ])('%s は、値が空のあいだどの選択肢も選ばない', (_, node) => {
+    const html = renderToStaticMarkup(node);
+
+    expect(html.match(/<input /gu)).toHaveLength(2);
+    expect(html).not.toMatch(/<input (?:[^>]* )?checked=""/u);
+  });
+
+  it('ListBox は、値が空のあいだ選ぶよう促す組み込みの文言をボタンに出す', () => {
+    const html = renderToStaticMarkup(
+      renderers.ListBox({
+        props: { name: 'sort', label: '並び順', options },
+        children: [],
+        value: '',
+        setValue: ignore,
+      }),
+    );
+
+    expect(html).toMatch(/<button [^>]*>.*Select an option/u);
   });
 
   it('ListBox の label は、リストを開くボタンの名前になる', () => {

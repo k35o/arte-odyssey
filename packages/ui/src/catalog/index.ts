@@ -57,11 +57,6 @@ const entry = <
 
 const press = (description: string) => ({ press: description }) as const;
 
-const firstOption = (props: {
-  defaultValue?: string | undefined;
-  options: ReadonlyArray<{ value: string }>;
-}): string => props.defaultValue ?? props.options[0]?.value ?? '';
-
 /**
  * `@k8ordo/ui/catalog` (server-safe)
  *
@@ -376,19 +371,38 @@ export const catalog = {
     },
   }),
   Select: entry({
-    description: 'Dropdown select.',
+    description:
+      'Dropdown select. One option is always chosen, the first unless defaultValue names another; with placeholder it starts with none chosen instead.',
     props: s.selectProps,
-    value: { prop: 'defaultValue', initial: firstOption, schema: z.string() },
+    value: {
+      prop: 'defaultValue',
+      initial: (props) =>
+        props.defaultValue ??
+        (props.placeholder === undefined
+          ? (props.options[0]?.value ?? '')
+          : ''),
+      schema: z.string(),
+    },
   }),
   Radio: entry({
-    description: 'Radio buttons for a single choice.',
+    description:
+      'Radio buttons for a single choice. None is chosen at the start unless defaultValue names an option.',
     props: s.radioProps,
-    value: { prop: 'defaultValue', initial: firstOption, schema: z.string() },
+    value: {
+      prop: 'defaultValue',
+      initial: (props) => props.defaultValue ?? '',
+      schema: z.string(),
+    },
   }),
   RadioCard: entry({
-    description: 'Single choice presented as cards.',
+    description:
+      'Single choice presented as cards. None is chosen at the start unless defaultValue names an option.',
     props: s.radioCardProps,
-    value: { prop: 'defaultValue', initial: firstOption, schema: z.string() },
+    value: {
+      prop: 'defaultValue',
+      initial: (props) => props.defaultValue ?? '',
+      schema: z.string(),
+    },
   }),
   CheckboxCard: entry({
     description: 'Multiple choice presented as cards.',
@@ -401,9 +415,13 @@ export const catalog = {
   }),
   ListBox: entry({
     description:
-      'Button showing the chosen option that opens a list in a popup for picking one; label names the button.',
+      'Button showing the chosen option that opens a list in a popup for picking one; label names the button. Until an option is chosen, or named by defaultValue, the button shows a built-in prompt.',
     props: s.listBoxProps,
-    value: { prop: 'defaultValue', initial: firstOption, schema: z.string() },
+    value: {
+      prop: 'defaultValue',
+      initial: (props) => props.defaultValue ?? '',
+      schema: z.string(),
+    },
   }),
   CheckboxGroup: entry({
     description: 'Group of checkboxes.',
@@ -534,6 +552,11 @@ const keysAt = (schema: unknown, path: readonly PropertyKey[]): string[] => {
   return [];
 };
 
+// 後で解決する prop は、取り除かずにこの印を検査へ渡す。取り除くと、prop を
+// またぐ検査が「書かれていない」と見分けられない（Select の placeholder は、
+// 書かれていないときだけ defaultValue の '' を誤りにする）
+const UNRESOLVED = Symbol('unresolved');
+
 /** Options of `catalogPropIssues`. */
 export type CatalogPropIssuesOptions = {
   /**
@@ -566,7 +589,8 @@ export type CatalogPropIssuesOptions = {
  * time `type` against that kind's input format (`TextField.defaultValue: …`),
  * and the `defaultValue` of `Select`, `Radio`, `RadioCard`, `ListBox`,
  * `CheckboxGroup`, and `CheckboxCard` against the values of the options
- * (`CheckboxGroup.defaultValue.1: …`).
+ * (`CheckboxGroup.defaultValue.1: …`), where a `Select` with a `placeholder`
+ * also takes `''`, the value of the option the placeholder draws.
  *
  * @example
  * catalogPropIssues('Button', { label: 'OK', colour: 'primary' });
@@ -590,9 +614,12 @@ export const catalogPropIssues = (
   );
   const values =
     typeof props === 'object' && props !== null
-      ? Object.fromEntries(
-          Object.entries(props).filter(([key]) => !unresolved.includes(key)),
-        )
+      ? {
+          ...Object.fromEntries(
+            Object.entries(props).filter(([key]) => !unresolved.includes(key)),
+          ),
+          ...Object.fromEntries(unresolved.map((key) => [key, UNRESOLVED])),
+        }
       : props;
   const parsed = schema.safeParse(values);
   const issues = parsed.success

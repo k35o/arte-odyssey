@@ -78,6 +78,12 @@ describe('openui library の位置引数', () => {
     );
   });
 
+  it('Select の placeholder は、required よりあとに足したので、その後ろの最後の引数になる', () => {
+    expect(signatureOf('Select')).toMatch(
+      /, helpText\?: string, required\?: boolean, placeholder\?: string\)$/u,
+    );
+  });
+
   it('FileField は label から書く', () => {
     expect(signatureOf('FileField')).toMatch(/^FileField\(label: string, /u);
   });

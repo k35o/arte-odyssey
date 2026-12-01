@@ -99,7 +99,9 @@ of `@k8ordo/framework/server` is not seen; what is refused there is the call
 — `cookies()`, `requestHeaders()`, `responseHeaders()`, `nonce()`,
 `waitUntil()` — and the
 page or `route.ts` that made it fails to build. A page reading the `request`
-prop fails the same way, with the same last line.
+prop fails the same way, with the same last line — a Server Component one:
+a route file that is a Client Component is handed no `request` in either
+mode ([Reading the request](references/guards.md#reading-the-request)).
 
 A `route.ts` or a page that re-exports with `export * from` is refused as
 well: the build reads a route's methods and a page's `search` by name, and

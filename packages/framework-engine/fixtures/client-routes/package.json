@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "A page, a not-found.tsx and a layout that are each a Client Component, and a page that re-exports one, each saying whether it was handed a request, which runtime/client-routes.test.ts builds in both modes and serves under vite dev.",
+  "type": "module"
+}

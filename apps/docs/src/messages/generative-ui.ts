@@ -71,8 +71,13 @@ export const renderLabel = message({
 });
 
 export const renderRequired = message({
-  ja: '`required`を書いた入力欄は、ラベルに必須の印が付きます。`Checkbox`と`Switch`は印を描かず、入力の`required`属性だけを付けます。いつも値を持つ`Slider`と`RangeSlider`には書けません。`required`は検証をしません。`Form`はブラウザの入力チェックを出さず、空のまま`Button`を押しても`press`は伝わるので、値はアプリで確かめます。',
-  en: 'A field written with `required` gets the mark of a required field on its label. `Checkbox` and `Switch` draw no mark and only set the input’s `required` attribute. `Slider` and `RangeSlider` always hold a value and take no `required`. `required` checks nothing: `Form` shows no browser validation, and `press` is reported while the field is empty too, so the application checks the values.',
+  ja: '`required`を書いた入力欄は、ラベルに必須の印が付きます。`Checkbox`と`Switch`は、自分のラベルの後ろに印を描きます。いつも値を持つ`Slider`と`RangeSlider`には書けません。`required`は検証をしません。`Form`はブラウザの入力チェックを出さず、空のまま`Button`を押しても`press`は伝わるので、値はアプリで確かめます。',
+  en: 'A field written with `required` gets the mark of a required field on its label. `Checkbox` and `Switch` draw it after their own label. `Slider` and `RangeSlider` always hold a value and take no `required`. `required` checks nothing: `Form` shows no browser validation, and `press` is reported while the field is empty too, so the application checks the values.',
+});
+
+export const renderChoice = message({
+  ja: '`Radio`、`RadioCard`、`ListBox`は、`defaultValue`が無ければ何も選んでいない状態から始まり、値は空文字です。`Select`はいつも選択肢のどれかを選んでいて、`defaultValue`が無ければ先頭の選択肢から始まります。`placeholder`を書くと、値が空文字の選択肢が先頭に加わり、何も選んでいない状態から始まります。必須の`Select`には`placeholder`を書きます。',
+  en: 'A `Radio`, `RadioCard`, or `ListBox` starts with nothing chosen unless `defaultValue` names an option, and its value is then an empty string. A `Select` always holds one of its options, the first unless `defaultValue` names another. With `placeholder` it gains a first option whose value is an empty string, and starts on it with nothing chosen. Write a required `Select` with one.',
 });
 
 export const renderEvents = message({
@@ -143,6 +148,11 @@ export const validateUnknown = message({
 export const validateAcross = message({
   ja: 'propどうしの関係も確かめ、ほかの誤りと一緒に返します。`Table`と`DataTable`にセルの数が列の数と違う行があれば、`Table.rows.1`のように行の位置を付けて返します。日付や時刻の`type`を持つ`TextField`では、`defaultValue`がその種類の書式に合うかを確かめます。`Select`や`Radio`のように選択肢を持つ入力欄では、`defaultValue`が`options`のどれかの`value`かを確かめます。',
   en: 'Props are checked against each other too, and those issues come back with the rest. A row of a `Table` or `DataTable` whose number of cells differs from the number of columns comes back with its position, as `Table.rows.1`. A `TextField` with a date or time `type` must have a `defaultValue` in that kind’s format. On a field with `options`, such as `Select` or `Radio`, the `defaultValue` must be the `value` of one of them.',
+});
+
+export const validateChoice = message({
+  ja: '選択肢の`value`に空文字は書けません。空文字は、何も選んでいないことを表す値です。`Select`に何も選んでいない選択肢を出すには、`placeholder`を書きます。',
+  en: 'An option’s `value` cannot be an empty string, which is the value of a field with nothing chosen. To offer no choice in a `Select`, write `placeholder`.',
 });
 
 export const validateValue = message({

@@ -86,6 +86,50 @@ it('required を書いた欄は、必須の印を出して入力を必須にす�
   await expect.element(screen.getByText('Required')).toBeInTheDocument();
 });
 
+it('placeholder を書いた Select は、データモデルが値を持たなければ未選択から始まる', async () => {
+  const { screen } = await mount([
+    {
+      id: 'root',
+      component: 'Select',
+      name: 'plan',
+      label: 'プラン',
+      options: [
+        { value: 'free', label: '無料' },
+        { value: 'pro', label: 'プロ' },
+      ],
+      placeholder: '選択してください',
+      defaultValue: { '@path': '/plan' },
+    },
+  ]);
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'プラン' }))
+    .toHaveValue('');
+});
+
+it('Radio は、データモデルが値を持たなければ、どれも選ばれていない状態から始まる', async () => {
+  const { screen } = await mount([
+    {
+      id: 'root',
+      component: 'Radio',
+      name: 'size',
+      label: 'サイズ',
+      options: [
+        { value: 's', label: 'S' },
+        { value: 'm', label: 'M' },
+      ],
+      defaultValue: { '@path': '/size' },
+    },
+  ]);
+
+  await expect
+    .element(screen.getByRole('radio', { name: 'S' }))
+    .not.toBeChecked();
+  await expect
+    .element(screen.getByRole('radio', { name: 'M' }))
+    .not.toBeChecked();
+});
+
 it('データモデルの値が入力欄の受け取る型でなければ、その欄だけ描かず、ほかは描く', async () => {
   const { screen } = await mount([
     { id: 'root', component: 'Stack', children: ['title', 'quantity'] },

@@ -2,7 +2,7 @@ import type { RouteComponent } from '@k8ordo/router';
 import { createElement, Fragment } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 
-const CLIENT_REFERENCE = Symbol.for('react.client.reference');
+import { isClientReference } from './client-reference';
 
 type Callable = (props: unknown) => unknown;
 
@@ -20,7 +20,7 @@ const isServerFunction = (
   page: RouteComponent,
 ): page is RouteComponent & Callable =>
   typeof page === 'function' &&
-  (page as { $$typeof?: unknown }).$$typeof !== CLIENT_REFERENCE &&
+  !isClientReference(page) &&
   (page as { prototype?: { isReactComponent?: unknown } }).prototype
     ?.isReactComponent === undefined;
 

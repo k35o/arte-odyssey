@@ -418,6 +418,129 @@ describe('catalogPropIssues', () => {
     ]);
   });
 
+  it('placeholder を書いた Select は、defaultValue に未選択の空文字を書ける', () => {
+    expect(
+      catalogPropIssues('Select', {
+        name: 'sort',
+        label: '並び順',
+        options: SORT_OPTIONS,
+        placeholder: '選択してください',
+        defaultValue: '',
+      }),
+    ).toStrictEqual([]);
+  });
+
+  it('placeholder を書いた Select の defaultValue が選択肢に無ければ、未選択の空文字も挙げて報告する', () => {
+    expect(
+      catalogPropIssues('Select', {
+        name: 'sort',
+        label: '並び順',
+        options: SORT_OPTIONS,
+        placeholder: '選択してください',
+        defaultValue: '人気順',
+      }),
+    ).toStrictEqual([
+      'Select.defaultValue: Expected the value of an option ("" | "new" | "popular"), received "人気順"',
+    ]);
+  });
+
+  it.each(['Select', 'Radio', 'RadioCard', 'ListBox'])(
+    'placeholder を書かない %s の defaultValue に、空文字は書けない',
+    (type) => {
+      expect(
+        catalogPropIssues(type, {
+          name: 'sort',
+          label: '並び順',
+          options: SORT_OPTIONS,
+          defaultValue: '',
+        }),
+      ).toStrictEqual([
+        `${type}.defaultValue: Expected the value of an option ("new" | "popular"), received ""`,
+      ]);
+    },
+  );
+
+  it('Select の placeholder を形式が後で解決するときは、defaultValue の空文字を選択肢と比べない', () => {
+    expect(
+      catalogPropIssues(
+        'Select',
+        {
+          name: 'sort',
+          label: '並び順',
+          options: SORT_OPTIONS,
+          placeholder: { $state: '/labels/unset' },
+          defaultValue: '',
+        },
+        { unresolved: ['placeholder'] },
+      ),
+    ).toStrictEqual([]);
+  });
+
+  it('Select の placeholder を形式が後で解決するときも、選択肢に無い defaultValue は報告する', () => {
+    expect(
+      catalogPropIssues(
+        'Select',
+        {
+          name: 'sort',
+          label: '並び順',
+          options: SORT_OPTIONS,
+          placeholder: { $state: '/labels/unset' },
+          defaultValue: '人気順',
+        },
+        { unresolved: ['placeholder'] },
+      ),
+    ).toStrictEqual([
+      'Select.defaultValue: Expected the value of an option ("" | "new" | "popular"), received "人気順"',
+    ]);
+  });
+
+  it.each([
+    'Select',
+    'Radio',
+    'RadioCard',
+    'ListBox',
+    'Combobox',
+    'CheckboxGroup',
+    'CheckboxCard',
+    'Autocomplete',
+  ])(
+    '%s の選択肢の value に空文字を書くと、未選択を表す値だと伝えて報告する',
+    (type) => {
+      expect(
+        catalogPropIssues(type, {
+          name: 'sort',
+          label: '並び順',
+          options: [{ value: '', label: '選択してください' }, ...SORT_OPTIONS],
+        }),
+      ).toStrictEqual([
+        `${type}.options.0.value: Expected a non-empty value: an empty string stands for no choice, which a Select offers with placeholder`,
+      ]);
+    },
+  );
+
+  it('value が空文字の選択肢があれば、defaultValue は選択肢と比べない', () => {
+    expect(
+      catalogPropIssues('Radio', {
+        name: 'sort',
+        label: '並び順',
+        options: [{ value: '', label: '選択してください' }, ...SORT_OPTIONS],
+        defaultValue: '',
+      }),
+    ).toStrictEqual([expect.stringContaining('Radio.options.0.value')]);
+  });
+
+  it('Select の placeholder そのものが誤っていれば、defaultValue は選択肢と比べない', () => {
+    expect(
+      catalogPropIssues('Select', {
+        name: 'sort',
+        label: '並び順',
+        options: SORT_OPTIONS,
+        placeholder: 3,
+        defaultValue: '',
+      }),
+    ).toStrictEqual([expect.stringContaining('Select.placeholder')]);
+  });
+
   it.each([
     ['Table', {}, 'label, align'],
     ['DataTable', { label: '在庫' }, 'label, align, sortable'],

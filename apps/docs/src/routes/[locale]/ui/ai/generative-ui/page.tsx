@@ -150,6 +150,9 @@ export default function GenerativeUi() {
           <Rich>{t.renderRequired()}</Rich>
         </p>
         <p className={page.mute}>
+          <Rich>{t.renderChoice()}</Rich>
+        </p>
+        <p className={page.mute}>
           <Rich>{t.renderEvents()}</Rich>
         </p>
         <p className={page.mute}>
@@ -213,6 +216,9 @@ export default function GenerativeUi() {
         </p>
         <p className={page.mute}>
           <Rich>{t.validateAcross()}</Rich>
+        </p>
+        <p className={page.mute}>
+          <Rich>{t.validateChoice()}</Rich>
         </p>
         <p className={page.mute}>
           <Rich>{t.validateValue()}</Rich>

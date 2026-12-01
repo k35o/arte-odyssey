@@ -1193,10 +1193,17 @@ input is described by it, after any `aria-describedby` you pass. A non-empty
 />
 ```
 
+`required` draws the built-in `required` wording after the label, the mark
+`FormControl` draws for its fields. It is `aria-hidden`: the input's own
+`required` already tells a screen reader, so the name stays the label alone.
+`@k8ordo/form` sets `required` on a box its schema needs checked
+(`z.literal(true)`), so spreading that `input` draws the mark.
+
 `indeterminate` shows the mixed state — some of a set selected — and sets the
 input's `indeterminate` property, so it is announced as partly checked.
 `labelHidden` keeps `label` as the accessible name but does not draw it, for a
-place with no room for text such as a table cell.
+place with no room for text such as a table cell; the required mark is not
+drawn either.
 
 Props:
 
@@ -1467,7 +1474,7 @@ Props:
 
 ### Switch
 
-A toggle switch. It is a checkbox underneath (`role="switch"`), so `value` is, as on `Checkbox`, the string it submits under its `name` when on, and `checked` / `defaultChecked` hold the state. Like `Checkbox`, it carries its own label and draws `errorText` / `helpText` itself, describing the input with them; a non-empty `errorText` sets `aria-invalid`.
+A toggle switch. It is a checkbox underneath (`role="switch"`), so `value` is, as on `Checkbox`, the string it submits under its `name` when on, and `checked` / `defaultChecked` hold the state. Like `Checkbox`, it carries its own label and draws `errorText` / `helpText` itself, describing the input with them; a non-empty `errorText` sets `aria-invalid`. `required` draws the same `aria-hidden` mark after the label as on `Checkbox`, and none when `label` is empty.
 
 ```tsx
 import { Switch } from '@k8ordo/ui';
@@ -2977,7 +2984,7 @@ are `string`.
 <!-- generated:message-keys -->
 
 - Alert / Dialog / Drawer / Response: `close`
-- FormControl: `required`
+- FormControl / Checkbox / Switch: `required`
 - Spinner / Progress / Combobox: `loading`
 - Avatar: `avatar`
 - Code: `color`

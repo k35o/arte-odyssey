@@ -32,8 +32,13 @@ export const readFields = [
 ] as const;
 
 export const readProp = message({
-  ja: '子のServer Componentへ`request`を渡すときは、`@k8ordo/framework/server`の`RouteRequest`を型に使います。`Headers`はClient Componentに渡せないので、Client Componentには要る値だけを取り出して渡します。',
-  en: 'To pass `request` to a child Server Component, type the prop with `RouteRequest` from `@k8ordo/framework/server`. `Headers` cannot be passed to a Client Component, so give a Client Component only the values it needs.',
+  ja: '子のServer Componentへ`request`を渡すときは、`@k8ordo/framework/server`の`RouteRequest`を型に使います。Client Componentへ`request`をそのまま渡すと、すべてのヘッダーとCookieがページに書き込まれるので、要る値だけを取り出して渡します。',
+  en: 'To pass `request` to a child Server Component, type the prop with `RouteRequest` from `@k8ordo/framework/server`. Passing `request` whole to a Client Component writes every header and cookie into the page, so give it only the values it needs.',
+});
+
+export const readClient = message({
+  ja: "`'use client'`の`page.tsx`と`layout.tsx`、`not-found.tsx`は、`request`を受け取りません。`PageProps`と`LayoutProps`の型には`request`が残るので、読むと`undefined`になります。`request`が要るときは、ファイルをServer Componentにして、ブラウザで動かす部分をClient Componentに分けます。",
+  en: "A `'use client'` `page.tsx`, `layout.tsx` or `not-found.tsx` receives no `request`. `PageProps` and `LayoutProps` still type it there, so reading it finds `undefined`. When the file needs `request`, keep it a Server Component and move the part that runs in the browser into a Client Component.",
 });
 
 export const readSearch = message({
