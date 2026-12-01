@@ -93,7 +93,7 @@ export const catalog = {
   }),
   Form: entry({
     description:
-      'Wrapper for form elements (a vertical layout). It submits nothing by itself, Enter included: report a submission with the press of a Button inside it.',
+      'Wrapper for form elements (a vertical layout). It submits nothing and validates nothing by itself, Enter included: report a submission with the press of a Button inside it, and check the values that press reports.',
     props: s.formProps,
     children: true,
   }),

@@ -116,8 +116,11 @@ drawn without it. A field's value bound to the format's state is left out of
 the parse, since the user, not the model, wrote it.
 
 `Form` submits nothing, not even on Enter in a field: a submission is the press
-of a `Button` inside it. A `Button` or `Card` with `href` is a link and reports
-no press.
+of a `Button` inside it. It validates nothing either. It is drawn with
+`noValidate`, so the browser shows no message for an empty required field or a
+malformed e-mail address, on Enter or on a press; check the values where the
+press is reported. A `Button` or `Card` with `href` is a link and reports no
+press.
 
 Draw the generated UI inside your application's `ToastProvider`, the one its own
 `useToast` reads. A `Toast` opens its toast there, in the same region, under the

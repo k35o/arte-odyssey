@@ -66,8 +66,8 @@ export const renderLabel = message({
 });
 
 export const renderRequired = message({
-  ja: '`required`を書いた入力欄は、ラベルに必須の印が付きます。`Checkbox`と`Switch`は印を描かず、入力の`required`属性だけを付けます。いつも値を持つ`Slider`と`RangeSlider`には書けません。`required`は検証をしません。空のまま`Button`を押しても`press`は伝わるので、値はアプリで確かめます。',
-  en: 'A field written with `required` gets the mark of a required field on its label. `Checkbox` and `Switch` draw no mark and only set the input’s `required` attribute. `Slider` and `RangeSlider` always hold a value and take no `required`. `required` checks nothing: `press` is reported while the field is empty too, so the application checks the values.',
+  ja: '`required`を書いた入力欄は、ラベルに必須の印が付きます。`Checkbox`と`Switch`は印を描かず、入力の`required`属性だけを付けます。いつも値を持つ`Slider`と`RangeSlider`には書けません。`required`は検証をしません。`Form`はブラウザの入力チェックを出さず、空のまま`Button`を押しても`press`は伝わるので、値はアプリで確かめます。',
+  en: 'A field written with `required` gets the mark of a required field on its label. `Checkbox` and `Switch` draw no mark and only set the input’s `required` attribute. `Slider` and `RangeSlider` always hold a value and take no `required`. `required` checks nothing: `Form` shows no browser validation, and `press` is reported while the field is empty too, so the application checks the values.',
 });
 
 export const renderEvents = message({
