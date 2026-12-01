@@ -51,6 +51,7 @@ TEST_BROWSER=chromium pnpm test   # one engine
 
 It needs the packages built (`pnpm build` at the repository root) and the
 engines installed (`pnpm exec playwright install chromium firefox webkit`).
+CI runs it once per engine, as the `Docs site (<engine>)` jobs.
 
 - **It waits for hydration by turning the system dark.** Every page's body is
   inside Suspense boundaries, which React hydrates later than the rest and

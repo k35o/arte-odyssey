@@ -147,10 +147,22 @@ jobs:
   # パッケージの下流（サイトと examples）は composite install の build から
   # 外してある。Lint と TypeScript も route 表のために組むが、書き出した
   # 全ルートを確かめるのは docs、examples の出力を確かめるのは examples だけ。
+  # docs は書き出した全ページをブラウザで開くので、tests と同じくエンジンごとに分ける。
   docs:
-    name: Docs site
+    name: Docs site (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-resolute
+      options: --user 1001 --ipc=host
+      env:
+        NODE_OPTIONS: --dns-result-order=ipv4first
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      TEST_BROWSER: ${{ matrix.browser }}
     steps:
       - name: Checkout branch
         uses: actions/checkout@v7.0.1
@@ -160,8 +172,10 @@ jobs:
       - name: Install
         uses: $/.github/composite-actions/install
 
-      - name: Build docs site
-        run: pnpm --filter './apps/*' build
+      # ビルドが通るだけでは、ブラウザがページを hydrate できずに描き直していても
+      # 気づけない。テストが本番のビルドを自分で組むので、ビルドだけの手順は置かない。
+      - name: Build docs site and open every page
+        run: pnpm --filter './apps/*' test
 
   # ui-integrations はブラウザモードのテストを、static-basic と server-basic は
   # 組み上げたアプリをブラウザで開くテストを持つ。tests と同じくエンジンごとに分ける。
