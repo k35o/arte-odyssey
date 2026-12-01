@@ -106,7 +106,14 @@ export type RegisteredPageParams<P extends string> = Register extends {
  * reads it fails to type-check there rather than at run time.
  */
 type RequestProps = Register extends { request: infer R }
-  ? { readonly request: R }
+  ? {
+      /**
+       * The request, for a route file that is a Server Component. One that
+       * is a Client Component is handed none, whatever this type says: its
+       * props are written into the page.
+       */
+      readonly request: R;
+    }
   : object;
 
 /**

@@ -284,7 +284,9 @@ pnpm check         # check:write to auto-fix
   `update()`.
 - **`PageProps` reads `Register`, never the mode.** `request` appears only
   because the generator wrote it into `Register` in server mode; the type
-  has no idea which mode did.
+  has no idea which mode did. Nor which kind of component a route file is:
+  the framework hands a Client Component no `request`, and the type shows
+  the field all the same, which the member's own doc says.
 - **A new export is also a decision for `@k8ordo/framework`.** Its `.` entry
   re-exports the application half of this package by name, so an application
   on the framework never names this one; `packages/framework/src/index.test.ts`
