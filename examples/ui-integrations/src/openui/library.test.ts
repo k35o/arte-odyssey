@@ -72,6 +72,12 @@ describe('openui library の位置引数', () => {
     );
   });
 
+  it('あとから足した required は、helpText の後ろの最後の引数になる', () => {
+    expect(signatureOf('TextField')).toMatch(
+      /, helpText\?: string, required\?: boolean\)$/u,
+    );
+  });
+
   it('FileField は label から書く', () => {
     expect(signatureOf('FileField')).toMatch(/^FileField\(label: string, /u);
   });

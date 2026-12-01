@@ -53,6 +53,18 @@ describe('validateGeneratedSpec', () => {
     expect(result).toMatchObject({ ok: true });
   });
 
+  it('入力欄に書いた required を受け入れる', () => {
+    const result = validateGeneratedSpec(
+      specWithTarget({
+        type: 'TextField',
+        props: { name: 'email', label: 'メール', required: true },
+        children: [],
+      }),
+    );
+
+    expect(result).toMatchObject({ ok: true });
+  });
+
   it('null の prop は、描くときと同じく書かなかったものとして受け入れる', () => {
     const result = validateGeneratedSpec(
       specWithTarget({

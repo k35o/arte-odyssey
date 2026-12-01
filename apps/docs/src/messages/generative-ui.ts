@@ -65,6 +65,11 @@ export const renderLabel = message({
   en: 'A field takes a required `label` and is drawn through `FormControl`. The label is a `<label>` that points at the field, or the name of a group such as radio buttons. An optional `helpText` appears under the field and describes it. `Checkbox` and `Switch` skip `FormControl` and draw their `label` and `helpText` themselves.',
 });
 
+export const renderRequired = message({
+  ja: '`required`を書いた入力欄は、ラベルに必須の印が付きます。`Checkbox`と`Switch`は印を描かず、入力の`required`属性だけを付けます。いつも値を持つ`Slider`と`RangeSlider`には書けません。`required`は検証をしません。空のまま`Button`を押しても`press`は伝わるので、値はアプリで確かめます。',
+  en: 'A field written with `required` gets the mark of a required field on its label. `Checkbox` and `Switch` draw no mark and only set the input’s `required` attribute. `Slider` and `RangeSlider` always hold a value and take no `required`. `required` checks nothing: `press` is reported while the field is empty too, so the application checks the values.',
+});
+
 export const renderEvents = message({
   ja: '`events`を持つコンポーネントには、モデルが結び付けた操作の関数を`on`で渡します。結び付いていない`Card`は、押せる形になりません。',
   en: 'A component with `events` also takes `on`, the function of each event the model bound. A `Card` with nothing bound is not pressable.',

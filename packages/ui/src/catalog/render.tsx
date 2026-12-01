@@ -837,6 +837,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
       label={props.label}
       name={props.name}
       onChange={setValue}
+      required={props.required}
     />
   ),
   Switch: ({ props, value, setValue }) => (

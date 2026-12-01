@@ -38,6 +38,17 @@ it('press に書いた @ToAssistant は、フォームの状態を付けて届�
   expect(JSON.stringify(onAction.mock.lastCall)).toContain('ordo');
 });
 
+it('最後の引数に書いた required は、必須の印を出して入力を必須にする', async () => {
+  const { screen } = await mount(
+    'root = TextField("email", "メール", null, null, null, null, null, "email", null, true)',
+  );
+
+  await expect
+    .element(screen.getByRole('textbox', { name: 'メール' }))
+    .toBeRequired();
+  await expect.element(screen.getByText('Required')).toBeInTheDocument();
+});
+
 it('action の無いボタンは、ラベルを Claude に送る', async () => {
   const { screen, onAction } = await mount('root = Button("送信")');
 

@@ -122,6 +122,41 @@ describe('catalogPropIssues', () => {
     ).toStrictEqual([expect.stringContaining('ListBox.label')]);
   });
 
+  const CHOICES = [{ value: 'free', label: 'Free' }];
+
+  it.each([
+    ['TextField', { name: 'nickname', label: '名前' }],
+    ['Textarea', { name: 'bio', label: '自己紹介' }],
+    ['PasswordInput', { name: 'secret', label: '合言葉' }],
+    ['NumberField', { name: 'count', label: '個数' }],
+    ['DatePicker', { name: 'day', label: '日付' }],
+    ['ColorPicker', { name: 'accent', label: '色' }],
+    ['Combobox', { name: 'city', label: '都市', options: CHOICES }],
+    ['Select', { name: 'plan', label: 'プラン', options: CHOICES }],
+    ['Radio', { name: 'plan', label: 'プラン', options: CHOICES }],
+    ['RadioCard', { name: 'plan', label: 'プラン', options: CHOICES }],
+    ['CheckboxGroup', { name: 'plans', label: 'プラン', options: CHOICES }],
+    ['CheckboxCard', { name: 'plans', label: 'プラン', options: CHOICES }],
+    ['Autocomplete', { name: 'plans', label: 'プラン', options: CHOICES }],
+    ['FileField', { label: '添付' }],
+    ['Checkbox', { name: 'agree', label: '同意する' }],
+    ['Switch', { name: 'notify', label: '通知' }],
+  ])('%s には required を書ける', (type, own) => {
+    expect(catalogPropIssues(type, { ...own, required: true })).toStrictEqual(
+      [],
+    );
+  });
+
+  it.each([
+    ['Slider', { name: 'volume', label: '音量' }],
+    ['RangeSlider', { name: 'price', label: '価格' }],
+    ['ListBox', { name: 'sort', label: '並び順', options: CHOICES }],
+  ])('%s には required を書けない', (type, own) => {
+    expect(catalogPropIssues(type, { ...own, required: true })).toStrictEqual([
+      expect.stringContaining('Unknown prop "required"'),
+    ]);
+  });
+
   it('TextField の type には、日付や時刻を含む 1 行の欄の種類を書ける', () => {
     expect(
       catalogPropIssues('TextField', {

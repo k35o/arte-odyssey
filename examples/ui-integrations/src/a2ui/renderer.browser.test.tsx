@@ -68,6 +68,24 @@ it('press に結んだ event は、context をデータモデルの値にして�
   });
 });
 
+it('required を書いた欄は、必須の印を出して入力を必須にする', async () => {
+  const { screen } = await mount([
+    {
+      id: 'root',
+      component: 'TextField',
+      name: 'nickname',
+      label: 'ニックネーム',
+      defaultValue: { '@path': '/nickname' },
+      required: true,
+    },
+  ]);
+
+  await expect
+    .element(screen.getByRole('textbox', { name: 'ニックネーム' }))
+    .toBeRequired();
+  await expect.element(screen.getByText('Required')).toBeInTheDocument();
+});
+
 it('press を結んでいない Card はボタンにならない', async () => {
   const { screen } = await mount([
     { id: 'root', component: 'Card', children: ['title'] },

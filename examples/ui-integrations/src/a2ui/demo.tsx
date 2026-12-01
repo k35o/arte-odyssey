@@ -37,6 +37,7 @@ export const a2uiMessages: ProcessableMessage[] = [
           name: 'nickname',
           label: 'ニックネーム',
           defaultValue: { '@path': '/profile/nickname' },
+          required: true,
         },
         {
           id: 'notify',

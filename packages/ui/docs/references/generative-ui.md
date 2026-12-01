@@ -308,9 +308,10 @@ never see it.
 
 `catalogRules` holds the cross-cutting constraints a model most often breaks
 (a `Table` row with as many cells as there are columns, the `href` format, plain
-text inside `Tabs` and `Accordion`). Pass it to the format's system prompt, and
-add a rule of your own to pin the language of the text the model writes into the
-UI:
+text inside `Tabs` and `Accordion`, and that `required` only marks a field, so
+the values a press reports still need checking). Pass it to the format's system
+prompt, and add a rule of your own to pin the language of the text the model
+writes into the UI:
 
 ```ts
 // json-render
@@ -365,6 +366,18 @@ model instead:
   `Checkbox` and `Switch` are not wrapped in `FormControl`: their `label` is
   their own, and they draw `helpText` themselves. `ListBox` is a button that
   opens a list, and its required `label` names the button.
+- **Required fields** are written with `required: true`. A field drawn
+  through `FormControl` gets the mark of a required field next to its label,
+  and its input the `required` attribute; a group (`Radio`, `RadioCard`,
+  `CheckboxGroup`, `CheckboxCard`, `FileField`) carries the mark in its name.
+  `Checkbox` and `Switch` set the attribute and draw no mark. The mark is all
+  there is to it: a press is reported while a required field is empty, so the
+  application checks the values a press reports, and `catalogRules` tells the
+  model so. `Slider` and `RangeSlider` take no `required`, since a range always
+  holds a value. Nor do `ListBox`, whose component has none, `Calendar`, which
+  submits nothing, and `Pagination`, which is not a field to fill in. In
+  `DatePicker`, `ColorPicker`, `Combobox`, and `Switch`, `required` comes before
+  `helpText`; every other entry gained it later, so there it is the last key.
 - **Toasts** are a `Toast` entry, standing in for `useToast`: a widget whose
   `triggerLabel` button opens the toast through your application's
   `ToastProvider` (see [Drawing](#drawing)).

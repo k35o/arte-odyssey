@@ -138,6 +138,9 @@ export default function GenerativeUi() {
           <Rich>{t.renderLabel()}</Rich>
         </p>
         <p className={page.mute}>
+          <Rich>{t.renderRequired()}</Rich>
+        </p>
+        <p className={page.mute}>
           <Rich>{t.renderEvents()}</Rich>
         </p>
         <p className={page.mute}>

@@ -53,6 +53,30 @@ it('spec が書き足されても、spec が変えていない値は打ち込ん
   await expect.element(nickname).toHaveValue('ordo');
 });
 
+it('required を書いた欄は、必須の印を出して入力を必須にする', async () => {
+  const screen = await render(
+    <ToastProvider>
+      <JsonRenderUI
+        spec={{
+          root: 'email',
+          elements: {
+            email: {
+              type: 'TextField',
+              props: { name: 'email', label: 'メール', required: true },
+              children: [],
+            },
+          },
+        }}
+      />
+    </ToastProvider>,
+  );
+
+  await expect
+    .element(screen.getByRole('textbox', { name: 'メール' }))
+    .toBeRequired();
+  await expect.element(screen.getByText('Required')).toBeInTheDocument();
+});
+
 const withButton = (press: ActionBinding): Spec => ({
   root: 'form',
   elements: {

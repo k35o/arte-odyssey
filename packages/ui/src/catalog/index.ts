@@ -459,6 +459,7 @@ export const catalogRules: readonly string[] = [
   'Every row in rows of a Table or DataTable must have exactly as many cells as there are columns.',
   'An href must be an absolute URL starting with https:// or http://, or a path starting with a single /.',
   'The content of Tabs and Accordion must be plain text; components cannot be nested inside it.',
+  'required only marks a field as required: a press is reported while the field is empty too, so check the values a press reports.',
 ];
 
 /** Tells whether `name` names an entry of `catalog`, and types it as one. */
