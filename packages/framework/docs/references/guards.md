@@ -209,6 +209,17 @@ export default function RootLayout({ children, request }: LayoutProps<'/'>) {
 `@k8ordo/framework/server` is its type, for a component further down that
 takes it as a prop.
 
+A route file that is itself a Client Component — a `'use client'`
+`page.tsx`, `layout.tsx` or `not-found.tsx`, or one whose default export
+comes from such a module — receives no `request`. Its props are written into
+the page for the browser to render it with, and what the request carried is
+not the browser's to read: a cookie kept from scripts, a header a proxy
+added. The types cannot tell such a file apart, so `PageProps` and
+`LayoutProps` still carry the field there, and reading it finds `undefined`.
+Read the request in a Server Component and hand a client component the
+values it needs, as the layout above hands `Shell` its `initialCookie`:
+`request` handed over whole is written into the page whole.
+
 A preference kept in a `@k8ordo/state` cookie state renders without a flash
 of the default this way: the layout above reads it with
 `density.parseCookies(request.cookies)` and hands the result to the client
