@@ -87,6 +87,11 @@ export const navCsp = message({
   en: 'CSP',
 });
 
+export const navEnv = message({
+  ja: '環境変数',
+  en: 'Environment',
+});
+
 export const navDeploy = message({
   ja: 'デプロイ',
   en: 'Deployment',

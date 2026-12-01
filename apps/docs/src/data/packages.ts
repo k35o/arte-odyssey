@@ -251,6 +251,7 @@ export const PACKAGES: PackageEntry[] = [
           { path: '/:locale/framework/guards', label: m.framework.navGuards },
           { path: '/:locale/framework/request', label: m.framework.navRequest },
           { path: '/:locale/framework/csp', label: m.framework.navCsp },
+          { path: '/:locale/framework/env', label: m.framework.navEnv },
           { path: '/:locale/framework/deploy', label: m.framework.navDeploy },
         ],
       },
