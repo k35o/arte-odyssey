@@ -1,7 +1,7 @@
 'use client';
 
 import { matchPath, usePathname } from '@k8ordo/framework';
-import { Drawer, Heading, IconButton, ToastProvider } from '@k8ordo/ui';
+import { Drawer, IconButton, ToastProvider } from '@k8ordo/ui';
 import { ListIcon } from '@k8ordo/ui/icons';
 import { useEffect, useRef, useState, ViewTransition } from 'react';
 import type { CSSProperties, FC, ReactNode } from 'react';
@@ -140,11 +140,7 @@ function LayoutContent({
               setIsDrawerOpen(false);
             }}
             side="left"
-            title={
-              <Heading level="h3">
-                <LocaleAnchor path={pkg.path}>{pkg.name}</LocaleAnchor>
-              </Heading>
-            }
+            title={<LocaleAnchor path={pkg.path}>{pkg.name}</LocaleAnchor>}
           >
             <PackageSidebar
               catalogs={catalogs}
