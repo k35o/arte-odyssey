@@ -150,8 +150,8 @@ export const pageDefault = message({
 });
 
 export const pageRequest = message({
-  ja: 'serverモードでは`request`（`RouteRequest`）も受け取ります。',
-  en: 'In server mode, it also receives `request`, a `RouteRequest`.',
+  ja: "serverモードでは`request`（`RouteRequest`）も受け取ります。`'use client'`のファイルは受け取りません。",
+  en: "In server mode, it also receives `request`, a `RouteRequest`. A `'use client'` file does not.",
 });
 
 export const pageSchema = message({
