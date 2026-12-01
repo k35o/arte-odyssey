@@ -274,6 +274,10 @@ The package is split by where the code runs.
   request handler imports: `cookies()`, `responseHeaders()`,
   `requestHeaders()`, `redirect()`, `nonce()`, `waitUntil()`, and the types
   `Guard`, `GuardContext`, `RouteRequest` and `HandlerContext`.
+- `@k8ordo/framework/env` — `env`, the server's environment as the
+  `server` schema in `src/env.ts` produced it, in either mode. Code the
+  request handler runs reads it; a module the browser loads importing it is
+  refused ([Environment variables](references/env.md)).
 - `@k8ordo/framework/serve` — `serve`, the Node.js server for a build: what
   `dist/server.js` runs, for a server of your own to import. A static build
   it serves as a static host does, its `_redirects` applied.
@@ -407,6 +411,9 @@ expect(response.status).toBe(303); // the guard sent the visitor to sign in
 expect(response.headers.get('location')).toBe('/login');
 ```
 
+A module reading `env` from `@k8ordo/framework/env` is tested the same
+way: the handler is what reads the environment against `src/env.ts`, and
+outside it `env` throws.
 A guard, a `route.ts` and a Server Action are tested this way rather than
 called by hand: `cookies()`, `responseHeaders()`, `requestHeaders()`,
 `nonce()` and `waitUntil()` belong to a request in progress, and outside
@@ -443,6 +450,10 @@ Each topic has a reference of its own. Read the one the task needs:
 - [Content Security Policy](references/csp.md): `nonce()` under server
   mode, the `csp` option and hashes under static mode, and an application's
   own script that runs before the first paint, under both.
+- [Environment variables](references/env.md): `src/env.ts`, its `server`
+  and `client` schemas, `env` and the public variables in
+  `import.meta.env`, the types generated for both, and when each mode
+  reads them.
 - [Running and deploying](references/deploy.md): what a static build
   writes, the rewrites that reach its shells on each host, `serve` and
   `vite preview`, the request handler on other runtimes, `vercel()`, a tab

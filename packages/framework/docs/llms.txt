@@ -93,8 +93,9 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   a script that has to run before the first paint goes there),
   `loading.tsx`, `route.ts` (methods and `405` under server
   mode, a file under static mode), the generated `.k8ordo/` files (the
-  route table, and the `Register`s: the table's, and `@k8ordo/i18n`'s when
-  `src/i18n.ts` exports `locales` by name) and `k8ordo generate`, which
+  route table, and the `Register`s: the table's, `@k8ordo/i18n`'s when
+  `src/i18n.ts` exports `locales` by name, and the environment's when
+  `src/env.ts` exports its schemas) and `k8ordo generate`, which
   writes them before `tsc` without a build, titles,
   and fetching the next page ahead (`data-k8ordo-prefetch`; under static
   mode also the links on screen for a coarse pointer, every page kept for
@@ -149,6 +150,18 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   data a `fallback.tsx`'s shell fetches; an application's own pre-paint
   script (`inlineRead()`) as a `'use client'` component taking the nonce,
   its text hashed with `scriptHash()` for static mode.
+- [Environment variables](references/env.md): `src/env.ts` exporting
+  `server` and `client`, Standard Schemas told apart by Vite's
+  `envPrefix` (`VITE_`): `env` from `@k8ordo/framework/env` holds the
+  `server` schema's output, for code the request handler runs only (a
+  module the browser loads importing it is refused by name, in a build and
+  in `vite dev`), and `import.meta.env` the `client` schema's, written
+  into the build as JSON in every environment; the generated
+  `Register`, `ImportMetaEnv` and `strictImportMetaEnv`; when each mode
+  reads them (`vite dev` and a static build with `.env` files, a server
+  build's handler from `process.env` alone as it loads, refusing to load
+  when they do not satisfy the schema), and messages that never carry a
+  value.
 - [Running and deploying](references/deploy.md): a static build's
   `dist/client/` (HTML, `index.rsc` payloads, shells, `404.html`,
   `client-files.json`, `sitemap.xml`, `_redirects`), the rewrites that reach a shell on Netlify,
@@ -223,6 +236,13 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   `Guard<P>` is the type of what a `guard.ts` default-exports
   (`({ request, params }) => Response | void`) and `GuardContext<P>` its
   argument; `RouteRequest` is the type of the `request` prop.
+- `@k8ordo/framework/env` — `env`, the server's environment: what the
+  `server` schema `src/env.ts` exports produced, read once as the request
+  handler loads (`vite dev` and a static build read `.env` files too; a
+  server build's handler reads `process.env` alone), typed through the
+  generated `Register` and read-only. Code the handler runs reads it, at a
+  module's top level too; a module the browser loads importing it is
+  refused, and outside the handler reading it throws.
 - `@k8ordo/framework/serve` — the Node.js server for a build.
   `serve({ dist?, port?, host? })` (`ServeOptions`: `dist` defaults to
   `dist` under the working directory, `port` to `3000`, `host` to
