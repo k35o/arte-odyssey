@@ -181,36 +181,43 @@ export default defineConfig({
         tags: { exclude: ['forced-colors', 'contrast-more'] },
         withVrt: true,
       }),
-      // axe の color-contrast はそのとき描かれている配色しか見ないので、
-      // ダークでも全ストーリーを走らせる
-      storiesProject({
-        label: 'components-dark',
-        color: 'red',
-        tags: { exclude: ['forced-colors', 'contrast-more'] },
-        initialGlobals: { theme: 'dark' },
-      }),
-      // OS の配色設定はストーリーごとには切り替えられないので、設定ごとに
-      // プロジェクトを分け、その設定で確かめるストーリーだけを走らせる
-      storiesProject({
-        label: 'components-forced-colors',
-        color: 'yellow',
-        tags: { include: ['forced-colors'] },
-        context: { forcedColors: 'active' },
-      }),
-      // Windows のコントラストテーマは強制カラーと prefers-contrast: more を
-      // 両方効かせ、片方ずつのときと規則の勝ち負けが変わる
-      storiesProject({
-        label: 'components-forced-colors-contrast-more',
-        color: 'yellow',
-        tags: { include: ['forced-colors'] },
-        context: { forcedColors: 'active', contrast: 'more' },
-      }),
-      storiesProject({
-        label: 'components-contrast-more',
-        color: 'cyan',
-        tags: { include: ['contrast-more'] },
-        context: { contrast: 'more' },
-      }),
+      // Storybook が Vitest を起動するとき（VITEST_STORYBOOK）は、ストーリーの
+      // プロジェクトに config dir から名前を付け直して 1 つを選ぶ。同じ config dir の
+      // プロジェクトが並ぶと名前が重なって起動しないので、components だけを作る
+      ...(process.env.VITEST_STORYBOOK === 'true'
+        ? []
+        : [
+            // axe の color-contrast はそのとき描かれている配色しか見ないので、
+            // ダークでも全ストーリーを走らせる
+            storiesProject({
+              label: 'components-dark',
+              color: 'red',
+              tags: { exclude: ['forced-colors', 'contrast-more'] },
+              initialGlobals: { theme: 'dark' },
+            }),
+            // OS の配色設定はストーリーごとには切り替えられないので、設定ごとに
+            // プロジェクトを分け、その設定で確かめるストーリーだけを走らせる
+            storiesProject({
+              label: 'components-forced-colors',
+              color: 'yellow',
+              tags: { include: ['forced-colors'] },
+              context: { forcedColors: 'active' },
+            }),
+            // Windows のコントラストテーマは強制カラーと prefers-contrast: more を
+            // 両方効かせ、片方ずつのときと規則の勝ち負けが変わる
+            storiesProject({
+              label: 'components-forced-colors-contrast-more',
+              color: 'yellow',
+              tags: { include: ['forced-colors'] },
+              context: { forcedColors: 'active', contrast: 'more' },
+            }),
+            storiesProject({
+              label: 'components-contrast-more',
+              color: 'cyan',
+              tags: { include: ['contrast-more'] },
+              context: { contrast: 'more' },
+            }),
+          ]),
       // ストーリーの play からは絵を撮れないので、撮って比べる試験は
       // ストーリーの外に置き、同じ強制カラーで走らせる
       {
