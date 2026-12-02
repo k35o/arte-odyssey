@@ -432,13 +432,15 @@ model instead:
 - **Required fields** are written with `required: true`. A field drawn
   through `FormControl` gets the mark of a required field next to its label,
   and its input the `required` attribute; a group (`Radio`, `RadioCard`,
-  `CheckboxGroup`, `CheckboxCard`, `FileField`) carries the mark in its name.
+  `CheckboxGroup`, `CheckboxCard`) carries the mark in its name.
   `Checkbox` and `Switch` draw the mark after their own label. The mark is all
   there is to it: a press is reported while a required field is empty, so the
   application checks the values a press reports, and `catalogRules` tells the
   model so. `Slider` and `RangeSlider` take no `required`, since a range always
   holds a value. Nor do `ListBox`, whose component has none, `Calendar`, which
-  submits nothing, and `Pagination`, which is not a field to fill in. In
+  submits nothing, `Pagination`, which is not a field to fill in, and
+  `FileField`, which holds no value and has no `name`, so the application is
+  never told whether a file was picked. In
   `DatePicker`, `ColorPicker`, `Combobox`, and `Switch`, `required` comes before
   `helpText`; every other entry gained it later, so there it follows `helpText`.
 - **Single choices** hold `''` while nothing is chosen, and start that way

@@ -435,13 +435,6 @@ describe('入力欄の描画', () => {
         setValue: ignore,
       }),
     ],
-    [
-      'FileField',
-      renderers.FileField({
-        props: { label: '名前', required: true },
-        children: [],
-      }),
-    ],
   ])('%s に required を書くと、グループの見出しに必須の印が出る', (_, node) => {
     expect(markOf(renderToStaticMarkup(node), '名前')).toBe('Required');
   });
@@ -466,14 +459,6 @@ describe('入力欄の描画', () => {
         setValue: ignore,
       }),
       2,
-    ],
-    [
-      'FileField',
-      renderers.FileField({
-        props: { label: '名前', required: true },
-        children: [],
-      }),
-      1,
     ],
   ])(
     '%s に required を書くと、送る値を持つ input が必須になる',
