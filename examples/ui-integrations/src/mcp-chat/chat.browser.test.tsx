@@ -172,7 +172,10 @@ it('App の高さに合わせ、頼まれたら全画面に広げる', async () 
 
   const screen = await mount();
 
+  // expect.poll は 1 秒で切れ、CI の Firefox では iframe が出るまでにそれを
+  // 使い切ることがある。iframe は、見つかるまで探す expect.element で先に待つ
   const frame = screen.getByTitle('MCP App');
+  await expect.element(frame).toBeInTheDocument();
   await expect
     .poll(
       () =>
