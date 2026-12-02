@@ -1082,8 +1082,8 @@ importers:
         specifier: 3.2.2
         version: 3.2.2(storybook@10.6.8(@types/react@19.3.1)(react@19.3.1)(vite-plus@1.8.0(@arethetypeswrong/core@0.18.5)(@opentelemetry/api@1.10.0)(@types/node@26.6.7)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(typescript@7.0.2)))
       storybook-addon-vrt:
-        specifier: 0.4.2
-        version: 0.4.2(@voidzero-dev/vite-plus-core@8.3.8001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.7)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2))(vitest@5.1.1)
+        specifier: 0.5.0
+        version: 0.5.0(@voidzero-dev/vite-plus-core@8.3.8001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.7)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2))(vitest@5.1.1)
       streamdown:
         specifier: 2.8.1
         version: 2.8.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)
@@ -3770,8 +3770,8 @@ packages:
     resolution: {integrity: sha512-tixWYgm5ZoOD+3g6UTea91eow5z6AAHaho3g0V9CNSNb45gM8SmflpAc+GRd1InC4AqN/07Unrgp56Y94N9hJQ==}
     engines: {node: '>=20.19.0'}
 
-  cac@7.1.0:
-    resolution: {integrity: sha512-LMDU/U2yA4IPIY8KT0NsNPWEYZvAMkbgyspxJ6btJaYV+WMDOHAZCmB0lsTObiHaRS1V/ztKAl7+TSkTqXyeoA==}
+  cac@7.1.1:
+    resolution: {integrity: sha512-8zc+h51HxpodKsA7L4PpBNd+9qlrfuUcyUDE5a793BJfN4NZgwk7v9NmrY3ptZ+Sk0+ToigxSzkb47AsEgyizw==}
     engines: {node: '>=20.19.0'}
 
   call-bind-apply-helpers@1.0.2:
@@ -5063,8 +5063,8 @@ packages:
     peerDependencies:
       storybook: ^10.0.0
 
-  storybook-addon-vrt@0.4.2:
-    resolution: {integrity: sha512-MABCiUb//M36bvz9HVppWnSOaJ3T7VUYrEELKjNQm1gMP9Y2uxUe78O+/nt1shBAw9vtKXW+ylpzlvtZ/wNqHw==}
+  storybook-addon-vrt@0.5.0:
+    resolution: {integrity: sha512-z2oQCu4/F+TR6wKhbI1EhMZrsnUUQrEz6S2shfqAgzXUhzcI9rnu7gh9Dv6GGnEMn2wgt6mb07bd4+l1V/UZBw==}
     engines: {node: '>=22.12.0'}
     hasBin: true
     peerDependencies:
@@ -7547,7 +7547,7 @@ snapshots:
 
   cac@7.0.0: {}
 
-  cac@7.1.0: {}
+  cac@7.1.1: {}
 
   call-bind-apply-helpers@1.0.2:
     dependencies:
@@ -9171,9 +9171,9 @@ snapshots:
       '@sinonjs/fake-timers': 15.4.0
       storybook: 10.6.8(@types/react@19.3.1)(react@19.3.1)(vite-plus@1.8.0(@arethetypeswrong/core@0.18.5)(@opentelemetry/api@1.10.0)(@types/node@26.6.7)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(typescript@7.0.2))
 
-  storybook-addon-vrt@0.4.2(@voidzero-dev/vite-plus-core@8.3.8001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.7)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2))(vitest@5.1.1):
+  storybook-addon-vrt@0.5.0(@voidzero-dev/vite-plus-core@8.3.8001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.7)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2))(vitest@5.1.1):
     dependencies:
-      cac: 7.1.0
+      cac: 7.1.1
       pixelmatch: 8.0.0
       pngjs: 7.0.0
     optionalDependencies:
