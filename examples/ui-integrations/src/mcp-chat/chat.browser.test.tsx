@@ -103,6 +103,16 @@ const mount = async () => {
   return screen;
 };
 
+// expect.poll は 1 秒で切れ、CI の Firefox では iframe が出るまでにそれを
+// 使い切ることがある。iframe は、見つかるまで探す expect.element で先に待つ
+const showApp = async (send: unknown[]): Promise<HTMLIFrameElement> => {
+  serve([showScreen(send)]);
+  const screen = await mount();
+  const frame = screen.getByTitle('MCP App');
+  await expect.element(frame).toBeInTheDocument();
+  return frame.element() as HTMLIFrameElement;
+};
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -148,35 +158,30 @@ it('App が送った操作を次の発言にし、App がモデルに伝えた�
 });
 
 it('App は別のオリジンのサンドボックスの中で動く', async () => {
-  serve([showScreen([])]);
+  const frame = await showApp([]);
 
-  const screen = await mount();
-
-  const frame = screen.getByTitle('MCP App');
-  await expect.element(frame).toBeInTheDocument();
-  const sandbox = new URL((frame.element() as HTMLIFrameElement).src);
+  const sandbox = new URL(frame.src);
   expect(sandbox.origin).not.toBe(window.location.origin);
 });
 
-it('App の高さに合わせ、頼まれたら全画面に広げる', async () => {
-  serve([
-    showScreen([
-      { method: 'ui/notifications/size-changed', params: { height: 321 } },
-      {
-        id: 1,
-        method: 'ui/request-display-mode',
-        params: { mode: 'fullscreen' },
-      },
-    ]),
+it('App が伝えた高さに合わせる', async () => {
+  const frame = await showApp([
+    { method: 'ui/notifications/size-changed', params: { height: 321 } },
   ]);
 
-  const screen = await mount();
+  await expect.poll(() => frame.getBoundingClientRect().height).toBe(321);
+});
 
-  const frame = screen.getByTitle('MCP App');
+it('App に頼まれたら全画面に広げる', async () => {
+  const frame = await showApp([
+    {
+      id: 1,
+      method: 'ui/request-display-mode',
+      params: { mode: 'fullscreen' },
+    },
+  ]);
+
   await expect
-    .poll(
-      () =>
-        (frame.element() as HTMLIFrameElement).getBoundingClientRect().height,
-    )
+    .poll(() => frame.getBoundingClientRect().height)
     .toBe(window.innerHeight);
 });
