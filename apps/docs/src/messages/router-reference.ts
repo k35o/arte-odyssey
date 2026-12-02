@@ -608,13 +608,13 @@ export const registerCaveats = [
 ] as const;
 
 export const registeredPatternSummary = message({
-  ja: '登録した表のすべてのページのパターンです。`/*`のパターンも含みます。登録の前は、`/`で始まる任意の文字列です。',
-  en: 'The pattern of every page in the registered table, `/*` patterns included. Before registering, any string starting with `/`.',
+  ja: '登録した表のすべてのページのパターンです。`/*`のパターンも含みます。登録の前は、どのパターンも受け付けません。',
+  en: 'The pattern of every page in the registered table, `/*` patterns included. Before registering, it accepts no pattern.',
 });
 
 export const registeredNavigablePatternSummary = message({
-  ja: '登録した表のうち、リンク先にできるパターンです。`/*`を含むものを除きます。登録の前は、`/`で始まる任意の文字列です。',
-  en: 'The patterns in the registered table a link can point at, which excludes those with `/*`. Before registering, any string starting with `/`.',
+  ja: '登録した表のうち、リンク先にできるパターンです。`/*`を含むものを除きます。登録の前は、どのパターンも受け付けません。',
+  en: 'The patterns in the registered table a link can point at, which excludes those with `/*`. Before registering, it accepts no pattern.',
 });
 
 export const registeredParamsSummary = message({

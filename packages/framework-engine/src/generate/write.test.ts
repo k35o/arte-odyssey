@@ -435,13 +435,13 @@ describe('generate, for an application with a locale set', () => {
     }
   });
 
-  it('warns when src/i18n.ts is there without a locales export, rather than leaving every message unchecked', async () => {
+  it('warns when src/i18n.ts is there without a locales export, naming the export every message fails for', async () => {
     const { register, warnings } = await generatedIn({
       i18n: "export * from './locales';",
     });
     expect(register).not.toContain('@k8ordo/i18n');
     expect(warnings).toStrictEqual([
-      "src/i18n.ts does not export `locales` by name (`export *` and a type-only export do not count), so @k8ordo/i18n's Register is not generated and a message missing a locale compiles — export the locale set from it as `locales`",
+      "src/i18n.ts does not export `locales` by name (`export *` and a type-only export do not count), so @k8ordo/i18n's Register is not generated and no message compiles — export the locale set from it as `locales`",
     ]);
   });
 });

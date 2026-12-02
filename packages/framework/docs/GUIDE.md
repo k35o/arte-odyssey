@@ -154,6 +154,10 @@ does. A fresh clone has no `.k8ordo/` until `vite dev` or `vite build`
 writes it, or `k8ordo generate`, which writes it and builds nothing — what
 CI runs before `tsc`
 ([The generated files](references/routing.md#the-generated-files)).
+Without it, or with `include` missing the glob, nothing passes unchecked:
+every pattern is a type error saying `no route table is registered`, every
+message `no locale set is registered`, and every name read from `env`
+`no server schema is registered`.
 
 ```tsx
 // src/routes/layout.tsx — no directive, so this is a Server Component

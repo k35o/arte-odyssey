@@ -96,6 +96,6 @@ export const typesPin = message({
 });
 
 export const typesExpect = message({
-  ja: '`@ts-expect-error`を付けた宣言は、ロケールが欠けて型エラーになる限り通ります。ロケールの型が`Register`に登録されずに型エラーが出なくなると、使われない`@ts-expect-error`が残り、型チェックが失敗します。',
-  en: 'The declaration under `@ts-expect-error` passes as long as the missing locale is a type error. If `Register` stops carrying the locale type and the line compiles, the unused `@ts-expect-error` fails the type check.',
+  ja: '`@ts-expect-error`を付けた宣言は、ロケールが欠けて型エラーになる限り通ります。`Register`からロケールの型が外れても、この行は別の理由で型エラーのままです。そのときはほかのすべての`message`も型エラーになるので、型チェックは失敗します。',
+  en: 'The declaration under `@ts-expect-error` passes as long as the missing locale is a type error. If `Register` stops carrying the locale type, this line stays an error for another reason, but every other `message` becomes one too, so the type check still fails.',
 });

@@ -5,6 +5,16 @@ import { getLocale, getMessages, registerMessages } from './current';
 import { en } from './en';
 import { ja } from './ja';
 
+// このパッケージのテストと story が registerMessages に渡すロケール。登録は
+// コンパイル全体に効くので、ファイルごとではなく、すべての和をここで 1 度だけ
+// 登録する
+declare module '@k8ordo/i18n' {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- augmentation needs a merge-open interface
+  interface Register {
+    locale: 'ja' | 'en' | 'fr' | 'sv';
+  }
+}
+
 // @k8ordo/i18n の集合も ui の辞書も globalThis に登録されるので、テストごとに
 // 空へ戻し、終わったら元に戻す。
 const LOCALES_KEY = Symbol.for('@k8ordo/i18n/locales');

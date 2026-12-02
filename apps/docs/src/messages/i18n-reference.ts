@@ -275,8 +275,8 @@ export const registerCaveats = [
     en: 'It exists to be merged, so it is an `interface`, not a `type`.',
   }),
   message({
-    ja: 'ロケールの型が`Register`に登録されるまでは、`RegisteredLocale`が`string`なので、ロケールの欠けは型エラーになりません。',
-    en: 'Until `Register` carries the locale type, `RegisteredLocale` is `string`, and a missing locale is not a type error.',
+    ja: 'ロケールの型が`Register`に登録されるまでは、`RegisteredLocale`がどのロケールも受け付けない型になり、すべての`message`が型エラーになります。`string`を登録したときも同じです。',
+    en: 'Until `Register` carries the locale type, `RegisteredLocale` accepts no locale, and every `message` is a type error. Registering `string` is refused the same way.',
   }),
 ] as const;
 

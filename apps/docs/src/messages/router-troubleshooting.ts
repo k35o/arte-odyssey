@@ -16,8 +16,8 @@ export const reloadCause = message({
 });
 
 export const reloadFix = message({
-  ja: 'リンク先のパターンをルート表に足します。リンクを`href`で作り、`Register`に表を登録しておくと、表に無いパターンは型エラーになります。',
-  en: 'Add the pattern to the route table. If you build links with `href` and register the table on `Register`, a pattern missing from the table is a type error.',
+  ja: 'リンク先のパターンをルート表に足します。リンクを`href`で作れば、表に無いパターンは型エラーになります。',
+  en: 'Add the pattern to the route table. Build links with `href`, and a pattern missing from the table is a type error.',
 });
 
 export const fileTitle = message({
@@ -176,18 +176,33 @@ export const errorFix = message({
 });
 
 export const registerTitle = message({
-  ja: '表に無いパターンでも出ない型エラー',
-  en: 'No type error for a pattern missing from the table',
+  ja: '`no route table is registered`の型エラー',
+  en: 'The `no route table is registered` type error',
 });
 
 export const registerCause = message({
-  ja: '`Register`のファイルが、TypeScriptの検査の対象に入っていません。フレームワークの下では、`Register`を`.k8ordo`に生成します。ドットで始まるディレクトリは、`include`に親のディレクトリを書いても読み飛ばされます。',
-  en: 'The file holding the `Register` augmentation is outside what TypeScript checks. Under the framework, `Register` is generated into `.k8ordo`. A directory whose name starts with a dot is skipped when `include` names only its parent directory.',
+  ja: '`Register`にルート表が登録されていないか、登録したファイルがTypeScriptの検査の対象に入っていません。フレームワークの下では、`Register`を`.k8ordo`に生成します。ドットで始まるディレクトリは、`include`に親のディレクトリを書いても読み飛ばされます。',
+  en: 'No route table is registered on `Register`, or the file that registers it is outside what TypeScript checks. Under the framework, `Register` is generated into `.k8ordo`. A directory whose name starts with a dot is skipped when `include` names only its parent directory.',
 });
 
 export const registerFix = message({
-  ja: '`Register`のファイルを`include`の範囲に入れます。フレームワークの下では、`include`に`.k8ordo/**/*.ts`のグロブを書きます。',
-  en: 'Put the file inside what `include` covers. Under the framework, add the glob `.k8ordo/**/*.ts` to `include`.',
+  ja: '`declare module`でルート表を`Register`に登録し、そのファイルを`include`の範囲に入れます。フレームワークの下では、`k8ordo generate`か`dev`、`build`で`.k8ordo`を生成し、`include`に`.k8ordo/**/*.ts`のグロブを書きます。',
+  en: 'Register the route table on `Register` with `declare module`, and keep that file inside what `include` covers. Under the framework, generate `.k8ordo` with `k8ordo generate`, `dev` or `build`, and add the glob `.k8ordo/**/*.ts` to `include`.',
+});
+
+export const literalTitle = message({
+  ja: '`is not a literal table`の型エラー',
+  en: 'The `is not a literal table` type error',
+});
+
+export const literalCause = message({
+  ja: '`Register`に登録した表のキーが、文字列リテラルの型になっていません。`Routes`の型をそのまま書いたときや、子の表を`Record<string, …>`のような型で書いたときに起きます。',
+  en: 'The keys of the table registered on `Register` are not string literal types. It happens when `Register` names the `Routes` type itself, or when a branch’s children are typed as a `Record` with string keys.',
+});
+
+export const literalFix = message({
+  ja: '`defineRoutes`にオブジェクトのリテラルで表を書き、その戻り値の型を`typeof routes`で登録します。',
+  en: 'Write the table as an object literal in `defineRoutes`, and register the type of what it returns with `typeof routes`.',
 });
 
 export const causeLabel = message({

@@ -11,9 +11,9 @@
 > accepted, in the browser the URL. The same call renders in a Server
 > Component and in a Client Component; there is no provider and no hook; a
 > bundler keeps only the messages a client module names. `Register` carries
-> the app's locale union so a message missing a locale does not compile;
-> `@k8ordo/framework` generates it from the `locales` export of
-> `src/i18n.ts`, and any other app writes it by hand.
+> the app's locale union so a message missing a locale does not compile, and
+> without it no message compiles; `@k8ordo/framework` generates it from the
+> `locales` export of `src/i18n.ts`, and any other app writes it by hand.
 >
 > Like every k8ordo package it assumes React 19 and Server Components, uses
 > only what has reached Baseline newly available, and ships no polyfills or

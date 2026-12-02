@@ -98,6 +98,21 @@ declare module '@k8ordo/i18n' {
 A hand-written one left in a framework application still compiles, since
 both declare the same type, and can be deleted.
 
+Without `Register` no message compiles: each `message()` is a type error
+that names the cause, rather than one checked against no set —
+
+```
+Object literal may only specify known properties, and 'ja' does not exist in
+type 'Readonly<Record<"@k8ordo/i18n: no locale set is registered; declare
+Register.locale, or under @k8ordo/framework generate .k8ordo/ and include it
+in tsconfig", …>>'.
+```
+
+— and `currentLocale()` returns that string, so comparing it with a locale
+fails the same way. A `locale` that is not a union of literals (`string`) is
+refused too (`Register.locale is not a literal union`): there is no way to
+opt out into unchecked messages.
+
 ## The locale set
 
 `defineLocales(definitions, { default? })` returns the set. `definitions` is
@@ -701,8 +716,9 @@ set.
 ## What it guarantees
 
 - A locale outside the list never reaches a page: the schema refuses it.
-- A message missing a locale does not compile once `Register` is merged —
-  by `@k8ordo/framework`'s generated files, or by hand.
+- A message missing a locale does not compile, and without `Register` —
+  `@k8ordo/framework`'s generated files, or one written by hand — no message
+  does.
   From JavaScript, or through `as`, it throws where it is read, naming the
   locale and the variants present — never `undefined`.
 - A message never guesses a language: read where no set is defined, it

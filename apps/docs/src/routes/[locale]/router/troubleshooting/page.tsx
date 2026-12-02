@@ -60,6 +60,12 @@ const SYMPTOMS: readonly Symptom[] = [
     cause: t.registerCause,
     fix: t.registerFix,
   },
+  {
+    id: 'literal',
+    title: t.literalTitle,
+    cause: t.literalCause,
+    fix: t.literalFix,
+  },
 ];
 
 export default function RouterTroubleshootingPage() {

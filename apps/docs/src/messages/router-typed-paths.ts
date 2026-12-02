@@ -21,8 +21,8 @@ export const paramsMisspelled = message({
 });
 
 export const paramsInferred = message({
-  ja: '`href`と`useParams`は、渡したパターンの文字列からparamの型を作ります。何も設定しなくても、paramの渡し忘れや名前の書き間違いは型エラーになります。',
-  en: '`href` and `useParams` derive the type of the params from the pattern string they are given. With no setup at all, a missing or misspelled param is a type error.',
+  ja: '`href`と`useParams`は、渡したパターンの文字列からparamの型を作ります。paramの渡し忘れや名前の書き間違いは型エラーになります。',
+  en: '`href` and `useParams` derive the type of the params from the pattern string they are given. A missing or misspelled param is a type error.',
 });
 
 export const registerTitle = message({
@@ -36,8 +36,8 @@ export const registerTypo = message({
 });
 
 export const registerWhy = message({
-  ja: '何も設定しないと、`/`で始まる文字列ならどのパターンも通ります。ルート表を`Register`に登録すると、表に無いパターンも型エラーになります。',
-  en: 'With no setup, any pattern starting with `/` passes, typos included. Add the route table to the `Register` interface, and a pattern missing from the table becomes a type error too.',
+  ja: 'パターンは、`Register`に登録したルート表と照合します。登録が無いと、パターンを受け取るところがすべて型エラーになり、エラー文に`no route table is registered`と出ます。キーがリテラルでない表を登録しても、`is not a literal table`の型エラーになります。',
+  en: 'Patterns are checked against the route table registered on `Register`. Without it, every place that takes a pattern is a type error that says `no route table is registered`. A table whose keys are not literal is a type error too, saying `is not a literal table`.',
 });
 
 export const registerEffect = message({
@@ -111,8 +111,8 @@ export const typesPageParams = message({
 });
 
 export const typesBefore = message({
-  ja: '登録の前は、はじめの2つは`/`で始まる任意の文字列になります。',
-  en: 'Before registering, the first two are any string starting with `/`.',
+  ja: '登録の前は、はじめの2つはどのパターンも受け付けません。',
+  en: 'Before registering, the first two accept no pattern.',
 });
 
 export const typesSchemaBefore = message({

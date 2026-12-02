@@ -33,8 +33,8 @@ export const claimTypesTitle = message({
 
 export const claimTypesBody = [
   message({
-    ja: '`href`は、ルート表のパターンを文字列で受け取ります。足りないparamは設定なしでも型エラーになり、`Register`にルート表を登録すると表に無いパターンも型エラーになります。',
-    en: '`href` takes a pattern from the route table as a string. A missing param is a type error with no setup, and once the table is registered in `Register`, so is a pattern the table lacks.',
+    ja: '`href`は、ルート表のパターンを文字列で受け取ります。`Register`にルート表を登録すると、表に無いパターンも足りないparamも型エラーになります。',
+    en: '`href` takes a pattern from the route table as a string. Once the table is registered in `Register`, a pattern the table lacks and a missing param are both type errors.',
   }),
   message({
     ja: 'ページはルート表をimportせず、リンク先をパターンの文字列だけで書きます。ルート表とページが互いにimportし合う循環は起きません。',

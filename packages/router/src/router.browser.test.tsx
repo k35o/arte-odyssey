@@ -828,7 +828,7 @@ it('names the pathname each tree was applied for, the old one until the next tre
   await navigation.navigate(href('/'), { history: 'replace' }).finished;
   await expect.element(screen.getByTestId('first-tree')).toHaveTextContent('/');
 
-  const slow = navigation.navigate(href('/slow/'));
+  const slow = navigation.navigate('/slow/');
   await slow.committed;
   // 新しい木を描き始めて chunk で止まるまでの猶予
   await new Promise((resolve) => {

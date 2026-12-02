@@ -20,12 +20,18 @@ import { envValues } from './env-store';
 // oxlint-disable-next-line typescript/consistent-type-definitions, typescript/no-empty-object-type -- augmentation needs a merge-open interface
 export interface Register {}
 
-/** What `env` holds once `Register` is merged; nothing before. */
+// キーを never でなく理由の文にするのは、読んだ名前の型エラーにその理由を
+// 載せるため。Record<never, never> では「{} に無い」としか出ない
+type Unregistered =
+  '@k8ordo/framework/env: no server schema is registered; export server from src/env.ts, generate .k8ordo/ and include it in tsconfig';
+
+/**
+ * What `env` holds once `Register` is merged. Before, it holds no name: any
+ * name read from it is a type error that names the cause.
+ */
 export type Env = Register extends { env: infer Values extends object }
   ? Readonly<Values>
-  : // 登録が無ければ、読める名前は 1 つも無い。どの名前を読んでも型エラーにする
-    // oxlint-disable-next-line typescript/no-generated-empty-object-type -- 空であることが意図
-    Readonly<Record<never, never>>;
+  : Readonly<Record<Unregistered, never>>;
 
 // 値は handler が読み込まれたときに決まり、export した束縛は差し替えられない。
 // 読まれるたびに今の値を引き、決まる前に読まれたら黙って undefined を返さずに投げる

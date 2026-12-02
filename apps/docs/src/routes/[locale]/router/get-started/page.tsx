@@ -20,7 +20,13 @@ export const routes = defineRoutes({
   '/products': ProductList,
   '/products/:id': ProductPage,
   '/*': NotFound,
-});`;
+});
+
+declare module '@k8ordo/router' {
+  interface Register {
+    routes: typeof routes;
+  }
+}`;
 
 const MAIN = `import { Router } from '@k8ordo/router';
 import { StrictMode } from 'react';
@@ -86,10 +92,11 @@ export default function RouterGetStartedPage() {
           callouts={{
             11: t.tableParamCallout(),
             12: t.tableWildcardCallout(),
+            17: t.tableRegisterCallout(),
           }}
           code={ROUTES}
           lang="ts"
-          marks={{ 11: 'highlight', 12: 'highlight' }}
+          marks={{ 11: 'highlight', 12: 'highlight', 17: 'highlight' }}
           title="src/routes.ts"
         />
         <p>
@@ -97,6 +104,9 @@ export default function RouterGetStartedPage() {
         </p>
         <p>
           <Rich>{t.tableMatch()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.tableRegister()}</Rich>
         </p>
         <p>
           <Rich>{t.tableMoreBefore()}</Rich>
