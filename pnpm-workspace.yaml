@@ -95,13 +95,6 @@ overrides:
   '@vitest/ui': 'catalog:'
   '@vitest/utils': 'catalog:'
 
-peerDependencyRules:
-  # storybook (10.6.8 時点の最新でも) の vite-plus の peer は ^0.1.15 || ^0.2.0 のまま。
-  # ここの Storybook (VRT・Chromatic) は 1.7 で動いているので 1.7 だけ足す。
-  # vite-plus を上げて警告が戻ったら、その版で Storybook が動くか確かめてから広げる。
-  allowedVersions:
-    storybook>vite-plus: '1.7'
-
 minimumReleaseAgeExclude:
   # examples/ui-integrations だけが使う。A2UI 1.0 に対応した版がまだ 7 日を経ていない
   - '@a2ui/*'
@@ -110,6 +103,18 @@ minimumReleaseAgeExclude:
   - 'storybook-addon-determinism'
   - 'storybook-addon-vrt'
   - 'vite-plus-inspector'
+  # 公開から 7 日を経ていない Storybook 11 とその addon を入れるため、版を固定して外す。
+  # 最後の storybook-addon-mock-date@4.0.0 が 2026-12-09 02:37 (UTC) に 7 日を過ぎたら消す
+  - '@chromatic-com/storybook@5.6.1'
+  - '@storybook/addon-a11y@11.0.0'
+  - '@storybook/addon-docs@11.0.0'
+  - '@storybook/addon-mcp@11.0.0'
+  - '@storybook/addon-vitest@11.0.0'
+  - '@storybook/builder-vite@11.0.0'
+  - '@storybook/react-vite@11.0.0'
+  - '@storybook/react@11.0.0'
+  - storybook@11.0.0
+  - storybook-addon-mock-date@4.0.0
 
 verifyDepsBeforeRun: install
 

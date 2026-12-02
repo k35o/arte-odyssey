@@ -12,10 +12,13 @@ import './preview.css';
 defineLocales(definitions);
 
 const preview: Preview = {
+  initialGlobals: {
+    theme: 'light',
+    writingMode: 'horizontal',
+  },
   globalTypes: {
     theme: {
       description: 'Toggle Color Theme.',
-      defaultValue: 'light',
       toolbar: {
         title: 'Color Scheme',
         items: [
@@ -27,7 +30,6 @@ const preview: Preview = {
     },
     writingMode: {
       description: 'Toggle Writing Mode.',
-      defaultValue: 'horizontal',
       toolbar: {
         title: 'Writing Mode',
         items: [
