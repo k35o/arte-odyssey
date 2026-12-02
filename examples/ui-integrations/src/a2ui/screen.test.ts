@@ -243,6 +243,82 @@ describe('screenIssues', () => {
     ]);
   });
 
+  describe('画面から外した入力欄', () => {
+    const quantity = {
+      id: 'quantity',
+      component: 'NumberField',
+      name: 'quantity',
+      label: '数量',
+      defaultValue: { '@path': '/qty' },
+    };
+    const note = {
+      id: 'note',
+      component: 'TextField',
+      name: 'note',
+      label: 'メモ',
+      defaultValue: { '@path': '/qty' },
+    };
+    const ordered: ScreenStep = {
+      kind: 'show',
+      screen: 'order',
+      input: {
+        components: [
+          { id: 'root', component: 'Stack', children: ['quantity'] },
+          quantity,
+        ],
+        dataModel: { qty: 2 },
+      },
+    };
+    const showing = (children: string[]): ScreenStep => ({
+      kind: 'update',
+      screen: 'order',
+      input: {
+        components: [{ id: 'root', component: 'Stack', children }, note],
+        values: { '/qty': 'abc' },
+      },
+    });
+
+    it('外した入力欄は、データモデルの値の型を確かめない', () => {
+      expect(screenIssues(showing(['note']), [ordered])).toStrictEqual([]);
+    });
+
+    it('画面に残した入力欄は、同じ変更でも値の型を確かめる', () => {
+      expect(
+        screenIssues(showing(['quantity', 'note']), [ordered]),
+      ).toStrictEqual([
+        '[quantity] NumberField.defaultValue: Invalid input: expected number, received string (the value the data model holds at "/qty")',
+      ]);
+    });
+  });
+
+  it('テンプレートで並べる入力欄も、データモデルの値の型を確かめる', () => {
+    expect(
+      screenIssues({
+        kind: 'show',
+        screen: 'items',
+        input: {
+          components: [
+            {
+              id: 'root',
+              component: 'Stack',
+              children: { componentId: 'quantity', path: '/items' },
+            },
+            {
+              id: 'quantity',
+              component: 'NumberField',
+              name: 'quantity',
+              label: '数量',
+              defaultValue: { '@path': '/quantity' },
+            },
+          ],
+          dataModel: { items: [{}], quantity: '2' },
+        },
+      }),
+    ).toStrictEqual([
+      '[quantity] NumberField.defaultValue: Invalid input: expected number, received string (the value the data model holds at "/quantity")',
+    ]);
+  });
+
   it('前に出した画面への変更は、その画面の上で確かめる', () => {
     const update: ScreenStep = {
       kind: 'update',

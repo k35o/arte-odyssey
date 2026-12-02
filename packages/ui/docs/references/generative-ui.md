@@ -49,6 +49,11 @@ import { renderers } from '@k8ordo/ui/catalog/render';
   `value.schema` is a zod schema of what the format's state may hold for the
   field, the `value` its renderer takes: a string for a `TextField`, a number
   or `null` for a `NumberField`, an array of strings for a `CheckboxGroup`.
+  It checks the type alone: a date's format, or whether the value is one of
+  the `options`, is not asked of a value bound to state, which the user
+  edits. A value prop the format only reads from state is a prop like the
+  others, checked with them by the `props` schema (see
+  [Checking what a model wrote](#checking-what-a-model-wrote)).
 - `events`: present on a component the user acts on in a way the application
   should hear about. It maps each event's name to a description for the model.
   `Button`, `IconButton`, `Card`, and `DropdownMenuItem` have one, `press`.
@@ -338,27 +343,28 @@ catalogPropIssues(
 
 What a bound prop starts from is still something the model wrote: the `state`
 of a json-render spec, the data model an A2UI agent sends. Check it in the same
-round. For a field's value, `catalogValueIssues(type, value)` checks what the
-state holds with `value.schema`, and reports under the prop that carries the
-value:
+round. For a field's value bound to state, `catalogValueIssues(type, value)`
+checks what the state holds with `value.schema`, and reports under the prop
+that carries the value. That checks the type alone: a `DatePicker` bound to
+`"tomorrow"` passes, since a date's format and whether a value is one of the
+`options` are not asked of a value the user edits.
 
 ```ts
 catalogValueIssues('NumberField', '2');
 // ['NumberField.defaultValue: Invalid input: expected number, received string']
 ```
 
-For any other prop bound to state, such as a `Badge`'s `label` read with
-`{ "$state": "/status" }`, hand `catalogPropIssues` what the state holds as
-that prop alone, with every other prop of the entry in `unresolved`. Add to
-each of these issues where the value came from, since the model has to fix the
-state and not the element. A path that holds nothing yet has nothing to check.
+Any other prop the format replaces with what the state holds, such as a
+`Badge`'s `label` read with `{ "$state": "/status" }`, is a prop like the ones
+the model wrote, and the glue parses it with them before drawing. Put what
+the state holds in its place and hand `catalogPropIssues` the props together,
+so the checks across props run too. Add to each issue under such a prop where
+the value came from, since the model has to fix the state and not the
+element. A path that holds nothing yet has nothing to check: leave the prop in
+`unresolved`.
 
 ```ts
-catalogPropIssues(
-  'Badge',
-  { label: 3 },
-  { unresolved: ['tone', 'variant', 'size'] },
-);
+catalogPropIssues('Badge', { label: 3, tone: 'info' });
 // ['Badge.label: Invalid input: expected string, received number']
 ```
 
@@ -431,14 +437,22 @@ model instead:
   opens a list, and its required `label` names the button.
 - **Required fields** are written with `required: true`. A field drawn
   through `FormControl` gets the mark of a required field next to its label,
-  and its input the `required` attribute; a group (`Radio`, `RadioCard`,
-  `CheckboxGroup`, `CheckboxCard`, `FileField`) carries the mark in its name.
-  `Checkbox` and `Switch` draw the mark after their own label. The mark is all
-  there is to it: a press is reported while a required field is empty, so the
-  application checks the values a press reports, and `catalogRules` tells the
-  model so. `Slider` and `RangeSlider` take no `required`, since a range always
+  and `Checkbox` and `Switch` draw it after their own label. The mark is
+  hidden from screen readers, so the field says it is required once, through
+  its control: a single field's input takes the `required` attribute
+  (`Autocomplete`'s and `Combobox`'s text input `aria-required`), and so
+  does every radio of `Radio` and `RadioCard`, whose group is named by the
+  label alone.
+  `CheckboxGroup` and `CheckboxCard` render no `required` attribute, since
+  HTML has none that asks for at least one checked box; the built-in
+  `required` wording ends the group's name instead. Nothing is checked: a
+  press is reported while a required field is empty, so the application
+  checks the values a press reports, and `catalogRules` tells the model so.
+  `Slider` and `RangeSlider` take no `required`, since a range always
   holds a value. Nor do `ListBox`, whose component has none, `Calendar`, which
-  submits nothing, and `Pagination`, which is not a field to fill in. In
+  submits nothing, `Pagination`, which is not a field to fill in, and
+  `FileField`, which holds no value and has no `name`, so the application is
+  never told whether a file was picked. In
   `DatePicker`, `ColorPicker`, `Combobox`, and `Switch`, `required` comes before
   `helpText`; every other entry gained it later, so there it follows `helpText`.
 - **Single choices** hold `''` while nothing is chosen, and start that way

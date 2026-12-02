@@ -96,8 +96,8 @@ export type ValidateGeneratedSpecResult =
   | { ok: true; spec: UISpec; fixes: string[] }
   | { ok: false; issues: GeneratedSpecIssue[]; repairPrompt: string };
 
-// `{ "$bindState": "/x" }` や `{ "$state": "/x" }` は描画のときに json-render が
-// 値に置き換えるので、この時点では値として確かめられない
+// `{ "$item": "x" }` や、state がまだ値を持たない `{ "$state": "/x" }` は描画の
+// ときに json-render が値に置き換えるので、この時点では値として確かめられない
 const isExpression = (value: unknown): boolean =>
   typeof value === 'object' &&
   value !== null &&
@@ -119,20 +119,60 @@ const statePathOf = (value: unknown): string | undefined => {
   return typeof path === 'string' ? path : undefined;
 };
 
-const heldIssuesOf = ({ type, props }: UIElement, state: unknown): string[] =>
-  isCatalogName(type)
-    ? Object.entries(props).flatMap(([prop, written]) => {
-        const path = statePathOf(written);
-        return path === undefined
-          ? []
-          : heldValueIssues(
-              type,
-              prop,
-              getByPath(state, path),
-              `the state holds at ${JSON.stringify(path)}`,
-            );
-      })
-    : [];
+const isAt = (issue: string, type: string, prop: string): boolean =>
+  issue.startsWith(`${type}.${prop}:`) || issue.startsWith(`${type}.${prop}.`);
+
+// state から読んだ値を 1 つずつ確かめると、prop をまたぐ検査（Table の行と列、
+// options に無い値）が抜ける。registry は $bindState で結んだ入力欄の値だけを
+// 外し、ほかは値に置き換えて props ごと parse するので、それに合わせる
+const elementIssuesOf = (
+  { type, props }: UIElement,
+  state: unknown,
+): string[] => {
+  const field = isCatalogName(type) ? k8ordo[type].value : undefined;
+  const reads = Object.entries(props).flatMap(([prop, written]) => {
+    const path = statePathOf(written);
+    return path === undefined
+      ? []
+      : [
+          {
+            prop,
+            held: getByPath(state, path),
+            from: `the state holds at ${JSON.stringify(path)}`,
+            bound:
+              prop === field?.prop &&
+              typeof written === 'object' &&
+              written !== null &&
+              '$bindState' in written,
+          },
+        ];
+  });
+  const bound = reads.find((read) => read.bound);
+  const resolved = reads.filter(
+    (read) => !read.bound && read.held !== undefined && read.held !== null,
+  );
+  const propIssues = catalogPropIssues(
+    type,
+    withoutNulls({
+      ...props,
+      ...Object.fromEntries(resolved.map(({ prop, held }) => [prop, held])),
+    }),
+    {
+      unresolved: Object.entries(props)
+        .filter(
+          ([key, value]) =>
+            isExpression(value) && !resolved.some(({ prop }) => prop === key),
+        )
+        .map(([key]) => key),
+    },
+  ).map((issue) => {
+    const read = resolved.find(({ prop }) => isAt(issue, type, prop));
+    return read === undefined ? issue : `${issue} (the value ${read.from})`;
+  });
+  return bound === undefined || !isCatalogName(type)
+    ? propIssues
+    : [...propIssues, ...heldValueIssues(type, bound.held, bound.from)];
+};
 
 const buildRepairPrompt = (issues: GeneratedSpecIssue[]): string =>
   [
@@ -147,8 +187,11 @@ const buildRepairPrompt = (issues: GeneratedSpecIssue[]): string =>
 /**
  * Validates a spec a model wrote: json-render's mechanical fixes and
  * structural checks, then `@k8ordo/ui`'s own check of every element's props,
- * and of what the spec's `state` holds for the props bound to it. A broken
- * spec comes back with a repair prompt to send to the model.
+ * checked as the registry parses them: a prop read from the spec's `state`
+ * with `$state` (or bound with `$bindState`) as the value the state holds,
+ * along with the other props, and a field's value bound with `$bindState`
+ * with the field's `value.schema` alone. A broken spec comes back with a
+ * repair prompt to send to the model.
  *
  * `catalog.validate()` is not used: it rejects valid specs in the current
  * json-render, and lets unknown props through.
@@ -173,14 +216,10 @@ export const validateGeneratedSpec = (
       message: issue.message,
     })),
     ...Object.entries(spec.elements).flatMap(([elementKey, element]) =>
-      [
-        ...catalogPropIssues(element.type, withoutNulls(element.props), {
-          unresolved: Object.entries(element.props)
-            .filter(([, value]) => isExpression(value))
-            .map(([key]) => key),
-        }),
-        ...heldIssuesOf(element, spec.state),
-      ].map((message) => ({ elementKey, message })),
+      elementIssuesOf(element, spec.state).map((message) => ({
+        elementKey,
+        message,
+      })),
     ),
   ];
 

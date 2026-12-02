@@ -983,7 +983,7 @@
         {
           "name": "required",
           "types": ["boolean"],
-          "defaultValue": null,
+          "defaultValue": "false",
           "required": false
         },
         {
@@ -1051,7 +1051,7 @@
         {
           "name": "required",
           "types": ["boolean"],
-          "defaultValue": null,
+          "defaultValue": "false",
           "required": false
         },
         {
@@ -4029,7 +4029,7 @@
         {
           "name": "required",
           "types": ["boolean"],
-          "defaultValue": null,
+          "defaultValue": "false",
           "required": false
         },
         {
@@ -5739,7 +5739,15 @@
     },
     {
       "key": "required",
-      "usedBy": ["FormControl", "Checkbox", "Switch"]
+      "usedBy": [
+        "FormControl",
+        "Checkbox",
+        "Switch",
+        "CheckboxGroup",
+        "CheckboxCard",
+        "RangeSlider",
+        "FileField.Root"
+      ]
     },
     {
       "key": "loading",

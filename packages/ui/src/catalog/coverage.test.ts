@@ -167,13 +167,17 @@ const NOT_REQUIRABLE: ReadonlyMap<string, string> = new Map([
   ['RangeSlider', RANGE],
   [
     'ListBox',
-    'リストを開くボタンで、部品が required を持たない。ボタンは必須を伝える属性を持てない',
+    'label はボタンの読み上げ用の名前で、必須の印を描く見出しが無い。部品も required を持たない',
   ],
   [
     'Calendar',
     '日を選ぶだけで値を送らない。フォームに置く日付の欄は DatePicker',
   ],
   ['Pagination', 'ページの位置で、利用者が埋める欄ではない'],
+  [
+    'FileField',
+    '値を持たず name も無いので、ファイルが選ばれたかをアプリケーションが知る手段が無い',
+  ],
 ]);
 
 const keysOf = (name: string): string[] =>
@@ -258,7 +262,6 @@ describe('入力欄と required', () => {
     'CheckboxGroup',
     'CheckboxCard',
     'Autocomplete',
-    'FileField',
     'Checkbox',
   ])('%s は、あとから足した required を helpText の後ろに置く', (name) => {
     expect(keysOf(name).slice(-2)).toStrictEqual(['helpText', 'required']);

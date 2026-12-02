@@ -13,6 +13,7 @@ import { useFormStatus } from 'react-dom';
 
 import { checkedValuesAround } from '../../_internal/checked-values';
 import { ignoreClick } from '../../_internal/ignore-changes';
+import { useRequiredName } from '../../_internal/required-name';
 import { CheckIcon } from '../../icons/check';
 
 import srOnly from '../../_internal/sr-only.module.css';
@@ -32,7 +33,7 @@ type BaseProps = {
   options: readonly CheckboxCardOption[];
   ref?: Ref<HTMLFieldSetElement>;
   // fieldset にも、1 つのチェックボックスにも「1 つ以上」を求める required は無い。
-  // FormControl の束を広げても属性として描かないように受けて捨てる
+  // 属性には描かず、グループの名前に必須の文言を足して伝える
   required?: boolean;
 } & Omit<
   FieldsetHTMLAttributes<HTMLFieldSetElement>,
@@ -69,10 +70,11 @@ export const CheckboxCard: FC<Props> = ({
   defaultValue,
   onChange,
   ref,
-  required: _required,
+  required = false,
   ...rest
 }) => {
   const groupId = useId();
+  const named = useRequiredName(labelledbyId, required);
   const isControlled = value !== undefined;
   const { pending } = useFormStatus();
   const disabledResolved = disabled || pending;
@@ -84,7 +86,7 @@ export const CheckboxCard: FC<Props> = ({
   return (
     <fieldset
       {...rest}
-      aria-labelledby={labelledbyId}
+      aria-labelledby={named.labelledby}
       className={clsx(styles.root, disabledResolved && styles.rootDisabled)}
       ref={ref}
       role="group"
@@ -149,6 +151,7 @@ export const CheckboxCard: FC<Props> = ({
           </label>
         );
       })}
+      {named.wording}
     </fieldset>
   );
 };

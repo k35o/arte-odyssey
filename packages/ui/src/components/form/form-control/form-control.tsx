@@ -63,11 +63,15 @@ export const FormControl: FC<FormControlProps> = ({
         </label>
       ) : (
         // label の for はグループを指せず、fieldset と legend で包むとグループの
-        // 中にもう 1 つグループができる。名前は中の部品が aria-labelledby で読む
+        // 中にもう 1 つグループができる。名前は中の部品が aria-labelledby で読む。
+        // 印を名前に入れないのは、ラジオの required と二重になるため。required を
+        // 持つ要素の無い部品は、必須の文言を自分で名前に足す
         <span className={styles.label} id={labelId}>
           {label}
           {required && (
-            <span className={requiredMark.mark}>{messages.required}</span>
+            <span aria-hidden className={requiredMark.mark}>
+              {messages.required}
+            </span>
           )}
         </span>
       )}

@@ -1,4 +1,5 @@
 import { Catalog, MessageProcessor } from '@a2ui/web_core';
+import type { ComponentModel, SurfaceComponentsModel } from '@a2ui/web_core';
 import { catalog, catalogPropIssues, isCatalogName } from '@k8ordo/ui/catalog';
 import type { AnyCatalogEntry } from '@k8ordo/ui/catalog';
 import { z } from 'zod';
@@ -181,8 +182,8 @@ const heldIssuesOf = (
   if (surface === undefined) {
     return [];
   }
-  return [...surface.componentsModel.entries].flatMap(
-    ([id, { type, properties }]) => {
+  return shownOf(surface.componentsModel).flatMap(
+    ({ id, type, properties }) => {
       if (!isCatalogName(type)) {
         return [];
       }
@@ -195,12 +196,29 @@ const heldIssuesOf = (
         ? []
         : heldValueIssues(
             type,
-            value.prop,
             surface.dataModel.get(path),
             `the data model holds at ${JSON.stringify(path)}`,
           ).map((issue) => `[${id}] ${issue}`);
     },
   );
+};
+
+// A2UI は親の children から外した部品も持ち続けるので、root から辿れる部品だけを
+// 画面にあるものとして扱う
+const shownOf = (model: SurfaceComponentsModel): ComponentModel[] => {
+  const shown = new Map<string, ComponentModel>();
+  const visit = (id: string): void => {
+    const component = model.get(id);
+    if (component === undefined || shown.has(id)) {
+      return;
+    }
+    shown.set(id, component);
+    for (const child of model.getChildIds(id)) {
+      visit(child);
+    }
+  };
+  visit('root');
+  return [...shown.values()];
 };
 
 const propIssuesOf = ({

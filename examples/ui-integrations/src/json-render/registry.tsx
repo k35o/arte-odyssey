@@ -69,7 +69,6 @@ const componentOf = (name: CatalogName): ComponentFn => {
         ? []
         : heldValueIssues(
             name,
-            value.prop,
             bound,
             `the state holds at ${JSON.stringify(path)}`,
           );

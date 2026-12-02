@@ -1220,7 +1220,6 @@ type FileFieldIntegrationProps = LabelIntegrationProps & {
   maxFiles?: number;
   clearable?: boolean;
   dropzone?: boolean;
-  required?: boolean;
 };
 export const fileFieldProps = z.object({
   label: fieldLabel(),
@@ -1239,7 +1238,6 @@ export const fileFieldProps = z.object({
     .optional()
     .describe('Show an area files can be dropped onto, with the button in it'),
   helpText: fieldHelpText(),
-  required: fieldRequired(),
 }) satisfies z.ZodType<FileFieldIntegrationProps>;
 
 export const formProps = z.object({});

@@ -143,6 +143,86 @@ describe('validateGeneratedSpec', () => {
     expect(result).toMatchObject({ ok: true });
   });
 
+  describe('$state で読む入力欄の値', () => {
+    const checkIn = (defaultValue: Record<string, string>) => ({
+      type: 'DatePicker',
+      props: { name: 'checkIn', label: 'チェックイン', defaultValue },
+      children: [],
+    });
+
+    it('描くときと同じく prop として確かめ、日付でない値を報告する', () => {
+      const result = validateGeneratedSpec(
+        specWithState(checkIn({ $state: '/checkIn' }), { checkIn: 'tomorrow' }),
+      );
+
+      expect(issuesOf(result)).toStrictEqual([
+        {
+          elementKey: 'target',
+          message:
+            'DatePicker.defaultValue: Invalid ISO date (the value the state holds at "/checkIn")',
+        },
+      ]);
+    });
+
+    it('$bindState で結んだ値は型だけを確かめ、入力途中の空の値を受け入れる', () => {
+      const result = validateGeneratedSpec(
+        specWithState(checkIn({ $bindState: '/checkIn' }), { checkIn: '' }),
+      );
+
+      expect(result).toMatchObject({ ok: true });
+    });
+
+    it('選択肢に無い値を、ほかの prop と突き合わせて報告する', () => {
+      const result = validateGeneratedSpec(
+        specWithState(
+          {
+            type: 'Select',
+            props: {
+              name: 'plan',
+              label: 'プラン',
+              options: [{ value: 'free', label: '無料' }],
+              defaultValue: { $state: '/plan' },
+            },
+            children: [],
+          },
+          { plan: 'pro' },
+        ),
+      );
+
+      expect(messages(result)).toStrictEqual([
+        'Select.defaultValue: Expected the value of an option ("free"), received "pro" (the value the state holds at "/plan")',
+      ]);
+    });
+
+    it('state がまだ値を持たない位置は、確かめずに受け入れる', () => {
+      const result = validateGeneratedSpec(
+        specWithState(checkIn({ $state: '/checkIn' }), {}),
+      );
+
+      expect(result).toMatchObject({ ok: true });
+    });
+  });
+
+  it('$state で読む Table の行を、書いた列と突き合わせて報告する', () => {
+    const result = validateGeneratedSpec(
+      specWithState(
+        {
+          type: 'Table',
+          props: {
+            columns: [{ label: '名前' }, { label: '数量' }],
+            rows: { $state: '/rows' },
+          },
+          children: [],
+        },
+        { rows: [['りんご', '2'], ['みかん']] },
+      ),
+    );
+
+    expect(messages(result)).toStrictEqual([
+      'Table.rows.1: Expected 2 cells (one per column), received 1 (the value the state holds at "/rows")',
+    ]);
+  });
+
   it('null の prop は、描くときと同じく書かなかったものとして受け入れる', () => {
     const result = validateGeneratedSpec(
       specWithTarget({

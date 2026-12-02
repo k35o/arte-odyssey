@@ -25,6 +25,7 @@ import { getMessages } from '../../../i18n/current';
 import { acceptsFile } from '../../../internal/accepts-file';
 import { carriesFiles } from '../../../internal/carries-files';
 import { droppedFiles } from '../../../internal/dropped-files';
+import { useRequiredName } from '../../_internal/required-name';
 import { Button } from '../../buttons/button';
 import { IconButton } from '../../buttons/icon-button';
 import { XIcon } from '../../icons/x';
@@ -242,7 +243,10 @@ export const Root = ({
     triggerRef.current = node;
   }, []);
 
-  const labelledBy = rest['aria-labelledby'];
+  const { labelledby: labelledBy, wording: requiredWording } = useRequiredName(
+    rest['aria-labelledby'],
+    required,
+  );
   const describedBy = rest['aria-describedby'];
   const contextValue = useMemo(
     () => ({
@@ -297,6 +301,7 @@ export const Root = ({
           webkitdirectory={webkitDirectory ? 'true' : undefined}
         />
         {children}
+        {requiredWording}
       </div>
     </FileFieldProvider>
   );

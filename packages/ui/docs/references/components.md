@@ -717,7 +717,7 @@ The wrapper is a `<div>`, and `labelAs` picks the element that draws the label. 
 />
 ```
 
-`required` draws the built-in `required` wording after the label and passes `required: true` to `renderInput`. With `'label'` the mark is `aria-hidden`: the field's own `required` already tells a screen reader, so the name stays the label alone. With `'group'` the mark is part of the name, since neither a `role="group"` nor `FileField`'s trigger button takes `aria-required`.
+`required` draws the built-in `required` wording after the label and passes `required: true` to `renderInput`. The mark is `aria-hidden` with either `labelAs`, so the name is the label alone and the field says it is required once, itself: an input through its own `required`, as does every radio of `Radio` and `RadioCard`. `CheckboxGroup`, `CheckboxCard`, `RangeSlider`, and `FileField` have no element that takes `required` (neither a `role="group"` nor `FileField`'s trigger button takes `aria-required` either), so given `required` and `aria-labelledby` they add the same wording, hidden, right after the label in the name they read.
 
 A non-empty `errorText` is what makes the field invalid: it is drawn under the field in place of `helpText`, describes the field instead, and `renderInput` receives `invalid: true`. There is no `invalid` prop to keep in step with it. To mark a field invalid without a message, pass `invalid` to the field itself inside `renderInput`.
 
@@ -1226,7 +1226,7 @@ A group of checkboxes, one per entry in `options`: the multiple-choice counterpa
 
 The group's selection lives in `value` / `onChange`, or in `defaultValue` when uncontrolled: the values of the checked options. That is a different thing from a lone `Checkbox` holding a boolean in `checked` — do not conflate them. `value` and `defaultValue` take a readonly array, and `onChange` receives a new `string[]` of the checked values in option order, so a `useState<string[]>` setter can be passed as it is.
 
-It renders a `fieldset[role="group"]`, so `aria-labelledby` is required: `<FormControl labelAs="group">` draws the element it points at. Convey that the group is required through that element — `FormControl`'s required mark is part of the group's name in `'group'` mode. `role="group"` does not allow `aria-required`, so do not put it on the group. `required` is accepted so that `FormControl`'s props spread onto the group as they are, and is written to no element: a `<fieldset>` takes no `required`, and on a checkbox it would mean that box must be checked. Check the count with a rule of your own, or with `@k8ordo/form`'s, which a schema's `.min()` derives.
+It renders a `fieldset[role="group"]`, so `aria-labelledby` is required: `<FormControl labelAs="group">` draws the element it points at. `required` is written to no element: a `<fieldset>` takes no `required`, on a checkbox it would mean that box must be checked, and `role="group"` does not allow `aria-required`, so do not put it on the group either. The group says it in its name instead: `required` adds the built-in `required` wording, hidden, after the element `aria-labelledby` points at ("Frameworks Required"), while `FormControl`'s visible mark stays out of the name. `FormControl`'s props spread onto the group as they are, so `<FormControl labelAs="group" required>` is all it takes. Check the count with a rule of your own, or with `@k8ordo/form`'s, which a schema's `.min()` derives.
 
 `invalid` — which `FormControl`'s props carry while its `errorText` is not empty — goes to every box as `aria-invalid` and the invalid look, since `role="group"` does not take `aria-invalid` either.
 
@@ -1261,7 +1261,7 @@ Props:
 - `name`: `string`
 - `onChange`: `(value: string[]) => void`
 - `ref`: `Ref<HTMLFieldSetElement>`
-- `required`: `boolean`
+- `required`: `boolean` (default: `false`)
 - `value`: `readonly string[]`
 - Other props are forwarded to `FieldsetHTMLAttributes<HTMLFieldSetElement>`, except `className` / `style` / `children` / `role`.
 
@@ -1269,10 +1269,11 @@ Props:
 
 A card-styled checkbox. Uncontrolled, the selection and its look follow the
 checkboxes themselves (`:checked`), so a form reset restores both; `onChange`
-receives the checked values in document order. Like `CheckboxGroup`, it takes
-`required` from `FormControl`'s props and writes it to no element; wrap it in
-`<FormControl labelAs="group" required>`, whose mark is part of the group's
-name. `invalid` sets `aria-invalid` on every box as well as the look —
+receives the checked values in document order. Like `CheckboxGroup`, it writes
+`required` to no element and says it in the group's name instead, with the
+built-in `required` wording after the label; wrap it in
+`<FormControl labelAs="group" required>`. `invalid` sets `aria-invalid` on
+every box as well as the look —
 `role="group"` does not take `aria-invalid` — and while the form's action is
 pending the boxes take `aria-disabled` and ignore presses, as `Checkbox` does.
 
@@ -1305,7 +1306,7 @@ Props:
 - `invalid`: `boolean` (default: `false`)
 - `onChange`: `(value: string[]) => void`
 - `ref`: `Ref<HTMLFieldSetElement>`
-- `required`: `boolean`
+- `required`: `boolean` (default: `false`)
 - `value`: `readonly string[]`
 - Other props are forwarded to `FieldsetHTMLAttributes<HTMLFieldSetElement>`, except `className` / `style` / `children` / `role`.
 
@@ -1441,9 +1442,9 @@ a `role="group"`: name it with `aria-label` or `aria-labelledby`
 as that name followed by the built-in `rangeSliderStart` / `rangeSliderEnd`
 wording.
 
-As on `Slider`, `required` is accepted and written to no thumb. In
-`<FormControl labelAs="group" required>` the mark is part of the group's
-name, so each thumb's name carries it.
+As on `Slider`, `required` is written to no thumb. With `aria-labelledby`, as
+in `<FormControl labelAs="group" required>`, it adds the built-in `required`
+wording after that label, so the group's name and each thumb's carry it.
 
 ```tsx
 import { RangeSlider } from '@k8ordo/ui';
@@ -1467,7 +1468,7 @@ Props:
 - `name`: `readonly [string, string]`
 - `onChange`: `(value: [number, number]) => void`
 - `ref`: `Ref<HTMLDivElement>`
-- `required`: `boolean`
+- `required`: `boolean` (default: `false`)
 - `step`: `number` (default: `1`)
 - `value`: `readonly [number, number]`
 - Other props are forwarded to `HTMLAttributes<HTMLDivElement>`, except `className` / `style` / `children` / `role`.
@@ -1515,8 +1516,9 @@ already describes.
 
 Wrap it in `<FormControl labelAs="group">`. The only element that carries
 `required` is the hidden input, and a button cannot take it, so the trigger
-says the field is required through its name: in `'group'` mode the mark is
-part of the heading the trigger reads, giving "Photos Required Choose files".
+says the field is required through its name: with `required` and
+`aria-labelledby`, `FileField.Root` adds the built-in `required` wording after
+the label the trigger reads, giving "Photos Required Choose files".
 
 ```tsx
 import { FileField, FormControl } from '@k8ordo/ui';
@@ -2984,7 +2986,7 @@ are `string`.
 <!-- generated:message-keys -->
 
 - Alert / Dialog / Drawer / Response: `close`
-- FormControl / Checkbox / Switch: `required`
+- FormControl / Checkbox / Switch / CheckboxGroup / CheckboxCard / RangeSlider / FileField.Root: `required`
 - Spinner / Progress / Combobox: `loading`
 - Avatar: `avatar`
 - Code: `color`

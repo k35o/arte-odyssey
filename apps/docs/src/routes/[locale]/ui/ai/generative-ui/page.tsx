@@ -221,10 +221,10 @@ export default function GenerativeUi() {
           <Rich>{t.validateChoice()}</Rich>
         </p>
         <p className={page.mute}>
-          <Rich>{t.validateValue()}</Rich>
+          <Rich>{t.validateRepair()}</Rich>
         </p>
         <p className={page.mute}>
-          <Rich>{t.validateRepair()}</Rich>
+          <Rich>{t.validateValue()}</Rich>
         </p>
       </section>
 

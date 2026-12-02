@@ -138,7 +138,6 @@ describe('catalogPropIssues', () => {
     ['CheckboxGroup', { name: 'plans', label: 'プラン', options: CHOICES }],
     ['CheckboxCard', { name: 'plans', label: 'プラン', options: CHOICES }],
     ['Autocomplete', { name: 'plans', label: 'プラン', options: CHOICES }],
-    ['FileField', { label: '添付' }],
     ['Checkbox', { name: 'agree', label: '同意する' }],
     ['Switch', { name: 'notify', label: '通知' }],
   ])('%s には required を書ける', (type, own) => {
@@ -151,6 +150,7 @@ describe('catalogPropIssues', () => {
     ['Slider', { name: 'volume', label: '音量' }],
     ['RangeSlider', { name: 'price', label: '価格' }],
     ['ListBox', { name: 'sort', label: '並び順', options: CHOICES }],
+    ['FileField', { label: '添付' }],
   ])('%s には required を書けない', (type, own) => {
     expect(catalogPropIssues(type, { ...own, required: true })).toStrictEqual([
       expect.stringContaining('Unknown prop "required"'),

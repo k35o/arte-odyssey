@@ -21,4 +21,4 @@ catalogValueIssues('NumberField', '2');
 
 `catalogValueIssues`は誤りを英語の文で返します。誤りの位置は値を持つpropで、モデルが値を結び付けた場所です。モデルが書いた状態を検証するときと、入力欄を描く前の両方で呼びます。形式とのつなぎでの使い方は、同梱の`docs/references/generative-ui.md`の「Drawing」と「Checking what a model wrote」に書きました。
 
-`CatalogValue`と`AnyCatalogEntry`の`value`の型にも`schema`が加わります。
+`CatalogValue`と`AnyCatalogEntry`の`value`の型にも`schema`が加わります。`schema`は省略できないプロパティです。カタログの項目を読むだけのコードは変わりません。これらの型の値を自分で作るコードは、`schema`を足さないと型検査を通らなくなります。

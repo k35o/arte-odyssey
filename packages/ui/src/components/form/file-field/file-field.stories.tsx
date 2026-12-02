@@ -690,7 +690,7 @@ export const WithForm: Story = {
   render: () => <ReportForm />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const input = fileInputOf(canvasElement);
-    // ボタンは required を持てないので、必須は見出しの印から名前で伝える
+    // ボタンは required を持てないので、必須は名前に足す文言で伝える
     const trigger = canvas.getByRole('button', {
       name: '添付ファイル 必須 ファイルを選択',
     });

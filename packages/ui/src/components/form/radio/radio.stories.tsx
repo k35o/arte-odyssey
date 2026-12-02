@@ -260,6 +260,11 @@ export const WithForm: Story = {
     const submit = () =>
       userEvent.click(canvas.getByRole('button', { name: '送信' }));
 
+    await expect(
+      canvas.getByRole('radiogroup', { name: 'プラン' }),
+    ).toBeVisible();
+    await expect(radio('無料')).toBeRequired();
+
     // reset で選択を外し、isDirty も下りる
     await userEvent.click(canvas.getByText('プロ'));
     await expect(await canvas.findByText('変更あり')).toBeVisible();
