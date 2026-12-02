@@ -137,8 +137,9 @@ export const Group: Story = {
     ),
   },
   play: async ({ canvas, canvasElement }) => {
-    const group = canvas.getByRole('radiogroup', { name: 'プラン 必須' });
+    const group = canvas.getByRole('radiogroup', { name: 'プラン' });
 
+    await expect(canvas.getByText('必須')).toBeVisible();
     await expect(group).toHaveAccessibleDescription('あとから変えられます。');
     await expect(canvas.queryAllByRole('group')).toHaveLength(0);
     await expect(

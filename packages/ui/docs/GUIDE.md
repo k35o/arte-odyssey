@@ -503,8 +503,8 @@ import {
   <RadioCard {...props} options={plans} />
 )} />
 
-// So does FileField: its trigger is a button, which cannot be required, so the
-// required mark has to be part of the name the trigger reads
+// So does FileField: its trigger is a button, which cannot be required, so
+// FileField.Root adds the required wording to the name the trigger reads
 <FormControl label="Photos" labelAs="group" required renderInput={(props) => (
   <FileField.Root {...props} accept="image/*" multiple>
     <FileField.Trigger

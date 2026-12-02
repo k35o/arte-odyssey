@@ -225,7 +225,10 @@ export const WithForm: Story = {
       priceMax: '80',
     });
 
-    // range は required を持てないので、必須はグループの名前の印で伝える
+    // range は required を持てないので、必須はグループの名前に足す文言で伝える
+    await expect(
+      canvas.getByRole('group', { name: '価格 必須' }),
+    ).toBeVisible();
     await expect(start).toHaveAccessibleName('価格 必須 最小');
     await expect(end).toHaveAccessibleName('価格 必須 最大');
     await expect(canvasElement.querySelector('[required]')).toBeNull();

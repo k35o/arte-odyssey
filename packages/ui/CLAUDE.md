@@ -345,7 +345,9 @@ unchanged (each field's `WithForm` story holds it to that). Five rules follow:
   `CheckboxCard`, `Slider`, and `RangeSlider` accept it and write it to no
   element, since no element they render takes it — a `<fieldset>` has no
   `required`, and HTML bars it on a range, which always has a value. A
-  group's name says it instead, through `labelAs="group"`'s mark.
+  group's name says it instead: `useRequiredName`
+  (`src/components/_internal/required-name.tsx`) adds the built-in
+  `required` wording, hidden, after the label `aria-labelledby` points at.
 - **Keep an uncontrolled value in the DOM.** Pass `defaultValue` /
   `defaultChecked` to the element, not a `value` / `checked` mirrored from
   state: a form reset — React's after every action included — restores the
@@ -385,7 +387,11 @@ through `aria-label` or `aria-labelledby`. `FormControl`'s
 `<span id>`: a `<label for>` cannot label a group, and a `<fieldset>` around
 one nests a second group with the same name. `FileField` takes `'group'` too:
 its trigger is a button named through `aria-labelledby`, and a button takes no
-`required`, so the mark in the heading is what says the field is required. A
+`required`. The heading's required mark is `aria-hidden`, as the label's is,
+so a field is announced as required once, by itself: each radio of `Radio`
+and `RadioCard` takes `required`, and a field with no element that can
+(`CheckboxGroup`, `CheckboxCard`, `RangeSlider`, `FileField`'s trigger) adds
+the wording to its name through `useRequiredName`. A
 field that puts the `id` on a text input (`ColorPicker`, `DatePicker`,
 `Combobox`, `Autocomplete`) keeps `'label'`.
 

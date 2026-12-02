@@ -5,6 +5,7 @@ import type { ChangeEvent, FC, FieldsetHTMLAttributes, Ref } from 'react';
 
 import type { Option } from '../../../types/variables';
 import { checkedValuesAround } from '../../_internal/checked-values';
+import { useRequiredName } from '../../_internal/required-name';
 import { Checkbox } from '../checkbox';
 
 import styles from './checkbox-group.module.css';
@@ -17,7 +18,7 @@ type BaseProps = {
   options: readonly Option[];
   ref?: Ref<HTMLFieldSetElement>;
   // fieldset にも、1 つのチェックボックスにも「1 つ以上」を求める required は無い。
-  // FormControl の束を広げても属性として描かないように受けて捨てる
+  // 属性には描かず、グループの名前に必須の文言を足して伝える
   required?: boolean;
 } & Omit<
   FieldsetHTMLAttributes<HTMLFieldSetElement>,
@@ -55,10 +56,11 @@ export const CheckboxGroup: FC<Props> = ({
   onChange,
   options,
   ref,
-  required: _required,
+  required = false,
   value,
   ...rest
 }) => {
+  const named = useRequiredName(labelledbyId, required);
   const handleChange = (
     _checked: boolean,
     event: ChangeEvent<HTMLInputElement>,
@@ -69,7 +71,7 @@ export const CheckboxGroup: FC<Props> = ({
   return (
     <fieldset
       {...rest}
-      aria-labelledby={labelledbyId}
+      aria-labelledby={named.labelledby}
       className={clsx(styles.root, disabled && styles.disabled)}
       ref={ref}
     >
@@ -88,6 +90,7 @@ export const CheckboxGroup: FC<Props> = ({
           value={option.value}
         />
       ))}
+      {named.wording}
     </fieldset>
   );
 };

@@ -13,6 +13,7 @@ import { useFormStatus } from 'react-dom';
 
 import { getMessages } from '../../../i18n/current';
 import { ignoreStepKeys } from '../../_internal/ignore-changes';
+import { useRequiredName } from '../../_internal/required-name';
 import { rangeInputClass } from '../slider/range-input-class';
 
 import highContrast from '../../_internal/high-contrast.module.css';
@@ -28,9 +29,9 @@ type BaseProps = {
   disabled?: boolean;
   /**
    * FormControl の props をそのまま広げられるように受け取り、どの要素にも
-   * 書かない。HTML は range に required を許さず、range は常に値を持つ。
-   * 必須であることは `<FormControl labelAs="group" required>` の印が
-   * グループの名前に入って伝わり、各つまみはその名前を読む。
+   * 属性として書かない。HTML は range に required を許さず、range は常に値を持つ。
+   * `aria-labelledby` で名前を受けたときは、その後ろに組み込みの必須の文言を
+   * 足し、グループと各つまみの名前で必須を伝える。
    */
   required?: boolean;
   ref?: Ref<HTMLDivElement>;
@@ -69,7 +70,7 @@ export const RangeSlider: FC<Props> = ({
   onChange,
   invalid = false,
   disabled = false,
-  required: _required,
+  required = false,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
   'aria-describedby': ariaDescribedBy,
@@ -78,6 +79,7 @@ export const RangeSlider: FC<Props> = ({
 }) => {
   const messages = getMessages();
   const id = useId();
+  const named = useRequiredName(ariaLabelledBy, required);
   const { pending } = useFormStatus();
   const disabledResolved = disabled || pending;
   const startRef = useRef<HTMLInputElement>(null);
@@ -135,7 +137,7 @@ export const RangeSlider: FC<Props> = ({
   const startNameId = `${id}-start`;
   const endNameId = `${id}-end`;
   const groupName =
-    ariaLabelledBy ?? (ariaLabel === undefined ? undefined : groupNameId);
+    named.labelledby ?? (ariaLabel === undefined ? undefined : groupNameId);
   const thumbName = (own: string) =>
     groupName === undefined ? own : `${groupName} ${own}`;
   // 両端が重なって上側の端にあるとき、上に重なった方が動けなくならないよう、
@@ -158,7 +160,7 @@ export const RangeSlider: FC<Props> = ({
     <div
       {...rest}
       aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledBy}
+      aria-labelledby={named.labelledby}
       className={clsx(styles.root, disabledResolved && styles.disabled)}
       ref={ref}
       role="group"
@@ -180,6 +182,7 @@ export const RangeSlider: FC<Props> = ({
       <span hidden id={endNameId}>
         {messages.rangeSliderEnd}
       </span>
+      {named.wording}
       <span aria-hidden className={clsx(styles.track, highContrast.edge)}>
         <span
           aria-hidden

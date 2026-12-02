@@ -352,6 +352,9 @@ export const WithForm: Story = {
       canvas.getByRole<HTMLInputElement>('radio', { name });
 
     // 導かれた required を各ラジオが持ち、選ばないとブラウザの検証に通らない
+    await expect(
+      canvas.getByRole('radiogroup', { name: 'プラン' }),
+    ).toBeVisible();
     await expect(radio('無料')).toBeRequired();
     await expect(radio('無料').validity.valueMissing).toBe(true);
 

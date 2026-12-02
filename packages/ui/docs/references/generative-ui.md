@@ -431,12 +431,17 @@ model instead:
   opens a list, and its required `label` names the button.
 - **Required fields** are written with `required: true`. A field drawn
   through `FormControl` gets the mark of a required field next to its label,
-  and its input the `required` attribute; a group (`Radio`, `RadioCard`,
-  `CheckboxGroup`, `CheckboxCard`) carries the mark in its name.
-  `Checkbox` and `Switch` draw the mark after their own label. The mark is all
-  there is to it: a press is reported while a required field is empty, so the
-  application checks the values a press reports, and `catalogRules` tells the
-  model so. `Slider` and `RangeSlider` take no `required`, since a range always
+  and `Checkbox` and `Switch` draw it after their own label. The mark is
+  hidden from screen readers, so the field says it is required once, through
+  its control: a single field's input takes the `required` attribute
+  (`Autocomplete`'s text input `aria-required`), and so does every radio of
+  `Radio` and `RadioCard`, whose group is named by the label alone.
+  `CheckboxGroup` and `CheckboxCard` render no `required` attribute, since
+  HTML has none that asks for at least one checked box; the built-in
+  `required` wording ends the group's name instead. Nothing is checked: a
+  press is reported while a required field is empty, so the application
+  checks the values a press reports, and `catalogRules` tells the model so.
+  `Slider` and `RangeSlider` take no `required`, since a range always
   holds a value. Nor do `ListBox`, whose component has none, `Calendar`, which
   submits nothing, `Pagination`, which is not a field to fill in, and
   `FileField`, which holds no value and has no `name`, so the application is
