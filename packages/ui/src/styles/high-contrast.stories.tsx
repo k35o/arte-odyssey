@@ -16,11 +16,10 @@ import { Tabs } from '../components/navigation/tabs';
 import styles from './high-contrast.stories.module.css';
 
 // OS の設定を再現できるのは Vitest の専用プロジェクト（Playwright の
-// forcedColors / contrast）だけなので、ふだんの一覧とスナップショットからは外す
+// forcedColors / contrast）だけなので、ふだんの一覧からは外す
 const meta = preview.meta({
   title: 'styles/high-contrast',
   tags: ['!dev', '!autodocs'],
-  parameters: { chromatic: { disableSnapshot: true } },
 });
 
 const isTransparent = (color: string): boolean =>

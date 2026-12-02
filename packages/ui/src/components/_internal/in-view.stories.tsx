@@ -14,7 +14,7 @@ const meta = preview
     title: 'internal/in-view',
     tags: ['!dev', '!autodocs'],
     // 自分では何も描かないので、スクリーンショットで確かめられることが無い
-    parameters: { chromatic: { disableSnapshot: true }, vrt: { skip: true } },
+    parameters: { vrt: { skip: true } },
   });
 
 // 高さ 160px のスクロール領域。上下に 400px の余白を置き、対象を

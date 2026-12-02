@@ -10,7 +10,6 @@ export default defineMain({
     '@storybook/addon-docs',
     'storybook-addon-mock-date',
     'storybook-addon-determinism',
-    '@chromatic-com/storybook',
   ],
   framework: {
     name: '@storybook/react-vite',

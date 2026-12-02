@@ -14,7 +14,7 @@ const meta = preview
     title: 'internal/resize',
     tags: ['!dev', '!autodocs'],
     // 自分では何も描かないので、スクリーンショットで確かめられることが無い
-    parameters: { chromatic: { disableSnapshot: true }, vrt: { skip: true } },
+    parameters: { vrt: { skip: true } },
   });
 
 const Growable: FC<{ onChange: () => void }> = ({ onChange }) => {

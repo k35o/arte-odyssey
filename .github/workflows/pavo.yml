@@ -20,7 +20,7 @@ jobs:
     with:
       instructions: default,react,typescript
       extra_prompt: |
-        @k8ordo/* の React ライブラリ群のモノレポ。ui（コンポーネント、Storybook + Chromatic VRT）、
+        @k8ordo/* の React ライブラリ群のモノレポ。ui（コンポーネント、Storybook + VRT）、
         form、state、router、i18n（ロケール軸）、color-scheme（配色の好み、state の上）、
         framework（RSC フレームワーク。static / server の 2 モード。framework-engine は
         これに同梱される非公開の中身）、apps/docs（サイト、framework の static モードで構築）。

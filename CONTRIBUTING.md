@@ -112,7 +112,7 @@ Approval flow on CI ([`.github/workflows/vrt.yml`](.github/workflows/vrt.yml)):
 - Visual differences do **not** fail CI — they only produce a warning annotation. Deciding whether a diff is intended is a human review step based on the report.
 - Merging the pull request makes its screenshots the next baseline: each push to `main` uploads a fresh `vrt-baseline` artifact.
 
-Separately, [`.github/workflows/chromatic.yml`](.github/workflows/chromatic.yml) publishes Storybook to Chromatic on every push to `main` and on every pull request (with `onlyChanged: true`; `renovate/**` branches are skipped). The published Storybook is part of the docs site instead: the docs build (`pnpm --filter docs build`, which the root `pnpm build` runs) builds it into the site at `/storybook/`, so `main`'s is at <https://ordo.k8o.me/storybook/> and each pull request's Cloudflare Pages preview serves its own under `/storybook/`.
+The published Storybook is part of the docs site: the docs build (`pnpm --filter docs build`, which the root `pnpm build` runs) builds it into the site at `/storybook/`, so `main`'s is at <https://ordo.k8o.me/storybook/> and each pull request's Cloudflare Pages preview serves its own under `/storybook/`.
 
 ## CI
 

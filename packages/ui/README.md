@@ -151,26 +151,24 @@ recalling them; a component that is not listed there does not exist.
 
 What each surface gives an agent:
 
-| Surface                    | Where                                                    |
-| -------------------------- | -------------------------------------------------------- |
-| Design guide (entry point) | `node_modules/@k8ordo/ui/docs/GUIDE.md`                  |
-| Reference docs             | `node_modules/@k8ordo/ui/docs/references/*.md`           |
-| Docs index for LLMs        | `docs/llms.txt` · https://ordo.k8o.me/llms.txt           |
-| Token spec (generated)     | https://ordo.k8o.me/design.md                            |
-| MCP server (Storybook)     | https://main--687a213c85e2e4589d8db1bb.chromatic.com/mcp |
+| Surface                    | Where                                          |
+| -------------------------- | ---------------------------------------------- |
+| Design guide (entry point) | `node_modules/@k8ordo/ui/docs/GUIDE.md`        |
+| Reference docs             | `node_modules/@k8ordo/ui/docs/references/*.md` |
+| Docs index for LLMs        | `docs/llms.txt` · https://ordo.k8o.me/llms.txt |
+| Token spec (generated)     | https://ordo.k8o.me/design.md                  |
+| Storybook                  | https://ordo.k8o.me/storybook/                 |
 
-The MCP server exposes the published Storybook, so an agent can query real
-stories and rendered props rather than relying on trained knowledge:
+An app whose own Storybook is 11 or later can compose the published one, so an
+agent looks up `@k8ordo/ui`'s components and props with that Storybook's CLI
+(`npx storybook skills component-docs`) rather than relying on trained
+knowledge:
 
-```json
-{
-  "mcpServers": {
-    "k8ordo": {
-      "type": "http",
-      "url": "https://main--687a213c85e2e4589d8db1bb.chromatic.com/mcp"
-    }
-  }
-}
+```ts
+// .storybook/main.ts
+refs: {
+  k8ordo: { title: '@k8ordo/ui', url: 'https://ordo.k8o.me/storybook' },
+},
 ```
 
 ## Component Categories

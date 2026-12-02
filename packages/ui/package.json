@@ -103,7 +103,6 @@
     "@better-css-modules/cli": "catalog:",
     "@better-css-modules/core": "catalog:",
     "@better-css-modules/vite": "catalog:",
-    "@chromatic-com/storybook": "5.6.1",
     "@k8ordo/form": "workspace:^",
     "@k8ordo/i18n": "workspace:^",
     "@storybook/addon-a11y": "11.0.0",
