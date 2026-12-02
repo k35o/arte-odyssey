@@ -140,7 +140,9 @@ export default defineConfig({
       '!src/**/*.test.{ts,tsx}',
     ],
     format: 'esm',
-    dts: true,
+    // 型の宣言は entry ではなく tsconfig のプログラム全体から出す。配らない
+    // ストーリーとテストを外した tsconfig を渡し、その型を宣言に書かない
+    dts: { tsconfig: 'tsconfig.build.json' },
     outDir: 'dist',
     unbundle: true,
     // インソーステスト（`if (import.meta.vitest)`）を dist から落とす。バンドラは
