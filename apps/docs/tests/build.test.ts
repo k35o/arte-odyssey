@@ -1,0 +1,157 @@
+import { execFileSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
+
+import { chromium, firefox, webkit } from 'playwright';
+import type { BrowserContext, Page } from 'playwright';
+import { preview } from 'vite';
+import { beforeAll, describe, expect, it } from 'vite-plus/test';
+
+const root = path.resolve(import.meta.dirname, '..');
+const client = path.join(root, 'dist', 'client');
+
+// CI はエンジンごとにジョブを分けて並べるので、TEST_BROWSER で 1 つに絞れる
+const browserTypes = [chromium, firefox, webkit]
+  .filter(
+    (type) =>
+      process.env.TEST_BROWSER === undefined ||
+      process.env.TEST_BROWSER === type.name(),
+  )
+  .map((type) => ({ name: type.name(), type }));
+
+let origin = '';
+let written: string[] = [];
+
+// 主張の対象がビルド成果物そのものなので、テストがビルドを走らせる。残っている
+// dist/ を読むだけにすると、ソースを直す前のビルドを確かめてしまう。
+// vitest は NODE_ENV=test を置き、子プロセスのビルドもそれを継いで React の
+// 開発版を積むので、配るものと同じ本番のビルドにする
+beforeAll(async () => {
+  execFileSync('pnpm', ['build'], {
+    cwd: root,
+    stdio: 'pipe',
+    env: { ...process.env, NODE_ENV: 'production' },
+  });
+  written = readdirSync(client, { recursive: true, encoding: 'utf8' })
+    .filter((file) => path.basename(file) === 'index.html')
+    .map((file) => path.join('/', path.dirname(file)))
+    .toSorted();
+  const server = await preview({
+    root,
+    configFile: path.join(root, 'vite.config.ts'),
+    logLevel: 'silent',
+    // localhost は環境によって ::1 にも向き、preview が待ち受ける番地とブラウザが
+    // つなぐ番地が食い違うので、番地で名指す
+    preview: { port: 0, host: '127.0.0.1' },
+  });
+  const url = server.resolvedUrls?.local.at(0);
+  if (url === undefined) throw new Error('vite preview is not listening');
+  origin = url.slice(0, -1);
+  // 後始末は afterAll に置かない。ビルドが失敗したときにも走り、まだ無いサーバーを
+  // 閉じようとして、ビルドのエラーの後ろに別のエラーを重ねる
+  return async () => {
+    await server.close();
+  };
+}, 300_000);
+
+// 読み込みが終わった時点では、食い違いが報告されているとは限らない。どのページの
+// 本文も Suspense の境界の中にあり、React は境界の hydrate を後に回して、終わった
+// ことをどこにも知らせない。食い違いが報告されるのは、その境界を hydrate したとき。
+// システムの配色が dark に変わると、ルートレイアウトの ColorSchemeProvider の
+// context が変わり、React はその更新を commit する前に、下にある境界をすべて
+// hydrate する。<html> の dark クラスはその commit の effect が書くので、クラスが
+// 付いたときには、どの境界の食い違いも報告されている。読み込んだ時点で付いている
+// クラスは何も示さないので、付いていないことから確かめる
+const hydrated = async (page: Page): Promise<void> => {
+  await page.locator('html:not(.dark)').waitFor({ state: 'attached' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.locator('html.dark').waitFor({ state: 'attached' });
+};
+
+// コアの数には合わせない。エンジンはページごとにプロセスを立てるので、同時に開く
+// ページが 4 を超えても速くならず、10 コアで 10 ページにすると遅くなる
+const AT_ONCE = 4;
+
+type Opened = {
+  readonly status: number | undefined;
+  readonly problems: readonly string[];
+};
+
+const failed = (
+  opened: Readonly<Record<string, Opened>>,
+): Record<string, Opened> =>
+  Object.fromEntries(
+    Object.entries(opened).filter(
+      ([, { status, problems }]) => status !== 200 || problems.length > 0,
+    ),
+  );
+
+describe.each(browserTypes)('the built site in $name', ({ type }) => {
+  let context: BrowserContext;
+
+  beforeAll(async () => {
+    const browser = await type.launch();
+    context = await browser.newContext();
+    return async () => {
+      await browser.close();
+    };
+  });
+
+  const open = async (pathname: string): Promise<Opened> => {
+    const url = `${origin}${pathname}`;
+    const page = await context.newPage();
+    const problems: string[] = [];
+    page.on('pageerror', (error) => {
+      problems.push(`thrown: ${error.message}`);
+    });
+    page.on('console', (message) => {
+      if (message.type() !== 'error') return;
+      // 404.html は 404 で届き、ブラウザは文書そのものの失敗として書き出す。
+      // 文書が何で答えたかは status で見る
+      if (
+        message.location().url === url &&
+        message.text().startsWith('Failed to load resource')
+      ) {
+        return;
+      }
+      problems.push(`console.error: ${message.text()}`);
+    });
+    const response = await page.goto(url);
+    try {
+      await hydrated(page);
+    } catch (error) {
+      throw new Error(
+        `${pathname} did not go from light to dark with the system, having reported ${JSON.stringify(problems)}`,
+        { cause: error },
+      );
+    }
+    await page.close();
+    return { status: response?.status(), problems };
+  };
+
+  const openEach = async (
+    pathnames: readonly string[],
+  ): Promise<Record<string, Opened>> => {
+    const opened: Array<[string, Opened]> = [];
+    const rest = pathnames.values();
+    await Promise.all(
+      Array.from({ length: AT_ONCE }, async () => {
+        for (const pathname of rest) {
+          opened.push([pathname, await open(pathname)]);
+        }
+      }),
+    );
+    return Object.fromEntries(opened);
+  };
+
+  it('hydrates every page the build wrote without an error', async () => {
+    expect(failed(await openEach(written))).toStrictEqual({});
+  }, 600_000);
+
+  it('hydrates 404.html without an error, at a URL the build wrote nothing for', async () => {
+    expect(await open('/en/nothing-here')).toStrictEqual({
+      status: 404,
+      problems: [],
+    });
+  }, 60_000);
+});

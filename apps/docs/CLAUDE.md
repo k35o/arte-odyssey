@@ -24,10 +24,50 @@ message's type all read.
 ```bash
 pnpm dev               # Start dev server
 pnpm build             # Production build
+pnpm test              # Build the site and open every page in each browser engine
 pnpm typecheck         # Type check
 pnpm check             # Oxlint/Oxfmt lint/format check
 pnpm check:write       # Oxlint/Oxfmt lint/format auto-fix
 ```
+
+## Test
+
+`tests/build.test.ts` is the site's one test, and the only check that sees a
+page fail to hydrate: typecheck, lint and the build all pass on one. It builds
+the site itself, as it is deployed (`NODE_ENV=production`) — so it never reads
+a `dist/` left from before an edit — serves `dist/client` with `vite preview`,
+and opens every `index.html` the build wrote, plus one URL the build wrote
+nothing for (which answers with `404.html`), in Chromium, Firefox and WebKit.
+A page fails when the browser reports an error as it hydrates: a thrown error
+or a `console.error`. `Minified React error #418` is the one a mismatch
+throws, after which React renders the page again from nothing. A page also
+fails when its document answers with anything but `200` (`404` for the missing
+URL). The failure lists every such page with what it reported.
+
+```bash
+pnpm test                         # all three engines
+TEST_BROWSER=chromium pnpm test   # one engine
+```
+
+It needs the packages built (`pnpm build` at the repository root) and the
+engines installed (`pnpm exec playwright install chromium firefox webkit`).
+CI runs it once per engine, as the `Docs site (<engine>)` jobs.
+
+- **It waits for hydration by turning the system dark.** Every page's body is
+  inside Suspense boundaries, which React hydrates later than the rest and
+  without saying when it is done. A mismatch inside one is reported only then,
+  so errors read as the page finishes loading are read too early. The test
+  switches the emulated system colour scheme to dark and waits for the `dark`
+  class on `<html>`: the root layout's `ColorSchemeProvider` changes its
+  context, React hydrates every boundary below a changed context before it
+  commits that update, and the provider writes the class in that commit's
+  effect. That holds while the root layout keeps `<ColorSchemeProvider>` around
+  everything, following the system by default. A page that is dark as it
+  loads, or that never turns dark, fails the test instead of passing
+  unchecked.
+- **A mismatch in an attribute is not seen.** A production build of React
+  reports a mismatch in text or in elements, and keeps the server's value of
+  an attribute without a word.
 
 ## Architecture
 
@@ -219,6 +259,8 @@ src/
   theme/               # state.ts (writing-mode defineLocalState) + its context, design-tokens.ts (/ui/theming and /design.md)
 scripts/
   copy-reference-docs.ts  # the markdown twins, into public/ (git-ignored)
+tests/
+  build.test.ts        # builds the site and opens every page in each engine
 ```
 
 ## Page Patterns
