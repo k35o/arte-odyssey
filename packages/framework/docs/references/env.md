@@ -131,7 +131,9 @@ the `client` schema's beside Vite's own (`MODE`, `DEV`, `PROD`, `SSR`,
 `BASE_URL`): `strictImportMetaEnv` makes a public variable `src/env.ts`
 does not declare a type error, which holds when it declares only `server`
 too. An export that is not a Standard Schema is a type error in the
-generated file. `k8ordo generate` writes it without the environment, so a
+generated file. Without the generated `Register` — no `server` export, or
+`.k8ordo/` not written or not in `include` — every name read from `env` is a
+type error that says `no server schema is registered`. `k8ordo generate` writes it without the environment, so a
 CI job type-checks without the values a build reads.
 
 ## When the environment is read

@@ -81,8 +81,8 @@ export const typesTitle = message({
 });
 
 export const typesGenerated = message({
-  ja: '生成される`.k8ordo/register.gen.ts`が、`env`と`import.meta.env`にスキーマの出力の型を付けます。スキーマでないものをexportすると、このファイルで型エラーになります。',
-  en: 'The generated `.k8ordo/register.gen.ts` types `env` and `import.meta.env` by the schemas’ output. Exporting anything that is not a schema is a type error in that file.',
+  ja: '生成される`.k8ordo/register.gen.ts`が、`env`と`import.meta.env`にスキーマの出力の型を付けます。スキーマでないものをexportすると、このファイルで型エラーになります。生成した型が無いと、`env`から読む名前はすべて`no server schema is registered`の型エラーになります。',
+  en: 'The generated `.k8ordo/register.gen.ts` types `env` and `import.meta.env` by the schemas’ output. Exporting anything that is not a schema is a type error in that file. Without the generated types, every name read from `env` is a type error saying `no server schema is registered`.',
 });
 
 export const typesStrict = message({
