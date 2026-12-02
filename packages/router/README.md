@@ -86,7 +86,8 @@ const inProducts = useMatch('/products/*'); // which section is showing
 ```
 
 Augment `Register` once (`interface Register { routes: typeof routes }`) and
-every pattern is checked against the table. The [design guide](docs/GUIDE.md)
+every pattern is checked against the table; without it, every pattern is a
+type error that says so. The [design guide](docs/GUIDE.md)
 covers the grammar (params, wildcards, route groups, declaration order), what
 navigation guarantees (`finished` after the tree is on screen, scroll to top
 or fragment on a new page, superseded navigations abort), error boundaries in

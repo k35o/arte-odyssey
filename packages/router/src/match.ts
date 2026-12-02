@@ -11,7 +11,9 @@ import type { RegisteredNavigablePattern, RegisteredPattern } from './register';
  */
 export type MatchablePattern =
   | RegisteredPattern
-  | `${RegisteredNavigablePattern}/*`;
+  // 表が無いときは `/*` の側を never にして、理由の文 1 つにする。和集合のまま
+  // だと、型エラーに理由でなくこの型の名前が出る
+  | `${RegisteredNavigablePattern & `/${string}`}/*`;
 
 export type MatchOptions = {
   /**

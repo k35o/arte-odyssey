@@ -28,6 +28,24 @@ import type { ParamsOf, ParamValue } from './paths';
 // oxlint-disable-next-line typescript/consistent-type-definitions, typescript/no-empty-object-type -- augmentation needs a merge-open interface
 export interface Register {}
 
+// 登録が無い表や広い表を never にしないのは、型エラーに理由を載せるため。
+// 文字列リテラル型ならエラー文にそのまま出るが、never では「never に代入できない」
+// としか出ない
+type Unregistered =
+  '@k8ordo/router: no route table is registered; declare Register.routes, or under @k8ordo/framework generate .k8ordo/ and include it in tsconfig';
+type NotLiteral =
+  '@k8ordo/router: Register.routes is not a literal table; register typeof the table defineRoutes returned';
+
+type IsPatternType<P extends string> =
+  // oxlint-disable-next-line typescript/no-empty-object-type -- 必須のプロパティが無い索引かを {} で問う
+  {} extends Record<P, unknown> ? true : never;
+
+type Literal<P extends string> = true extends (
+  P extends unknown ? IsPatternType<P> : never
+)
+  ? NotLiteral
+  : P;
+
 // Applied to the `infer` variable directly rather than through an alias of
 // it: under TypeScript 7 `PatternOf<Alias>` stays deferred and never reduces
 // to the union, which leaves every pattern rejected where the union is
@@ -41,20 +59,25 @@ export interface Register {}
 
 /**
  * Every leaf pattern in the registered table — each page and each `/*`, not a
- * prefix with no page of its own; any `/`-pattern before Register.
+ * prefix with no page of its own. Without a table in `Register`, or with one
+ * whose patterns are not literal, it is a string saying so, which no pattern
+ * satisfies: an unchecked pattern is a type error that names the cause.
  */
 export type RegisteredPattern = Register extends {
   routes: Routes<infer R extends RoutesRecord>;
 }
-  ? { [K in PatternOf<R>]: K }[PatternOf<R>]
-  : `/${string}`;
+  ? Literal<{ [K in PatternOf<R>]: K }[PatternOf<R>]>
+  : Unregistered;
 
-/** Linkable patterns of the registered table (wildcards excluded). */
+/**
+ * Linkable patterns of the registered table (wildcards excluded); the same
+ * string as `RegisteredPattern` where there is no literal table.
+ */
 export type RegisteredNavigablePattern = Register extends {
   routes: Routes<infer R extends RoutesRecord>;
 }
-  ? { [K in NavigablePatternOf<R>]: K }[NavigablePatternOf<R>]
-  : `/${string}`;
+  ? Literal<{ [K in NavigablePatternOf<R>]: K }[NavigablePatternOf<R>]>
+  : Unregistered;
 
 type RegisteredParamsMap = Register extends { params: infer M } ? M : null;
 

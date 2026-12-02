@@ -176,6 +176,7 @@ describe('href', () => {
   });
 
   it('refuses a wildcard — matched, never linked', () => {
+    // @ts-expect-error a wildcard is not a pattern a link points at
     expect(() => href('/:locale/*', { locale: 'ja' })).toThrow(/wildcard/u);
   });
 
@@ -190,9 +191,7 @@ describe('href', () => {
   });
 });
 
-// 型検査だけが目的で、実行はしない(実行すれば正しく throw する)。
-// パターンが表に実在するかの検査は Register 宣言後に効く(このパッケージ
-// 内で augment するとコンパイル全体に漏れるため、ここでは検査しない)
+// 型検査だけが目的で、実行はしない(実行すれば正しく throw する)
 const rejectedByTypes = () => {
   // @ts-expect-error ":id" is missing
   href('/:locale/products/:id', { locale: 'ja' });

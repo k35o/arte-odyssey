@@ -410,9 +410,9 @@ adds and removes nothing.
 
 ## Checking patterns against the real table
 
-Params are inferred from the pattern literal on their own, so a missing or
-misspelled one fails to compile with no setup at all. To have the **pattern**
-checked against the app's actual table as well, augment `Register` once:
+Params are inferred from the pattern literal, so a missing or misspelled one
+fails to compile. The **pattern** is checked against the app's actual table,
+which the types learn by augmenting `Register` once:
 
 ```ts
 // src/k8ordo-router.d.ts
@@ -431,9 +431,21 @@ href('/prodcuts/:id', { id }); // ✗ not a pattern in the table
 href('/products/:id'); // ✗ ":id" is missing
 ```
 
-Without the augmentation the constraint is any `/`-prefixed string. Augment
-only in an application — a library doing it would impose its table on every
-consumer.
+Without the augmentation nothing is unchecked: every place that takes a
+pattern (`href`, `useParams`, `useMatch`, `matchPath`, `PageProps`,
+`RouteContext`) is a type error that names the cause —
+
+```
+Argument of type '"/products"' is not assignable to parameter of type
+'"@k8ordo/router: no route table is registered; declare Register.routes, or
+under @k8ordo/framework generate .k8ordo/ and include it in tsconfig"'.
+```
+
+— and so is a table whose patterns are not literal (`routes: Routes`, or a
+branch typed ``Record<`/${string}`, RouteNode>``): `Register.routes is not a
+literal table`. There is no way to opt out into unchecked patterns; register
+the table `defineRoutes` returned. Augment only in an application — a library
+doing it would impose its table on every consumer.
 
 Under `@k8ordo/framework` this file is generated into
 `.k8ordo/register.gen.ts` from `routes/`, so hand-writing it there is
@@ -444,10 +456,9 @@ The framework's generated `Register` also carries `params`: per pattern, the
 type the route file's `paramsSchema` produces. With it, `href`
 takes a param as the page receives it — `{ id: 42 }` for a
 schema that said number — and spells it the one way the schema reads back. A
-value with no URL spelling (an object) is refused. Before `Register` is
-augmented — or for a pattern no schema along its stack covers — a link takes
-any value with one spelling (a string, a number, a bigint, a boolean), so a
-link written for a schema compiles before the generated file exists. Once a
+value with no URL spelling (an object) is refused. For a pattern no schema
+along its stack covers — every pattern of a hand-written table — a link takes
+any value with one spelling (a string, a number, a bigint, a boolean). Once a
 schema covers a pattern, a param the schemas leave alone is a string, as the
 page receives it. `useParams` is unaffected: what a hand-written table matches
 is always a string.
@@ -457,8 +468,8 @@ The shapes these checks use are exported for code of your own:
 `/*`, never a prefix with no page of its own), `RegisteredNavigablePattern`
 (the ones a link can point at — no wildcards), `RegisteredParams<P>` (what a
 link to `P` takes) and `RegisteredPageParams<P>` (what the page at `P`
-receives). Before the augmentation the first two are any `/`-prefixed
-string.
+receives). Before the augmentation the first two are the string that names
+the cause, which no pattern satisfies.
 
 ## Links that carry state
 

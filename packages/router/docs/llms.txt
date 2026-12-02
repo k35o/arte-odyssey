@@ -42,8 +42,10 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   `NavigationGeneration` clears the failure without remounting what the
   boundary wraps. `href(pattern, params?)` builds the URL from the pattern
   **string** alone — no table import, so no cycle — with params inferred
-  from the literal and the pattern itself checked once
-  `interface Register { routes }` is augmented; a page change from code is
+  from the literal and the pattern itself checked against
+  `interface Register { routes }`, which an application augments (without it,
+  or with a table that is not literal, every pattern is a type error naming
+  the cause); a page change from code is
   the platform's `navigation.navigate(href(…))`, the same URL a link points
   at (there is no `navigateTo`), and a state change is `@k8ordo/state`'s
   `update()`. A rest param, `/files/:path+`,

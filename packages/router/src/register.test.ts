@@ -53,6 +53,7 @@ const diagnosticsOf = async (source: string): Promise<string> => {
     return stdout
       .split('\n')
       .filter((line) => line.includes('app.ts('))
+      .map((line) => line.slice(line.indexOf('app.ts(')))
       .join('\n');
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -62,7 +63,7 @@ const diagnosticsOf = async (source: string): Promise<string> => {
 describe('a pattern the registered table does not have', () => {
   it('is reported against the patterns the table has', async () => {
     const output = await diagnosticsOf(`
-import { defineRoutes, href } from '@k8ordo/router';
+import { defineRoutes, href, matchPath } from '@k8ordo/router';
 import type { PageProps } from '@k8ordo/router';
 
 const Page = () => null;
@@ -76,6 +77,7 @@ declare module '@k8ordo/router' {
 
 href('/membrs');
 export type Props = PageProps<'/membrs'>;
+matchPath('/membrs/*', '/');
 `);
     const union = `'"/" | "/members" | "/posts/:id"'`;
     expect(output).toContain(
@@ -83,6 +85,9 @@ export type Props = PageProps<'/membrs'>;
     );
     expect(output).toContain(
       `Type '"/membrs"' does not satisfy the constraint ${union}`,
+    );
+    expect(output).toContain(
+      `Argument of type '"/membrs/*"' is not assignable to parameter of type 'MatchablePattern'`,
     );
   }, 60_000);
 });
@@ -139,6 +144,73 @@ export type Props = PageProps<'/blog/:slug'>;
     expect(output.split('\n')).toHaveLength(1);
     expect(output).toContain(
       `Type '"/blog/:slug"' does not satisfy the constraint '"/blog/:slug/comments"'`,
+    );
+  }, 60_000);
+});
+
+const UNREGISTERED =
+  '"@k8ordo/router: no route table is registered; declare Register.routes, or under @k8ordo/framework generate .k8ordo/ and include it in tsconfig"';
+const NOT_LITERAL =
+  '"@k8ordo/router: Register.routes is not a literal table; register typeof the table defineRoutes returned"';
+
+describe('an application that registers no table', () => {
+  it('is told why wherever it names a pattern', async () => {
+    const output = await diagnosticsOf(`
+import { href, matchPath, useMatch, useParams } from '@k8ordo/router';
+import type { PageProps, RouteContext } from '@k8ordo/router';
+
+href('/about');
+matchPath('/about', '/about');
+useMatch('/docs/*');
+useParams('/about');
+export type Props = PageProps<'/about'>;
+export type Context = RouteContext<'/about'>;
+`);
+    expect(output.split('\n')).toStrictEqual([
+      `app.ts(5,6): error TS2345: Argument of type '"/about"' is not assignable to parameter of type '${UNREGISTERED}'.`,
+      `app.ts(6,11): error TS2345: Argument of type '"/about"' is not assignable to parameter of type '${UNREGISTERED}'.`,
+      `app.ts(7,10): error TS2345: Argument of type '"/docs/*"' is not assignable to parameter of type '${UNREGISTERED}'.`,
+      `app.ts(8,11): error TS2345: Argument of type '"/about"' is not assignable to parameter of type '${UNREGISTERED}'.`,
+      `app.ts(9,31): error TS2344: Type '"/about"' does not satisfy the constraint '${UNREGISTERED}'.`,
+      `app.ts(10,36): error TS2344: Type '"/about"' does not satisfy the constraint '${UNREGISTERED}'.`,
+    ]);
+  }, 60_000);
+});
+
+describe('a registered table that is not literal', () => {
+  it('is refused, the widest table included', async () => {
+    const output = await diagnosticsOf(`
+import { href } from '@k8ordo/router';
+import type { Routes } from '@k8ordo/router';
+
+declare module '@k8ordo/router' {
+  interface Register { routes: Routes }
+}
+
+href('/about');
+`);
+    expect(output).toBe(
+      `app.ts(9,6): error TS2345: Argument of type '"/about"' is not assignable to parameter of type '${NOT_LITERAL}'.`,
+    );
+  }, 60_000);
+
+  it('is refused when one branch of it is not literal', async () => {
+    const output = await diagnosticsOf(`
+import { defineRoutes, href } from '@k8ordo/router';
+import type { RouteNode } from '@k8ordo/router';
+
+const Page = () => null;
+const docs: Record<\`/\${string}\`, RouteNode> = {};
+const routes = defineRoutes({ '/': Page, '/docs': { children: docs } });
+
+declare module '@k8ordo/router' {
+  interface Register { routes: typeof routes }
+}
+
+href('/');
+`);
+    expect(output).toBe(
+      `app.ts(13,6): error TS2345: Argument of type '"/"' is not assignable to parameter of type '${NOT_LITERAL}'.`,
     );
   }, 60_000);
 });

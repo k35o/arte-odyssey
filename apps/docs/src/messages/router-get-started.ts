@@ -40,6 +40,16 @@ export const tableMatch = message({
   en: "At `/products/42`, `ProductPage` is shown and `id` is `'42'`. Patterns are tried from the top down, so `/*` goes last.",
 });
 
+export const tableRegisterCallout = message({
+  ja: '表の型を登録する',
+  en: 'Registers the table’s type',
+});
+
+export const tableRegister = message({
+  ja: '`declare module`で表の型を`Register`に登録すると、`href`や`useParams`に渡すパターンが表と照合されます。登録が無いと、パターンを渡したところが型エラーになります。',
+  en: 'Registering the table’s type on `Register` with `declare module` checks every pattern handed to `href` or `useParams` against the table. Without it, every pattern is a type error.',
+});
+
 export const tableMoreBefore = message({
   ja: 'ページを移ってもレイアウトは作り直されず、`<Outlet />`の中だけが切り替わります。レイアウトやルートグループの書き方は',
   en: 'Moving between pages keeps layouts mounted and swaps only what is inside `<Outlet />`. Layouts and route groups are covered in ',
@@ -106,8 +116,8 @@ export const linkParams = message({
 });
 
 export const linkRegisterBefore = message({
-  ja: '表に無いパターンも型エラーにするには、ルート表を`Register`に登録します。書き方は',
-  en: 'To make a pattern the table lacks a type error too, register the route table on `Register`. See ',
+  ja: 'パターンとparamの型検査の詳細は',
+  en: 'For how patterns and params are checked, see ',
 });
 
 export const linkRegisterAfter = message({
