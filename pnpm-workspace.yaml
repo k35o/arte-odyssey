@@ -33,7 +33,6 @@ catalog:
   '@vitest/browser-playwright': 5.1.2
   '@vitest/browser-preview': 5.1.2
   '@vitest/coverage-v8': 5.1.2
-  '@vitest/expect': 5.1.2
   '@vitest/mocker': 5.1.2
   '@vitest/pretty-format': 5.1.2
   '@vitest/snapshot': 5.1.2
@@ -85,7 +84,6 @@ overrides:
   '@vitest/browser-playwright': 'catalog:'
   '@vitest/browser-preview': 'catalog:'
   '@vitest/coverage-v8': 'catalog:'
-  '@vitest/expect': 'catalog:'
   '@vitest/mocker': 'catalog:'
   '@vitest/pretty-format': 'catalog:'
   '@vitest/snapshot': 'catalog:'
