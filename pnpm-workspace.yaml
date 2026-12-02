@@ -5,9 +5,7 @@ packages:
 
 allowBuilds:
   '@openuidev/lang-core': false
-  '@tailwindcss/oxide': false
   esbuild: false
-  sharp: false
   # wranglerの依存。pages deployはAPIアップロードのみでworkerd実行は不要
   workerd: false
 
