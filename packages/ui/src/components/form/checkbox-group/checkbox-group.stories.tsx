@@ -69,18 +69,18 @@ export const Default: Story = {
 };
 
 export const UncontrolledNotifiesInOptionOrder: Story = {
-  args: { onChange: fn() },
-  render: ({ onChange }) => (
+  args: {
+    'aria-labelledby': 'frameworks-uncontrolled-label',
+    defaultValue: ['svelte'],
+    onChange: fn(),
+    options: FRAMEWORKS,
+  },
+  render: (args) => (
     <div>
       <p className={styles.groupLabel} id="frameworks-uncontrolled-label">
         フレームワーク
       </p>
-      <CheckboxGroup
-        aria-labelledby="frameworks-uncontrolled-label"
-        defaultValue={['svelte']}
-        onChange={onChange}
-        options={FRAMEWORKS}
-      />
+      <CheckboxGroup {...args} />
     </div>
   ),
   play: async ({ args, canvas, userEvent }) => {

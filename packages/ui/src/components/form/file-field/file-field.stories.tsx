@@ -236,7 +236,7 @@ const submittedNames = (input: HTMLInputElement) => {
     .map((value) => (value instanceof File ? value.name : value));
 };
 
-const InFormRender: Story['render'] = (args) => (
+const InFormRender = (args: ComponentProps<typeof FileField.Root>) => (
   <form>
     <FileField.Root {...args} name="attachment">
       <FileField.Trigger
@@ -462,7 +462,7 @@ const dropzoneOf = (canvasElement: HTMLElement) => {
   return zone;
 };
 
-const DropzoneRender: Story['render'] = (args) => (
+const DropzoneRender = (args: ComponentProps<typeof FileField.Root>) => (
   <form>
     <FileField.Root {...args} name="attachment">
       <FileField.Dropzone />

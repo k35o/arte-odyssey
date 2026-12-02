@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ComponentProps } from 'react';
 import { expect, fireEvent, fn, spyOn, waitFor } from 'storybook/test';
 
 import { PromptInput } from '.';
@@ -10,13 +11,13 @@ const meta: Meta<typeof PromptInput.Root> = {
     status: 'ready',
     onSubmit: fn(),
     onStop: fn(),
+    children: (
+      <>
+        <PromptInput.Textarea placeholder="メッセージを入力" />
+        <PromptInput.Submit />
+      </>
+    ),
   },
-  render: (args) => (
-    <PromptInput.Root {...args}>
-      <PromptInput.Textarea placeholder="メッセージを入力" />
-      <PromptInput.Submit />
-    </PromptInput.Root>
-  ),
 };
 
 export default meta;
@@ -139,7 +140,7 @@ const pasteOf = (clipboardData: DataTransfer): ClipboardEvent => {
 const submittedFileNames = () =>
   Array.from(onSubmitWithFiles.mock.lastCall?.[1] ?? [], (file) => file.name);
 
-const withAttachments: Story['render'] = (args) => (
+const withAttachments = (args: ComponentProps<typeof PromptInput.Root>) => (
   <PromptInput.Root {...args}>
     <PromptInput.Attachments />
     <PromptInput.Attach />

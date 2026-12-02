@@ -28,13 +28,8 @@ const AutocompleteRender = ({
   invalid,
   disabled,
   required,
+  options,
 }: ComponentProps<typeof Autocomplete>) => {
-  const options = [
-    { value: '2', label: '2進数' },
-    { value: '8', label: '8進数' },
-    { value: '10', label: '10進数' },
-    { value: '16', label: '16進数' },
-  ];
   const [value, setValue] = useState<string[]>([]);
 
   return (
@@ -54,6 +49,14 @@ const AutocompleteRender = ({
 const meta: Meta<typeof Autocomplete> = {
   title: 'components/form/autocomplete',
   component: Autocomplete,
+  args: {
+    options: [
+      { value: '2', label: '2進数' },
+      { value: '8', label: '8進数' },
+      { value: '10', label: '10進数' },
+      { value: '16', label: '16進数' },
+    ],
+  },
   render: (props) => <AutocompleteRender {...props} />,
 };
 

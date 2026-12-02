@@ -1,6 +1,7 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
+import type { ComponentProps } from 'react';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
 import { z } from 'zod';
 
@@ -280,7 +281,7 @@ export const ForwardsRef: Story = {
   },
 };
 
-const InFormRender: Story['render'] = (args) => (
+const InFormRender = (args: ComponentProps<typeof NumberField>) => (
   <form>
     <NumberField {...args} name="quantity" />
   </form>
@@ -541,7 +542,7 @@ export const RequiredIsInvalidWhileEmpty: Story = {
 
 const onSubmitted = fn();
 
-const SubmitOnEnterRender: Story['render'] = (args) => (
+const SubmitOnEnterRender = (args: ComponentProps<typeof NumberField>) => (
   <form
     onSubmit={(event) => {
       event.preventDefault();

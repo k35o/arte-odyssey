@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Activity, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 
 import { Button } from '../../buttons/button';
@@ -172,7 +173,13 @@ export const UncontrolledCloses: Story = {
   },
 };
 
-const ExternalRefControlRender = ({ onClose }: { onClose: () => void }) => {
+const ExternalRefControlRender = ({
+  onClose,
+  title,
+}: {
+  onClose: () => void;
+  title: ReactNode;
+}) => {
   const ref = useRef<HTMLDialogElement>(null);
   return (
     <>
@@ -183,7 +190,7 @@ const ExternalRefControlRender = ({ onClose }: { onClose: () => void }) => {
       >
         開く
       </Button>
-      <Dialog onClose={onClose} ref={ref} title="外部ref制御">
+      <Dialog onClose={onClose} ref={ref} title={title}>
         <p>ref.current.showModal() から開かれました</p>
       </Dialog>
     </>
@@ -191,9 +198,12 @@ const ExternalRefControlRender = ({ onClose }: { onClose: () => void }) => {
 };
 
 export const ExternalRefControl: Story = {
-  args: { onClose: fn() },
-  render: ({ onClose }) => (
-    <ExternalRefControlRender onClose={onClose ?? (() => undefined)} />
+  args: { onClose: fn(), title: '外部ref制御' },
+  render: ({ onClose, title }) => (
+    <ExternalRefControlRender
+      onClose={onClose ?? (() => undefined)}
+      title={title}
+    />
   ),
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: '開く' }));
@@ -308,7 +318,13 @@ export const ReopenedBeforeCloseEvent: Story = {
   },
 };
 
-const HiddenByActivityRender = ({ onClose }: { onClose: () => void }) => {
+const HiddenByActivityRender = ({
+  onClose,
+  title,
+}: {
+  onClose: () => void;
+  title: ReactNode;
+}) => {
   const [hidden, setHidden] = useState(false);
   return (
     <>
@@ -320,7 +336,7 @@ const HiddenByActivityRender = ({ onClose }: { onClose: () => void }) => {
         表示する
       </Button>
       <Activity mode={hidden ? 'hidden' : 'visible'}>
-        <Dialog defaultOpen onClose={onClose} title="隠れるダイアログ">
+        <Dialog defaultOpen onClose={onClose} title={title}>
           <Button
             onClick={() => {
               setHidden(true);
@@ -335,9 +351,12 @@ const HiddenByActivityRender = ({ onClose }: { onClose: () => void }) => {
 };
 
 export const HiddenByActivity: Story = {
-  args: { onClose: fn() },
-  render: ({ onClose }) => (
-    <HiddenByActivityRender onClose={onClose ?? (() => undefined)} />
+  args: { onClose: fn(), title: '隠れるダイアログ' },
+  render: ({ onClose, title }) => (
+    <HiddenByActivityRender
+      onClose={onClose ?? (() => undefined)}
+      title={title}
+    />
   ),
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const dialog = canvas.getByRole('dialog', { name: '隠れるダイアログ' });
