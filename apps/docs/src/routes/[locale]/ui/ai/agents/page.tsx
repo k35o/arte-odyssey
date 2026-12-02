@@ -5,13 +5,12 @@ import type { FC } from 'react';
 import { CodeBlock } from '../../../../../components/code-block';
 import { PageTitle } from '../../../../../components/page-title';
 import { Rich } from '../../../../../components/rich';
-import { STORYBOOK_URL } from '../../../../../constants';
 import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/ai/agents.module.css';
 
-const MCP_URL = `${STORYBOOK_URL}/mcp`;
+const MCP_URL = 'https://main--687a213c85e2e4589d8db1bb.chromatic.com/mcp';
 
 const SURFACES: Array<{
   path: string;

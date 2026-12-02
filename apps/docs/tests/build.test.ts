@@ -33,7 +33,13 @@ beforeAll(async () => {
     env: { ...process.env, NODE_ENV: 'production' },
   });
   written = readdirSync(client, { recursive: true, encoding: 'utf8' })
-    .filter((file) => path.basename(file) === 'index.html')
+    // storybook/ は @k8ordo/ui の Storybook のビルドを置いたもので、サイトの
+    // ページではない。ルートレイアウトを通らないので、dark にもならない
+    .filter(
+      (file) =>
+        path.basename(file) === 'index.html' &&
+        !file.startsWith(`storybook${path.sep}`),
+    )
     .map((file) => path.join('/', path.dirname(file)))
     .toSorted();
   const server = await preview({
@@ -154,4 +160,16 @@ describe.each(browserTypes)('the built site in $name', ({ type }) => {
       problems: [],
     });
   }, 60_000);
+});
+
+describe('the @k8ordo/ui Storybook under /storybook/', () => {
+  it.each([
+    ['index.json', 'entries'],
+    ['manifests/components.json', 'components'],
+  ])('serves %s, listing its %s', async (file, key) => {
+    const response = await fetch(`${origin}/storybook/${file}`);
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as Record<string, object>;
+    expect(Object.keys(body[key])).not.toHaveLength(0);
+  });
 });

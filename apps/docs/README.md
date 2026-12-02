@@ -4,6 +4,8 @@ k8ordo のドキュメントサイト。<https://ordo.k8o.me> で公開してい
 
 `/` が全体の入口で、各パッケージは `/<package>` 以下を持つ。
 URL の構成とパッケージの増やし方は [`CLAUDE.md`](CLAUDE.md) にある。
+`/storybook/` は `@k8ordo/ui` の Storybook で、`build` がサイトを組んだあとに
+`dist/client/storybook/` へビルドする。
 
 ## 技術スタック
 

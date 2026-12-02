@@ -9,7 +9,7 @@ what has reached Baseline newly available, and ships no polyfills or legacy
 fallbacks.
 
 - **Documentation**: https://ordo.k8o.me/ui
-- **Storybook**: https://main--687a213c85e2e4589d8db1bb.chromatic.com
+- **Storybook**: https://ordo.k8o.me/storybook/
 
 ## Installation
 
