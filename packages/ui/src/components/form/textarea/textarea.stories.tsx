@@ -1,10 +1,10 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 import { expect, waitFor } from 'storybook/test';
 import { z } from 'zod';
 
 import { ActionForm, fill } from '../../../../.storybook/action-form';
+import preview from '../../../../.storybook/preview';
 import { Button } from '../../buttons/button';
 import { Popover } from '../../overlays/popover';
 import { FormControl } from '../form-control';
@@ -12,7 +12,7 @@ import { Textarea } from './textarea';
 
 import styles from './textarea.stories.module.css';
 
-const meta: Meta<typeof Textarea> = {
+const meta = preview.meta({
   title: 'components/form/textarea',
   component: Textarea,
   decorators: [
@@ -27,65 +27,62 @@ const meta: Meta<typeof Textarea> = {
     'aria-label': '本文',
     'aria-describedby': 'textarea-feedback',
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Textarea>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     disabled: false,
     invalid: false,
     required: false,
   },
-};
+});
 
-export const FullHeight: Story = {
+export const FullHeight = meta.story({
   args: {
     disabled: false,
     invalid: false,
     required: false,
     fullHeight: true,
   },
-};
+});
 
-export const AutoResize: Story = {
+export const AutoResize = meta.story({
   args: {
     disabled: false,
     invalid: false,
     required: false,
     autoResize: true,
   },
-};
+});
 
-export const Rows: Story = {
+export const Rows = meta.story({
   args: {
     disabled: false,
     invalid: false,
     required: false,
     rows: 10,
   },
-};
+});
 
-export const Placeholder = {
+export const Placeholder = meta.story({
   args: {
     disabled: false,
     invalid: false,
     required: false,
     placeholder: '10進数',
   },
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     disabled: false,
     invalid: true,
     required: false,
   },
-};
+});
 
 // キー入力を止めないので、Popover の中でも Escape で Popover が閉じる
-export const EscapeInPopover: Story = {
+export const EscapeInPopover = meta.story({
   render: (args) => (
     <Popover.Root>
       <Popover.Trigger
@@ -116,15 +113,15 @@ export const EscapeInPopover: Story = {
       expect(trigger).toHaveAttribute('aria-expanded', 'false');
     });
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
     invalid: false,
     required: false,
   },
-};
+});
 
 const AutoResizeWithRefRender = () => {
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -163,7 +160,7 @@ const AutoResizeWithRefRender = () => {
 };
 
 // 利用者の ref が内部 ref を上書きすると value 変更時の自動リサイズが死ぬ
-export const AutoResizeWithRef: Story = {
+export const AutoResizeWithRef = meta.story({
   render: () => <AutoResizeWithRefRender />,
   play: async ({ canvas, userEvent }) => {
     const textarea = canvas.getByRole('textbox');
@@ -179,7 +176,7 @@ export const AutoResizeWithRef: Story = {
 
     await expect(textarea).toHaveFocus();
   },
-};
+});
 
 const introduction = z.object({
   bio: z
@@ -209,7 +206,7 @@ const IntroductionForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <IntroductionForm />,
   play: async ({ canvas, userEvent }) => {
     const bio = () => canvas.getByLabelText('自己紹介', { exact: false });
@@ -230,4 +227,4 @@ export const WithForm: Story = {
     await expect(await canvas.findByText('山括弧は使えません')).toBeVisible();
     await expect(bio()).toHaveValue('<b>やあ</b>');
   },
-};
+});

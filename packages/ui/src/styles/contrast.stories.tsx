@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { clsx } from 'clsx';
+
+import preview from '../../.storybook/preview';
 
 import styles from './contrast.stories.module.css';
 
@@ -95,22 +96,19 @@ const Pairs = ({ pairs }: { pairs: readonly Pair[] }) => (
   </div>
 );
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'styles/contrast',
-};
+});
 
-export default meta;
-type Story = StoryObj;
-
-export const Aaa: Story = {
+export const Aaa = meta.story({
   parameters: {
     a11y: {
       options: { rules: { 'color-contrast-enhanced': { enabled: true } } },
     },
   },
   render: () => <Pairs pairs={AAA_PAIRS} />,
-};
+});
 
-export const Aa: Story = {
+export const Aa = meta.story({
   render: () => <Pairs pairs={AA_PAIRS} />,
-};
+});

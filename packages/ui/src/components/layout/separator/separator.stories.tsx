@@ -1,10 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../../.storybook/preview';
 import { Separator } from './separator';
 
 import styles from './separator.stories.module.css';
 
-const meta: Meta<typeof Separator> = {
+const meta = preview.meta({
   title: 'components/layout/separator',
   component: Separator,
   decorators: [
@@ -14,31 +13,28 @@ const meta: Meta<typeof Separator> = {
       </div>
     ),
   ],
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Separator>;
-
-export const Block: Story = {
+export const Block = meta.story({
   args: {
     orientation: 'horizontal',
   },
-};
+});
 
-export const Inline: Story = {
+export const Inline = meta.story({
   args: {
     orientation: 'vertical',
   },
-};
+});
 
-export const ColorMute: Story = {
+export const ColorMute = meta.story({
   args: {
     color: 'mute',
   },
-};
+});
 
-export const ColorSubtle: Story = {
+export const ColorSubtle = meta.story({
   args: {
     color: 'subtle',
   },
-};
+});

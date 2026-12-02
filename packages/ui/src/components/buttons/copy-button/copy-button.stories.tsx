@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, spyOn, waitFor } from 'storybook/test';
 
 import { blurActiveElement } from '../../../../.storybook/focus';
+import preview from '../../../../.storybook/preview';
 import { CopyButton } from './copy-button';
 
 // クリップボードを読み返すには権限が要り、テストの中では与えられないので、
@@ -20,7 +20,7 @@ const lastCopiedText = async (): Promise<string> => {
 const iconOf = (button: HTMLElement): string =>
   button.querySelector('svg')?.innerHTML ?? '';
 
-const meta: Meta<typeof CopyButton> = {
+const meta = preview.meta({
   title: 'components/buttons/copy-button',
   component: CopyButton,
   args: {
@@ -44,12 +44,9 @@ const meta: Meta<typeof CopyButton> = {
     };
   },
   afterEach: blurActiveElement,
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof CopyButton>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'コピー' });
     const idleIcon = iconOf(button);
@@ -74,9 +71,9 @@ export const Default: Story = {
     );
     await expect(canvas.getByRole('status')).toHaveTextContent('');
   },
-};
+});
 
-export const IconOnly: Story = {
+export const IconOnly = meta.story({
   args: {
     label: 'コードをコピー',
     iconOnly: true,
@@ -93,9 +90,9 @@ export const IconOnly: Story = {
       expect(canvas.getByRole('status')).toHaveTextContent('コピーしました');
     });
   },
-};
+});
 
-export const Labeled: Story = {
+export const Labeled = meta.story({
   args: {
     label: 'CSS をコピー',
     size: 'sm',
@@ -105,10 +102,10 @@ export const Labeled: Story = {
       canvas.getByRole('button', { name: 'CSS をコピー' }),
     ).toHaveTextContent('CSS をコピー');
   },
-};
+});
 
 // コピーする中身を押した時点で作る（DOM から読む、fetch するなど）。
-export const LazyValue: Story = {
+export const LazyValue = meta.story({
   args: {
     label: 'Markdown をコピー',
     value: fn(async () => {
@@ -129,9 +126,9 @@ export const LazyValue: Story = {
       expect(canvas.getByRole('status')).toHaveTextContent('コピーしました');
     });
   },
-};
+});
 
-export const Failed: Story = {
+export const Failed = meta.story({
   beforeEach: () => {
     rejectWrites = true;
     return () => {
@@ -151,11 +148,11 @@ export const Failed: Story = {
     });
     await expect(iconOf(button)).not.toBe(idleIcon);
   },
-};
+});
 
 // 結果を見せている間にもう一度押すと、同じ文言でも読み上げ直させる。
 // ライブリージョンは中身が変わったときにしか読まないので、要素を作り直す
-export const CopyAgain: Story = {
+export const CopyAgain = meta.story({
   play: async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'コピー' });
     const status = canvas.getByRole('status');
@@ -178,13 +175,13 @@ export const CopyAgain: Story = {
     await expect(status).toHaveTextContent('コピーしました');
     await expect(written).toHaveLength(2);
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'コピー' })).toBeDisabled();
   },
-};
+});

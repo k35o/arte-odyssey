@@ -1,5 +1,4 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
@@ -10,22 +9,20 @@ import {
   finishPending,
   PendingForm,
 } from '../../../../.storybook/pending-form';
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { Checkbox } from './checkbox';
 
 import styles from './checkbox.stories.module.css';
 
-const meta: Meta<typeof Checkbox> = {
+const meta = preview.meta({
   title: 'components/form/checkbox',
   component: Checkbox,
   args: {
     disabled: false,
     label: 'checkbox',
   },
-};
-
-export default meta;
-type Story = StoryObj<typeof Checkbox>;
+});
 
 const DefaultRender = (props: ComponentProps<typeof Checkbox>) => {
   const [checked, setChecked] = useState(false);
@@ -42,7 +39,7 @@ const DefaultRender = (props: ComponentProps<typeof Checkbox>) => {
   );
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: (props) => <DefaultRender {...props} />,
   play: async ({ canvas, userEvent }) => {
     const checkbox = canvas.getByRole('checkbox', { name: 'checkbox' });
@@ -53,14 +50,14 @@ export const Default: Story = {
 
     await expect(checkbox).toBeChecked();
   },
-};
+});
 
 // controlled では checked が唯一の入力。onChange を握り潰したら切り替わらない
 const PinnedRender = (props: ComponentProps<typeof Checkbox>) => (
   <Checkbox checked label={props.label} onChange={() => undefined} />
 );
 
-export const Checked: Story = {
+export const Checked = meta.story({
   args: {
     label: 'always checked',
   },
@@ -74,19 +71,19 @@ export const Checked: Story = {
 
     await expect(checkbox).toBeChecked();
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
     defaultChecked: true,
     label: 'disabled checkbox',
   },
-};
+});
 
 // 送信中もフォーカスを持ち続け、押しても値は変えない。Enter で送ると
 // チェックボックスにフォーカスがあるまま送信中になる
-export const PendingKeepsFocus: Story = {
+export const PendingKeepsFocus = meta.story({
   args: { onChange: fn() },
   render: ({ label, onChange }) => (
     <PendingForm>
@@ -123,7 +120,7 @@ export const PendingKeepsFocus: Story = {
     await expect(args.onChange).toHaveBeenCalledOnce();
     await expect(args.onChange).toHaveBeenCalledWith(true, expect.anything());
   },
-};
+});
 
 const RefRender = () => {
   const ref = useRef<HTMLInputElement>(null);
@@ -143,7 +140,7 @@ const RefRender = () => {
   );
 };
 
-export const ForwardsRef: Story = {
+export const ForwardsRef = meta.story({
   render: () => <RefRender />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'focus' }));
@@ -152,12 +149,12 @@ export const ForwardsRef: Story = {
       canvas.getByRole('checkbox', { name: 'checkbox with ref' }),
     ).toHaveFocus();
   },
-};
+});
 
 const checkMarkOf = (checkbox: HTMLElement) =>
   checkbox.closest('label')?.querySelector('svg');
 
-export const CheckMarkFollowsReset: Story = {
+export const CheckMarkFollowsReset = meta.story({
   render: () => (
     <form className={styles.column}>
       <Checkbox label="unchecked by default" />
@@ -185,12 +182,12 @@ export const CheckMarkFollowsReset: Story = {
     await expect(checkedByDefault).toBeChecked();
     await expect(checkMarkOf(checkedByDefault)).toBeVisible();
   },
-};
+});
 
 const submittedValue = (checkbox: HTMLInputElement) =>
   new FormData(checkbox.form ?? undefined).get(checkbox.name);
 
-export const SubmitsValue: Story = {
+export const SubmitsValue = meta.story({
   render: () => (
     <form>
       <Checkbox defaultChecked label="in stock" name="inStock" value="yes" />
@@ -203,9 +200,9 @@ export const SubmitsValue: Story = {
 
     await expect(submittedValue(checkbox)).toBe('yes');
   },
-};
+});
 
-export const SubmitsOnWithoutValue: Story = {
+export const SubmitsOnWithoutValue = meta.story({
   render: () => (
     <form>
       <Checkbox defaultChecked label="agree" name="agree" />
@@ -218,10 +215,10 @@ export const SubmitsOnWithoutValue: Story = {
 
     await expect(submittedValue(checkbox)).toBe('on');
   },
-};
+});
 
 // FormControl の renderInput から受け取る invalid を aria-invalid として伝える
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     invalid: true,
     label: 'invalid checkbox',
@@ -231,9 +228,9 @@ export const Invalid: Story = {
       canvas.getByRole('checkbox', { name: 'invalid checkbox' }),
     ).toHaveAttribute('aria-invalid', 'true');
   },
-};
+});
 
-export const ErrorText: Story = {
+export const ErrorText = meta.story({
   args: {
     errorText: '同意してください',
     helpText: '規約は利用を始める前に読んでください',
@@ -248,9 +245,9 @@ export const ErrorText: Story = {
       canvas.queryByText('規約は利用を始める前に読んでください'),
     ).not.toBeInTheDocument();
   },
-};
+});
 
-export const HelpText: Story = {
+export const HelpText = meta.story({
   args: {
     'aria-describedby': 'checkbox-help-extra',
     helpText: 'あとから設定で変えられます',
@@ -272,11 +269,11 @@ export const HelpText: Story = {
       '週に1回まで あとから設定で変えられます',
     );
   },
-};
+});
 
 // 全選択の途中のように、一部だけ選ばれている状態を示す。DOM の
 // indeterminate に写るので、読み上げでも「一部選択」になる
-export const Indeterminate: Story = {
+export const Indeterminate = meta.story({
   render: () => (
     <Checkbox
       checked={false}
@@ -290,9 +287,9 @@ export const Indeterminate: Story = {
       canvas.getByRole('checkbox', { name: 'すべて選択' }),
     ).toBePartiallyChecked();
   },
-};
+});
 
-export const Required: Story = {
+export const Required = meta.story({
   args: {
     label: '規約に同意する',
     required: true,
@@ -303,9 +300,9 @@ export const Required: Story = {
     ).toBeRequired();
     await expect(canvas.getByText('必須')).toBeVisible();
   },
-};
+});
 
-export const RequiredWithHiddenLabel: Story = {
+export const RequiredWithHiddenLabel = meta.story({
   render: () => <Checkbox label="行を選択" labelHidden required />,
   play: async ({ canvas }) => {
     await expect(
@@ -313,10 +310,10 @@ export const RequiredWithHiddenLabel: Story = {
     ).toBeRequired();
     await expect(canvas.queryByText('必須')).not.toBeInTheDocument();
   },
-};
+});
 
 // 表のセルのように文字を並べられない場所では、名前を読み上げだけに渡す
-export const LabelHidden: Story = {
+export const LabelHidden = meta.story({
   render: () => <Checkbox label="行を選択" labelHidden />,
   play: async ({ canvas }) => {
     await expect(
@@ -330,7 +327,7 @@ export const LabelHidden: Story = {
       clipPath: 'inset(50%)',
     });
   },
-};
+});
 
 const consent = z.object({ agree: z.literal(true, '同意してください') });
 const consentFields = formFields(consent);
@@ -356,7 +353,7 @@ const ConsentForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <ConsentForm />,
   play: async ({ canvas, userEvent }) => {
     const submit = () =>
@@ -390,7 +387,7 @@ export const WithForm: Story = {
       expect(received).toHaveBeenLastCalledWith({ agree: true }),
     );
   },
-};
+});
 
 const stockFilter = z.object({
   inStock: z.stringbool({ truthy: ['yes'] }).default(false),
@@ -410,7 +407,7 @@ const StockFilterForm = () => (
   </ActionForm>
 );
 
-export const WithStringboolForm: Story = {
+export const WithStringboolForm = meta.story({
   render: () => <StockFilterForm />,
   play: async ({ canvas, userEvent }) => {
     const checkbox = canvas.getByRole<HTMLInputElement>('checkbox', {
@@ -426,4 +423,4 @@ export const WithStringboolForm: Story = {
       expect(receivedFilter).toHaveBeenLastCalledWith({ inStock: true }),
     );
   },
-};
+});

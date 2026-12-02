@@ -1,18 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC } from 'react';
 import { expect } from 'storybook/test';
 
 import * as icons from '.';
 import type { IconRenderProps } from '.';
+import preview from '../../../.storybook/preview';
 
 import styles from './icons.stories.module.css';
 
-const meta: Meta = {
+const meta = preview.type<{ args: FC }>().meta({
   title: 'components/icons',
-};
-
-export default meta;
-type Story = StoryObj<FC>;
+});
 
 const { AlertIcon, BaseIcon, ChevronIcon, ...shapes } = icons;
 
@@ -27,7 +24,7 @@ const isDecorative = async (canvasElement: HTMLElement) => {
   );
 };
 
-export const Gallery: Story = {
+export const Gallery = meta.story({
   render: () => (
     <ul className={styles.gallery}>
       {Object.entries(shapes).map(([name, Icon]) => (
@@ -42,9 +39,9 @@ export const Gallery: Story = {
     </ul>
   ),
   play: ({ canvasElement }) => isDecorative(canvasElement),
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => (
     <div className={styles.row}>
       <shapes.CheckIcon size="xs" />
@@ -57,9 +54,9 @@ export const Sizes: Story = {
     </div>
   ),
   play: ({ canvasElement }) => isDecorative(canvasElement),
-};
+});
 
-export const Chevron: Story = {
+export const Chevron = meta.story({
   render: () => (
     <div className={styles.row}>
       <ChevronIcon direction="up" />
@@ -69,9 +66,9 @@ export const Chevron: Story = {
     </div>
   ),
   play: ({ canvasElement }) => isDecorative(canvasElement),
-};
+});
 
-export const Alert: Story = {
+export const Alert = meta.story({
   render: () => (
     <div className={styles.row}>
       <AlertIcon status="success" />
@@ -81,7 +78,7 @@ export const Alert: Story = {
     </div>
   ),
   play: ({ canvasElement }) => isDecorative(canvasElement),
-};
+});
 
 const Dot: FC<IconRenderProps> = (props) => (
   <svg {...props} viewBox="0 0 16 16">
@@ -89,7 +86,7 @@ const Dot: FC<IconRenderProps> = (props) => (
   </svg>
 );
 
-export const OwnIcon: Story = {
+export const OwnIcon = meta.story({
   render: () => (
     <div className={styles.row}>
       <BaseIcon renderItem={(props) => <Dot {...props} />} size="sm" />
@@ -97,4 +94,4 @@ export const OwnIcon: Story = {
     </div>
   ),
   play: ({ canvasElement }) => isDecorative(canvasElement),
-};
+});

@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, spyOn, waitFor } from 'storybook/test';
 
 import { Message } from '.';
 import { blurActiveElement } from '../../../../.storybook/focus';
+import preview from '../../../../.storybook/preview';
 import { Avatar } from '../../data-display/avatar';
 import { BotMessageIcon } from '../../icons/bot-message';
 import { Attachment } from '../attachment';
@@ -10,13 +10,10 @@ import { Source } from '../source';
 
 import styles from './message.stories.module.css';
 
-const meta: Meta<typeof Message.Root> = {
+const meta = preview.meta({
   title: 'components/ai/message',
   component: Message.Root,
-};
-
-export default meta;
-type Story = StoryObj<typeof Message.Root>;
+});
 
 const assistantAvatar = (
   <Avatar color="primary" icon={<BotMessageIcon />} name="AI" size="sm" />
@@ -27,32 +24,32 @@ const ANSWER = 'いいですね。まずは会話の器・吹き出し・入力�
 const onRegenerate = fn();
 const onFeedback = fn();
 
-export const User: Story = {
+export const User = meta.story({
   render: () => (
     <Message.Root from="user">
       <Message.Content>k8ordo UI で AI チャットを作りたい。</Message.Content>
     </Message.Root>
   ),
-};
+});
 
-export const Assistant: Story = {
+export const Assistant = meta.story({
   render: () => (
     <Message.Root avatar={assistantAvatar} from="assistant">
       <Message.Content>{ANSWER}</Message.Content>
     </Message.Root>
   ),
-};
+});
 
-export const Streaming: Story = {
+export const Streaming = meta.story({
   parameters: { vrt: { skip: true } },
   render: () => (
     <Message.Root avatar={assistantAvatar} from="assistant">
       <Message.Content isStreaming>回答を生成しています</Message.Content>
     </Message.Root>
   ),
-};
+});
 
-export const Conversation: Story = {
+export const Conversation = meta.story({
   render: () => (
     <div className={styles.thread}>
       <Message.Root from="user">
@@ -68,12 +65,12 @@ export const Conversation: Story = {
       </Message.Root>
     </div>
   ),
-};
+});
 
 const PIXEL =
   'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"%3E%3Crect width="4" height="3" fill="%2399d5c9"/%3E%3C/svg%3E';
 
-export const UserWithAttachments: Story = {
+export const UserWithAttachments = meta.story({
   render: () => (
     <Message.Root from="user">
       <Attachment.List>
@@ -99,9 +96,9 @@ export const UserWithAttachments: Story = {
     ).toBeVisible();
     await expect(canvas.getByText('spec.pdf')).toBeVisible();
   },
-};
+});
 
-export const WithSourcesAndActions: Story = {
+export const WithSourcesAndActions = meta.story({
   render: () => (
     <Message.Root avatar={assistantAvatar} from="assistant">
       <Message.Content>{ANSWER}</Message.Content>
@@ -119,9 +116,9 @@ export const WithSourcesAndActions: Story = {
       </Message.Actions>
     </Message.Root>
   ),
-};
+});
 
-export const Copy: Story = {
+export const Copy = meta.story({
   render: () => (
     <Message.Root avatar={assistantAvatar} from="assistant">
       <Message.Content>{ANSWER}</Message.Content>
@@ -147,10 +144,10 @@ export const Copy: Story = {
       expect(canvas.getByRole('status')).toHaveTextContent('コピーしました');
     });
   },
-};
+});
 
-export const CopyFailed: Story = {
-  render: Copy.render,
+export const CopyFailed = meta.story({
+  render: Copy.input.render,
   afterEach: blurActiveElement,
   play: async ({ canvas, userEvent }) => {
     spyOn(navigator.clipboard, 'write').mockRejectedValue(
@@ -167,9 +164,9 @@ export const CopyFailed: Story = {
     });
     await expect(canvas.getByText(ANSWER)).toBeVisible();
   },
-};
+});
 
-export const Regenerate: Story = {
+export const Regenerate = meta.story({
   render: () => (
     <Message.Root avatar={assistantAvatar} from="assistant">
       <Message.Content>{ANSWER}</Message.Content>
@@ -185,9 +182,9 @@ export const Regenerate: Story = {
 
     await expect(onRegenerate).toHaveBeenCalledOnce();
   },
-};
+});
 
-export const Feedback: Story = {
+export const Feedback = meta.story({
   render: () => (
     <Message.Root avatar={assistantAvatar} from="assistant">
       <Message.Content>{ANSWER}</Message.Content>
@@ -216,10 +213,10 @@ export const Feedback: Story = {
     await expect(bad).toHaveAttribute('aria-pressed', 'false');
     await expect(onFeedback).toHaveBeenLastCalledWith(null);
   },
-};
+});
 
-export const ActionsGroup: Story = {
-  render: WithSourcesAndActions.render,
+export const ActionsGroup = meta.story({
+  render: WithSourcesAndActions.input.render,
   play: async ({ canvas }) => {
     const actions = canvas.getByRole('group', { name: 'メッセージの操作' });
     await expect(actions).toContainElement(
@@ -229,4 +226,4 @@ export const ActionsGroup: Story = {
       canvas.getByRole('button', { name: '再生成' }),
     );
   },
-};
+});

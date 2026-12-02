@@ -1,22 +1,19 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 
 import { SideNav } from '.';
+import preview from '../../../../.storybook/preview';
 
 import styles from './side-nav.stories.module.css';
 
-const meta: Meta<typeof SideNav.Root> = {
+const meta = preview.meta({
   title: 'components/navigation/side-nav',
   component: SideNav.Root,
   parameters: {
     layout: 'padded',
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof SideNav.Root>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <div className={styles.sidebar}>
       <SideNav.Root label="コンポーネント">
@@ -48,13 +45,13 @@ export const Default: Story = {
       canvas.getByRole('link', { name: 'Tabs' }),
     ).not.toHaveAttribute('aria-current');
   },
-};
+});
 
 const navigate = fn();
 
 // ルーターの Link に差し替えるときは、渡された束をそのまま展開する。
 // 利用側が渡した onClick も束に入っている
-export const RenderAnchor: Story = {
+export const RenderAnchor = meta.story({
   render: () => (
     <div className={styles.sidebar}>
       <SideNav.Root label="ガイド">
@@ -87,10 +84,10 @@ export const RenderAnchor: Story = {
 
     await expect(navigate).toHaveBeenCalledOnce();
   },
-};
+});
 
 // 開閉できる段で木にする。今のページを含む段だけを開いておく
-export const Nested: Story = {
+export const Nested = meta.story({
   render: () => (
     <div className={styles.sidebar}>
       <SideNav.Root label="UI">
@@ -120,4 +117,4 @@ export const Nested: Story = {
     await userEvent.click(canvas.getByText('ボタン'));
     await expect(button).toBeVisible();
   },
-};
+});

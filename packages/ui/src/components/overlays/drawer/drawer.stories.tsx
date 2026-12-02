@@ -1,21 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import { Drawer } from './drawer';
 
 import styles from './drawer.stories.module.css';
 
-const meta: Meta<typeof Drawer> = {
+const meta = preview.meta({
   title: 'components/overlays/drawer',
   component: Drawer,
-};
-
-export default meta;
-type Story = StoryObj<typeof Drawer>;
+});
 
 // title が <dialog> のアクセシブル名になり、modal dialog の中に
 // region ランドマークを生やさない。
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const dialog = await waitFor(() => {
       const el = canvas.getByRole('dialog', { name: 'メニュー' });
@@ -53,9 +50,9 @@ export const Default: Story = {
       </nav>
     ),
   },
-};
+});
 
-export const Left: Story = {
+export const Left = meta.story({
   play: async ({ canvas }) => {
     const dialog = await waitFor(() => {
       const el = canvas.getByRole('dialog', { name: 'メニュー' });
@@ -81,9 +78,9 @@ export const Left: Story = {
       </nav>
     ),
   },
-};
+});
 
-export const Description: Story = {
+export const Description = meta.story({
   args: {
     defaultOpen: true,
     title: 'フィルター',
@@ -95,9 +92,9 @@ export const Description: Story = {
       canvas.getByRole('dialog', { name: 'フィルター' }),
     ).toHaveAccessibleDescription('一覧に出す項目を選びます。');
   },
-};
+});
 
-export const Uncontrolled: Story = {
+export const Uncontrolled = meta.story({
   play: async ({ canvas }) => {
     await waitFor(() => {
       const dialog = canvas.getByRole('dialog');
@@ -120,11 +117,11 @@ export const Uncontrolled: Story = {
       </nav>
     ),
   },
-};
+});
 
 // 閉じるのは <dialog> 自身（枠外）を押したときだけ。中身のクリックでは閉じず、
 // document まで届く
-export const ClickInside: Story = {
+export const ClickInside = meta.story({
   args: {
     defaultOpen: true,
     onClose: fn(),
@@ -149,4 +146,4 @@ export const ClickInside: Story = {
       expect(args.onClose).toHaveBeenCalledOnce();
     });
   },
-};
+});

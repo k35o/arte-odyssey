@@ -1,21 +1,21 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import type { FC } from 'react';
+import type { ComponentProps, FC } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 
+import preview from '../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../.storybook/rendering';
 import { InView } from './in-view';
 
-const meta: Meta<typeof InView> = {
-  title: 'internal/in-view',
-  component: InView,
-  tags: ['!dev', '!autodocs'],
-  // 自分では何も描かないので、スクリーンショットで確かめられることが無い
-  parameters: { chromatic: { disableSnapshot: true }, vrt: { skip: true } },
-};
-
-export default meta;
-type Story = StoryObj<typeof InView>;
+// component に InView を渡すと、どのストーリーも args に children を求められる。
+// ストーリーは InView を包んだ部品を描き、args では onChange だけを渡す
+const meta = preview
+  .type<{ args: Pick<ComponentProps<typeof InView>, 'onChange'> }>()
+  .meta({
+    title: 'internal/in-view',
+    tags: ['!dev', '!autodocs'],
+    // 自分では何も描かないので、スクリーンショットで確かめられることが無い
+    parameters: { chromatic: { disableSnapshot: true }, vrt: { skip: true } },
+  });
 
 // 高さ 160px のスクロール領域。上下に 400px の余白を置き、対象を
 // scrollTop で出し入れする。ページのビューポートに左右されないよう root に渡す。
@@ -47,7 +47,7 @@ const Single: FC<{
   );
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   args: { onChange: fn() },
   render: ({ onChange }) => <Single onChange={onChange} />,
   play: async ({ args, canvas }) => {
@@ -71,10 +71,10 @@ export const Default: Story = {
     });
     await expect(args.onChange).toHaveBeenCalledTimes(3);
   },
-};
+});
 
 // once: 一度見えたら観測をやめ、外れても false を報告しない。
-export const Once: Story = {
+export const Once = meta.story({
   args: { onChange: fn() },
   render: ({ onChange }) => <Single once onChange={onChange} />,
   play: async ({ args, canvas }) => {
@@ -94,7 +94,7 @@ export const Once: Story = {
     await afterRenderingUpdate();
     await expect(args.onChange).toHaveBeenCalledTimes(2);
   },
-};
+});
 
 const Remargined: FC<{
   onChange: (isInView: boolean) => void;
@@ -131,7 +131,7 @@ const Remargined: FC<{
 };
 
 // 見えている間に observer を張り直しても、外れたとは報告しない。
-export const ReobservedWhileInView: Story = {
+export const ReobservedWhileInView = meta.story({
   args: { onChange: fn() },
   render: ({ onChange }) => <Remargined onChange={onChange} />,
   play: async ({ args, canvas, userEvent }) => {
@@ -149,7 +149,7 @@ export const ReobservedWhileInView: Story = {
     await afterRenderingUpdate();
     await expect(args.onChange).toHaveBeenCalledTimes(2);
   },
-};
+});
 
 const Pair: FC<{
   onChange: (isInView: boolean) => void;
@@ -188,7 +188,7 @@ const Pair: FC<{
 };
 
 // 子が複数あるときは、どれか 1 つが見えていれば true。
-export const Some: Story = {
+export const Some = meta.story({
   args: { onChange: fn() },
   render: ({ onChange }) => <Pair onChange={onChange} />,
   play: async ({ args, canvas }) => {
@@ -203,10 +203,10 @@ export const Some: Story = {
       expect(args.onChange).toHaveBeenLastCalledWith(true);
     });
   },
-};
+});
 
 // 見えていた子が外れて、残りがどれも見えていなければ false に戻る。
-export const SomeAfterRemoval: Story = {
+export const SomeAfterRemoval = meta.story({
   args: { onChange: fn() },
   render: ({ onChange }) => <Pair onChange={onChange} />,
   play: async ({ args, canvas, userEvent }) => {
@@ -225,10 +225,10 @@ export const SomeAfterRemoval: Story = {
       expect(args.onChange).toHaveBeenLastCalledWith(false);
     });
   },
-};
+});
 
 // 外れた子が「交差していない」と通知されないままでも false に戻る。
-export const SomeAfterUnreportedRemoval: Story = {
+export const SomeAfterUnreportedRemoval = meta.story({
   args: { onChange: fn() },
   // React は外れた子の unobserve をペイント後まで遅らせるが、負荷が高いと交差の
   // 計算より先に走り、その子の最後の通知が失われる。タイミングでは再現できない
@@ -269,17 +269,17 @@ export const SomeAfterUnreportedRemoval: Story = {
       expect(args.onChange).toHaveBeenLastCalledWith(false);
     });
   },
-};
+});
 
 // 観測する host ノードが無い間は、空集合を「全部見えている」とみなさない。
-export const Empty: Story = {
+export const Empty = meta.story({
   args: { onChange: fn() },
   render: ({ onChange }) => <InView onChange={onChange}>{null}</InView>,
   play: async ({ args }) => {
     await afterRenderingUpdate();
     await expect(args.onChange).not.toHaveBeenCalled();
   },
-};
+});
 
 const Added: FC<{
   onChange: (isInView: boolean) => void;
@@ -303,7 +303,7 @@ const Added: FC<{
 };
 
 // 後からマウントされた子も、張り直しなしで観測される。
-export const AddedLater: Story = {
+export const AddedLater = meta.story({
   args: { onChange: fn() },
   render: ({ onChange }) => <Added onChange={onChange} />,
   play: async ({ args, canvas, userEvent }) => {
@@ -315,4 +315,4 @@ export const AddedLater: Story = {
       expect(args.onChange).toHaveBeenLastCalledWith(true);
     });
   },
-};
+});

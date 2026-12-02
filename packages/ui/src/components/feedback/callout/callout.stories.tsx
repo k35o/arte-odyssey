@@ -1,19 +1,16 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import { Code } from '../../data-display/code';
 import { Anchor } from '../../navigation/anchor';
 import { Callout } from './callout';
 
-const meta: Meta<typeof Callout> = {
+const meta = preview.meta({
   title: 'components/feedback/callout',
   component: Callout,
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Callout>;
-
-export const Info: Story = {
+export const Info = meta.story({
   args: {
     tone: 'info',
     label: 'メモ',
@@ -28,9 +25,9 @@ export const Info: Story = {
     await expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
     await expect(canvas.queryByRole('status')).not.toBeInTheDocument();
   },
-};
+});
 
-export const Warning: Story = {
+export const Warning = meta.story({
   args: {
     tone: 'warning',
     label: '落とし穴',
@@ -40,32 +37,32 @@ export const Warning: Story = {
       </p>
     ),
   },
-};
+});
 
-export const Success: Story = {
+export const Success = meta.story({
   args: {
     tone: 'success',
     label: '対応済み',
     children: <p>すべてのブラウザで動きます。</p>,
   },
-};
+});
 
-export const Error: Story = {
+export const Error = meta.story({
   args: {
     tone: 'error',
     label: '非推奨',
     children: <p>次のメジャーで削除します。</p>,
   },
-};
+});
 
-export const WithoutLabel: Story = {
+export const WithoutLabel = meta.story({
   args: {
     tone: 'info',
     children: <p>この記事は 2023 年 7 月時点の内容です。</p>,
   },
-};
+});
 
-export const RichContent: Story = {
+export const RichContent = meta.story({
   args: {
     tone: 'warning',
     label: '落とし穴',
@@ -85,4 +82,4 @@ export const RichContent: Story = {
       </>
     ),
   },
-};
+});

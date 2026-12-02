@@ -1,5 +1,4 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef } from 'react';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
 import { z } from 'zod';
@@ -14,13 +13,14 @@ import {
   finishPending,
   PendingForm,
 } from '../../../../.storybook/pending-form';
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { FormControl } from '../form-control';
 import { Slider } from './slider';
 
 import styles from './slider.stories.module.css';
 
-const meta: Meta<typeof Slider> = {
+const meta = preview.meta({
   title: 'components/form/slider',
   component: Slider,
   parameters: {
@@ -43,23 +43,20 @@ const meta: Meta<typeof Slider> = {
     required: false,
     defaultValue: 50,
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Slider>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
     defaultValue: 30,
   },
-};
+});
 
 // 送信中もフォーカスを持ち続け、値は動かさない。Enter で送ると、つまみに
 // フォーカスがあるまま送信中になる
-export const PendingKeepsFocus: Story = {
+export const PendingKeepsFocus = meta.story({
   render: (props) => (
     <PendingForm>
       <Slider {...props} name="volume" />
@@ -92,19 +89,19 @@ export const PendingKeepsFocus: Story = {
     });
     await expect(fireEvent.keyDown(slider, { key: 'ArrowRight' })).toBe(true);
   },
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     invalid: true,
     defaultValue: 90,
   },
-};
+});
 
 // スパンが 1 未満（例: OKLCH の C は 0〜0.4）でも、塗りの進捗が
 // ネイティブのつまみ位置と一致することを保証する回帰テスト。
 // 0.2 / 0.4 = 50% になる（旧実装では range が 1 に丸められ 20% にズレていた）。
-export const FractionalRange: Story = {
+export const FractionalRange = meta.story({
   args: {
     min: 0,
     max: 0.4,
@@ -118,7 +115,7 @@ export const FractionalRange: Story = {
       '50%',
     );
   },
-};
+});
 
 const RefRender = () => {
   const ref = useRef<HTMLInputElement>(null);
@@ -138,17 +135,17 @@ const RefRender = () => {
   );
 };
 
-export const ForwardsRef: Story = {
+export const ForwardsRef = meta.story({
   render: () => <RefRender />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'focus' }));
 
     await expect(canvas.getByRole('slider')).toHaveFocus();
   },
-};
+});
 
 // 非制御の値は DOM が持つので、form の reset で既定値に戻り、塗りの幅も追従する
-export const FollowsReset: Story = {
+export const FollowsReset = meta.story({
   render: (args) => (
     <form>
       <Slider {...args} name="volume" />
@@ -169,7 +166,7 @@ export const FollowsReset: Story = {
       ).toBe('50%'),
     );
   },
-};
+});
 
 const sound = z.object({
   volume: z.coerce.number().min(0).max(100),
@@ -202,7 +199,7 @@ const SoundForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <SoundForm />,
   play: async ({ canvas, userEvent }) => {
     const volume = () => canvas.getByRole('slider');
@@ -241,4 +238,4 @@ export const WithForm: Story = {
       }),
     );
   },
-};
+});

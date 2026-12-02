@@ -1,24 +1,20 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../../.storybook/preview';
 import { BotMessageIcon } from '../../icons/bot-message';
 import { Avatar } from './avatar';
 
 import styles from './avatar.stories.module.css';
 
-const meta: Meta<typeof Avatar> = {
+const meta = preview.meta({
   title: 'components/data-display/avatar',
   component: Avatar,
   args: {
     name: 'Ada Lovelace',
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Avatar>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithImage: Story = {
+export const WithImage = meta.story({
   args: {
     alt: 'k8o',
     src: '/k8o.jpg',
@@ -32,22 +28,22 @@ export const WithImage: Story = {
     }
     await image.decode();
   },
-};
+});
 
-export const Large: Story = {
+export const Large = meta.story({
   args: {
     size: 'lg',
   },
-};
+});
 
-export const WithIcon: Story = {
+export const WithIcon = meta.story({
   args: {
     name: 'AI',
     icon: <BotMessageIcon />,
   },
-};
+});
 
-export const AccentColors: Story = {
+export const AccentColors = meta.story({
   render: () => (
     <div className={styles.row}>
       <Avatar icon={<BotMessageIcon />} name="AI" />
@@ -55,4 +51,4 @@ export const AccentColors: Story = {
       <Avatar color="secondary" icon={<BotMessageIcon />} name="AI" />
     </div>
   ),
-};
+});

@@ -1,21 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import { Badge } from '../badge';
 import { Table } from './table';
 
-const meta: Meta<typeof Table.Root> = {
+const meta = preview.meta({
   title: 'components/data-display/table',
   component: Table.Root,
   parameters: {
     layout: 'padded',
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Table.Root>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <Table.Root>
       <Table.Head>
@@ -50,9 +47,9 @@ export const Default: Story = {
       </Table.Body>
     </Table.Root>
   ),
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   render: () => (
     <Table.Root>
       <Table.Head>
@@ -77,9 +74,9 @@ export const Empty: Story = {
       canvas.getByText('No records have been added yet.'),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const WithCaption: Story = {
+export const WithCaption = meta.story({
   render: () => (
     <Table.Root>
       <Table.Caption>Quarterly shipping overview</Table.Caption>
@@ -101,10 +98,10 @@ export const WithCaption: Story = {
       </Table.Body>
     </Table.Root>
   ),
-};
+});
 
 // selected の行は地の色で示す（強制カラーでは Highlight で塗る）
-export const SelectedRow: Story = {
+export const SelectedRow = meta.story({
   render: () => (
     <Table.Root aria-label="選択できる表">
       <Table.Head>
@@ -130,4 +127,4 @@ export const SelectedRow: Story = {
       getComputedStyle(selected as Element).backgroundColor,
     ).not.toBe(getComputedStyle(other as Element).backgroundColor);
   },
-};
+});

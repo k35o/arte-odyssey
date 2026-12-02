@@ -1,5 +1,4 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import type { FC } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
@@ -10,6 +9,7 @@ import {
   finishPending,
   PendingForm,
 } from '../../../../.storybook/pending-form';
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import type { Option } from '../../../types/variables';
 import { FormControl } from '../form-control';
@@ -37,7 +37,7 @@ const CITIES: readonly Option[] = [
   { value: 'kagoshima', label: 'Kagoshima' },
 ];
 
-const meta: Meta<typeof Combobox> = {
+const meta = preview.meta({
   title: 'components/form/combobox',
   component: Combobox,
   decorators: [
@@ -51,12 +51,9 @@ const meta: Meta<typeof Combobox> = {
     'aria-label': '都道府県',
     options: PREFECTURES,
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Combobox>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: { onChange: fn() },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole('combobox', { name: '都道府県' });
@@ -81,9 +78,9 @@ export const Default: Story = {
     await expect(input).toHaveValue('京都府');
     await expect(input).toHaveAttribute('aria-expanded', 'false');
   },
-};
+});
 
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   args: { defaultValue: 'aichi' },
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole('combobox', { name: '都道府県' });
@@ -113,10 +110,10 @@ export const Keyboard: Story = {
     await expect(input).toHaveAttribute('aria-expanded', 'true');
     await expect(input).not.toHaveAttribute('aria-activedescendant');
   },
-};
+});
 
 // 日本語入力の変換を確定する Enter で、候補を選ばない
-export const Composition: Story = {
+export const Composition = meta.story({
   args: { onChange: fn() },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole('combobox', { name: '都道府県' });
@@ -135,10 +132,10 @@ export const Composition: Story = {
     await expect(args.onChange).not.toHaveBeenCalled();
     await expect(input).toHaveAttribute('aria-expanded', 'true');
   },
-};
+});
 
 // 打ちかけで離れたら選んだ候補の表示名に戻し、空にして離れたら選択を外す
-export const Blur: Story = {
+export const Blur = meta.story({
   args: { defaultValue: 'osaka', onChange: fn() },
   decorators: [
     (Story) => (
@@ -161,9 +158,9 @@ export const Blur: Story = {
     await expect(input).toHaveValue('');
     await expect(args.onChange).toHaveBeenCalledWith('');
   },
-};
+});
 
-export const Mouse: Story = {
+export const Mouse = meta.story({
   args: { onChange: fn() },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole('combobox', { name: '都道府県' });
@@ -177,7 +174,7 @@ export const Mouse: Story = {
     await expect(input).toHaveValue('福岡県');
     await expect(input).toHaveFocus();
   },
-};
+});
 
 const searched: Array<{ query: string; signal: AbortSignal }> = [];
 
@@ -191,7 +188,7 @@ const searchCities: ComboboxSearch = async (query, { signal }) => {
   );
 };
 
-export const AsyncSearch: Story = {
+export const AsyncSearch = meta.story({
   args: {
     'aria-label': '都市',
     options: [],
@@ -222,9 +219,9 @@ export const AsyncSearch: Story = {
     // 次の検索で一覧から消えても、選んだ候補の表示名を見せ続ける
     await expect(input).toHaveValue('Kanazawa');
   },
-};
+});
 
-export const SearchFailed: Story = {
+export const SearchFailed = meta.story({
   args: {
     'aria-label': '都市',
     options: [],
@@ -237,7 +234,7 @@ export const SearchFailed: Story = {
       '候補を読み込めませんでした',
     );
   },
-};
+});
 
 const ControlledCombobox = () => {
   const [prefecture, setPrefecture] = useState('tokyo');
@@ -254,7 +251,7 @@ const ControlledCombobox = () => {
   );
 };
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: () => <ControlledCombobox />,
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole('combobox', { name: '都道府県' });
@@ -267,7 +264,7 @@ export const Controlled: Story = {
     await expect(canvas.getByText('選んだ値: hokkaido')).toBeInTheDocument();
     await expect(input).toHaveValue('北海道');
   },
-};
+});
 
 const PendingRender: FC = () => (
   <PendingForm>
@@ -282,7 +279,7 @@ const PendingRender: FC = () => (
 
 // 送信中も欄はフォーカスを持ち続け、値は変えさせない。Enter で送ると
 // 欄にフォーカスがあるまま送信中になる
-export const PendingKeepsFocus: Story = {
+export const PendingKeepsFocus = meta.story({
   render: () => <PendingRender />,
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole<HTMLInputElement>('combobox', {
@@ -310,25 +307,25 @@ export const PendingKeepsFocus: Story = {
       await expect(input).not.toHaveAttribute('readonly');
     });
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { defaultValue: 'kyoto', disabled: true },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('combobox', { name: '都道府県' }),
     ).toBeDisabled();
   },
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: { invalid: true },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('combobox', { name: '都道府県' }),
     ).toHaveAttribute('aria-invalid', 'true');
   },
-};
+});
 
 const address = z.object({
   prefecture: z.enum(
@@ -362,7 +359,7 @@ const AddressForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <AddressForm />,
   play: async ({ canvas, userEvent }) => {
     const combobox = () => canvas.getByRole<HTMLInputElement>('combobox');
@@ -399,4 +396,4 @@ export const WithForm: Story = {
     await expect(await canvas.findByText('変更なし')).toBeVisible();
     await waitFor(() => expect(combobox()).toHaveValue('大阪府'));
   },
-};
+});

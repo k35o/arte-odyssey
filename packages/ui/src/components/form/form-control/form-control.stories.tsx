@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import { Radio } from '../radio';
 import { TextField } from '../text-field';
 import { FormControl } from './form-control';
@@ -28,18 +28,15 @@ const RenderInput = (props: RenderInputProps) => {
   );
 };
 
-const meta: Meta<typeof FormControl> = {
+const meta = preview.meta({
   title: 'components/form/form-control',
   component: FormControl,
   args: {
     renderInput: (props) => <RenderInput {...props} />,
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof FormControl>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     label: 'メールアドレス',
   },
@@ -52,16 +49,16 @@ export const Default: Story = {
     await expect(canvas.queryAllByRole('group')).toHaveLength(0);
     await expect(canvasElement.querySelector('fieldset')).toBeNull();
   },
-};
+});
 
-export const HelpText: Story = {
+export const HelpText = meta.story({
   args: {
     label: 'メールアドレス',
     helpText: 'RFCに準拠したメールアドレスを入力してください。',
   },
-};
+});
 
-export const Required: Story = {
+export const Required = meta.story({
   args: {
     label: 'メールアドレス',
     helpText: 'RFCに準拠したメールアドレスを入力してください。',
@@ -73,9 +70,9 @@ export const Required: Story = {
     await expect(input).toBeRequired();
     await expect(canvas.getByText('必須')).toBeVisible();
   },
-};
+});
 
-export const Error: Story = {
+export const Error = meta.story({
   args: {
     label: 'メールアドレス',
     helpText: 'RFCに準拠したメールアドレスを入力してください。',
@@ -93,9 +90,9 @@ export const Error: Story = {
       canvas.queryByText('RFCに準拠したメールアドレスを入力してください。'),
     ).not.toBeInTheDocument();
   },
-};
+});
 
-export const EmptyErrorText: Story = {
+export const EmptyErrorText = meta.story({
   args: {
     label: 'メールアドレス',
     helpText: 'RFCに準拠したメールアドレスを入力してください。',
@@ -109,17 +106,17 @@ export const EmptyErrorText: Story = {
       'RFCに準拠したメールアドレスを入力してください。',
     );
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     label: 'メールアドレス',
     helpText: 'RFCに準拠したメールアドレスを入力してください。',
     disabled: true,
   },
-};
+});
 
-export const Group: Story = {
+export const Group = meta.story({
   args: {
     label: 'プラン',
     helpText: 'あとから変えられます。',
@@ -147,4 +144,4 @@ export const Group: Story = {
     ).toBeNull();
     await expect(canvas.getByRole('radio', { name: '無料' })).toBeRequired();
   },
-};
+});

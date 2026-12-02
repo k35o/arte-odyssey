@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 
 import { Toolbar } from '.';
+import preview from '../../../../.storybook/preview';
 import { tokenColor } from '../../../../.storybook/tokens';
 import { CopyIcon } from '../../icons/copy';
 import { LinkIcon } from '../../icons/link';
@@ -71,7 +71,7 @@ const EditorToolbar = ({
   );
 };
 
-const meta: Meta<typeof Toolbar.Root> = {
+const meta = preview.meta({
   title: 'components/buttons/toolbar',
   component: Toolbar.Root,
   decorators: [
@@ -83,12 +83,9 @@ const meta: Meta<typeof Toolbar.Root> = {
       </div>
     ),
   ],
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Toolbar.Root>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => <EditorToolbar />,
   play: async ({ canvas, userEvent }) => {
     const toolbar = canvas.getByRole('toolbar', { name: '書式' });
@@ -124,9 +121,9 @@ export const Default: Story = {
     await userEvent.tab({ shift: true });
     await expect(canvas.getByRole('button', { name: '保存' })).toHaveFocus();
   },
-};
+});
 
-export const ToggleButton: Story = {
+export const ToggleButton = meta.story({
   render: () => <EditorToolbar />,
   play: async ({ canvas, userEvent }) => {
     const list = canvas.getByRole('button', { name: '箇条書き' });
@@ -136,9 +133,9 @@ export const ToggleButton: Story = {
 
     await expect(list).toHaveAttribute('aria-pressed', 'true');
   },
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   render: () => <EditorToolbar orientation="vertical" />,
   play: async ({ canvas, userEvent }) => {
     const toolbar = canvas.getByRole('toolbar', { name: '書式' });
@@ -155,14 +152,14 @@ export const Vertical: Story = {
     await userEvent.keyboard('{ArrowRight}');
     await expect(canvas.getByRole('button', { name: 'リンク' })).toHaveFocus();
   },
-};
+});
 
 /**
  * ツールバーは押した項目を濃い地（`bg-emphasize`）で示し、文字をその地と対に
  * なる `fg-base` にする。スケルトンの `Button` がツールバーの外で使う info の
  * 文字色にはしない。無効な項目は無効の見た目のまま。
  */
-export const PressedItems: Story = {
+export const PressedItems = meta.story({
   render: () => (
     <Toolbar.Root aria-label="書式">
       <Toolbar.Item
@@ -204,12 +201,12 @@ export const PressedItems: Story = {
       getComputedStyle(canvas.getByRole('button', { name: '斜体' })).color,
     ).toBe(tokenColor('--color-fg-mute'));
   },
-};
+});
 
 const save = fn();
 
 // 項目はそれぞれ普通のボタンなので、Enter でそのまま押せる
-export const ActivatesItems: Story = {
+export const ActivatesItems = meta.story({
   render: () => <EditorToolbar onSave={save} />,
   play: async ({ canvas, userEvent }) => {
     canvas.getByRole('button', { name: 'コピー' }).focus();
@@ -217,7 +214,7 @@ export const ActivatesItems: Story = {
 
     await expect(save).toHaveBeenCalledOnce();
   },
-};
+});
 
 const UndoToolbar = () => {
   const [history, setHistory] = useState(1);
@@ -249,7 +246,7 @@ const UndoToolbar = () => {
 };
 
 // 最後にいた項目が無効になっても、ツールバーには Tab で入れる
-export const ActiveItemDisabled: Story = {
+export const ActiveItemDisabled = meta.story({
   render: () => <UndoToolbar />,
   play: async ({ canvas, userEvent }) => {
     const cut = canvas.getByRole('button', { name: '切り取り' });
@@ -266,4 +263,4 @@ export const ActiveItemDisabled: Story = {
     await userEvent.tab();
     await expect(cut).toHaveFocus();
   },
-};
+});

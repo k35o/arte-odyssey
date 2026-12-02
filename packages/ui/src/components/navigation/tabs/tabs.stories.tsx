@@ -1,23 +1,20 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { clsx } from 'clsx';
 import { Suspense, use, useState } from 'react';
 import type { FC } from 'react';
 import { expect, waitFor } from 'storybook/test';
 
 import { Tabs } from '.';
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 
 import styles from './tabs.stories.module.css';
 
-const meta: Meta<typeof Tabs.Root> = {
+const meta = preview.meta({
   title: 'components/navigation/tabs',
   component: Tabs.Root,
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Tabs.Root>;
-
-export const Primary: Story = {
+export const Primary = meta.story({
   render: () => (
     <Tabs.Root defaultSelectedId="overview">
       <Tabs.List label="設定メニュー">
@@ -53,9 +50,9 @@ export const Primary: Story = {
       expect(canvas.getByRole('tabpanel')).toHaveTextContent('履歴');
     });
   },
-};
+});
 
-export const DefaultSelected: Story = {
+export const DefaultSelected = meta.story({
   render: () => (
     <Tabs.Root defaultSelectedId="settings">
       <Tabs.List label="設定メニュー">
@@ -77,7 +74,7 @@ export const DefaultSelected: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('tabpanel')).toHaveTextContent('設定項目');
   },
-};
+});
 
 const SwitchableWritingModeTabs: FC = () => {
   const [isVertical, setIsVertical] = useState(false);
@@ -110,7 +107,7 @@ const SwitchableWritingModeTabs: FC = () => {
 };
 
 // 置かれている場所が縦書きに切り替わると、tablist の向きと矢印キーの割り当てが追従する。
-export const FollowsWritingMode: Story = {
+export const FollowsWritingMode = meta.story({
   parameters: { vrt: { skip: true } },
   render: () => <SwitchableWritingModeTabs />,
   play: async ({ canvas, userEvent }) => {
@@ -130,7 +127,7 @@ export const FollowsWritingMode: Story = {
     await userEvent.keyboard('{ArrowDown}');
     await expect(canvas.getByRole('tab', { name: '二' })).toHaveFocus();
   },
-};
+});
 
 const ThreeTabs: FC<{ label: string }> = ({ label }) => (
   <Tabs.Root defaultSelectedId="first">
@@ -153,7 +150,7 @@ const ThreeTabs: FC<{ label: string }> = ({ label }) => (
 
 // Home と End は最初と最後のタブへ移り、そのタブを選ぶ。ページはスクロールさせない。
 // フォーカスはキーを押したその場で移り、パネルは選択の遅延値で後から入れ替わる
-export const HomeAndEnd: Story = {
+export const HomeAndEnd = meta.story({
   render: () => <ThreeTabs label="数字のタブ" />,
   play: async ({ canvas, userEvent }) => {
     canvas.getByRole('tab', { name: '一' }).focus();
@@ -178,7 +175,7 @@ export const HomeAndEnd: Story = {
     window.removeEventListener('keydown', record);
     await expect(prevented).toStrictEqual([true, true]);
   },
-};
+});
 
 const InsertedTabRender: FC = () => {
   const [inserted, setInserted] = useState(false);
@@ -213,7 +210,7 @@ const InsertedTabRender: FC = () => {
 };
 
 // 矢印キーの行き先は、タブが足された順でなく画面に並んだ順で決まる
-export const KeyboardFollowsDocumentOrder: Story = {
+export const KeyboardFollowsDocumentOrder = meta.story({
   render: () => <InsertedTabRender />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: '二を足す' }));
@@ -223,7 +220,7 @@ export const KeyboardFollowsDocumentOrder: Story = {
 
     await expect(canvas.getByRole('tab', { name: '二' })).toHaveFocus();
   },
-};
+});
 
 const neverLoaded = Promise.withResolvers<string>().promise;
 
@@ -252,7 +249,7 @@ const DeferredPanelsRender: FC = () => {
 // 選択を同期の setState で制御しても、パネルは遅延値で入れ替わる。suspend する
 // パネルは前のパネルを残し、フォールバックを出さない。Storybook のテストの中では
 // suspend した描画がやり直されないので、読み込みが終わった後は確かめない
-export const DeferredPanels: Story = {
+export const DeferredPanels = meta.story({
   render: () => <DeferredPanelsRender />,
   play: async ({ canvas, userEvent }) => {
     const second = canvas.getByRole('tab', { name: '二' });
@@ -263,10 +260,10 @@ export const DeferredPanels: Story = {
     await expect(canvas.getByRole('tabpanel')).toHaveTextContent('一の内容');
     await expect(canvas.queryByText('読み込み中')).not.toBeInTheDocument();
   },
-};
+});
 
 // 右から左へ書く中では次のタブが左にあるので、左右の矢印キーを入れ替える
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: () => (
     <div dir="rtl">
       <ThreeTabs label="右から左のタブ" />
@@ -289,4 +286,4 @@ export const RightToLeft: Story = {
     await userEvent.keyboard('{ArrowRight}');
     await expect(canvas.getByRole('tab', { name: '一' })).toHaveFocus();
   },
-};
+});

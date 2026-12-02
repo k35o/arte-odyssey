@@ -1,33 +1,30 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import { Reasoning } from './reasoning';
 
-const meta: Meta<typeof Reasoning> = {
+const meta = preview.meta({
   title: 'components/ai/reasoning',
   component: Reasoning,
   args: {
     children:
       'ユーザーは会話の器から作りたい。まず MessageList と入力欄を用意し、Markdown は後段で扱う。',
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Reasoning>;
-
-export const Collapsed: Story = {
+export const Collapsed = meta.story({
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole('button', { name: '思考の過程' });
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(trigger);
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   },
-};
+});
 
-export const Open: Story = {
+export const Open = meta.story({
   args: { defaultOpen: true },
-};
+});
 
-export const Streaming: Story = {
+export const Streaming = meta.story({
   args: { isStreaming: true, defaultOpen: true },
-};
+});

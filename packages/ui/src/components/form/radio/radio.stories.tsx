@@ -1,5 +1,4 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fn, waitFor, within } from 'storybook/test';
@@ -15,6 +14,7 @@ import {
   finishPending,
   PendingForm,
 } from '../../../../.storybook/pending-form';
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { FormControl } from '../form-control';
 import { Radio } from './radio';
@@ -27,7 +27,7 @@ const options = [
   { label: 'Svelte', value: 'svelte' },
 ] as const;
 
-const meta: Meta<typeof Radio> = {
+const meta = preview.meta({
   title: 'components/form/radio',
   component: Radio,
   args: {
@@ -35,10 +35,7 @@ const meta: Meta<typeof Radio> = {
     'aria-labelledby': 'radio-story-label',
     options,
   },
-};
-
-export default meta;
-type Story = StoryObj<typeof Radio>;
+});
 
 const DefaultRender = (props: ComponentProps<typeof Radio>) => {
   const [value, setValue] = useState('react');
@@ -60,20 +57,20 @@ const DefaultRender = (props: ComponentProps<typeof Radio>) => {
   );
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: (props) => <DefaultRender {...props} />,
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     defaultValue: 'vue',
     disabled: true,
   },
-};
+});
 
 // 送信中もフォーカスを持ち続け、押しても矢印キーでも選び直さない。Enter で
 // 送ると、選んでいるラジオにフォーカスがあるまま送信中になる
-export const PendingKeepsFocus: Story = {
+export const PendingKeepsFocus = meta.story({
   args: { onChange: fn() },
   render: (props) => (
     <PendingForm>
@@ -121,9 +118,9 @@ export const PendingKeepsFocus: Story = {
     await expect(args.onChange).toHaveBeenCalledOnce();
     await expect(args.onChange).toHaveBeenCalledWith('vue', expect.anything());
   },
-};
+});
 
-export const RequiredUntilSelected: Story = {
+export const RequiredUntilSelected = meta.story({
   args: {
     required: true,
   },
@@ -136,9 +133,9 @@ export const RequiredUntilSelected: Story = {
 
     await expect(react).toBeValid();
   },
-};
+});
 
-export const GroupsWithoutNameStayApart: Story = {
+export const GroupsWithoutNameStayApart = meta.story({
   render: (props) => (
     <div className={styles.frame}>
       <p id={props['aria-labelledby']}>Framework</p>
@@ -163,13 +160,13 @@ export const GroupsWithoutNameStayApart: Story = {
       first.getByRole('radio', { name: 'React' }),
     ).not.toHaveAttribute('name', args['aria-labelledby']);
   },
-};
+});
 
 const selectionDotOf = (radio: HTMLElement) =>
   radio.closest('label')?.querySelector('[aria-hidden] > span');
 
 // 点は opacity でフェードするので、切り替わり切るのを待つ
-export const SelectionFollowsReset: Story = {
+export const SelectionFollowsReset = meta.story({
   render: () => (
     <form className={styles.column}>
       <Radio
@@ -200,10 +197,10 @@ export const SelectionFollowsReset: Story = {
       await expect(selectionDotOf(react)).toBeVisible();
     });
   },
-};
+});
 
 // FormControl の renderInput から受け取る invalid を radiogroup の aria-invalid として伝える
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     defaultValue: 'vue',
     invalid: true,
@@ -214,7 +211,7 @@ export const Invalid: Story = {
       'true',
     );
   },
-};
+});
 
 const planChoice = z.object({
   plan: z.enum(['free', 'pro'], 'プランを選んでください'),
@@ -252,7 +249,7 @@ const PlanForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <PlanForm />,
   play: async ({ canvas, userEvent }) => {
     const radio = (name: string) => canvas.getByRole('radio', { name });
@@ -287,4 +284,4 @@ export const WithForm: Story = {
     await expect(await canvas.findByText('却下されました')).toBeVisible();
     await expect(radio('プロ')).toBeChecked();
   },
-};
+});

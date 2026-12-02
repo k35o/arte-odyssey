@@ -1,12 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Activity, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import { Button } from '../../buttons/button';
 import { Dialog } from './dialog';
 
-const meta: Meta<typeof Dialog> = {
+const meta = preview.meta({
   title: 'components/overlays/dialog',
   component: Dialog,
   parameters: {
@@ -19,10 +19,7 @@ const meta: Meta<typeof Dialog> = {
       },
     },
   },
-};
-
-export default meta;
-type Story = StoryObj<typeof Dialog>;
+});
 
 const waitForOpened = async (dialog: HTMLElement) => {
   await waitFor(() => {
@@ -33,7 +30,7 @@ const waitForOpened = async (dialog: HTMLElement) => {
   });
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     defaultOpen: true,
     title: '確認',
@@ -50,9 +47,9 @@ export const Default: Story = {
     ).toBeInTheDocument();
     await expect(dialog).toHaveAccessibleDescription('');
   },
-};
+});
 
-export const Description: Story = {
+export const Description = meta.story({
   args: {
     defaultOpen: true,
     title: 'ファイルを削除',
@@ -65,9 +62,9 @@ export const Description: Story = {
       '削除したファイルは元に戻せません。',
     );
   },
-};
+});
 
-export const Labelled: Story = {
+export const Labelled = meta.story({
   args: {
     defaultOpen: true,
     label: 'お知らせ',
@@ -79,9 +76,9 @@ export const Labelled: Story = {
     ).toBeInTheDocument();
     await expect(canvas.queryByRole('heading')).not.toBeInTheDocument();
   },
-};
+});
 
-export const AlertDialog: Story = {
+export const AlertDialog = meta.story({
   args: {
     defaultOpen: true,
     role: 'alertdialog',
@@ -94,9 +91,9 @@ export const AlertDialog: Story = {
     await expect(dialog).toBeInstanceOf(HTMLDialogElement);
     await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
   },
-};
+});
 
-export const FocusRingOnDialog: Story = {
+export const FocusRingOnDialog = meta.story({
   args: {
     defaultOpen: true,
     label: 'お知らせ',
@@ -112,9 +109,9 @@ export const FocusRingOnDialog: Story = {
     await expect(style.outlineStyle).toBe('auto');
     await expect(style.outlineOffset).toBe('0px');
   },
-};
+});
 
-export const BottomSide: Story = {
+export const BottomSide = meta.story({
   args: {
     defaultOpen: true,
     side: 'bottom',
@@ -129,9 +126,9 @@ export const BottomSide: Story = {
       expect(rect.top).toBeGreaterThan(0);
     });
   },
-};
+});
 
-export const CloseButton: Story = {
+export const CloseButton = meta.story({
   args: {
     defaultOpen: true,
     title: '確認',
@@ -150,11 +147,11 @@ export const CloseButton: Story = {
       expect(args.onClose).toHaveBeenCalledOnce();
     });
   },
-};
+});
 
 // Storybook の userEvent のキーは合成で Escape の既定の動作が起きないので、
 // 枠外（<dialog> 自身）を押して閉じる
-export const UncontrolledCloses: Story = {
+export const UncontrolledCloses = meta.story({
   args: {
     defaultOpen: true,
     label: 'お知らせ',
@@ -171,7 +168,7 @@ export const UncontrolledCloses: Story = {
       expect(args.onClose).toHaveBeenCalledOnce();
     });
   },
-};
+});
 
 const ExternalRefControlRender = ({
   onClose,
@@ -197,7 +194,7 @@ const ExternalRefControlRender = ({
   );
 };
 
-export const ExternalRefControl: Story = {
+export const ExternalRefControl = meta.story({
   args: { onClose: fn(), title: '外部ref制御' },
   render: ({ onClose, title }) => (
     <ExternalRefControlRender
@@ -217,7 +214,7 @@ export const ExternalRefControl: Story = {
       expect(args.onClose).toHaveBeenCalledOnce();
     });
   },
-};
+});
 
 const ControlledRender = () => {
   const [isOpen, setIsOpen] = useState(true);
@@ -253,7 +250,7 @@ const ControlledRender = () => {
   );
 };
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: () => <ControlledRender />,
   play: async ({ canvas, userEvent }) => {
     const dialog = canvas.getByRole('dialog', { name: '制御されたダイアログ' });
@@ -276,9 +273,9 @@ export const Controlled: Story = {
     await expect(dialog).not.toHaveAttribute('open');
     await expect(canvas.getByText('onClose: 1回')).toBeInTheDocument();
   },
-};
+});
 
-export const KeepsChildrenWhileClosed: Story = {
+export const KeepsChildrenWhileClosed = meta.story({
   args: {
     defaultOpen: false,
     title: '閉じたダイアログ',
@@ -289,11 +286,11 @@ export const KeepsChildrenWhileClosed: Story = {
     await expect(dialog).not.toHaveAttribute('open');
     await expect(dialog).toHaveTextContent('閉じている間も残る本文');
   },
-};
+});
 
 // StrictMode が effect を付け直したときの並び。後始末の close のイベントは、
 // 開き直した後に届く
-export const ReopenedBeforeCloseEvent: Story = {
+export const ReopenedBeforeCloseEvent = meta.story({
   args: {
     defaultOpen: true,
     title: '開き直したダイアログ',
@@ -316,7 +313,7 @@ export const ReopenedBeforeCloseEvent: Story = {
     await expect(args.onClose).not.toHaveBeenCalled();
     await expect(dialog).toHaveAttribute('open');
   },
-};
+});
 
 const HiddenByActivityRender = ({
   onClose,
@@ -350,7 +347,7 @@ const HiddenByActivityRender = ({
   );
 };
 
-export const HiddenByActivity: Story = {
+export const HiddenByActivity = meta.story({
   args: { onClose: fn(), title: '隠れるダイアログ' },
   render: ({ onClose, title }) => (
     <HiddenByActivityRender
@@ -375,4 +372,4 @@ export const HiddenByActivity: Story = {
       'open',
     );
   },
-};
+});

@@ -1,5 +1,4 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { clsx } from 'clsx';
 import { useRef } from 'react';
 import { expect, fireEvent, waitFor } from 'storybook/test';
@@ -15,6 +14,7 @@ import {
   finishPending,
   PendingForm,
 } from '../../../../.storybook/pending-form';
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { tokenColor } from '../../../../.storybook/tokens';
 import { FormControl } from '../form-control';
@@ -22,7 +22,7 @@ import { Select } from './select';
 
 import styles from './select.stories.module.css';
 
-const meta: Meta<typeof Select> = {
+const meta = preview.meta({
   title: 'components/form/select',
   component: Select,
   args: {
@@ -37,28 +37,25 @@ const meta: Meta<typeof Select> = {
     ],
     defaultValue: '10',
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Select>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     disabled: false,
     invalid: false,
     required: false,
   },
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     disabled: false,
     invalid: true,
     required: false,
   },
-};
+});
 
-export const Placeholder: Story = {
+export const Placeholder = meta.story({
   args: {
     defaultValue: undefined,
     placeholder: '選んでください',
@@ -78,11 +75,11 @@ export const Placeholder: Story = {
     await expect(select).toHaveValue('');
     await expect(select).toBeInvalid();
   },
-};
+});
 
 // フォーカスの輪が付いても、不正な値の枠線は消えない。枠を描くのは
 // <select> を包む要素
-export const InvalidWhileFocused: Story = {
+export const InvalidWhileFocused = meta.story({
   args: {
     disabled: false,
     invalid: true,
@@ -98,15 +95,15 @@ export const InvalidWhileFocused: Story = {
       tokenColor('--color-border-error'),
     );
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
     invalid: false,
     required: false,
   },
-};
+});
 
 // シェブロンの真ん中と、シェブロンから枠線までの余白の真ん中を押した先の要素。
 // シェブロンは枠の末尾にあり、末尾は横書きなら右、縦書きなら下になる
@@ -132,7 +129,7 @@ const pressedAroundChevron = (select: HTMLElement, end: 'right' | 'bottom') => {
 // シェブロンやその外側の余白を押した先は <select> で、ネイティブの一覧が開く。
 // 一覧が開いたか（:open）は読まない。Playwright のもとでは、Firefox は開いた
 // 一覧をボタンを離したところで閉じ、Linux の WebKit は押しても :open にならない
-export const PressOnChevron: Story = {
+export const PressOnChevron = meta.story({
   play: async ({ canvas }) => {
     const select = canvas.getByRole('combobox');
     const { onChevron, besideChevron } = pressedAroundChevron(select, 'right');
@@ -140,9 +137,9 @@ export const PressOnChevron: Story = {
     await expect(onChevron).toBe(select);
     await expect(besideChevron).toBe(select);
   },
-};
+});
 
-export const VerticalWritingMode: Story = {
+export const VerticalWritingMode = meta.story({
   decorators: [
     (Story) => (
       <div className={clsx('writing-v', styles.verticalFrame)}>
@@ -157,11 +154,11 @@ export const VerticalWritingMode: Story = {
     await expect(onChevron).toBe(select);
     await expect(besideChevron).toBe(select);
   },
-};
+});
 
 // 送信中もフォーカスを持ち続け、一覧を開かず値も変えない。Enter で送ると、
 // 欄にフォーカスがあるまま送信中になる
-export const PendingKeepsFocus: Story = {
+export const PendingKeepsFocus = meta.story({
   render: (props) => (
     <PendingForm>
       <Select {...props} name="radix" />
@@ -194,7 +191,7 @@ export const PendingKeepsFocus: Story = {
     });
     await expect(fireEvent.keyDown(select, { key: 'ArrowDown' })).toBe(true);
   },
-};
+});
 
 const RefRender = () => {
   const ref = useRef<HTMLSelectElement>(null);
@@ -222,14 +219,14 @@ const RefRender = () => {
   );
 };
 
-export const ForwardsRef: Story = {
+export const ForwardsRef = meta.story({
   render: () => <RefRender />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'focus' }));
 
     await expect(canvas.getByRole('combobox')).toHaveFocus();
   },
-};
+});
 
 const planChoice = z.object({
   plan: z.enum(['free', 'pro'], 'プランを選んでください'),
@@ -271,7 +268,7 @@ const PlanForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <PlanForm />,
   play: async ({ canvas, userEvent }) => {
     const plan = () => canvas.getByLabelText('プラン', { exact: false });
@@ -301,4 +298,4 @@ export const WithForm: Story = {
     await expect(await canvas.findByText('却下されました')).toBeVisible();
     await expect(plan()).toHaveValue('pro');
   },
-};
+});

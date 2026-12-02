@@ -1,5 +1,4 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
@@ -15,12 +14,13 @@ import {
   finishPending,
   PendingForm,
 } from '../../../../.storybook/pending-form';
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { Switch } from './switch';
 
 import styles from './switch.stories.module.css';
 
-const meta: Meta<typeof Switch> = {
+const meta = preview.meta({
   title: 'components/form/switch',
   component: Switch,
   args: {
@@ -29,10 +29,7 @@ const meta: Meta<typeof Switch> = {
     required: false,
     label: 'Enable notifications',
   },
-};
-
-export default meta;
-type Story = StoryObj<typeof Switch>;
+});
 
 const DefaultRender = (props: ComponentProps<typeof Switch>) => {
   const [checked, setChecked] = useState(false);
@@ -53,7 +50,7 @@ const DefaultRender = (props: ComponentProps<typeof Switch>) => {
   );
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: (props) => <DefaultRender {...props} />,
   play: async ({ canvas, userEvent }) => {
     const switchElement = canvas.getByRole('switch');
@@ -64,9 +61,9 @@ export const Default: Story = {
 
     await expect(switchElement).toBeChecked();
   },
-};
+});
 
-export const DefaultChecked: Story = {
+export const DefaultChecked = meta.story({
   args: {
     defaultChecked: true,
     disabled: false,
@@ -74,9 +71,9 @@ export const DefaultChecked: Story = {
     required: false,
     label: 'Automatic updates',
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     defaultChecked: true,
     disabled: true,
@@ -84,9 +81,9 @@ export const Disabled: Story = {
     required: false,
     label: 'Location services',
   },
-};
+});
 
-export const Required: Story = {
+export const Required = meta.story({
   args: {
     label: '通知を受け取る',
     required: true,
@@ -97,9 +94,9 @@ export const Required: Story = {
     ).toBeRequired();
     await expect(canvas.getByText('必須')).toBeVisible();
   },
-};
+});
 
-export const RequiredWithoutLabel: Story = {
+export const RequiredWithoutLabel = meta.story({
   args: {
     'aria-label': '通知を受け取る',
     label: '',
@@ -111,11 +108,11 @@ export const RequiredWithoutLabel: Story = {
     ).toBeRequired();
     await expect(canvas.queryByText('必須')).not.toBeInTheDocument();
   },
-};
+});
 
 // 送信中もフォーカスを持ち続け、押しても値は変えない。Enter で送ると
 // スイッチにフォーカスがあるまま送信中になる
-export const PendingKeepsFocus: Story = {
+export const PendingKeepsFocus = meta.story({
   args: { onChange: fn() },
   render: ({ label, onChange }) => (
     <PendingForm>
@@ -152,7 +149,7 @@ export const PendingKeepsFocus: Story = {
     await expect(args.onChange).toHaveBeenCalledOnce();
     await expect(args.onChange).toHaveBeenCalledWith(true, expect.anything());
   },
-};
+});
 
 const appearanceOf = (switchElement: HTMLElement) => {
   const track = switchElement.nextElementSibling;
@@ -169,7 +166,7 @@ const appearanceOf = (switchElement: HTMLElement) => {
 };
 
 // トラックの色もつまみの位置も transition するので、切り替わり切るのを待つ
-export const AppearanceFollowsReset: Story = {
+export const AppearanceFollowsReset = meta.story({
   render: () => (
     <form className={styles.column}>
       <Switch label="off by default" />
@@ -207,7 +204,7 @@ export const AppearanceFollowsReset: Story = {
       await expect(appearanceOf(onByDefault)).toEqual(on);
     });
   },
-};
+});
 
 const RefRender = () => {
   const ref = useRef<HTMLInputElement>(null);
@@ -227,16 +224,16 @@ const RefRender = () => {
   );
 };
 
-export const ForwardsRef: Story = {
+export const ForwardsRef = meta.story({
   render: () => <RefRender />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'focus' }));
 
     await expect(canvas.getByRole('switch')).toHaveFocus();
   },
-};
+});
 
-export const ErrorText: Story = {
+export const ErrorText = meta.story({
   args: {
     errorText: '管理者の承認が必要です',
     helpText: 'オフにすると、すぐに止まります',
@@ -253,9 +250,9 @@ export const ErrorText: Story = {
       canvas.queryByText('オフにすると、すぐに止まります'),
     ).not.toBeInTheDocument();
   },
-};
+});
 
-export const HelpText: Story = {
+export const HelpText = meta.story({
   args: {
     helpText: 'オフにすると、すぐに止まります',
     label: '外部への共有',
@@ -268,7 +265,7 @@ export const HelpText: Story = {
       'オフにすると、すぐに止まります',
     );
   },
-};
+});
 
 const notification = z.object({ notify: z.boolean(), memo });
 const notificationFields = formFields(notification);
@@ -297,7 +294,7 @@ const NotificationForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <NotificationForm />,
   play: async ({ canvas, userEvent }) => {
     const memoField = () => canvas.getByLabelText('メモ', { exact: false });
@@ -328,7 +325,7 @@ export const WithForm: Story = {
       }),
     );
   },
-};
+});
 
 const digest = z.object({
   weekly: z.stringbool({ truthy: ['yes'] }).default(false),
@@ -348,7 +345,7 @@ const DigestForm = () => (
   </ActionForm>
 );
 
-export const WithStringboolForm: Story = {
+export const WithStringboolForm = meta.story({
   render: () => <DigestForm />,
   play: async ({ canvas, userEvent }) => {
     const switchElement = canvas.getByRole<HTMLInputElement>('switch', {
@@ -363,4 +360,4 @@ export const WithStringboolForm: Story = {
       expect(receivedDigest).toHaveBeenLastCalledWith({ weekly: true }),
     );
   },
-};
+});

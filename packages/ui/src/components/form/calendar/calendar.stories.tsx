@@ -1,14 +1,14 @@
 import { defineLocales } from '@k8ordo/i18n';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, fn, waitFor, within } from 'storybook/test';
 
 import { definitions, inEnglish } from '../../../../.storybook/locales';
+import preview from '../../../../.storybook/preview';
 import { Calendar } from './calendar';
 
 import styles from './calendar.stories.module.css';
 
-const meta: Meta<typeof Calendar> = {
+const meta = preview.meta({
   title: 'components/form/calendar',
   component: Calendar,
   decorators: [
@@ -20,13 +20,10 @@ const meta: Meta<typeof Calendar> = {
   ],
   // 月名・曜日名は組み込みの文言と同じロケールで書く。テストの文言を固定するため英語で描く
   beforeEach: inEnglish,
-};
-
-export default meta;
-type Story = StoryObj<typeof Calendar>;
+});
 
 // Storybook は現在時刻を 2023-01-02 に固定している
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     defaultValue: '2023-01-15',
   },
@@ -44,9 +41,9 @@ export const Default: Story = {
       canvas.getAllByRole('columnheader').map((cell) => cell.textContent),
     ).toStrictEqual(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
   },
-};
+});
 
-export const SelectsTheClickedDay: Story = {
+export const SelectsTheClickedDay = meta.story({
   args: {
     onChange: fn(),
   },
@@ -60,9 +57,9 @@ export const SelectsTheClickedDay: Story = {
       canvas.getByRole('gridcell', { selected: true }),
     ).toHaveTextContent('20');
   },
-};
+});
 
-export const MovesByKeyboard: Story = {
+export const MovesByKeyboard = meta.story({
   args: {
     defaultValue: '2023-01-31',
   },
@@ -111,9 +108,9 @@ export const MovesByKeyboard: Story = {
       canvas.getByRole('gridcell', { selected: true }),
     ).toHaveTextContent('11');
   },
-};
+});
 
-export const MonthButtonsKeepFocus: Story = {
+export const MonthButtonsKeepFocus = meta.story({
   args: {
     defaultValue: '2023-01-15',
   },
@@ -137,11 +134,11 @@ export const MonthButtonsKeepFocus: Story = {
       canvas.getByRole('grid', { name: 'January 2023' }),
     ).toBeInTheDocument();
   },
-};
+});
 
 // 月によって週の数（4〜6 行）が違っても、高さは変えない。ポップオーバーの
 // 下の縁が月送りのたびに跳ねないようにするため
-export const KeepsItsHeightAcrossMonths: Story = {
+export const KeepsItsHeightAcrossMonths = meta.story({
   args: {
     // 2023 年 1 月は 5 週、2023 年 4 月は 6 週にまたがる
     defaultValue: '2023-01-15',
@@ -159,9 +156,9 @@ export const KeepsItsHeightAcrossMonths: Story = {
     ).toBeInTheDocument();
     await expect(heightOf()).toBe(january);
   },
-};
+});
 
-export const WithMinAndMax: Story = {
+export const WithMinAndMax = meta.story({
   args: {
     defaultValue: '2023-01-10',
     min: '2023-01-05',
@@ -192,9 +189,9 @@ export const WithMinAndMax: Story = {
       canvas.getByRole('button', { name: 'Friday, January 20, 2023' }),
     ).toHaveFocus();
   },
-};
+});
 
-export const WeekStartFollowsTheLocale: Story = {
+export const WeekStartFollowsTheLocale = meta.story({
   beforeEach: () => {
     defineLocales({ 'en-GB': { timeZone: 'Europe/London', dir: 'ltr' } });
     return () => {
@@ -210,7 +207,7 @@ export const WeekStartFollowsTheLocale: Story = {
         .map((cell) => cell.textContent),
     ).toStrictEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
   },
-};
+});
 
 const ControlledRender = () => {
   const [value, setValue] = useState<string | null>(null);
@@ -230,7 +227,7 @@ const ControlledRender = () => {
   );
 };
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: () => <ControlledRender />,
   play: async ({ canvas, userEvent }) => {
     await expect(
@@ -258,4 +255,4 @@ export const Controlled: Story = {
     );
     await expect(canvas.getByTestId('value')).toHaveTextContent('2023-06-01');
   },
-};
+});

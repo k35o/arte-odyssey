@@ -1,5 +1,4 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
@@ -11,12 +10,13 @@ import {
   memo,
   MemoField,
 } from '../../../../.storybook/action-form';
+import preview from '../../../../.storybook/preview';
 import { FormControl } from '../form-control';
 import { NumberField } from './number-field';
 
 import styles from './number-field.stories.module.css';
 
-const meta: Meta<typeof NumberField> = {
+const meta = preview.meta({
   title: 'components/form/number-field',
   component: NumberField,
   args: {
@@ -24,12 +24,9 @@ const meta: Meta<typeof NumberField> = {
     'aria-label': '数量',
     'aria-describedby': 'numberfield-feedback',
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof NumberField>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     disabled: false,
     invalid: false,
@@ -50,9 +47,9 @@ export const Default: Story = {
 
     await expect(input).toHaveValue('0');
   },
-};
+});
 
-export const Min0Max100: Story = {
+export const Min0Max100 = meta.story({
   args: {
     disabled: false,
     invalid: false,
@@ -78,9 +75,9 @@ export const Min0Max100: Story = {
 
     await expect(input).toHaveValue('100');
   },
-};
+});
 
-export const NegativeDecimal: Story = {
+export const NegativeDecimal = meta.story({
   args: {
     disabled: false,
     invalid: false,
@@ -97,9 +94,9 @@ export const NegativeDecimal: Story = {
     await expect(input).toHaveValue('-1.5');
     await expect(input).toBeValid();
   },
-};
+});
 
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
   args: {
     readOnly: true,
     defaultValue: 5,
@@ -115,7 +112,7 @@ export const ReadOnly: Story = {
 
     await expect(input).toHaveValue('5');
   },
-};
+});
 
 const PendingRender = () => {
   // 送信中のまま止めておき、その間のキー操作を見る。終わらない action のままに
@@ -151,7 +148,7 @@ const PendingRender = () => {
   );
 };
 
-export const IgnoresArrowKeysWhilePending: Story = {
+export const IgnoresArrowKeysWhilePending = meta.story({
   render: () => <PendingRender />,
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole('spinbutton');
@@ -172,9 +169,9 @@ export const IgnoresArrowKeysWhilePending: Story = {
       await expect(input).not.toHaveAttribute('readonly');
     });
   },
-};
+});
 
-export const PassesThroughHandlers: Story = {
+export const PassesThroughHandlers = meta.story({
   args: {
     defaultValue: 0,
     disabled: false,
@@ -196,9 +193,9 @@ export const PassesThroughHandlers: Story = {
     await expect(args.onBlur).toHaveBeenCalled();
     await expect(input).toHaveValue('1');
   },
-};
+});
 
-export const RoundsToPrecisionOnBlur: Story = {
+export const RoundsToPrecisionOnBlur = meta.story({
   args: {
     precision: 0,
     onChange: fn(),
@@ -212,9 +209,9 @@ export const RoundsToPrecisionOnBlur: Story = {
     await expect(input).toHaveValue('3');
     await expect(input).toHaveAttribute('aria-valuenow', '3');
   },
-};
+});
 
-export const Precision: Story = {
+export const Precision = meta.story({
   args: {
     disabled: false,
     invalid: false,
@@ -222,32 +219,32 @@ export const Precision: Story = {
     precision: 2,
     step: 0.01,
   },
-};
+});
 
-export const Placeholder: Story = {
+export const Placeholder = meta.story({
   args: {
     disabled: false,
     invalid: false,
     required: false,
     placeholder: '10.2',
   },
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     disabled: false,
     invalid: true,
     required: false,
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
     invalid: false,
     required: false,
   },
-};
+});
 
 const RefRender = () => {
   const ref = useRef<HTMLInputElement>(null);
@@ -272,14 +269,14 @@ const RefRender = () => {
   );
 };
 
-export const ForwardsRef: Story = {
+export const ForwardsRef = meta.story({
   render: () => <RefRender />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'focus' }));
 
     await expect(canvas.getByRole('spinbutton')).toHaveFocus();
   },
-};
+});
 
 const InFormRender = (args: ComponentProps<typeof NumberField>) => (
   <form>
@@ -290,7 +287,7 @@ const InFormRender = (args: ComponentProps<typeof NumberField>) => (
 const submittedValue = (input: HTMLInputElement) =>
   new FormData(input.form ?? undefined).get('quantity');
 
-export const StartsEmptyWithoutDefaultValue: Story = {
+export const StartsEmptyWithoutDefaultValue = meta.story({
   render: InFormRender,
   play: async ({ canvas }) => {
     const input = canvas.getByRole<HTMLInputElement>('spinbutton');
@@ -299,9 +296,9 @@ export const StartsEmptyWithoutDefaultValue: Story = {
     await expect(input).not.toHaveAttribute('aria-valuenow');
     await expect(submittedValue(input)).toBe('');
   },
-};
+});
 
-export const StaysEmptyOnBlur: Story = {
+export const StaysEmptyOnBlur = meta.story({
   render: InFormRender,
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole<HTMLInputElement>('spinbutton');
@@ -312,9 +309,9 @@ export const StaysEmptyOnBlur: Story = {
     await expect(input).not.toHaveAttribute('aria-valuenow');
     await expect(submittedValue(input)).toBe('');
   },
-};
+});
 
-export const ClearingReportsNull: Story = {
+export const ClearingReportsNull = meta.story({
   args: {
     defaultValue: 3,
     onChange: fn(),
@@ -329,9 +326,9 @@ export const ClearingReportsNull: Story = {
     await expect(input).toHaveValue('');
     await expect(submittedValue(input)).toBe('');
   },
-};
+});
 
-export const StepsFromZeroWhenEmpty: Story = {
+export const StepsFromZeroWhenEmpty = meta.story({
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole('spinbutton');
     await userEvent.click(input);
@@ -340,9 +337,9 @@ export const StepsFromZeroWhenEmpty: Story = {
     await expect(input).toHaveValue('0');
     await expect(input).toHaveAttribute('aria-valuenow', '0');
   },
-};
+});
 
-export const StepsFromMinWhenEmptyAndZeroIsBelowMin: Story = {
+export const StepsFromMinWhenEmptyAndZeroIsBelowMin = meta.story({
   args: {
     min: 5,
     max: 10,
@@ -354,9 +351,9 @@ export const StepsFromMinWhenEmptyAndZeroIsBelowMin: Story = {
 
     await expect(input).toHaveValue('5');
   },
-};
+});
 
-export const StepsFromMaxWhenEmptyAndZeroIsAboveMax: Story = {
+export const StepsFromMaxWhenEmptyAndZeroIsAboveMax = meta.story({
   args: {
     min: -10,
     max: -5,
@@ -368,9 +365,9 @@ export const StepsFromMaxWhenEmptyAndZeroIsAboveMax: Story = {
 
     await expect(input).toHaveValue('-5');
   },
-};
+});
 
-export const ResetsToDefaultValue: Story = {
+export const ResetsToDefaultValue = meta.story({
   args: {
     defaultValue: 5,
   },
@@ -389,9 +386,9 @@ export const ResetsToDefaultValue: Story = {
     await expect(submittedValue(input)).toBe('5');
     await waitFor(() => expect(input).toHaveAttribute('aria-valuenow', '5'));
   },
-};
+});
 
-export const ResetsToEmptyWithoutDefaultValue: Story = {
+export const ResetsToEmptyWithoutDefaultValue = meta.story({
   render: InFormRender,
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole<HTMLInputElement>('spinbutton');
@@ -404,9 +401,9 @@ export const ResetsToEmptyWithoutDefaultValue: Story = {
     await expect(submittedValue(input)).toBe('');
     await waitFor(() => expect(input).not.toHaveAttribute('aria-valuenow'));
   },
-};
+});
 
-export const ReportsResetValueToOnChange: Story = {
+export const ReportsResetValueToOnChange = meta.story({
   args: {
     defaultValue: 5,
     onChange: fn(),
@@ -422,9 +419,9 @@ export const ReportsResetValueToOnChange: Story = {
 
     await expect(args.onChange).toHaveBeenLastCalledWith(5);
   },
-};
+});
 
-export const ResetsAfterFormAction: Story = {
+export const ResetsAfterFormAction = meta.story({
   args: {
     defaultValue: 5,
   },
@@ -442,9 +439,9 @@ export const ResetsAfterFormAction: Story = {
 
     await waitFor(() => expect(input).toHaveValue('5'));
   },
-};
+});
 
-export const KeepsControlledValueOnReset: Story = {
+export const KeepsControlledValueOnReset = meta.story({
   args: {
     value: 3,
     onChange: fn(),
@@ -458,7 +455,7 @@ export const KeepsControlledValueOnReset: Story = {
     await expect(input).toHaveValue('3');
     await expect(args.onChange).not.toHaveBeenCalled();
   },
-};
+});
 
 const ControlledRender = () => {
   const [value, setValue] = useState<number | null>(3);
@@ -491,7 +488,7 @@ const ControlledRender = () => {
   );
 };
 
-export const FollowsControlledValue: Story = {
+export const FollowsControlledValue = meta.story({
   render: () => <ControlledRender />,
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole('spinbutton');
@@ -508,9 +505,9 @@ export const FollowsControlledValue: Story = {
     await expect(input).toHaveValue('7');
     await expect(input).toHaveAttribute('aria-valuenow', '7');
   },
-};
+});
 
-export const ShowsControlledValueWhenParentKeepsIt: Story = {
+export const ShowsControlledValueWhenParentKeepsIt = meta.story({
   args: {
     value: 3,
     onChange: fn(),
@@ -523,9 +520,9 @@ export const ShowsControlledValueWhenParentKeepsIt: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith(null);
     await expect(input).toHaveValue('3');
   },
-};
+});
 
-export const RequiredIsInvalidWhileEmpty: Story = {
+export const RequiredIsInvalidWhileEmpty = meta.story({
   args: {
     required: true,
   },
@@ -538,7 +535,7 @@ export const RequiredIsInvalidWhileEmpty: Story = {
 
     await expect(input).toBeValid();
   },
-};
+});
 
 const onSubmitted = fn();
 
@@ -553,7 +550,7 @@ const SubmitOnEnterRender = (args: ComponentProps<typeof NumberField>) => (
   </form>
 );
 
-export const OutOfRangeSetsNoMessage: Story = {
+export const OutOfRangeSetsNoMessage = meta.story({
   args: {
     min: 1,
     max: 10,
@@ -570,9 +567,9 @@ export const OutOfRangeSetsNoMessage: Story = {
 
     await expect(input).toHaveValue('10');
   },
-};
+});
 
-export const EnterClampsBeforeSubmitting: Story = {
+export const EnterClampsBeforeSubmitting = meta.story({
   args: {
     min: 1,
     max: 10,
@@ -591,9 +588,9 @@ export const EnterClampsBeforeSubmitting: Story = {
     await expect(onSubmitted).toHaveBeenCalledOnce();
     await expect(onSubmitted).toHaveBeenCalledWith('10');
   },
-};
+});
 
-export const EnterWhileComposingKeepsTheText: Story = {
+export const EnterWhileComposingKeepsTheText = meta.story({
   args: {
     min: 1,
     max: 10,
@@ -610,9 +607,9 @@ export const EnterWhileComposingKeepsTheText: Story = {
 
     await expect(input).toHaveValue('10');
   },
-};
+});
 
-export const AcceptsDerivedAttributes: Story = {
+export const AcceptsDerivedAttributes = meta.story({
   args: {
     defaultValue: '0.25',
     max: 1,
@@ -630,13 +627,13 @@ export const AcceptsDerivedAttributes: Story = {
     await expect(input).toHaveValue('0.125');
     await expect(submittedValue(input)).toBe('0.125');
   },
-};
+});
 
 const onFormInput = fn();
 
 // 矢印キーや確定でコードから書き換えた値も input イベントで form に届く。
 // この input 自身の onChange は二重に呼ばれない
-export const AnnouncesSteppedValueToTheForm: Story = {
+export const AnnouncesSteppedValueToTheForm = meta.story({
   args: {
     onChange: fn(),
   },
@@ -655,7 +652,7 @@ export const AnnouncesSteppedValueToTheForm: Story = {
     await expect(onFormInput).toHaveBeenCalledOnce();
     await expect(args.onChange).toHaveBeenCalledOnce();
   },
-};
+});
 
 const order = z.object({
   count: z.coerce
@@ -700,7 +697,7 @@ const OrderForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <OrderForm />,
   play: async ({ canvas, userEvent }) => {
     const field = (label: string) =>
@@ -755,4 +752,4 @@ export const WithForm: Story = {
       }),
     );
   },
-};
+});

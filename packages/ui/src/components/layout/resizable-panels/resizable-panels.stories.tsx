@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { clsx } from 'clsx';
 import { useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fireEvent, fn, spyOn, waitFor } from 'storybook/test';
 
 import { ResizablePanels } from '.';
+import preview from '../../../../.storybook/preview';
 
 import styles from './resizable-panels.stories.module.css';
 
@@ -29,15 +29,12 @@ const Workspace = (props: ComponentProps<typeof ResizablePanels.Root>) => (
   </div>
 );
 
-const meta: Meta<typeof ResizablePanels.Root> = {
+const meta = preview.meta({
   title: 'components/layout/resizable-panels',
   component: ResizablePanels.Root,
   args: { defaultValue: 30 },
   render: (args) => <Workspace {...args} />,
-};
-
-export default meta;
-type Story = StoryObj<typeof ResizablePanels.Root>;
+});
 
 // 仕切りが aria-controls で指す 1 枚目
 const primaryOf = (handle: HTMLElement) => {
@@ -53,7 +50,7 @@ const primaryOf = (handle: HTMLElement) => {
 const primaryWidth = (element: HTMLElement) =>
   element.getBoundingClientRect().width;
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas, userEvent }) => {
     const handle = canvas.getByRole('separator', { name: 'パネルの大きさ' });
     const primary = primaryOf(handle);
@@ -79,11 +76,11 @@ export const Default: Story = {
     await userEvent.keyboard('{End}');
     await expect(handle).toHaveAttribute('aria-valuenow', '90');
   },
-};
+});
 
 const dragged = fn();
 
-export const Drag: Story = {
+export const Drag = meta.story({
   args: { onChange: dragged },
   play: async ({ canvas }) => {
     const handle = canvas.getByRole('separator');
@@ -121,9 +118,9 @@ export const Drag: Story = {
     });
     await expect(primaryWidth(primary)).toBeCloseTo(before + 100, 0);
   },
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: 'vertical', defaultValue: 40 },
   play: async ({ canvas, userEvent }) => {
     const handle = canvas.getByRole('separator');
@@ -136,10 +133,10 @@ export const Vertical: Story = {
     await userEvent.keyboard('{ArrowRight}');
     await expect(handle).toHaveAttribute('aria-valuenow', '45');
   },
-};
+});
 
 // 右から左の言語では 1 枚目が右に付く。左の矢印は仕切りを左へ動かし、1 枚目を広げる
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   decorators: [
     (Story) => (
       <div dir="rtl">
@@ -153,10 +150,10 @@ export const RightToLeft: Story = {
     await userEvent.keyboard('{ArrowLeft}');
     await expect(handle).toHaveAttribute('aria-valuenow', '35');
   },
-};
+});
 
 // 縦書きでは行が縦に走るので、`horizontal` の 2 枚は上下に並ぶ
-export const VerticalWriting: Story = {
+export const VerticalWriting = meta.story({
   decorators: [
     (Story) => (
       <div className={clsx('writing-v', styles.verticalFrame)}>
@@ -176,10 +173,10 @@ export const VerticalWriting: Story = {
     await userEvent.keyboard('{ArrowDown}');
     await expect(handle).toHaveAttribute('aria-valuenow', '35');
   },
-};
+});
 
 // 1 枚目に見出しがあれば、仕切りの名前はそれを指す
-export const LabelledByPrimary: Story = {
+export const LabelledByPrimary = meta.story({
   render: () => (
     <div className={styles.workspace}>
       <ResizablePanels.Root defaultValue={30}>
@@ -200,7 +197,7 @@ export const LabelledByPrimary: Story = {
       canvas.getByRole('separator', { name: 'ファイル' }),
     ).toBeInTheDocument();
   },
-};
+});
 
 const ControlledWorkspace = () => {
   const [size, setSize] = useState(25);
@@ -212,11 +209,11 @@ const ControlledWorkspace = () => {
   );
 };
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: () => <ControlledWorkspace />,
   play: async ({ canvas, userEvent }) => {
     canvas.getByRole('separator').focus();
     await userEvent.keyboard('{ArrowRight}');
     await expect(canvas.getByText('目次の幅: 30%')).toBeInTheDocument();
   },
-};
+});

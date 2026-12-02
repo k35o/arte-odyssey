@@ -1,10 +1,10 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
 import { z } from 'zod';
 
 import { ActionForm, fill } from '../../../../.storybook/action-form';
+import preview from '../../../../.storybook/preview';
 import { FormControl } from '../form-control';
 import { ColorPicker } from './color-picker';
 
@@ -18,7 +18,7 @@ const SWATCHES = [
   { value: '#171717', label: '黒' },
 ];
 
-const meta: Meta<typeof ColorPicker> = {
+const meta = preview.meta({
   title: 'components/form/color-picker',
   component: ColorPicker,
   decorators: [
@@ -33,10 +33,7 @@ const meta: Meta<typeof ColorPicker> = {
     defaultValue: '#0d9488',
     swatches: SWATCHES,
   },
-};
-
-export default meta;
-type Story = StoryObj<typeof ColorPicker>;
+});
 
 // range の矢印キーは testing-library の userEvent が扱わないので、値を置いて
 // input を出す（ブラウザがつまみを動かしたときと同じ道）
@@ -44,7 +41,7 @@ const slide = (input: HTMLElement, value: number) => {
   fireEvent.input(input, { target: { value: String(value) } });
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   args: { onChange: fn() },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole('textbox', { name: 'テーマの色' });
@@ -72,9 +69,9 @@ export const Default: Story = {
     ).toHaveAttribute('aria-pressed', 'false');
     await expect(args.onChange).toHaveBeenCalledWith('#f97316');
   },
-};
+});
 
-export const Sliders: Story = {
+export const Sliders = meta.story({
   args: { onChange: fn(), swatches: [] },
   play: async ({ args, canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'テーマの色' });
@@ -95,7 +92,7 @@ export const Sliders: Story = {
     slide(saturation, 84);
     await expect(input).toHaveValue('#0d0d96');
   },
-};
+});
 
 // ブラウザの色選びは開いたまま動かせないので、選んだときと同じく値を置いて
 // input を出す（ドラッグのあいだも input が続けて飛ぶ）
@@ -104,7 +101,7 @@ const pick = (input: HTMLElement, value: string) => {
 };
 
 // 欄の横の色を押すとブラウザの色選びが開き、選んだ色はつまみと同じ道で欄に入る
-export const NativePicker: Story = {
+export const NativePicker = meta.story({
   args: { onChange: fn(), swatches: [] },
   play: async ({ args, canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'テーマの色' });
@@ -127,9 +124,9 @@ export const NativePicker: Story = {
     await expect(input).toHaveValue('#eb2424');
     await expect(native).toHaveValue('#eb2424');
   },
-};
+});
 
-export const Typing: Story = {
+export const Typing = meta.story({
   args: { onChange: fn(), swatches: [] },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole('textbox', { name: 'テーマの色' });
@@ -158,7 +155,7 @@ export const Typing: Story = {
     await expect(input).toHaveValue('#ff8800');
     await expect(args.onChange).toHaveBeenLastCalledWith('#ff8800');
   },
-};
+});
 
 const ControlledPicker = () => {
   const [color, setColor] = useState('#e11d48');
@@ -175,7 +172,7 @@ const ControlledPicker = () => {
   );
 };
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: () => <ControlledPicker />,
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole('textbox', { name: 'テーマの色' });
@@ -192,9 +189,9 @@ export const Controlled: Story = {
     await userEvent.tab();
     await expect(input).toHaveValue('#f97316');
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   args: { defaultValue: undefined },
   play: async ({ canvas }) => {
     await expect(
@@ -210,7 +207,7 @@ export const Empty: Story = {
       '#808080',
     );
   },
-};
+});
 
 // 欄の横の色も含め、色を変える操作はどれも押せない。無効な color の input は
 // ブラウザの色選びを開かない
@@ -220,7 +217,7 @@ const changers = (canvasElement: HTMLElement) => [
   ),
 ];
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
   play: async ({ canvas, canvasElement }) => {
     await expect(
@@ -233,10 +230,10 @@ export const Disabled: Story = {
       0,
     );
   },
-};
+});
 
 // 読み取り専用でも欄は読めてフォーカスも受けるが、色を変える操作は押せない
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
   args: { readOnly: true },
   play: async ({ canvas, canvasElement }) => {
     await expect(
@@ -246,16 +243,16 @@ export const ReadOnly: Story = {
       changers(canvasElement).filter((control) => !control.disabled),
     ).toHaveLength(0);
   },
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: { invalid: true },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('textbox', { name: 'テーマの色' }),
     ).toHaveAttribute('aria-invalid', 'true');
   },
-};
+});
 
 const theme = z.object({
   accent: z
@@ -293,7 +290,7 @@ const ThemeForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <ThemeForm />,
   play: async ({ canvas, userEvent }) => {
     const field = () =>
@@ -351,4 +348,4 @@ export const WithForm: Story = {
       expect(received).toHaveBeenLastCalledWith({ accent: '#f97316' }),
     );
   },
-};
+});

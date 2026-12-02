@@ -1,16 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../../.storybook/preview';
 import { Stack } from './stack';
 
 import styles from './stack.stories.module.css';
 
-const meta: Meta<typeof Stack> = {
+const meta = preview.meta({
   title: 'components/layout/stack',
   component: Stack,
-};
-
-export default meta;
-type Story = StoryObj<typeof Stack>;
+});
 
 const items = Array.from({ length: 3 }, (_, i) => (
   <div className={styles.item} key={`item-${i}`}>
@@ -18,31 +14,31 @@ const items = Array.from({ length: 3 }, (_, i) => (
   </div>
 ));
 
-export const Default: Story = {
+export const Default = meta.story({
   render: (args) => <Stack {...args}>{items}</Stack>,
-};
+});
 
-export const Row: Story = {
+export const Row = meta.story({
   render: () => <Stack direction="row">{items}</Stack>,
-};
+});
 
-export const GapSmall: Story = {
+export const GapSmall = meta.story({
   render: () => (
     <Stack direction="row" gap="sm">
       {items}
     </Stack>
   ),
-};
+});
 
-export const GapLarge: Story = {
+export const GapLarge = meta.story({
   render: () => (
     <Stack direction="row" gap="xl">
       {items}
     </Stack>
   ),
-};
+});
 
-export const AlignCenter: Story = {
+export const AlignCenter = meta.story({
   render: () => (
     <Stack align="center" direction="row">
       <div className={styles.small}>small</div>
@@ -50,9 +46,9 @@ export const AlignCenter: Story = {
       <div className={styles.small}>small</div>
     </Stack>
   ),
-};
+});
 
-export const JustifyBetween: Story = {
+export const JustifyBetween = meta.story({
   render: () => (
     <div className={styles.frame}>
       <Stack direction="row" justify="between">
@@ -60,4 +56,4 @@ export const JustifyBetween: Story = {
       </Stack>
     </div>
   ),
-};
+});

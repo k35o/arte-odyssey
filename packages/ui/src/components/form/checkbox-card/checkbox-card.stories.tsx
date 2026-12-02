@@ -1,5 +1,4 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
@@ -15,6 +14,7 @@ import {
   finishPending,
   PendingForm,
 } from '../../../../.storybook/pending-form';
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { FormControl } from '../form-control';
 import { CheckboxCard } from './checkbox-card';
@@ -39,7 +39,7 @@ const OPTIONS = [
   },
 ] as const;
 
-const meta: Meta<typeof CheckboxCard> = {
+const meta = preview.meta({
   title: 'components/form/checkbox-card',
   component: CheckboxCard,
   parameters: {
@@ -58,10 +58,7 @@ const meta: Meta<typeof CheckboxCard> = {
     invalid: false,
     options: OPTIONS,
   },
-};
-
-export default meta;
-type Story = StoryObj<typeof CheckboxCard>;
+});
 type StoryArgs = ComponentProps<typeof CheckboxCard>;
 
 const DefaultRender = (props: StoryArgs) => {
@@ -84,11 +81,11 @@ const DefaultRender = (props: StoryArgs) => {
   );
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: (props) => <DefaultRender {...props} />,
-};
+});
 
-export const DefaultValue: Story = {
+export const DefaultValue = meta.story({
   args: {
     defaultValue: ['history', 'share'] as const,
   },
@@ -106,17 +103,17 @@ export const DefaultValue: Story = {
       />
     </div>
   ),
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
     defaultValue: ['comments'],
   },
-  render: DefaultValue.render,
-};
+  render: DefaultValue.input.render,
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     invalid: true,
   },
@@ -129,9 +126,9 @@ export const Invalid: Story = {
       }),
     );
   },
-};
+});
 
-export const PendingKeepsFocus: Story = {
+export const PendingKeepsFocus = meta.story({
   args: { onChange: fn() },
   render: (props) => (
     <PendingForm>
@@ -180,7 +177,7 @@ export const PendingKeepsFocus: Story = {
     await expect(args.onChange).toHaveBeenCalledOnce();
     await expect(args.onChange).toHaveBeenCalledWith(['history', 'comments']);
   },
-};
+});
 
 const RefRender = () => {
   const ref = useRef<HTMLFieldSetElement>(null);
@@ -207,7 +204,7 @@ const RefRender = () => {
   );
 };
 
-export const ForwardsRef: Story = {
+export const ForwardsRef = meta.story({
   render: () => <RefRender />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'focus' }));
@@ -216,13 +213,13 @@ export const ForwardsRef: Story = {
       canvas.getByRole('checkbox', { name: 'Version history' }),
     ).toHaveFocus();
   },
-};
+});
 
 const checkMarkOf = (checkbox: HTMLElement) =>
   checkbox.closest('label')?.querySelector('svg');
 
 // 非制御の選択は input の :checked から描くので、change を飛ばさない reset にも追従する
-export const CheckMarkFollowsReset: Story = {
+export const CheckMarkFollowsReset = meta.story({
   render: (props) => (
     <form className={styles.column}>
       <p className={styles.label} id="checkbox-card-reset-label">
@@ -251,7 +248,7 @@ export const CheckMarkFollowsReset: Story = {
     await expect(checkMarkOf(history)).toBeVisible();
     await expect(checkMarkOf(share)).not.toBeVisible();
   },
-};
+});
 
 const favorites = z.object({
   tags: z
@@ -294,7 +291,7 @@ const FavoritesForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <FavoritesForm />,
   play: async ({ canvas, userEvent }) => {
     const card = (name: string) => canvas.getByRole('checkbox', { name });
@@ -336,4 +333,4 @@ export const WithForm: Story = {
     await expect(await canvas.findByText('却下されました')).toBeVisible();
     await expect(card('Vue')).toBeChecked();
   },
-};
+});

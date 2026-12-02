@@ -1,5 +1,4 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { clsx } from 'clsx';
 import { useRef, useState } from 'react';
 import type { ComponentProps, FC } from 'react';
@@ -16,6 +15,7 @@ import {
   finishPending,
   PendingForm,
 } from '../../../../.storybook/pending-form';
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { FormControl } from '../form-control';
 import { Autocomplete } from './autocomplete';
@@ -46,7 +46,7 @@ const AutocompleteRender = ({
   );
 };
 
-const meta: Meta<typeof Autocomplete> = {
+const meta = preview.meta({
   title: 'components/form/autocomplete',
   component: Autocomplete,
   args: {
@@ -58,12 +58,9 @@ const meta: Meta<typeof Autocomplete> = {
     ],
   },
   render: (props) => <AutocompleteRender {...props} />,
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Autocomplete>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     id: 'autocomplete',
     'aria-describedby': undefined,
@@ -71,9 +68,9 @@ export const Default: Story = {
     disabled: false,
     required: false,
   },
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     id: 'autocomplete',
     'aria-describedby': undefined,
@@ -81,9 +78,9 @@ export const Invalid: Story = {
     disabled: false,
     required: true,
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     id: 'autocomplete',
     'aria-describedby': undefined,
@@ -91,10 +88,10 @@ export const Disabled: Story = {
     disabled: true,
     required: true,
   },
-};
+});
 
 // 無効の枠（bg-mute）の中でも、選んだ値のチップが枠の地に溶けない
-export const DisabledWithValues: Story = {
+export const DisabledWithValues = meta.story({
   render: () => (
     <Autocomplete
       defaultValue={['16'] as const}
@@ -114,10 +111,10 @@ export const DisabledWithValues: Story = {
       getComputedStyle(box as Element).backgroundColor,
     );
   },
-};
+});
 
 // 回帰: チップ行が min-w-0 で縮まないと「すべて削除」が枠外へ押し出される
-export const NarrowContainer: Story = {
+export const NarrowContainer = meta.story({
   render: () => (
     <Autocomplete
       defaultValue={['chrome']}
@@ -150,11 +147,11 @@ export const NarrowContainer: Story = {
       box.getBoundingClientRect().right + 1,
     );
   },
-};
+});
 
 // 回帰: 矢印キーの clamp が全 options 基準だと、絞り込みで候補が減ったとき
 // selectIndex が実在しない行を指して Enter が無反応になる
-export const FilteredKeyboardSelection: Story = {
+export const FilteredKeyboardSelection = meta.story({
   args: {
     id: 'autocomplete-filter',
     'aria-describedby': undefined,
@@ -186,9 +183,9 @@ export const FilteredKeyboardSelection: Story = {
     await expect(input).toHaveValue('');
     await expect(canvas.getByText('16進数')).toBeInTheDocument();
   },
-};
+});
 
-export const EscapeCloses: Story = {
+export const EscapeCloses = meta.story({
   args: {
     id: 'autocomplete-escape',
     'aria-describedby': undefined,
@@ -209,7 +206,7 @@ export const EscapeCloses: Story = {
     await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument();
     await expect(input).not.toHaveAttribute('aria-activedescendant');
   },
-};
+});
 
 const RefRender = () => {
   const ref = useRef<HTMLInputElement>(null);
@@ -238,7 +235,7 @@ const RefRender = () => {
 };
 
 // ref は combobox の input に届く。外枠は内部 ref のまま（clickaway が生きている）
-export const ForwardsRef: Story = {
+export const ForwardsRef = meta.story({
   render: () => <RefRender />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole('combobox'));
@@ -256,9 +253,9 @@ export const ForwardsRef: Story = {
 
     await expect(canvas.getByRole('combobox')).toHaveFocus();
   },
-};
+});
 
-export const ActiveDescendant: Story = {
+export const ActiveDescendant = meta.story({
   args: {
     id: 'autocomplete-active',
     'aria-describedby': undefined,
@@ -290,11 +287,11 @@ export const ActiveDescendant: Story = {
       canvas.getByRole('option', { name: '8進数' }).id,
     );
   },
-};
+});
 
 // 日本語を変換しているあいだの矢印キーと Enter は IME のもの。一覧の中を
 // 動かさず、ポインタを載せた候補も選ばない
-export const Composition: Story = {
+export const Composition = meta.story({
   args: {
     id: 'autocomplete-composition',
     'aria-describedby': undefined,
@@ -323,11 +320,11 @@ export const Composition: Story = {
       canvas.queryByRole('button', { name: 'すべて削除' }),
     ).not.toBeInTheDocument();
   },
-};
+});
 
 // 矢印キーは一覧の中を動かすもので、打った文字の中のキャレットは動かさない。
 // キャレットを行頭・行末へ送るのはキーの既定の動作なので、それを止めているかを見る
-export const ArrowKeysKeepTheCaret: Story = {
+export const ArrowKeysKeepTheCaret = meta.story({
   args: {
     id: 'autocomplete-caret',
     'aria-describedby': undefined,
@@ -352,11 +349,11 @@ export const ArrowKeysKeepTheCaret: Story = {
 
     await expect(prevented).toStrictEqual([true, true]);
   },
-};
+});
 
 // 候補の id は値から作らない。id は空白を含められず、空白で区切って読む
 // 支援技術には、aria-activedescendant の指す候補が見つからない
-export const ValuesWithSpaces: Story = {
+export const ValuesWithSpaces = meta.story({
   render: () => (
     <Autocomplete
       aria-label="都市"
@@ -382,7 +379,7 @@ export const ValuesWithSpaces: Story = {
     await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument();
     await expect(canvas.getByText('Los Angeles')).toBeInTheDocument();
   },
-};
+});
 
 const PendingRender: FC = () => (
   <PendingForm>
@@ -401,7 +398,7 @@ const PendingRender: FC = () => (
 
 // 送信中も欄はフォーカスを持ち続け、値は変えさせない。Enter で送ると
 // 欄にフォーカスがあるまま送信中になる
-export const PendingKeepsFocus: Story = {
+export const PendingKeepsFocus = meta.story({
   render: () => <PendingRender />,
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole<HTMLInputElement>('combobox', {
@@ -431,10 +428,10 @@ export const PendingKeepsFocus: Story = {
       await expect(input).not.toHaveAttribute('readonly');
     });
   },
-};
+});
 
 // 縦書きの中で開くと、候補リストの幅を trigger の高さに合わせる。
-export const VerticalWritingMode: Story = {
+export const VerticalWritingMode = meta.story({
   args: {
     id: 'autocomplete',
     'aria-describedby': undefined,
@@ -459,7 +456,7 @@ export const VerticalWritingMode: Story = {
       );
     });
   },
-};
+});
 
 const favorites = z.object({
   tags: z
@@ -501,7 +498,7 @@ const FavoritesForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <FavoritesForm />,
   play: async ({ canvas, userEvent }) => {
     const combobox = () => canvas.getByRole('combobox');
@@ -558,11 +555,11 @@ export const WithForm: Story = {
       }),
     );
   },
-};
+});
 
 // 送った値は次の既定値として残る。WithForm の終わりの選択を引き継がないよう、
 // 何も選んでいない状態から別に始める
-export const WithFormRedrawsOnFailure: Story = {
+export const WithFormRedrawsOnFailure = meta.story({
   render: () => <FavoritesForm />,
   play: async ({ canvas, userEvent }) => {
     const choose = async (label: string) => {
@@ -594,4 +591,4 @@ export const WithFormRedrawsOnFailure: Story = {
       }),
     );
   },
-};
+});

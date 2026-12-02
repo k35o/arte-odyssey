@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC } from 'react';
 import { expect } from 'storybook/test';
 
 import { inEnglish } from '../../.storybook/locales';
+import preview from '../../.storybook/preview';
 import { Alert } from '../components/feedback/alert';
 import { Spinner } from '../components/feedback/spinner';
 import { Pagination } from '../components/navigation/pagination';
@@ -34,15 +34,12 @@ const Sample: FC<{ closeLabel?: string; prevLabel?: string }> = ({
   </div>
 );
 
-const meta: Meta<typeof Sample> = {
+const meta = preview.meta({
   title: 'i18n',
   component: Sample,
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Sample>;
-
-export const Japanese: Story = {
+export const Japanese = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('status', { name: '読み込み中' }),
@@ -54,9 +51,9 @@ export const Japanese: Story = {
       canvas.getByRole('navigation', { name: 'ページネーション' }),
     ).toBeVisible();
   },
-};
+});
 
-export const English: Story = {
+export const English = meta.story({
   beforeEach: inEnglish,
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('status', { name: 'Loading' })).toBeVisible();
@@ -69,10 +66,10 @@ export const English: Story = {
       canvas.getByRole('navigation', { name: 'Pagination' }),
     ).toBeVisible();
   },
-};
+});
 
 // 登録した辞書は組み込みの辞書より優先される。一部だけ替えるなら広げて上書きする
-export const RegisteredOverride: Story = {
+export const RegisteredOverride = meta.story({
   beforeEach: () => {
     registerMessages('ja', { ...ja, close: '閉じる（Esc）' });
     return () => {
@@ -85,10 +82,10 @@ export const RegisteredOverride: Story = {
     ).toBeVisible();
     await expect(canvas.getByRole('button', { name: '前へ' })).toBeVisible();
   },
-};
+});
 
 // 優先順位は prop > 辞書
-export const PropWinsOverMessages: Story = {
+export const PropWinsOverMessages = meta.story({
   args: {
     closeLabel: 'とじる',
     prevLabel: 'もどる',
@@ -100,4 +97,4 @@ export const PropWinsOverMessages: Story = {
     // prop を渡していないものは辞書のまま
     await expect(canvas.getByRole('button', { name: 'Next' })).toBeVisible();
   },
-};
+});

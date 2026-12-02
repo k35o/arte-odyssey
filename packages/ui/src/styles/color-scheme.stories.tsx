@@ -1,10 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { clsx } from 'clsx';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
+
 import styles from './color-scheme.stories.module.css';
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'styles/color-scheme',
   render: () => (
     <div className={styles.column}>
@@ -14,10 +15,7 @@ const meta: Meta = {
       </div>
     </div>
   ),
-};
-
-export default meta;
-type Story = StoryObj;
+});
 
 const colorSchemeOf = (element: Element): string =>
   getComputedStyle(element).colorScheme;
@@ -35,7 +33,7 @@ const focusRingOf = (element: Element): string => {
   return boxShadow;
 };
 
-export const LightPage: Story = {
+export const LightPage = meta.story({
   parameters: { theme: 'light' },
   play: async ({ canvas }) => {
     const page = canvas.getByText('ページの配色に従う');
@@ -46,9 +44,9 @@ export const LightPage: Story = {
     await expect(colorOf(island)).not.toBe(colorOf(page));
     await expect(focusRingOf(island)).not.toBe(focusRingOf(page));
   },
-};
+});
 
-export const DarkPage: Story = {
+export const DarkPage = meta.story({
   parameters: { theme: 'dark' },
   play: async ({ canvas }) => {
     const page = canvas.getByText('ページの配色に従う');
@@ -58,4 +56,4 @@ export const DarkPage: Story = {
     await expect(colorOf(island)).toBe(colorOf(page));
     await expect(focusRingOf(island)).toBe(focusRingOf(page));
   },
-};
+});

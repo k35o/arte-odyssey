@@ -1,14 +1,14 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC, MouseEvent, MouseEventHandler } from 'react';
 import { useRef, useState } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { tokenColor } from '../../../../.storybook/tokens';
 import { CopyIcon } from '../../icons/copy';
 import { Button } from './button';
 
-const meta: Meta<typeof Button> = {
+const meta = preview.meta({
   title: 'components/buttons/button',
   component: Button,
   args: {
@@ -18,39 +18,36 @@ const meta: Meta<typeof Button> = {
     },
   },
   render: (props) => <Button {...props}>ボタン</Button>,
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Button>;
+export const Primary = meta.story();
 
-export const Primary: Story = {};
-
-export const Secondary: Story = {
+export const Secondary = meta.story({
   args: {
     color: 'secondary',
   },
-};
+});
 
-export const Outline: Story = {
+export const Outline = meta.story({
   args: {
     variant: 'outline',
   },
-};
+});
 
-export const OutlineSecondary: Story = {
+export const OutlineSecondary = meta.story({
   args: {
     color: 'secondary',
     variant: 'outline',
   },
-};
+});
 
-export const Skeleton: Story = {
+export const Skeleton = meta.story({
   args: {
     variant: 'skeleton',
   },
-};
+});
 
-export const Base: Story = {
+export const Base = meta.story({
   args: {
     color: 'base',
   },
@@ -59,9 +56,9 @@ export const Base: Story = {
       getComputedStyle(canvas.getByRole('button')).backgroundColor,
     ).toBe(tokenColor('--color-bg-subtle'));
   },
-};
+});
 
-export const OutlineBase: Story = {
+export const OutlineBase = meta.story({
   args: {
     color: 'base',
     variant: 'outline',
@@ -71,33 +68,33 @@ export const OutlineBase: Story = {
       tokenColor('--color-border-base'),
     );
   },
-};
+});
 
-export const FullWidth: Story = {
+export const FullWidth = meta.story({
   args: {
     fullWidth: true,
   },
-};
+});
 
-export const Large: Story = {
+export const Large = meta.story({
   args: {
     size: 'lg',
   },
-};
+});
 
-export const Medium: Story = {
+export const Medium = meta.story({
   args: {
     size: 'md',
   },
-};
+});
 
-export const Small: Story = {
+export const Small = meta.story({
   args: {
     size: 'sm',
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
   },
@@ -105,34 +102,34 @@ export const Disabled: Story = {
     // 利用者が渡した disabled は保留と違い、ネイティブの disabled にする
     await expect(canvas.getByRole('button')).toBeDisabled();
   },
-};
-export const DisabledOutline: Story = {
+});
+export const DisabledOutline = meta.story({
   args: {
     variant: 'outline',
     disabled: true,
   },
-};
+});
 
-export const DisabledSkeleton: Story = {
+export const DisabledSkeleton = meta.story({
   args: {
     variant: 'skeleton',
     disabled: true,
   },
-};
+});
 
-export const StartIcon: Story = {
+export const StartIcon = meta.story({
   args: {
     startIcon: <CopyIcon />,
   },
-};
+});
 
-export const EndIcon: Story = {
+export const EndIcon = meta.story({
   args: {
     endIcon: <CopyIcon />,
   },
-};
+});
 
-export const AsyncAction: Story = {
+export const AsyncAction = meta.story({
   args: {
     action: async () => {
       await new Promise<void>((resolve) => {
@@ -141,7 +138,7 @@ export const AsyncAction: Story = {
       console.warn('async action completed');
     },
   },
-};
+});
 
 // 返した Promise は play が finishAction を呼ぶまで解決しない。保留のあいだを
 // 好きなだけ延ばして、その間の振る舞いを見る
@@ -155,7 +152,7 @@ const actionUntilFinished = (): Promise<void> =>
  * `action` の保留中も、押したボタンはフォーカスを持ち続ける。押せないことは
  * `aria-disabled` で伝え、もう一度押しても `action` は走らない。
  */
-export const PendingKeepsFocus: Story = {
+export const PendingKeepsFocus = meta.story({
   args: {
     action: fn(actionUntilFinished),
   },
@@ -186,7 +183,7 @@ export const PendingKeepsFocus: Story = {
     });
     await expect(button).toHaveFocus();
   },
-};
+});
 
 const submitAction = fn(actionUntilFinished);
 
@@ -201,7 +198,7 @@ const SubmitRender: FC = () => (
  * 送信の保留中も、押した送信ボタンはフォーカスを持ち続ける。ボタンを押し直しても、
  * 入力欄の Enter（暗黙の送信）でも、二重には送らない。
  */
-export const SubmitPendingKeepsFocus: Story = {
+export const SubmitPendingKeepsFocus = meta.story({
   render: () => <SubmitRender />,
   play: async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: '送信' });
@@ -231,7 +228,7 @@ export const SubmitPendingKeepsFocus: Story = {
       expect(button).not.toHaveAttribute('aria-busy');
     });
   },
-};
+});
 
 const NativeAttributesRender = () => {
   const ref = useRef<HTMLButtonElement>(null);
@@ -253,7 +250,7 @@ const NativeAttributesRender = () => {
   );
 };
 
-export const NativeAttributes: Story = {
+export const NativeAttributes = meta.story({
   render: () => <NativeAttributesRender />,
   play: async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button');
@@ -262,7 +259,7 @@ export const NativeAttributes: Story = {
     await userEvent.click(button);
     await expect(canvas.getByRole('paragraph')).toHaveTextContent('BUTTON');
   },
-};
+});
 
 /**
  * テスト中に実際の遷移でページが閉じないようにするだけのガード。転送された
@@ -280,7 +277,7 @@ const linkClick = fn();
 /**
  * `href` があれば `<a>` を描く。ボタンと同じ見た目で、残りの属性は `<a>` に渡る。
  */
-export const Link: Story = {
+export const Link = meta.story({
   render: () => (
     <Button
       href="#link"
@@ -308,14 +305,14 @@ export const Link: Story = {
 
     await expect(linkClick).toHaveBeenCalledOnce();
   },
-};
+});
 
 const disabledLinkClick = fn();
 
 /**
  * `<a>` には `disabled` が無いので、`aria-disabled` を付け、押しても遷移させない。
  */
-export const LinkDisabled: Story = {
+export const LinkDisabled = meta.story({
   render: () => (
     <Button disabled href="#disabled-link" onClick={disabledLinkClick}>
       リンク
@@ -333,7 +330,7 @@ export const LinkDisabled: Story = {
     await expect(disabledLinkClick).not.toHaveBeenCalled();
     await expect(window.location.hash).not.toBe('#disabled-link');
   },
-};
+});
 
 const renderedClick = fn();
 
@@ -341,7 +338,7 @@ const renderedClick = fn();
  * `renderAnchor` は `<a>` に渡るのと同じ props を受け取る。Next.js の `Link` の
  * ようなリンク部品に、そのまま展開できる。
  */
-export const RenderAnchor: Story = {
+export const RenderAnchor = meta.story({
   render: () => (
     <Button
       href="#render-anchor"
@@ -373,13 +370,13 @@ export const RenderAnchor: Story = {
 
     await expect(renderedClick).toHaveBeenCalledOnce();
   },
-};
+});
 
 /**
  * `type="reset"` は属するフォームを既定値に戻す。送信ではないので、フォームの
  * 送信中も保留にならない。
  */
-export const Reset: Story = {
+export const Reset = meta.story({
   render: () => (
     <form>
       <input aria-label="名前" defaultValue="初期値" name="name" />
@@ -399,7 +396,7 @@ export const Reset: Story = {
 
     await expect(input).toHaveValue('初期値');
   },
-};
+});
 
 const resetWhileSubmitting = fn(actionUntilFinished);
 
@@ -412,7 +409,7 @@ const ResetWhileSubmittingRender: FC = () => (
   </form>
 );
 
-export const ResetWhileSubmitting: Story = {
+export const ResetWhileSubmitting = meta.story({
   render: () => <ResetWhileSubmittingRender />,
   play: async ({ canvas, userEvent }) => {
     const submit = canvas.getByRole('button', { name: '送信' });
@@ -434,14 +431,14 @@ export const ResetWhileSubmitting: Story = {
       expect(submit).not.toHaveAttribute('aria-busy');
     });
   },
-};
+});
 
 /**
  * スケルトンは、押された状態（`aria-pressed`）と今のページ（`aria-current`）を
  * 文字色で示す。状態は ARIA の属性で渡し、見た目はそこから作る。塗りと枠線は
  * 押した状態の見た目を持たず、呼び出し側が `variant` と `color` で選ぶ。
  */
-export const Pressed: Story = {
+export const Pressed = meta.story({
   render: () => (
     <>
       <Button aria-pressed variant="skeleton">
@@ -492,4 +489,4 @@ export const Pressed: Story = {
         .color,
     ).toBe(primary);
   },
-};
+});

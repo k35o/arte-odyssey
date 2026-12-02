@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useActionState } from 'react';
 
+import preview from '../../../../.storybook/preview';
 import { Button } from '../../buttons/button';
 import { FormControl } from '../form-control';
 import { TextField } from '../text-field';
@@ -8,20 +8,17 @@ import { Form } from './form';
 
 import styles from './form.stories.module.css';
 
-const meta: Meta<typeof Form> = {
+const meta = preview.meta({
   title: 'components/form/form',
   component: Form,
-};
-
-export default meta;
-type Story = StoryObj<typeof Form>;
+});
 
 const sleep = (ms: number) =>
   new Promise<void>((resolve) => {
     setTimeout(resolve, ms);
   });
 
-export const WithAction: Story = {
+export const WithAction = meta.story({
   render: () => (
     <Form
       action={async (formData) => {
@@ -37,7 +34,7 @@ export const WithAction: Story = {
       <Button type="submit">送信</Button>
     </Form>
   ),
-};
+});
 
 function GreetingForm() {
   const [message, formAction] = useActionState(
@@ -62,6 +59,6 @@ function GreetingForm() {
   );
 }
 
-export const WithActionState: Story = {
+export const WithActionState = meta.story({
   render: () => <GreetingForm />,
-};
+});

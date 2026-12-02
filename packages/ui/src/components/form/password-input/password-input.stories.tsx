@@ -1,5 +1,4 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef } from 'react';
 import { expect } from 'storybook/test';
 import { z } from 'zod';
@@ -10,12 +9,13 @@ import {
   memo,
   MemoField,
 } from '../../../../.storybook/action-form';
+import preview from '../../../../.storybook/preview';
 import { FormControl } from '../form-control';
 import { PasswordInput } from './password-input';
 
 import styles from './password-input.stories.module.css';
 
-const meta: Meta<typeof PasswordInput> = {
+const meta = preview.meta({
   title: 'components/form/password-input',
   component: PasswordInput,
   parameters: {
@@ -35,13 +35,10 @@ const meta: Meta<typeof PasswordInput> = {
     placeholder: 'Enter your password',
     defaultValue: 'secret-password',
   },
-};
-
-export default meta;
-type Story = StoryObj<typeof PasswordInput>;
+});
 
 // type は show/hide トグルが占有するため利用者に開放していない
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByPlaceholderText('Enter your password');
 
@@ -59,26 +56,26 @@ export const Default: Story = {
 
     await expect(input).toHaveAttribute('type', 'password');
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   args: {
     defaultValue: undefined,
   },
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     invalid: true,
     defaultValue: 'too-short',
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
   },
-};
+});
 
 const RefRender = () => {
   const ref = useRef<HTMLInputElement>(null);
@@ -98,14 +95,14 @@ const RefRender = () => {
   );
 };
 
-export const ForwardsRef: Story = {
+export const ForwardsRef = meta.story({
   render: () => <RefRender />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'focus' }));
 
     await expect(canvas.getByPlaceholderText('password')).toHaveFocus();
   },
-};
+});
 
 const login = z.object({
   password: z
@@ -138,7 +135,7 @@ const LoginForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <LoginForm />,
   play: async ({ canvas, userEvent }) => {
     // 表示を切り替えるボタンも名前に「パスワード」を含むので、input に絞る
@@ -163,4 +160,4 @@ export const WithForm: Story = {
     await expect(await canvas.findByText('却下されました')).toBeVisible();
     await expect(password()).toHaveValue('');
   },
-};
+});

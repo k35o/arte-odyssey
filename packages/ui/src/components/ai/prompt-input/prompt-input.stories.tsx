@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps } from 'react';
 import { expect, fireEvent, fn, spyOn, waitFor } from 'storybook/test';
 
 import { PromptInput } from '.';
+import preview from '../../../../.storybook/preview';
 
-const meta: Meta<typeof PromptInput.Root> = {
+const meta = preview.meta({
   title: 'components/ai/prompt-input',
   component: PromptInput.Root,
   args: {
@@ -18,14 +18,11 @@ const meta: Meta<typeof PromptInput.Root> = {
       </>
     ),
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof PromptInput.Root>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const EnterToSend: Story = {
+export const EnterToSend = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     const textarea = canvas.getByRole('textbox');
     await userEvent.type(textarea, 'こんにちは');
@@ -37,9 +34,9 @@ export const EnterToSend: Story = {
     );
     await expect(textarea).toHaveValue('');
   },
-};
+});
 
-export const ShiftEnterInsertsNewline: Story = {
+export const ShiftEnterInsertsNewline = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     const textarea = canvas.getByRole('textbox');
     await userEvent.type(textarea, '1行目');
@@ -49,9 +46,9 @@ export const ShiftEnterInsertsNewline: Story = {
     await expect(args.onSubmit).not.toHaveBeenCalled();
     await expect(textarea).toHaveValue('1行目\n2行目');
   },
-};
+});
 
-export const ImeCompositionDoesNotSubmit: Story = {
+export const ImeCompositionDoesNotSubmit = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     const textarea = canvas.getByRole<HTMLTextAreaElement>('textbox');
     await userEvent.click(textarea);
@@ -70,9 +67,9 @@ export const ImeCompositionDoesNotSubmit: Story = {
     await expect(args.onSubmit).not.toHaveBeenCalled();
     await expect(textarea).toHaveValue('にほんご');
   },
-};
+});
 
-export const EmptyDoesNotSubmit: Story = {
+export const EmptyDoesNotSubmit = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     const textarea = canvas.getByRole('textbox');
     await userEvent.click(textarea);
@@ -80,9 +77,9 @@ export const EmptyDoesNotSubmit: Story = {
 
     await expect(args.onSubmit).not.toHaveBeenCalled();
   },
-};
+});
 
-export const Streaming: Story = {
+export const Streaming = meta.story({
   args: { status: 'streaming' },
   play: async ({ canvas, userEvent, args }) => {
     const stopButton = canvas.getByRole('button', { name: '停止' });
@@ -90,9 +87,9 @@ export const Streaming: Story = {
 
     await expect(args.onStop).toHaveBeenCalled();
   },
-};
+});
 
-export const StreamingEnterDoesNotSubmit: Story = {
+export const StreamingEnterDoesNotSubmit = meta.story({
   args: { status: 'streaming' },
   play: async ({ canvas, userEvent, args }) => {
     const textarea = canvas.getByRole('textbox');
@@ -101,7 +98,7 @@ export const StreamingEnterDoesNotSubmit: Story = {
 
     await expect(args.onSubmit).not.toHaveBeenCalled();
   },
-};
+});
 
 const onSubmitWithFiles = fn<(message: string, files: FileList) => void>();
 
@@ -149,7 +146,7 @@ const withAttachments = (args: ComponentProps<typeof PromptInput.Root>) => (
   </PromptInput.Root>
 );
 
-export const WithoutAcceptTakesNoFiles: Story = {
+export const WithoutAcceptTakesNoFiles = meta.story({
   render: withAttachments,
   play: async ({ canvas, canvasElement }) => {
     // accept を渡さない入力欄は文字だけを受け取る
@@ -181,9 +178,9 @@ export const WithoutAcceptTakesNoFiles: Story = {
     await expect(drop.defaultPrevented).toBe(true);
     await expect(canvas.queryByRole('list')).not.toBeInTheDocument();
   },
-};
+});
 
-export const Attachments: Story = {
+export const Attachments = meta.story({
   args: { accept: 'image/*,application/pdf', onSubmit: onSubmitWithFiles },
   render: withAttachments,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -205,9 +202,9 @@ export const Attachments: Story = {
     await expect(submittedFileNames()).toStrictEqual(['spec.pdf']);
     await expect(canvas.queryByRole('list')).not.toBeInTheDocument();
   },
-};
+});
 
-export const AttachmentsWithText: Story = {
+export const AttachmentsWithText = meta.story({
   args: { accept: 'image/*,application/pdf', onSubmit: onSubmitWithFiles },
   render: withAttachments,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -222,9 +219,9 @@ export const AttachmentsWithText: Story = {
       'screenshot.png',
     ]);
   },
-};
+});
 
-export const RemoveAttachment: Story = {
+export const RemoveAttachment = meta.story({
   args: { accept: 'image/*,application/pdf', onSubmit: onSubmitWithFiles },
   render: withAttachments,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -246,9 +243,9 @@ export const RemoveAttachment: Story = {
 
     await expect(submittedFileNames()).toStrictEqual(['screenshot.png']);
   },
-};
+});
 
-export const DropFiles: Story = {
+export const DropFiles = meta.story({
   args: { accept: 'image/*,application/pdf', onSubmit: onSubmitWithFiles },
   render: withAttachments,
   play: async ({ canvas, canvasElement }) => {
@@ -287,7 +284,7 @@ export const DropFiles: Story = {
     // accept に当たらないファイルは受け取らない
     await expect(list.children).toHaveLength(1);
   },
-};
+});
 
 // 合成の DataTransfer にはフォルダーを載せられないので、名前で選んだ項目を
 // フォルダーの項目に見せる。項目のオブジェクトは読むたびに作り直されるので、
@@ -325,7 +322,7 @@ const sendDrag = async (
 
 // フォルダーは中身を辿らないとファイルにならないので、ドロップでは受けない。
 // accept が空（どの種類も受ける）でも、FileField.Dropzone と同じく外す
-export const DropSkipsFolders: Story = {
+export const DropSkipsFolders = meta.story({
   args: { accept: '', onSubmit: onSubmitWithFiles },
   render: withAttachments,
   play: async ({ canvas }) => {
@@ -341,11 +338,11 @@ export const DropSkipsFolders: Story = {
     await expect(list).toHaveTextContent('note.txt');
     await expect(list).not.toHaveTextContent('photos');
   },
-};
+});
 
 // 入った数より多い dragleave が届いても、数え上げは 0 で止める。負のまま
 // 数えると、次に入って出たときにハイライトが消えずに残る
-export const DragCountStopsAtZero: Story = {
+export const DragCountStopsAtZero = meta.story({
   args: { accept: 'image/*', onSubmit: onSubmitWithFiles },
   render: withAttachments,
   play: async ({ canvas, canvasElement }) => {
@@ -360,9 +357,9 @@ export const DragCountStopsAtZero: Story = {
     await sendDrag(textarea, 'dragleave', transfer);
     await expect(form).not.toHaveAttribute('data-dragging');
   },
-};
+});
 
-export const PasteImage: Story = {
+export const PasteImage = meta.story({
   args: { accept: 'image/*', onSubmit: onSubmitWithFiles },
   render: withAttachments,
   play: async ({ canvas }) => {
@@ -377,9 +374,9 @@ export const PasteImage: Story = {
     await expect(paste.defaultPrevented).toBe(true);
     await expect(textarea).toHaveValue('');
   },
-};
+});
 
-export const PasteTextStaysText: Story = {
+export const PasteTextStaysText = meta.story({
   args: { accept: 'image/*', onSubmit: onSubmitWithFiles },
   render: withAttachments,
   play: async ({ canvas }) => {
@@ -391,9 +388,9 @@ export const PasteTextStaysText: Story = {
     await expect(paste.defaultPrevented).toBe(false);
     await expect(canvas.queryByRole('list')).not.toBeInTheDocument();
   },
-};
+});
 
-export const MaxFiles: Story = {
+export const MaxFiles = meta.story({
   args: {
     accept: 'image/*,application/pdf',
     maxFiles: 2,
@@ -411,9 +408,9 @@ export const MaxFiles: Story = {
     await expect(list.children).toHaveLength(2);
     await expect(list).not.toHaveTextContent('third.png');
   },
-};
+});
 
-export const PasteBeyondMaxFiles: Story = {
+export const PasteBeyondMaxFiles = meta.story({
   args: { accept: 'image/*', maxFiles: 1, onSubmit: onSubmitWithFiles },
   render: withAttachments,
   play: async ({ canvas }) => {
@@ -434,13 +431,13 @@ export const PasteBeyondMaxFiles: Story = {
     await expect(list.children).toHaveLength(1);
     await expect(list).not.toHaveTextContent('second.png');
   },
-};
+});
 
-export const SingleFile: Story = {
+export const SingleFile = meta.story({
   args: { accept: 'image/*', maxFiles: 1, onSubmit: onSubmitWithFiles },
   render: withAttachments,
   play: async ({ canvasElement }) => {
     // 1 件しか取らないなら、選択ダイアログでも複数を選ばせない
     await expect(fileInputOf(canvasElement).multiple).toBe(false);
   },
-};
+});

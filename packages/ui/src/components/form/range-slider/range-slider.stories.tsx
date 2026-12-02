@@ -1,5 +1,4 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
 import { z } from 'zod';
@@ -9,13 +8,14 @@ import {
   finishPending,
   PendingForm,
 } from '../../../../.storybook/pending-form';
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { FormControl } from '../form-control';
 import { RangeSlider } from './range-slider';
 
 import styles from './range-slider.stories.module.css';
 
-const meta: Meta<typeof RangeSlider> = {
+const meta = preview.meta({
   title: 'components/form/range-slider',
   component: RangeSlider,
   decorators: [
@@ -25,10 +25,7 @@ const meta: Meta<typeof RangeSlider> = {
       </div>
     ),
   ],
-};
-
-export default meta;
-type Story = StoryObj<typeof RangeSlider>;
+});
 
 // つまみを動かす。testing-library の userEvent は range のキー操作を再現しない
 // ので、ドラッグと同じく値を入れて input イベントを出す（キーでの増減は
@@ -37,7 +34,7 @@ const slide = (thumb: HTMLElement, value: number) => {
   fireEvent.input(thumb, { target: { value: String(value) } });
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     'aria-label': '価格',
     defaultValue: [20, 80],
@@ -59,10 +56,10 @@ export const Default: Story = {
     await expect(start).toHaveValue('21');
     await expect(args.onChange).toHaveBeenLastCalledWith([21, 80]);
   },
-};
+});
 
 // つまみはもう一方を越えない。下側を上側より先へ送っても、上側の値で止まる
-export const ThumbsDoNotCross: Story = {
+export const ThumbsDoNotCross = meta.story({
   args: {
     'aria-label': '価格',
     defaultValue: [20, 80],
@@ -79,7 +76,7 @@ export const ThumbsDoNotCross: Story = {
     slide(end, 10);
     await expect(end).toHaveValue('80');
   },
-};
+});
 
 const ControlledRender = () => {
   const [value, setValue] = useState<readonly [number, number]>([10, 40]);
@@ -91,7 +88,7 @@ const ControlledRender = () => {
   );
 };
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: () => <ControlledRender />,
   play: async ({ canvas }) => {
     const end = canvas.getByRole('slider', { name: '気温 最大' });
@@ -104,9 +101,9 @@ export const Controlled: Story = {
     await expect(end).toHaveValue('10');
     await expect(canvas.getByTestId('value')).toHaveTextContent('10〜10');
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     'aria-label': '価格',
     defaultValue: [20, 80],
@@ -118,11 +115,11 @@ export const Disabled: Story = {
     await expect(start).toBeDisabled();
     await expect(end).toBeDisabled();
   },
-};
+});
 
 // 送信中もフォーカスを持ち続け、値は動かさない。Enter で送ると、つまみに
 // フォーカスがあるまま送信中になる
-export const PendingKeepsFocus: Story = {
+export const PendingKeepsFocus = meta.story({
   render: () => (
     <PendingForm>
       <RangeSlider
@@ -159,9 +156,9 @@ export const PendingKeepsFocus: Story = {
     });
     await expect(fireEvent.keyDown(start, { key: 'ArrowRight' })).toBe(true);
   },
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     'aria-label': '価格',
     defaultValue: [20, 80],
@@ -173,7 +170,7 @@ export const Invalid: Story = {
     await expect(start).toHaveAttribute('aria-invalid', 'true');
     await expect(end).toHaveAttribute('aria-invalid', 'true');
   },
-};
+});
 
 const priceRange = z.object({
   priceMin: z.coerce.number().int().min(0).max(100),
@@ -210,7 +207,7 @@ const PriceRangeForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <PriceRangeForm />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const [start, end] = canvas.getAllByRole<HTMLInputElement>('slider');
@@ -246,4 +243,4 @@ export const WithForm: Story = {
       ).toBe('20%'),
     );
   },
-};
+});

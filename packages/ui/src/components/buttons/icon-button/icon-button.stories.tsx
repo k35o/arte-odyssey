@@ -1,44 +1,41 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC, MouseEvent, MouseEventHandler } from 'react';
 import { useRef, useState } from 'react';
 import { expect, fn, screen, waitFor } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { tokenColor } from '../../../../.storybook/tokens';
 import { CopyIcon } from '../../icons/copy';
 import { IconButton } from './icon-button';
 
-const meta: Meta<typeof IconButton> = {
+const meta = preview.meta({
   title: 'components/buttons/icon-button',
   component: IconButton,
   args: {
     label: 'コピー',
     children: <CopyIcon />,
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof IconButton>;
-
-export const Large: Story = {
+export const Large = meta.story({
   args: {
     size: 'lg',
   },
-};
+});
 
-export const Medium: Story = {
+export const Medium = meta.story({
   args: {
     size: 'md',
   },
-};
+});
 
-export const Small: Story = {
+export const Small = meta.story({
   args: {
     size: 'sm',
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
   },
@@ -46,7 +43,7 @@ export const Disabled: Story = {
     // 利用者が渡した disabled は保留と違い、ネイティブの disabled にする
     await expect(canvas.getByRole('button', { name: 'コピー' })).toBeDisabled();
   },
-};
+});
 
 // 返した Promise は play が finishAction を呼ぶまで解決しない。保留のあいだを
 // 好きなだけ延ばして、その間の振る舞いを見る
@@ -60,7 +57,7 @@ const actionUntilFinished = (): Promise<void> =>
  * `action` の保留中も、押したボタンはフォーカスを持ち続ける。押せないことは
  * `aria-disabled` で伝え、もう一度押しても `action` は走らない。
  */
-export const PendingKeepsFocus: Story = {
+export const PendingKeepsFocus = meta.story({
   args: {
     action: fn(actionUntilFinished),
   },
@@ -91,9 +88,9 @@ export const PendingKeepsFocus: Story = {
     });
     await expect(button).toHaveFocus();
   },
-};
+});
 
-export const SolidBase: Story = {
+export const SolidBase = meta.story({
   args: {
     variant: 'solid',
     color: 'base',
@@ -104,24 +101,24 @@ export const SolidBase: Story = {
         .backgroundColor,
     ).toBe(tokenColor('--color-bg-base'));
   },
-};
+});
 
-export const SolidPrimary: Story = {
+export const SolidPrimary = meta.story({
   args: {
     variant: 'solid',
     color: 'primary',
   },
-};
+});
 
-export const SolidSecondary: Story = {
+export const SolidSecondary = meta.story({
   args: {
     variant: 'solid',
     color: 'secondary',
   },
-};
+});
 
 /** `skeleton`（既定）は地を塗らない。`color` は `solid` の地の色を選ぶ。 */
-export const SkeletonIgnoresColor: Story = {
+export const SkeletonIgnoresColor = meta.story({
   args: {
     color: 'secondary',
   },
@@ -131,13 +128,13 @@ export const SkeletonIgnoresColor: Story = {
         .backgroundColor,
     ).toBe('rgba(0, 0, 0, 0)');
   },
-};
+});
 
 /**
  * tooltip は名前と同じ文なので、説明（`aria-describedby`）にはしない。
  * 利用者が渡した `aria-describedby` はそのまま残る。
  */
-export const TooltipIsNotDescription: Story = {
+export const TooltipIsNotDescription = meta.story({
   render: () => (
     <>
       <IconButton label="コピー">
@@ -165,7 +162,7 @@ export const TooltipIsNotDescription: Story = {
       canvas.getByRole('button', { name: '共有' }),
     ).toHaveAccessibleDescription('リンクをコピーします');
   },
-};
+});
 
 const NativeAttributesRender = () => {
   const ref = useRef<HTMLButtonElement>(null);
@@ -189,7 +186,7 @@ const NativeAttributesRender = () => {
   );
 };
 
-export const NativeAttributes: Story = {
+export const NativeAttributes = meta.story({
   render: () => <NativeAttributesRender />,
   play: async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'コピー' });
@@ -198,7 +195,7 @@ export const NativeAttributes: Story = {
     await userEvent.click(button);
     await expect(canvas.getByRole('paragraph')).toHaveTextContent('BUTTON');
   },
-};
+});
 
 /**
  * テスト中に実際の遷移でページが閉じないようにするだけのガード。転送された
@@ -217,7 +214,7 @@ const linkMouseEnter = fn();
 /**
  * `href` があれば `<a>` を描く。`label` は `<a>` の名前になり、tooltip も付く。
  */
-export const Link: Story = {
+export const Link = meta.story({
   render: () => (
     <IconButton
       href="#icon-link"
@@ -246,11 +243,11 @@ export const Link: Story = {
 
     await expect(linkClick).toHaveBeenCalled();
   },
-};
+});
 
 const disabledLinkClick = fn();
 
-export const LinkDisabled: Story = {
+export const LinkDisabled = meta.story({
   render: () => (
     <IconButton
       disabled
@@ -274,13 +271,13 @@ export const LinkDisabled: Story = {
     await expect(disabledLinkClick).not.toHaveBeenCalled();
     await expect(window.location.hash).not.toBe('#disabled-icon-link');
   },
-};
+});
 
 /**
  * `renderAnchor` は tooltip の配線ごと `<a>` に渡る props を受け取る。
  * 展開すれば、リンク部品にも tooltip が付く。
  */
-export const RenderAnchor: Story = {
+export const RenderAnchor = meta.story({
   render: () => (
     <IconButton
       href="#render-anchor"
@@ -310,7 +307,7 @@ export const RenderAnchor: Story = {
       'コピー',
     );
   },
-};
+});
 
 const submitAction = fn(actionUntilFinished);
 
@@ -332,7 +329,7 @@ const SubmitRender: FC = () => (
  * `type="submit"` なら属するフォームの送信中に保留になる。送信ボタンでない
  * IconButton は、同じフォームの中でも保留にならない。
  */
-export const SubmitPending: Story = {
+export const SubmitPending = meta.story({
   render: () => <SubmitRender />,
   play: async ({ canvas, userEvent }) => {
     const submit = canvas.getByRole('button', { name: '送信' });
@@ -358,4 +355,4 @@ export const SubmitPending: Story = {
       expect(submit).not.toHaveAttribute('aria-busy');
     });
   },
-};
+});

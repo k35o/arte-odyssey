@@ -1,20 +1,16 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../../.storybook/preview';
 import { Spinner } from './spinner';
 
 import styles from './spinner.stories.module.css';
 
-const meta: Meta<typeof Spinner> = {
+const meta = preview.meta({
   title: 'components/feedback/spinner',
   component: Spinner,
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Spinner>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => (
     <div className={styles.sizes}>
       <Spinner size="sm" />
@@ -22,4 +18,4 @@ export const Sizes: Story = {
       <Spinner size="lg" />
     </div>
   ),
-};
+});

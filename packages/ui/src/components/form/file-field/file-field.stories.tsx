@@ -1,5 +1,4 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fireEvent, fn, mocked, waitFor } from 'storybook/test';
@@ -7,10 +6,11 @@ import { z } from 'zod';
 
 import { FileField } from '.';
 import { ActionForm } from '../../../../.storybook/action-form';
+import preview from '../../../../.storybook/preview';
 import { Button } from '../../buttons/button';
 import { FormControl } from '../form-control';
 
-const meta: Meta<typeof FileField.Root> = {
+const meta = preview.meta({
   title: 'components/form/file-field',
   component: FileField.Root,
   args: {
@@ -29,29 +29,26 @@ const meta: Meta<typeof FileField.Root> = {
       <FileField.ItemList />
     </FileField.Root>
   ),
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof FileField.Root>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     disabled: false,
     invalid: false,
     required: false,
   },
-};
+});
 
-export const Multiple: Story = {
+export const Multiple = meta.story({
   args: {
     disabled: false,
     invalid: false,
     required: false,
     multiple: true,
   },
-};
+});
 
-export const MaxFiles: Story = {
+export const MaxFiles = meta.story({
   args: {
     disabled: false,
     invalid: false,
@@ -59,9 +56,9 @@ export const MaxFiles: Story = {
     multiple: true,
     maxFiles: 3,
   },
-};
+});
 
-export const DefaultValue: Story = {
+export const DefaultValue = meta.story({
   args: {
     disabled: false,
     invalid: false,
@@ -73,27 +70,27 @@ export const DefaultValue: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText('default.txt')).toBeInTheDocument();
   },
-};
+});
 
-export const ImageOnly: Story = {
+export const ImageOnly = meta.story({
   args: {
     disabled: false,
     invalid: false,
     required: false,
     accept: 'image/*',
   },
-};
+});
 
-export const WebkitDirectory: Story = {
+export const WebkitDirectory = meta.story({
   args: {
     disabled: false,
     invalid: false,
     required: false,
     webkitDirectory: true,
   },
-};
+});
 
-export const HasClearButton: Story = {
+export const HasClearButton = meta.story({
   args: {
     disabled: false,
     invalid: false,
@@ -112,9 +109,9 @@ export const HasClearButton: Story = {
       <FileField.ItemList clearable />
     </FileField.Root>
   ),
-};
+});
 
-export const ShowWebkitRelativePath: Story = {
+export const ShowWebkitRelativePath = meta.story({
   args: {
     disabled: false,
     invalid: false,
@@ -133,7 +130,7 @@ export const ShowWebkitRelativePath: Story = {
       <FileField.ItemList showWebkitRelativePath />
     </FileField.Root>
   ),
-};
+});
 
 const RefRender = (args: ComponentProps<typeof FileField.Root>) => {
   const ref = useRef<HTMLInputElement>(null);
@@ -156,7 +153,7 @@ const RefRender = (args: ComponentProps<typeof FileField.Root>) => {
 
 // 利用者の ref が内部 ref を上書きすると、削除時に input.files を差し替えられず
 // onChange が飛ばなくなる
-export const ForwardsRef: Story = {
+export const ForwardsRef = meta.story({
   args: {
     disabled: false,
     invalid: false,
@@ -179,9 +176,9 @@ export const ForwardsRef: Story = {
     await expect(canvas.queryByText('default.txt')).not.toBeInTheDocument();
     await expect(args.onChange).toHaveBeenCalled();
   },
-};
+});
 
-export const OnlyTrigger: Story = {
+export const OnlyTrigger = meta.story({
   args: {
     disabled: false,
     invalid: false,
@@ -198,7 +195,7 @@ export const OnlyTrigger: Story = {
       />
     </FileField.Root>
   ),
-};
+});
 
 // storybook/test の userEvent.upload は input の files を getter で差し替え、
 // 以後コードから書けなくなる。ブラウザが選んだときと同じく files を置いて change を出す
@@ -252,7 +249,7 @@ const InFormRender = (args: ComponentProps<typeof FileField.Root>) => (
 );
 
 // 一覧から外したファイルは、onChange を渡していなくても送信から外れる
-export const RemovedFileLeavesTheSubmission: Story = {
+export const RemovedFileLeavesTheSubmission = meta.story({
   render: InFormRender,
   play: async ({ canvasElement, canvas, userEvent }) => {
     const input = fileInputOf(canvasElement);
@@ -265,10 +262,10 @@ export const RemovedFileLeavesTheSubmission: Story = {
 
     await expect(input.files).toHaveLength(0);
   },
-};
+});
 
 // form の reset はファイルを空に戻し、一覧もそれに追従する
-export const ListFollowsReset: Story = {
+export const ListFollowsReset = meta.story({
   render: InFormRender,
   play: async ({ canvasElement, canvas }) => {
     const input = fileInputOf(canvasElement);
@@ -281,11 +278,11 @@ export const ListFollowsReset: Story = {
       expect(canvas.queryByText('notes.txt')).not.toBeInTheDocument(),
     );
   },
-};
+});
 
 // ブラウザは選び直すたびに files を新しく選んだ分だけに置き換えるが、
 // 一覧に積んだファイルはすべて送る
-export const EveryListedFileIsSubmitted: Story = {
+export const EveryListedFileIsSubmitted = meta.story({
   args: { multiple: true },
   render: InFormRender,
   play: async ({ canvasElement, canvas }) => {
@@ -298,10 +295,10 @@ export const EveryListedFileIsSubmitted: Story = {
 
     await expect(submittedNames(input)).toEqual(['first.txt', 'second.txt']);
   },
-};
+});
 
 // multiple でなければ、選び直したファイルが一覧も送信も置き換える
-export const PickReplacesTheFileWithoutMultiple: Story = {
+export const PickReplacesTheFileWithoutMultiple = meta.story({
   args: { defaultValue: [textFile('default.txt')] },
   render: InFormRender,
   play: async ({ canvasElement, canvas }) => {
@@ -312,10 +309,10 @@ export const PickReplacesTheFileWithoutMultiple: Story = {
     await expect(canvas.queryByText('default.txt')).not.toBeInTheDocument();
     await expect(submittedNames(input)).toEqual(['notes.txt']);
   },
-};
+});
 
 // maxFiles を超えて選んだ分は、一覧にも送信にも入らない
-export const MaxFilesCapsTheSubmission: Story = {
+export const MaxFilesCapsTheSubmission = meta.story({
   args: { multiple: true, maxFiles: 2 },
   render: InFormRender,
   play: async ({ canvasElement, canvas }) => {
@@ -329,10 +326,10 @@ export const MaxFilesCapsTheSubmission: Story = {
     await expect(canvas.queryByText('third.txt')).not.toBeInTheDocument();
     await expect(submittedNames(input)).toEqual(['first.txt', 'second.txt']);
   },
-};
+});
 
 // onChange には選んだ分ではなく、一覧に並ぶ（送る）ファイルの列全体が渡る
-export const OnChangeReceivesTheWholeList: Story = {
+export const OnChangeReceivesTheWholeList = meta.story({
   args: { multiple: true, onChange: fn() },
   render: InFormRender,
   play: async ({ args, canvasElement, canvas }) => {
@@ -348,10 +345,10 @@ export const OnChangeReceivesTheWholeList: Story = {
       'second.txt',
     ]);
   },
-};
+});
 
 // 選び直しで書き戻した列を、input イベントで form 側に知らせる
-export const AnnouncesTheWrittenList: Story = {
+export const AnnouncesTheWrittenList = meta.story({
   args: { multiple: true },
   render: InFormRender,
   play: async ({ canvasElement, canvas }) => {
@@ -367,10 +364,10 @@ export const AnnouncesTheWrittenList: Story = {
 
     await expect(announced).toEqual([['first.txt', 'second.txt']]);
   },
-};
+});
 
 // 既定のファイルも、一覧に出るだけでなく送る
-export const DefaultFilesAreSubmitted: Story = {
+export const DefaultFilesAreSubmitted = meta.story({
   args: {
     multiple: true,
     defaultValue: [textFile('default.txt')],
@@ -381,10 +378,10 @@ export const DefaultFilesAreSubmitted: Story = {
 
     await waitFor(() => expect(submittedNames(input)).toEqual(['default.txt']));
   },
-};
+});
 
 // form の reset は一覧も送るものも既定のファイルに戻す
-export const ResetRestoresTheDefaultFiles: Story = {
+export const ResetRestoresTheDefaultFiles = meta.story({
   args: {
     multiple: true,
     defaultValue: [textFile('default.txt')],
@@ -403,7 +400,7 @@ export const ResetRestoresTheDefaultFiles: Story = {
     await expect(canvas.getByText('default.txt')).toBeInTheDocument();
     await waitFor(() => expect(submittedNames(input)).toEqual(['default.txt']));
   },
-};
+});
 
 // ドラッグしてドロップする。testing-library の fireEvent は DataTransfer の中身を
 // 写さないので、ブラウザが渡すのと同じ DragEvent を組み立てて送る
@@ -473,7 +470,7 @@ const DropzoneRender = (args: ComponentProps<typeof FileField.Root>) => (
 
 // 中身を渡さないと、既定の案内と「ファイルを選択」のボタンが入る。
 // ボタンがあるので、ドラッグできない人もキーボードで選べる
-export const Dropzone: Story = {
+export const Dropzone = meta.story({
   args: {
     onChange: fn(),
   },
@@ -500,10 +497,10 @@ export const Dropzone: Story = {
     await expect(fileInputOf(canvasElement).files).toHaveLength(1);
     await expect(args.onChange).toHaveBeenCalled();
   },
-};
+});
 
 // multiple では、選んだ分とドロップした分が積み重なり、そのまま全部送られる
-export const DropAddsToThePickedFiles: Story = {
+export const DropAddsToThePickedFiles = meta.story({
   args: {
     multiple: true,
   },
@@ -526,11 +523,11 @@ export const DropAddsToThePickedFiles: Story = {
       'picked-again.txt',
     ]);
   },
-};
+});
 
 // 無効でも、ファイルのドラッグは既定の動作を止める。止めないとブラウザが
 // ファイルを開いてページを離れる
-export const DropWhenDisabled: Story = {
+export const DropWhenDisabled = meta.story({
   args: {
     disabled: true,
     onChange: fn(),
@@ -552,10 +549,10 @@ export const DropWhenDisabled: Story = {
       canvas.getByRole('button', { name: 'ファイルを選択' }),
     ).toBeDisabled();
   },
-};
+});
 
 // 文字の選択範囲やリンクのドラッグには反応しない。光らせず、既定の動作も止めない
-export const DragWithoutFilesIsIgnored: Story = {
+export const DragWithoutFilesIsIgnored = meta.story({
   render: DropzoneRender,
   play: async ({ canvasElement }) => {
     const zone = dropzoneOf(canvasElement);
@@ -565,11 +562,11 @@ export const DragWithoutFilesIsIgnored: Story = {
     await expect(zone).not.toHaveAttribute('data-dragging');
     await expect(over.defaultPrevented).toBe(false);
   },
-};
+});
 
 // ブラウザが accept を当てるのは選択ダイアログだけなので、ドロップで届いた
 // ファイルは FileField が選り分ける。当たらない分は一覧にも送信にも入らない
-export const DropSkipsFilesOutsideAccept: Story = {
+export const DropSkipsFilesOutsideAccept = meta.story({
   args: {
     accept: 'image/*',
     multiple: true,
@@ -587,11 +584,11 @@ export const DropSkipsFilesOutsideAccept: Story = {
       'photo.png',
     ]);
   },
-};
+});
 
 // 当たるファイルが 1 つも無いドロップは、選んであったファイルを置き換えず、
 // onChange も input イベントも出さない
-export const DropOfRejectedFilesKeepsTheSelection: Story = {
+export const DropOfRejectedFilesKeepsTheSelection = meta.story({
   args: {
     accept: 'image/*',
     onChange: fn(),
@@ -613,7 +610,7 @@ export const DropOfRejectedFilesKeepsTheSelection: Story = {
     await expect(submittedNames(input)).toEqual(['photo.png']);
     await expect(canvas.getByText('photo.png')).toBeInTheDocument();
   },
-};
+});
 
 // ブラウザが選んだときと同じく、files を置いて input と change を出す。上の pick は
 // change しか出さないが、form は input で変更を知る
@@ -625,7 +622,7 @@ const pickInForm = (input: HTMLInputElement, file: File) => {
   input.dispatchEvent(new Event('change', { bubbles: true }));
 };
 
-export const TabSkipsTheHiddenInput: Story = {
+export const TabSkipsTheHiddenInput = meta.story({
   render: () => (
     <FormControl
       helpText="PDF を 1 つ"
@@ -653,7 +650,7 @@ export const TabSkipsTheHiddenInput: Story = {
     await userEvent.tab();
     await expect(trigger).toHaveFocus();
   },
-};
+});
 
 const report = z.object({ attachment: z.file('ファイルを選んでください') });
 const reportFields = formFields(report);
@@ -686,7 +683,7 @@ const ReportForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <ReportForm />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const input = fileInputOf(canvasElement);
@@ -750,4 +747,4 @@ export const WithForm: Story = {
       }),
     );
   },
-};
+});
