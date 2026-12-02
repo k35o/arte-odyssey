@@ -64,6 +64,15 @@ pnpm check              # lint/format check (pnpm check:write to auto-fix)
 - No skipped tests (`test.skip`, `describe.skip`).
 - The pre-commit hook (`vp staged`) runs `vp check --fix` and auto-stages the fixes.
 
+## Storybook
+
+Storybook lives in `packages/ui` only; there is none at the root. Run its CLI there as `pnpm exec storybook …`. The commands below print instructions for the installed Storybook version: follow what they print.
+
+- Before choosing components or props, run `pnpm exec storybook skills component-docs` and follow it.
+- Before writing or changing stories, run `pnpm exec storybook skills write-stories`.
+- After a UI change, run `pnpm exec storybook tools test run --changed`. It runs the `components` project only (see `packages/ui/CLAUDE.md`).
+- For a review when asked, run `pnpm exec storybook skills ui-review`. It needs the dev server (`pnpm storybook`).
+
 ## Release
 
 Versioning uses pnpm's built-in release management, driven in CI by [k35o/pnpm-release-action](https://github.com/k35o/pnpm-release-action). To author a change, run `pnpm change` and include the generated `.changeset/<name>.md` in the PR. Pushes to `main` first run every check in `ci.yml` (`release.yml` calls it as its first job; `ci.yml` has no push trigger of its own), and only if they pass either update the release PR (branch `pnpm-release/main`) or, when no intents are pending, publish to npm via OIDC trusted publishing. Config lives under the `versioning` key in `pnpm-workspace.yaml`.

@@ -38,6 +38,6 @@ its own.
   through the semantic tokens (`var(--color-fg-mute)`,
   `calc(var(--spacing) * 6)`). Raw values and the palette (`--teal-500`) are
   out; `better-css-modules check` reports them in CSS Modules.
-- **Verify in Storybook**: real behavior is at
-  <https://main--687a213c85e2e4589d8db1bb.chromatic.com> (its MCP endpoint is
-  the same URL plus `/mcp`). Do not write props from memory.
+- **Verify in Storybook**: in this repository, look up props and usage with the
+  Storybook CLI, as the Storybook section of the root `CLAUDE.md` describes. Do
+  not write props from memory.
