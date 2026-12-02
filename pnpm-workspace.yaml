@@ -96,8 +96,6 @@ overrides:
   '@vitest/utils': 'catalog:'
 
 minimumReleaseAgeExclude:
-  # examples/ui-integrations だけが使う。A2UI 1.0 に対応した版がまだ 7 日を経ていない
-  - '@a2ui/*'
   - '@better-css-modules/*'
   - '@k8o/*'
   - 'storybook-addon-determinism'
