@@ -76,9 +76,6 @@ overrides:
   # 木全体を catalog の 1 バージョンに寄せて、vitest のコピーを 1 つに保つ。
   # 版は書かず catalog を指す。overrides に数字を置くと catalog だけが更新された
   # ときに overrides が黙って巻き戻す pin になり、上げたつもりで上がらない。
-  # @vitest/runner は v5 で vitest 本体に取り込まれ公開が止まったので 5 系が無い。
-  # vite-plus は再エクスポートのため (dist/test/plugins/runner.js、32 バイト) に
-  # 参照しているだけで実行時には読まれないため、4.1.11 のまま残す。
   vitest: 'catalog:'
   '@vitest/browser': 'catalog:'
   '@vitest/browser-playwright': 'catalog:'
