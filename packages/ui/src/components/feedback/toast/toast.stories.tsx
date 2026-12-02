@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { Button } from '../../buttons/button';
 import { Anchor } from '../../navigation/anchor';
@@ -43,7 +43,7 @@ const closestToastItem = (element: HTMLElement) => {
   return item;
 };
 
-const meta: Meta<typeof ToastProvider> = {
+const meta = preview.meta({
   title: 'components/feedback/toast',
   component: ToastProvider,
   decorators: [
@@ -54,12 +54,9 @@ const meta: Meta<typeof ToastProvider> = {
     ),
   ],
   render: () => <ToastTrigger />,
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof ToastProvider>;
-
-export const Primary: Story = {
+export const Primary = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -75,9 +72,9 @@ export const Primary: Story = {
       ).toBeVisible();
     });
   },
-};
+});
 
-export const Tones: Story = {
+export const Tones = meta.story({
   render: () => (
     <div className={styles.triggers}>
       <ToastTrigger label="success" message="成功しました" tone="success" />
@@ -99,9 +96,9 @@ export const Tones: Story = {
       '失敗しました',
     );
   },
-};
+});
 
-export const CloseButton: Story = {
+export const CloseButton = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -116,11 +113,11 @@ export const CloseButton: Story = {
       expect(body.queryByRole('status')).not.toBeInTheDocument();
     });
   },
-};
+});
 
 // 閉じたトーストは、畳む transition を終えたところで外れる。動きを減らす
 // 設定（試験はこちらで走る）では transition が無いので、待たずに外れる
-export const RemovedOnceCollapsed: Story = {
+export const RemovedOnceCollapsed = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -143,9 +140,9 @@ export const RemovedOnceCollapsed: Story = {
 
     await expect(item).not.toBeInTheDocument();
   },
-};
+});
 
-export const AutoDismiss: Story = {
+export const AutoDismiss = meta.story({
   render: () => (
     <ToastTrigger message="500ms で消えます" options={{ duration: 500 }} />
   ),
@@ -163,9 +160,9 @@ export const AutoDismiss: Story = {
       { timeout: 3000 },
     );
   },
-};
+});
 
-export const Persistent: Story = {
+export const Persistent = meta.story({
   render: () => (
     <ToastTrigger
       message="自動では消えません"
@@ -193,7 +190,7 @@ export const Persistent: Story = {
       expect(body.queryByRole('alert')).not.toBeInTheDocument();
     });
   },
-};
+});
 
 const CloseByIdRender = () => {
   const { open, close } = useToast();
@@ -223,7 +220,7 @@ const CloseByIdRender = () => {
   );
 };
 
-export const CloseById: Story = {
+export const CloseById = meta.story({
   render: () => <CloseByIdRender />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -237,9 +234,9 @@ export const CloseById: Story = {
     });
     await expect(body.getByText('保存しました')).toBeInTheDocument();
   },
-};
+});
 
-export const PauseOnHover: Story = {
+export const PauseOnHover = meta.story({
   render: () => (
     <ToastTrigger message="ホバー中は消えません" options={{ duration: 1000 }} />
   ),
@@ -265,9 +262,9 @@ export const PauseOnHover: Story = {
       { timeout: 3000 },
     );
   },
-};
+});
 
-export const PauseOnFocus: Story = {
+export const PauseOnFocus = meta.story({
   render: () => (
     <ToastTrigger
       message="フォーカス中は消えません"
@@ -299,9 +296,9 @@ export const PauseOnFocus: Story = {
       { timeout: 3000 },
     );
   },
-};
+});
 
-export const WithAction: Story = {
+export const WithAction = meta.story({
   render: () => (
     <ToastTrigger
       message="下書きを削除しました"
@@ -324,9 +321,9 @@ export const WithAction: Story = {
       ).toBeVisible();
     });
   },
-};
+});
 
-export const MaxCount: Story = {
+export const MaxCount = meta.story({
   render: () => (
     <ToastTrigger
       message="上限テスト"
@@ -349,9 +346,9 @@ export const MaxCount: Story = {
       expect(body.getAllByRole('status')).toHaveLength(5);
     });
   },
-};
+});
 
-export const FocusReturnToOpener: Story = {
+export const FocusReturnToOpener = meta.story({
   render: () => (
     <ToastTrigger
       message="閉じたら起動元に戻ります"
@@ -377,9 +374,9 @@ export const FocusReturnToOpener: Story = {
       expect(body.queryByRole('status')).not.toBeInTheDocument();
     });
   },
-};
+});
 
-export const FocusMovesToNextToast: Story = {
+export const FocusMovesToNextToast = meta.story({
   render: () => (
     <div className={styles.triggers}>
       <ToastTrigger
@@ -414,7 +411,7 @@ export const FocusMovesToNextToast: Story = {
       ).toHaveFocus();
     });
   },
-};
+});
 
 const OverflowRender = () => {
   const { open } = useToast();
@@ -446,7 +443,7 @@ const OverflowRender = () => {
   );
 };
 
-export const OverflowHeldWhileFocused: Story = {
+export const OverflowHeldWhileFocused = meta.story({
   render: () => <OverflowRender />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -475,9 +472,9 @@ export const OverflowHeldWhileFocused: Story = {
     });
     await expect(body.queryByText('トースト1')).not.toBeInTheDocument();
   },
-};
+});
 
-export const LiveRegionStructure: Story = {
+export const LiveRegionStructure = meta.story({
   render: () => (
     <div className={styles.triggers}>
       <ToastTrigger label="success" message="成功しました" tone="success" />
@@ -500,4 +497,4 @@ export const LiveRegionStructure: Story = {
     await expect(alert.closest('[aria-live]')).toBeNull();
     await expect(closestToastItem(alert).parentElement).toBe(viewport);
   },
-};
+});

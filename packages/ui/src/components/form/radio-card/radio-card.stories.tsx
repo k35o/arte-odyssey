@@ -1,5 +1,4 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
@@ -15,6 +14,7 @@ import {
   finishPending,
   PendingForm,
 } from '../../../../.storybook/pending-form';
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { FormControl } from '../form-control';
 import { RadioCard } from './radio-card';
@@ -39,7 +39,7 @@ const OPTIONS = [
   },
 ] as const;
 
-const meta: Meta<typeof RadioCard> = {
+const meta = preview.meta({
   title: 'components/form/radio-card',
   component: RadioCard,
   parameters: {
@@ -58,10 +58,7 @@ const meta: Meta<typeof RadioCard> = {
     invalid: false,
     options: OPTIONS,
   },
-};
-
-export default meta;
-type Story = StoryObj<typeof RadioCard>;
+});
 type StoryArgs = ComponentProps<typeof RadioCard>;
 
 const DefaultRender = (props: StoryArgs) => {
@@ -84,7 +81,7 @@ const DefaultRender = (props: StoryArgs) => {
   );
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: (props) => <DefaultRender {...props} />,
   play: async ({ canvas, userEvent }) => {
     const group = canvas.getByRole('radiogroup');
@@ -116,7 +113,7 @@ export const Default: Story = {
     await expect(starter).toBeChecked();
     await expect(team).not.toBeChecked();
   },
-};
+});
 
 const UnmatchedValueRender = (props: StoryArgs) => {
   const [value, setValue] = useState('');
@@ -138,7 +135,7 @@ const UnmatchedValueRender = (props: StoryArgs) => {
   );
 };
 
-export const UnmatchedValue: Story = {
+export const UnmatchedValue = meta.story({
   render: (props) => <UnmatchedValueRender {...props} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const active = canvasElement.ownerDocument.activeElement;
@@ -160,9 +157,9 @@ export const UnmatchedValue: Story = {
     await expect(radios[1]).toBeChecked();
     await expect(radios[1]).toHaveFocus();
   },
-};
+});
 
-export const DefaultValue: Story = {
+export const DefaultValue = meta.story({
   args: {
     defaultValue: 'starter',
   },
@@ -191,14 +188,14 @@ export const DefaultValue: Story = {
     await expect(team).toBeChecked();
     await expect(starter).not.toBeChecked();
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
     defaultValue: 'team',
   },
-  render: DefaultValue.render,
+  render: DefaultValue.input.render,
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('radio', { name: 'Starter' })).toBeDisabled();
     await expect(canvas.getByRole('radio', { name: 'Pro' })).toBeDisabled();
@@ -208,9 +205,9 @@ export const Disabled: Story = {
     await expect(team).toBeDisabled();
     await expect(team).toBeChecked();
   },
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     invalid: true,
   },
@@ -220,9 +217,9 @@ export const Invalid: Story = {
       canvas.getByRole('radiogroup', { name: 'Choose a plan' }),
     ).toHaveAttribute('aria-invalid', 'true');
   },
-};
+});
 
-export const PendingKeepsFocus: Story = {
+export const PendingKeepsFocus = meta.story({
   args: { onChange: fn() },
   render: (props) => (
     <PendingForm>
@@ -267,14 +264,14 @@ export const PendingKeepsFocus: Story = {
     await expect(args.onChange).toHaveBeenCalledOnce();
     await expect(args.onChange).toHaveBeenCalledWith('starter');
   },
-};
+});
 
 const selectionDotOf = (radio: HTMLElement) =>
   radio.closest('label')?.querySelector('[aria-hidden] > span');
 
 // 非制御の選択は input の :checked から描くので、change を飛ばさない reset にも追従する。
 // 点は opacity でフェードするので、切り替わり切るのを待つ
-export const SelectionFollowsReset: Story = {
+export const SelectionFollowsReset = meta.story({
   render: (props) => (
     <form className={styles.column}>
       <p className={styles.label} id="radio-card-reset-label">
@@ -307,7 +304,7 @@ export const SelectionFollowsReset: Story = {
       await expect(selectionDotOf(starter)).toBeVisible();
     });
   },
-};
+});
 
 const planChoice = z.object({
   plan: z.enum(['free', 'pro'], 'プランを選んでください'),
@@ -345,7 +342,7 @@ const PlanForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <PlanForm />,
   play: async ({ canvas, userEvent }) => {
     const radio = (name: string) =>
@@ -376,4 +373,4 @@ export const WithForm: Story = {
     await expect(await canvas.findByText('却下されました')).toBeVisible();
     await expect(radio('プロ')).toBeChecked();
   },
-};
+});

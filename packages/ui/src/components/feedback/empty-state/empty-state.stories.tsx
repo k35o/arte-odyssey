@@ -1,31 +1,28 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import { Button } from '../../buttons/button';
 import { Card } from '../../data-display/card';
 import { TableIcon } from '../../icons/table';
 import { EmptyState } from './empty-state';
 
-const meta: Meta<typeof EmptyState> = {
+const meta = preview.meta({
   title: 'components/feedback/empty-state',
   component: EmptyState,
   args: {
     title: 'まだ記事がありません',
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof EmptyState>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('まだ記事がありません')).toBeInTheDocument();
   },
-};
+});
 
 const reset = fn();
 
-export const WithDescriptionAndAction: Story = {
+export const WithDescriptionAndAction = meta.story({
   args: {
     title: '条件に合う記事はありません',
     description: '絞り込みの条件を減らすと見つかるかもしれません。',
@@ -50,4 +47,4 @@ export const WithDescriptionAndAction: Story = {
 
     await expect(reset).toHaveBeenCalledOnce();
   },
-};
+});

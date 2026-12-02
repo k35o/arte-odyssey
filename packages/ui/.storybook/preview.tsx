@@ -1,5 +1,9 @@
 import { defineLocales } from '@k8ordo/i18n';
-import type { Preview } from '@storybook/react-vite';
+import addonA11y from '@storybook/addon-a11y';
+import addonDocs from '@storybook/addon-docs';
+import { definePreview } from '@storybook/react-vite';
+import determinism from 'storybook-addon-determinism';
+import mockDate from 'storybook-addon-mock-date';
 
 import { ToastProvider } from '../src/components/feedback/toast';
 import { definitions } from './locales';
@@ -11,7 +15,7 @@ import './preview.css';
 // ロケール集合を定義しないと、組み込みの文言は英語になる。
 defineLocales(definitions);
 
-const preview: Preview = {
+export default definePreview({
   initialGlobals: {
     theme: 'light',
     writingMode: 'horizontal',
@@ -79,6 +83,5 @@ const preview: Preview = {
       );
     },
   ],
-};
-
-export default preview;
+  addons: [addonA11y(), addonDocs(), mockDate(), determinism()],
+});

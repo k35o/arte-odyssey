@@ -1,5 +1,4 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 import { z } from 'zod';
@@ -10,13 +9,14 @@ import {
   memo,
   MemoField,
 } from '../../../../.storybook/action-form';
+import preview from '../../../../.storybook/preview';
 import { tokenColor } from '../../../../.storybook/tokens';
 import { FormControl } from '../form-control';
 import { TextField } from './text-field';
 
 import styles from './text-field.stories.module.css';
 
-const meta: Meta<typeof TextField> = {
+const meta = preview.meta({
   title: 'components/form/text-field',
   component: TextField,
   args: {
@@ -24,12 +24,9 @@ const meta: Meta<typeof TextField> = {
     'aria-label': '名前',
     'aria-describedby': 'textfield-feedback',
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof TextField>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     disabled: false,
     invalid: false,
@@ -38,9 +35,9 @@ export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('textbox')).toHaveAttribute('type', 'text');
   },
-};
+});
 
-export const Email: Story = {
+export const Email = meta.story({
   args: {
     disabled: false,
     invalid: false,
@@ -51,7 +48,7 @@ export const Email: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('textbox')).toHaveAttribute('type', 'email');
   },
-};
+});
 
 const RefRender = () => {
   const ref = useRef<HTMLInputElement>(null);
@@ -71,34 +68,34 @@ const RefRender = () => {
   );
 };
 
-export const ForwardsRef: Story = {
+export const ForwardsRef = meta.story({
   render: () => <RefRender />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'focus' }));
 
     await expect(canvas.getByRole('textbox')).toHaveFocus();
   },
-};
+});
 
-export const Placeholder: Story = {
+export const Placeholder = meta.story({
   args: {
     disabled: false,
     invalid: false,
     required: false,
     placeholder: 'ID',
   },
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     disabled: false,
     invalid: true,
     required: false,
   },
-};
+});
 
 // フォーカスの輪が付いても、不正な値の枠線は消えない
-export const InvalidWhileFocused: Story = {
+export const InvalidWhileFocused = meta.story({
   args: {
     disabled: false,
     invalid: true,
@@ -113,18 +110,18 @@ export const InvalidWhileFocused: Story = {
       tokenColor('--color-border-error'),
     );
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
     invalid: false,
     required: false,
   },
-};
+});
 
 // @k8ordo/form が z.iso.date() から導く type="date" のように、日付・時刻の入力も描く
-export const DateInput: Story = {
+export const DateInput = meta.story({
   args: {
     type: 'date',
   },
@@ -134,7 +131,7 @@ export const DateInput: Story = {
       'date',
     );
   },
-};
+});
 
 const DATE_AND_TIME_TYPES = [
   'date',
@@ -144,7 +141,7 @@ const DATE_AND_TIME_TYPES = [
   'week',
 ] as const;
 
-export const DateAndTimeAlignDigits: Story = {
+export const DateAndTimeAlignDigits = meta.story({
   render: () => (
     <div className={styles.column}>
       <TextField aria-label="text" />
@@ -165,7 +162,7 @@ export const DateAndTimeAlignDigits: Story = {
       }),
     );
   },
-};
+});
 
 const profile = z.object({
   title: z.string().min(1, 'タイトルを入力してください'),
@@ -216,7 +213,7 @@ const ProfileForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <ProfileForm />,
   play: async ({ canvas, userEvent }) => {
     // FormControl のラベルの文字は必須の印まで含むので、前方で引く
@@ -273,4 +270,4 @@ export const WithForm: Story = {
     await expect(field('タイトル')).toHaveValue('秋の予定');
     await expect(field('誕生日')).toHaveValue('2026-09-25');
   },
-};
+});

@@ -1,28 +1,25 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import { Badge } from './badge';
 
 import styles from './badge.stories.module.css';
 
-const meta: Meta<typeof Badge> = {
+const meta = preview.meta({
   title: 'components/data-display/badge',
   component: Badge,
   args: {
     label: 'New',
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Badge>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('New')).toBeInTheDocument();
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => (
     <div className={styles.sizes}>
       <Badge label="Small" size="sm" />
@@ -30,9 +27,9 @@ export const Sizes: Story = {
       <Badge label="Large" size="lg" />
     </div>
   ),
-};
+});
 
-export const Tones: Story = {
+export const Tones = meta.story({
   render: () => (
     <div className={styles.tones}>
       <Badge label="Neutral" />
@@ -42,18 +39,18 @@ export const Tones: Story = {
       <Badge label="Error" tone="error" />
     </div>
   ),
-};
+});
 
-export const Outline: Story = {
+export const Outline = meta.story({
   args: {
     label: 'Preview',
     tone: 'info',
     variant: 'outline',
   },
-};
+});
 
 // interactive のときは button になり、label がアクセシブル名になる。
-export const Interactive: Story = {
+export const Interactive = meta.story({
   args: {
     label: 'フィルター',
     interactive: true,
@@ -63,4 +60,4 @@ export const Interactive: Story = {
       canvas.getByRole('button', { name: 'フィルター' }),
     ).toBeInTheDocument();
   },
-};
+});

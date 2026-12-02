@@ -1,17 +1,14 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
 import { Source } from '.';
+import preview from '../../../../.storybook/preview';
 
-const meta: Meta<typeof Source.List> = {
+const meta = preview.meta({
   title: 'components/ai/source',
   component: Source.List,
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Source.List>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <Source.List>
       <Source.Item
@@ -42,9 +39,9 @@ export const Default: Story = {
     await expect(canvas.getByText('社内設計資料 v3')).toBeVisible();
     await expect(canvas.getAllByRole('link')).toHaveLength(2);
   },
-};
+});
 
-export const UnsafeUrl: Story = {
+export const UnsafeUrl = meta.story({
   render: () => (
     <Source.List>
       {/* oxlint-disable-next-line no-script-url -- リンクにしないことを確かめる入力 */}
@@ -56,4 +53,4 @@ export const UnsafeUrl: Story = {
     await expect(canvas.getByText('怪しい出典')).toBeVisible();
     await expect(canvas.queryByRole('link')).not.toBeInTheDocument();
   },
-};
+});

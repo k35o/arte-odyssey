@@ -1,20 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
 import { Attachment } from '.';
+import preview from '../../../../.storybook/preview';
 
-const meta: Meta<typeof Attachment.List> = {
+const meta = preview.meta({
   title: 'components/ai/attachment',
   component: Attachment.List,
-};
-
-export default meta;
-type Story = StoryObj<typeof Attachment.List>;
+});
 
 const image = (fill: string) =>
   `data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"%3E%3Crect width="4" height="3" fill="${encodeURIComponent(fill)}"/%3E%3C/svg%3E`;
 
-export const Images: Story = {
+export const Images = meta.story({
   render: () => (
     <Attachment.List>
       <Attachment.Item
@@ -33,9 +30,9 @@ export const Images: Story = {
     await expect(canvas.getByRole('img', { name: 'before.svg' })).toBeVisible();
     await expect(canvas.getByRole('img', { name: 'after.svg' })).toBeVisible();
   },
-};
+});
 
-export const Files: Story = {
+export const Files = meta.story({
   render: () => (
     <Attachment.List>
       <Attachment.Item
@@ -56,9 +53,9 @@ export const Files: Story = {
     await expect(canvas.getByText('application/pdf')).toBeVisible();
     await expect(canvas.queryByRole('img')).not.toBeInTheDocument();
   },
-};
+});
 
-export const WithoutFilename: Story = {
+export const WithoutFilename = meta.story({
   render: () => (
     <Attachment.List>
       <Attachment.Item mediaType="image" url={image('#99d5c9')} />
@@ -70,9 +67,9 @@ export const WithoutFilename: Story = {
     await expect(canvas.getByRole('img', { name: '添付画像' })).toBeVisible();
     await expect(canvas.getByText('application/json')).toBeVisible();
   },
-};
+});
 
-export const CustomLabel: Story = {
+export const CustomLabel = meta.story({
   render: () => (
     <Attachment.List label="生成された画像">
       <Attachment.Item
@@ -87,4 +84,4 @@ export const CustomLabel: Story = {
       canvas.getByRole('list', { name: '生成された画像' }),
     ).toBeVisible();
   },
-};
+});

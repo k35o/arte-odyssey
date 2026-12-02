@@ -1,10 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { StoryContext } from '@storybook/react-vite';
 import { clsx } from 'clsx';
 import { useState } from 'react';
 import type { FC } from 'react';
 import { expect, fn, screen, waitFor } from 'storybook/test';
 
 import { Popover, PopoverBase } from '.';
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { tokenColor } from '../../../../.storybook/tokens';
 import { mergeRefs } from '../../../helpers/merge-refs';
@@ -15,15 +16,12 @@ import { Tooltip } from '../tooltip';
 
 import styles from './popover.stories.module.css';
 
-const meta: Meta<typeof Popover.Root> = {
+const meta = preview.meta({
   title: 'components/overlays/popover',
   component: Popover.Root,
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Popover.Root>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <Popover.Root>
       <Popover.Trigger
@@ -54,11 +52,11 @@ export const Default: Story = {
       tokenColor('--color-bg-raised'),
     );
   },
-};
+});
 
 // 中から Tab で抜けたら閉じ、trigger の aria-expanded を false に戻し、
 // フォーカスは次のタブ順要素へ進む。
-export const CloseOnTabOut: Story = {
+export const CloseOnTabOut = meta.story({
   render: () => (
     <div className={styles.controls}>
       <Popover.Root>
@@ -99,7 +97,7 @@ export const CloseOnTabOut: Story = {
       canvas.getByRole('button', { name: '次のフォーカス先' }),
     ).toHaveFocus();
   },
-};
+});
 
 const ControllableRender = ({
   onChange,
@@ -154,7 +152,7 @@ const ControllableRender = ({
 };
 
 // isOpen / onChange で外から開閉できる（controlled）。
-export const Controllable: Story = {
+export const Controllable = meta.story({
   args: { onChange: fn() },
   render: ({ onChange }) => <ControllableRender onChange={onChange} />,
   play: async ({ args, canvas, userEvent }) => {
@@ -175,12 +173,12 @@ export const Controllable: Story = {
     });
     await expect(args.onChange).toHaveBeenCalledWith(false);
   },
-};
+});
 
 // controllable 化で isOpen はユーザー操作以外でも落ちるようになった。
 // 親がプログラム的に閉じたとき、focus-trap の cleanup が「内側にいた」と
 // 誤判定してユーザーの現在位置からフォーカスを奪わないことを固定する。
-export const ControlledCloseKeepsOutsideFocus: Story = {
+export const ControlledCloseKeepsOutsideFocus = meta.story({
   args: { onChange: fn() },
   render: ({ onChange }) => <ControllableRender onChange={onChange} />,
   play: async ({ canvas, userEvent }) => {
@@ -204,10 +202,10 @@ export const ControlledCloseKeepsOutsideFocus: Story = {
     });
     await expect(outside).toHaveFocus();
   },
-};
+});
 
 // defaultOpen で初期表示から開く（uncontrolled）。
-export const DefaultOpen: Story = {
+export const DefaultOpen = meta.story({
   render: () => (
     <Popover.Root defaultOpen>
       <Popover.Trigger
@@ -232,7 +230,7 @@ export const DefaultOpen: Story = {
       expect(canvas.getByRole('button', { name: '項目1' })).toBeVisible();
     });
   },
-};
+});
 
 // 外側のクリックで閉じない元の部品で、2 つを同時に開いたままにする。
 const layerPopover = (name: string) => (
@@ -255,7 +253,7 @@ const layerPopover = (name: string) => (
 );
 
 // APG: Escape は最も内側（最後に開いた）レイヤーだけを閉じる。
-export const EscapeClosesOnlyTopLayer: Story = {
+export const EscapeClosesOnlyTopLayer = meta.story({
   render: () => (
     <div className={styles.layers}>
       {layerPopover('下の層')}
@@ -284,7 +282,7 @@ export const EscapeClosesOnlyTopLayer: Story = {
       expect(lower).toHaveAttribute('aria-expanded', 'false');
     });
   },
-};
+});
 
 const EscapeInModalRender = () => (
   <Dialog defaultOpen label="モーダル">
@@ -309,7 +307,7 @@ const EscapeInModalRender = () => (
 
 // Dialog の中で開いた Popover の Escape は preventDefault され、
 // ネイティブ dialog の close request まで届かない。
-export const EscapeInModal: Story = {
+export const EscapeInModal = meta.story({
   render: () => <EscapeInModalRender />,
   play: async ({ canvas, userEvent }) => {
     const dialog = canvas.getByRole('dialog', { name: 'モーダル' });
@@ -352,7 +350,7 @@ export const EscapeInModal: Story = {
       },
     },
   },
-};
+});
 
 // 画面の四隅・上下左右の端・中央にトリガーを並べ、各 Popover をクリックで開いて
 // 配置と flip（端で入りきらないと反対側へ反転）を目視確認するためのストーリー。
@@ -368,7 +366,7 @@ const PLACEMENT_POSITIONS = [
   { key: 'bottom-right', label: '右下', className: styles.bottomRight },
 ] as const;
 
-export const Placements: Story = {
+export const Placements = meta.story({
   render: () => (
     <div className={styles.viewport}>
       {PLACEMENT_POSITIONS.map(({ key, label, className }) => (
@@ -391,7 +389,7 @@ export const Placements: Story = {
       ))}
     </div>
   ),
-};
+});
 
 // 各 placement が「意図した側・整列」で出ることをアサーションで保証する。
 // 画面中央のトリガーから開くため flip は起きず、要求した placement がそのまま反映される。
@@ -427,7 +425,7 @@ const assertPlacement = (
   }
 };
 
-const placementStory = (placement: Placement): Story => ({
+const placementStory = (placement: Placement) => ({
   render: () => (
     // 縦横ともビューポートを埋めてトリガーを中央に置く（min-height: 100svh だけだと
     // 縦書きで block 軸=横となり幅が埋まらずトリガーが左端に寄ってしまう）。
@@ -448,7 +446,7 @@ const placementStory = (placement: Placement): Story => ({
       </Popover.Root>
     </div>
   ),
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, userEvent }: StoryContext) => {
     const trigger = canvas.getByRole('button', { name: placement });
     await userEvent.click(trigger);
     const content = await waitFor(() => {
@@ -468,18 +466,18 @@ const placementStory = (placement: Placement): Story => ({
   },
 });
 
-export const Top = placementStory('top');
-export const TopStart = placementStory('top-start');
-export const TopEnd = placementStory('top-end');
-export const Bottom = placementStory('bottom');
-export const BottomStart = placementStory('bottom-start');
-export const BottomEnd = placementStory('bottom-end');
-export const Left = placementStory('left');
-export const LeftStart = placementStory('left-start');
-export const LeftEnd = placementStory('left-end');
-export const Right = placementStory('right');
-export const RightStart = placementStory('right-start');
-export const RightEnd = placementStory('right-end');
+export const Top = meta.story(placementStory('top'));
+export const TopStart = meta.story(placementStory('top-start'));
+export const TopEnd = meta.story(placementStory('top-end'));
+export const Bottom = meta.story(placementStory('bottom'));
+export const BottomStart = meta.story(placementStory('bottom-start'));
+export const BottomEnd = meta.story(placementStory('bottom-end'));
+export const Left = meta.story(placementStory('left'));
+export const LeftStart = meta.story(placementStory('left-start'));
+export const LeftEnd = meta.story(placementStory('left-end'));
+export const Right = meta.story(placementStory('right'));
+export const RightStart = meta.story(placementStory('right-start'));
+export const RightEnd = meta.story(placementStory('right-end'));
 
 const SwitchableWritingModePopover: FC = () => {
   const [isVertical, setIsVertical] = useState(false);
@@ -514,7 +512,7 @@ const SwitchableWritingModePopover: FC = () => {
 };
 
 // content は top-layer に出るので、trigger が縦書きの中にあれば writing-v を付けて向きを揃える。
-export const FollowsWritingMode: Story = {
+export const FollowsWritingMode = meta.story({
   parameters: { vrt: { skip: true } },
   render: () => <SwitchableWritingModePopover />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -529,7 +527,7 @@ export const FollowsWritingMode: Story = {
       expect(content).toHaveClass('writing-v');
     });
   },
-};
+});
 
 const openWrapperOf = async (content: Element): Promise<Element> =>
   waitFor(() => {
@@ -547,7 +545,7 @@ const openWrapperOf = async (content: Element): Promise<Element> =>
  * trigger に anchor-name を書き込まない。trigger が自分の anchor-name を
  * 持っていてもそのまま残り、content は trigger の下に並ぶ。
  */
-export const KeepsTriggerAnchorName: Story = {
+export const KeepsTriggerAnchorName = meta.story({
   render: () => (
     <div className={styles.centered}>
       <Popover.Root placement="bottom">
@@ -577,13 +575,13 @@ export const KeepsTriggerAnchorName: Story = {
     await expect(trigger.style.getPropertyValue('anchor-name')).toBe('');
     assertPlacement('bottom', trigger, wrapper);
   },
-};
+});
 
 /**
  * ポップオーバーと tooltip の trigger が同じ要素（IconButton を trigger にした
  * ときの形）でも、どちらも trigger を暗黙のアンカーにするので取り合わない。
  */
-export const SharedTriggerWithTooltip: Story = {
+export const SharedTriggerWithTooltip = meta.story({
   render: () => (
     <div className={styles.centered}>
       <Popover.Root defaultOpen placement="bottom">
@@ -624,4 +622,4 @@ export const SharedTriggerWithTooltip: Story = {
     assertPlacement('bottom', trigger, dialog);
     assertPlacement('top', trigger, tooltip);
   },
-};
+});

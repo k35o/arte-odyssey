@@ -1,17 +1,17 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 import { z } from 'zod';
 
 import { ActionForm } from '../../../../.storybook/action-form';
 import { inEnglish } from '../../../../.storybook/locales';
+import preview from '../../../../.storybook/preview';
 import { FormControl } from '../form-control';
 import { DatePicker } from './date-picker';
 
 import styles from './date-picker.stories.module.css';
 
-const meta: Meta<typeof DatePicker> = {
+const meta = preview.meta({
   title: 'components/form/date-picker',
   component: DatePicker,
   decorators: [
@@ -23,13 +23,10 @@ const meta: Meta<typeof DatePicker> = {
   ],
   // 月名・曜日名は組み込みの文言と同じロケールで書く。テストの文言を固定するため英語で描く
   beforeEach: inEnglish,
-};
-
-export default meta;
-type Story = StoryObj<typeof DatePicker>;
+});
 
 // Storybook は現在時刻を 2023-01-02 に固定している
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     'aria-label': '開催日',
     name: 'eventDate',
@@ -61,9 +58,9 @@ export const Default: Story = {
     });
     await expect(trigger).toHaveFocus();
   },
-};
+});
 
-export const OpensAtTheEnteredDate: Story = {
+export const OpensAtTheEnteredDate = meta.story({
   args: {
     'aria-label': '開催日',
     defaultValue: '2023-03-15',
@@ -85,9 +82,9 @@ export const OpensAtTheEnteredDate: Story = {
       canvas.getByRole('gridcell', { selected: true }),
     ).toHaveTextContent('15');
   },
-};
+});
 
-export const EscapeKeepsTheValue: Story = {
+export const EscapeKeepsTheValue = meta.story({
   args: {
     'aria-label': '開催日',
     defaultValue: '2023-03-15',
@@ -109,9 +106,9 @@ export const EscapeKeepsTheValue: Story = {
     await expect(args.onChange).not.toHaveBeenCalled();
     await expect(trigger).toHaveFocus();
   },
-};
+});
 
-export const WithMinAndMax: Story = {
+export const WithMinAndMax = meta.story({
   args: {
     'aria-label': '開催日',
     defaultValue: '2023-01-10',
@@ -129,9 +126,9 @@ export const WithMinAndMax: Story = {
       }),
     ).toHaveAttribute('aria-disabled', 'true');
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     'aria-label': '開催日',
     defaultValue: '2023-01-10',
@@ -143,9 +140,9 @@ export const Disabled: Story = {
       canvas.getByRole('button', { name: 'Choose from calendar' }),
     ).toBeDisabled();
   },
-};
+});
 
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
   args: {
     'aria-label': '開催日',
     defaultValue: '2023-01-10',
@@ -156,9 +153,9 @@ export const ReadOnly: Story = {
       canvas.getByRole('button', { name: 'Choose from calendar' }),
     ).toBeDisabled();
   },
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     'aria-label': '開催日',
     invalid: true,
@@ -169,7 +166,7 @@ export const Invalid: Story = {
       'true',
     );
   },
-};
+});
 
 const ControlledRender = () => {
   const [value, setValue] = useState('');
@@ -181,7 +178,7 @@ const ControlledRender = () => {
   );
 };
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: () => <ControlledRender />,
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByLabelText('開催日');
@@ -200,7 +197,7 @@ export const Controlled: Story = {
     await expect(canvas.getByTestId('value')).toHaveTextContent('2023-02-28');
     await expect(input).toHaveValue('2023-02-28');
   },
-};
+});
 
 const booking = z.object({ checkIn: z.iso.date('日付を入力してください') });
 const bookingFields = formFields(booking);
@@ -222,7 +219,7 @@ const BookingForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <BookingForm />,
   play: async ({ canvas, userEvent }) => {
     const input = () =>
@@ -262,4 +259,4 @@ export const WithForm: Story = {
     );
     await expect(await canvas.findByText('変更あり')).toBeVisible();
   },
-};
+});

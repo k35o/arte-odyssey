@@ -1,16 +1,16 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactElement } from 'react';
 import { expect, spyOn, waitFor } from 'storybook/test';
 
 import { CodeBlock } from '.';
 import { blurActiveElement } from '../../../../.storybook/focus';
+import preview from '../../../../.storybook/preview';
 
 import styles from './code-block.stories.module.css';
 
 // CodeBlock はサーバーでハイライトする async の Server Component で、
 // ブラウザの React は async の部品を描かない。RSC の描画と同じく関数として
 // 呼んで待ち、できた要素を描く
-const meta: Meta<typeof CodeBlock> = {
+const meta = preview.meta({
   title: 'components/data-display/code-block',
   component: CodeBlock,
   parameters: {
@@ -31,10 +31,7 @@ const meta: Meta<typeof CodeBlock> = {
   ],
   render: (_args, { loaded }) =>
     (loaded as { codeBlock: ReactElement }).codeBlock,
-};
-
-export default meta;
-type Story = StoryObj<typeof CodeBlock>;
+});
 
 const SAMPLE = `import { Button } from '@k8ordo/ui';
 
@@ -43,7 +40,7 @@ export function Save({ onSave }: { onSave: () => Promise<void> }) {
   return <Button action={onSave}>保存</Button>;
 }`;
 
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     code: SAMPLE,
     lang: 'tsx',
@@ -51,7 +48,7 @@ export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText('tsx')).toBeInTheDocument();
   },
-};
+});
 
 // 色はトークンではなく、k8o のブログと同じ固定の値。ライトは one-light、
 // ダークは plastic で、見出しの行は線ではなく地の段差でコードと分ける
@@ -77,7 +74,7 @@ const colorsOf = (canvasElement: HTMLElement) => {
   };
 };
 
-export const LightColors: Story = {
+export const LightColors = meta.story({
   args: { code: SAMPLE, lang: 'tsx' },
   parameters: { theme: 'light' },
   play: async ({ canvasElement }) => {
@@ -89,9 +86,9 @@ export const LightColors: Story = {
       keyword: 'rgb(166, 38, 164)',
     });
   },
-};
+});
 
-export const DarkColors: Story = {
+export const DarkColors = meta.story({
   args: { code: SAMPLE, lang: 'tsx' },
   parameters: { theme: 'dark' },
   play: async ({ canvasElement }) => {
@@ -104,7 +101,7 @@ export const DarkColors: Story = {
       keyword: 'rgb(224, 108, 117)',
     });
   },
-};
+});
 
 // 並べた 2 つの高さを親がそろえても、見出しの行は自分の高さのまま。
 // 余った高さはコードの行が受ける
@@ -120,7 +117,7 @@ const LONG = {
 const heightOf = (element: Element | null | undefined) =>
   element?.getBoundingClientRect().height ?? 0;
 
-export const StretchedByParent: Story = {
+export const StretchedByParent = meta.story({
   args: SHORT,
   loaders: [
     async () => ({
@@ -150,9 +147,9 @@ export const StretchedByParent: Story = {
       0,
     );
   },
-};
+});
 
-export const WithTitle: Story = {
+export const WithTitle = meta.story({
   args: {
     code: SAMPLE,
     lang: 'tsx',
@@ -168,9 +165,9 @@ export const WithTitle: Story = {
     // ファイル名はコードの識別子なので、等幅の code で見せる
     await expect(name.tagName).toBe('CODE');
   },
-};
+});
 
-export const Marks: Story = {
+export const Marks = meta.story({
   args: {
     code: `const total = items.length;
 const done = items.filter((item) => item.done).length;
@@ -190,9 +187,9 @@ const rate = total === 0 ? 0 : done / total;`,
       '"－"',
     );
   },
-};
+});
 
-export const Callouts: Story = {
+export const Callouts = meta.story({
   args: {
     code: `const [state, formAction] = useActionState(save, initialState);`,
     lang: 'tsx',
@@ -205,10 +202,10 @@ export const Callouts: Story = {
       ),
     ).toHaveAttribute('data-callout');
   },
-};
+});
 
 // 知らない言語名でも描けなくはならず、色を付けずに出す
-export const UnknownLanguage: Story = {
+export const UnknownLanguage = meta.story({
   args: {
     code: 'SELECT * FROM users;',
     lang: 'no-such-language',
@@ -218,12 +215,12 @@ export const UnknownLanguage: Story = {
 
     await expect(code.closest('pre')).toBeInTheDocument();
   },
-};
+});
 
 // クリップボードを読み返すには権限が要るので、書き込み口で受け取って確かめる
 const written: ClipboardItem[] = [];
 
-export const Copy: Story = {
+export const Copy = meta.story({
   args: {
     code: 'pnpm add @k8ordo/ui',
     lang: 'bash',
@@ -252,10 +249,10 @@ export const Copy: Story = {
       expect(canvas.getByRole('status')).toHaveTextContent('コピーしました');
     });
   },
-};
+});
 
 // 縦書きの中でも、コードは横書きの島として描く
-export const InVerticalText: Story = {
+export const InVerticalText = meta.story({
   parameters: {
     writingMode: 'vertical',
   },
@@ -269,11 +266,11 @@ export const InVerticalText: Story = {
 
     await expect(getComputedStyle(figure).writingMode).toBe('horizontal-tb');
   },
-};
+});
 
 // 強制カラー（Windows のハイコントラストなど）では影と地の色が消える。
 // 行の印の線とフォーカスリングは、システムの色で塗り直されて残る
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   tags: ['forced-colors'],
   args: {
     code: 'const a = 1;\nconst b = 2;',
@@ -296,4 +293,4 @@ export const ForcedColors: Story = {
     await expect(focused.outlineStyle).toBe('solid');
     await expect(focused.outlineColor).not.toBe('rgba(0, 0, 0, 0)');
   },
-};
+});

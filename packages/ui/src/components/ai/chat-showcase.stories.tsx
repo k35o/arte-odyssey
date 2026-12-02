@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 import type { FC, ReactNode } from 'react';
 import { expect } from 'storybook/test';
 
+import preview from '../../../.storybook/preview';
 import { Avatar } from '../data-display/avatar';
 import { BotMessageIcon } from '../icons/bot-message';
 import { Attachment } from './attachment';
@@ -17,13 +17,10 @@ import type { ToolState } from './types';
 
 import styles from './chat-showcase.stories.module.css';
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'components/ai/chat',
   parameters: { layout: 'fullscreen' },
-};
-
-export default meta;
-type Story = StoryObj;
+});
 
 const AssistantRow: FC<{ text?: string; children: ReactNode }> = ({
   text,
@@ -185,12 +182,12 @@ const ChatDemo: FC = () => {
   );
 };
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { vrt: { skip: true } },
   render: () => <ChatDemo />,
-};
+});
 
-export const ApproveThenAnswer: Story = {
+export const ApproveThenAnswer = meta.story({
   parameters: { vrt: { skip: true } },
   render: () => <ChatDemo />,
   play: async ({ canvas, userEvent }) => {
@@ -207,4 +204,4 @@ export const ApproveThenAnswer: Story = {
       canvas.queryByRole('button', { name: '許可' }),
     ).not.toBeInTheDocument();
   },
-};
+});

@@ -1,17 +1,14 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, screen, userEvent } from 'storybook/test';
 
 import { inEnglish } from '../../../../.storybook/locales';
+import preview from '../../../../.storybook/preview';
 import { Response } from './response';
 
-const meta: Meta<typeof Response> = {
+const meta = preview.meta({
   title: 'components/ai/response',
   component: Response,
   parameters: { vrt: { skip: true } },
-};
-
-export default meta;
-type Story = StoryObj<typeof Response>;
+});
 
 const markdown = [
   '# 見出し',
@@ -26,22 +23,22 @@ const linkMarkdown = '詳細は [ドキュメント](https://example.com/docs) �
 
 const codeMarkdown = ['```ts', "const a = 'hello';", '```'].join('\n');
 
-export const Default: Story = {
+export const Default = meta.story({
   args: { children: markdown },
   play: async ({ canvas }) => {
     await expect(canvas.getByText('見出し')).toBeVisible();
   },
-};
+});
 
-export const IncompleteWhileStreaming: Story = {
+export const IncompleteWhileStreaming = meta.story({
   args: {
     children: '生成中のテキスト。**強調はまだ閉じて',
     isStreaming: true,
   },
-};
+});
 
 // 既定では linkSafety を切っており、リンクは <button> ではなく本物の <a href> になる
-export const Link: Story = {
+export const Link = meta.story({
   args: { children: linkMarkdown },
   play: async ({ canvas }) => {
     const link = canvas.getByRole('link', { name: 'ドキュメント' });
@@ -51,18 +48,18 @@ export const Link: Story = {
     expect(link.getAttribute('rel')).toContain('noreferrer');
     await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
   },
-};
+});
 
 // rehype-harden がスキームを潰すので、linkSafety を切っても javascript: は踏めない
-export const UnsafeLinkScheme: Story = {
+export const UnsafeLinkScheme = meta.story({
   args: { children: '[危険](javascript:alert(1))' },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole('link')).not.toBeInTheDocument();
     await expect(canvas.getByText(/危険/u)).not.toHaveAttribute('href');
   },
-};
+});
 
-export const CodeBlock: Story = {
+export const CodeBlock = meta.story({
   args: { children: codeMarkdown },
   play: async ({ canvas }) => {
     await expect(
@@ -72,9 +69,9 @@ export const CodeBlock: Story = {
       canvas.getByRole('button', { name: 'ファイルをダウンロード' }),
     ).toBeVisible();
   },
-};
+});
 
-export const Table: Story = {
+export const Table = meta.story({
   args: {
     children: ['| 名前 | 値 |', '| --- | --- |', '| a | 1 |'].join('\n'),
   },
@@ -86,9 +83,9 @@ export const Table: Story = {
       canvas.getByRole('button', { name: '表をダウンロード' }),
     ).toBeVisible();
   },
-};
+});
 
-export const EnglishMessages: Story = {
+export const EnglishMessages = meta.story({
   args: { children: codeMarkdown },
   beforeEach: inEnglish,
   play: async ({ canvas }) => {
@@ -96,10 +93,10 @@ export const EnglishMessages: Story = {
       canvas.getByRole('button', { name: 'Copy code' }),
     ).toBeVisible();
   },
-};
+});
 
 // 優先順位は prop > 辞書
-export const TranslationsPropWinsOverMessages: Story = {
+export const TranslationsPropWinsOverMessages = meta.story({
   args: {
     children: codeMarkdown,
     translations: { copyCode: 'まるごと写す' },
@@ -114,9 +111,9 @@ export const TranslationsPropWinsOverMessages: Story = {
       canvas.getByRole('button', { name: 'Download file' }),
     ).toBeVisible();
   },
-};
+});
 
-export const LinkSafetyEnabled: Story = {
+export const LinkSafetyEnabled = meta.story({
   args: { children: linkMarkdown, linkSafety: { enabled: true } },
   play: async ({ canvas }) => {
     await expect(
@@ -141,4 +138,4 @@ export const LinkSafetyEnabled: Story = {
       screen.queryByText('外部リンクを開きますか？'),
     ).not.toBeInTheDocument();
   },
-};
+});

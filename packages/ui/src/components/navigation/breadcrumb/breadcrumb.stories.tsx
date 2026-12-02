@@ -1,17 +1,14 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
 import { Breadcrumb } from '.';
+import preview from '../../../../.storybook/preview';
 
-const meta: Meta<typeof Breadcrumb.List> = {
+const meta = preview.meta({
   title: 'components/navigation/breadcrumb',
   component: Breadcrumb.List,
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Breadcrumb.List>;
-
-export const Medium: Story = {
+export const Medium = meta.story({
   render: () => (
     <Breadcrumb.List>
       <Breadcrumb.Item>
@@ -42,10 +39,10 @@ export const Medium: Story = {
       canvas.getByRole('link', { name: 'Home' }),
     ).not.toHaveAttribute('aria-current');
   },
-};
+});
 
 // Breadcrumb.Link は残りの <a> の属性をそのまま渡す
-export const LinkAttributes: Story = {
+export const LinkAttributes = meta.story({
   render: () => (
     <Breadcrumb.List>
       <Breadcrumb.Item>
@@ -60,9 +57,9 @@ export const LinkAttributes: Story = {
     await expect(link).toHaveAttribute('hreflang', 'ja');
     await expect(link).toHaveAttribute('data-testid', 'home');
   },
-};
+});
 
-export const Large: Story = {
+export const Large = meta.story({
   render: () => (
     <Breadcrumb.List size="lg">
       <Breadcrumb.Item>
@@ -80,9 +77,9 @@ export const Large: Story = {
       </Breadcrumb.Item>
     </Breadcrumb.List>
   ),
-};
+});
 
-export const Small: Story = {
+export const Small = meta.story({
   render: () => (
     <Breadcrumb.List size="sm">
       <Breadcrumb.Item>
@@ -100,4 +97,4 @@ export const Small: Story = {
       </Breadcrumb.Item>
     </Breadcrumb.List>
   ),
-};
+});

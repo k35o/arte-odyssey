@@ -1,5 +1,4 @@
 import { formFields, parseForm } from '@k8ordo/form/server';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 import { z } from 'zod';
@@ -11,17 +10,15 @@ import {
   memo,
   MemoField,
 } from '../../../../.storybook/action-form';
+import preview from '../../../../.storybook/preview';
 import { FormControl } from '../form-control';
 
 import styles from './checkbox-group.stories.module.css';
 
-const meta: Meta<typeof CheckboxGroup> = {
+const meta = preview.meta({
   title: 'components/form/checkbox-group',
   component: CheckboxGroup,
-};
-
-export default meta;
-type Story = StoryObj<typeof CheckboxGroup>;
+});
 
 const FRAMEWORKS = [
   { value: 'react', label: 'React' },
@@ -48,7 +45,7 @@ const DefaultRender = () => {
   );
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: () => <DefaultRender />,
   play: async ({ canvas, userEvent }) => {
     await expect(
@@ -66,21 +63,21 @@ export const Default: Story = {
     await expect(vue).toBeChecked();
     await expect(react).toBeChecked();
   },
-};
+});
 
-export const UncontrolledNotifiesInOptionOrder: Story = {
-  args: { onChange: fn() },
-  render: ({ onChange }) => (
+export const UncontrolledNotifiesInOptionOrder = meta.story({
+  args: {
+    'aria-labelledby': 'frameworks-uncontrolled-label',
+    defaultValue: ['svelte'],
+    onChange: fn(),
+    options: FRAMEWORKS,
+  },
+  render: (args) => (
     <div>
       <p className={styles.groupLabel} id="frameworks-uncontrolled-label">
         フレームワーク
       </p>
-      <CheckboxGroup
-        aria-labelledby="frameworks-uncontrolled-label"
-        defaultValue={['svelte']}
-        onChange={onChange}
-        options={FRAMEWORKS}
-      />
+      <CheckboxGroup {...args} />
     </div>
   ),
   play: async ({ args, canvas, userEvent }) => {
@@ -88,9 +85,9 @@ export const UncontrolledNotifiesInOptionOrder: Story = {
 
     await expect(args.onChange).toHaveBeenLastCalledWith(['react', 'svelte']);
   },
-};
+});
 
-export const Required: Story = {
+export const Required = meta.story({
   render: () => (
     <FormControl
       label="フレームワーク"
@@ -114,9 +111,9 @@ export const Required: Story = {
     await expect(group).not.toHaveAttribute('aria-required');
     await expect(canvasElement.querySelector('[required]')).toBeNull();
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: () => (
     <div>
       <p className={styles.groupLabel} id="frameworks-disabled-label">
@@ -131,9 +128,9 @@ export const Disabled: Story = {
       />
     </div>
   ),
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   render: () => (
     <div>
       <p className={styles.groupLabel} id="frameworks-invalid-label">
@@ -158,9 +155,9 @@ export const Invalid: Story = {
       }),
     );
   },
-};
+});
 
-export const WithoutNameSubmitsNothing: Story = {
+export const WithoutNameSubmitsNothing = meta.story({
   render: () => (
     <form aria-label="filters">
       <p className={styles.groupLabel} id="frameworks-unnamed-label">
@@ -179,7 +176,7 @@ export const WithoutNameSubmitsNothing: Story = {
     await expect(canvas.getByRole('checkbox', { name: 'React' })).toBeChecked();
     await expect([...new FormData(form).entries()]).toStrictEqual([]);
   },
-};
+});
 
 const RefRender = () => {
   const ref = useRef<HTMLFieldSetElement>(null);
@@ -208,14 +205,14 @@ const RefRender = () => {
   );
 };
 
-export const ForwardsRef: Story = {
+export const ForwardsRef = meta.story({
   render: () => <RefRender />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'focus' }));
 
     await expect(canvas.getByRole('checkbox', { name: 'React' })).toHaveFocus();
   },
-};
+});
 
 const favorites = z.object({
   tags: z
@@ -253,7 +250,7 @@ const FavoritesForm = () => (
 );
 
 // @k8ordo/form の formFields を広げるだけでつながる
-export const WithForm: Story = {
+export const WithForm = meta.story({
   render: () => <FavoritesForm />,
   play: async ({ canvas, userEvent }) => {
     const memoField = () => canvas.getByLabelText('メモ', { exact: false });
@@ -293,4 +290,4 @@ export const WithForm: Story = {
     await expect(await canvas.findByText('却下されました')).toBeVisible();
     await expect(canvas.getByRole('checkbox', { name: 'Vue' })).toBeChecked();
   },
-};
+});

@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import { Button } from '../../buttons/button';
 import { CommandPalette } from './command-palette';
 import type { CommandPaletteItem } from './command-palette';
@@ -42,7 +42,7 @@ const ITEMS: readonly CommandPaletteItem[] = [
   },
 ];
 
-const meta: Meta<typeof CommandPalette> = {
+const meta = preview.meta({
   title: 'components/overlays/command-palette',
   component: CommandPalette,
   parameters: {
@@ -61,12 +61,9 @@ const meta: Meta<typeof CommandPalette> = {
     newFile.mockClear();
     toggleTheme.mockClear();
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof CommandPalette>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas, userEvent }) => {
     const dialog = await waitFor(() =>
       canvas.getByRole('dialog', { name: 'コマンド' }),
@@ -100,9 +97,9 @@ export const Default: Story = {
       await expect(dialog).not.toHaveAttribute('open');
     });
   },
-};
+});
 
-export const Filter: Story = {
+export const Filter = meta.story({
   play: async ({ canvas, userEvent }) => {
     const input = await waitFor(() =>
       canvas.getByRole('combobox', { name: 'コマンドを検索' }),
@@ -126,9 +123,9 @@ export const Filter: Story = {
     await userEvent.keyboard('{Enter}');
     await expect(newFile).not.toHaveBeenCalled();
   },
-};
+});
 
-export const Mouse: Story = {
+export const Mouse = meta.story({
   play: async ({ canvas, userEvent }) => {
     const option = await waitFor(() =>
       canvas.getByRole('option', { name: /テーマを切り替える/u }),
@@ -140,10 +137,10 @@ export const Mouse: Story = {
 
     await expect(toggleTheme).toHaveBeenCalledOnce();
   },
-};
+});
 
 // 同じまとまりが離れて並んでいても、矢印キーは画面に並ぶ順で移る
-export const SplitGroups: Story = {
+export const SplitGroups = meta.story({
   args: {
     items: [
       { id: 'a', label: '保存する', onAction: fn() },
@@ -172,7 +169,7 @@ export const SplitGroups: Story = {
       await expect(option).toHaveAttribute('aria-selected', 'true');
     }
   },
-};
+});
 
 const closed = fn();
 
@@ -212,7 +209,7 @@ const WithShortcut = () => {
   );
 };
 
-export const Shortcut: Story = {
+export const Shortcut = meta.story({
   render: () => <WithShortcut />,
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole('button', { name: 'コマンドを開く' });
@@ -244,9 +241,9 @@ export const Shortcut: Story = {
       ).toHaveValue('');
     });
   },
-};
+});
 
-export const Labelled: Story = {
+export const Labelled = meta.story({
   args: { label: 'ページへ移動' },
   play: async ({ canvas }) => {
     await expect(
@@ -256,4 +253,4 @@ export const Labelled: Story = {
       canvas.getByRole('listbox', { name: 'ページへ移動' }),
     ).toBeInTheDocument();
   },
-};
+});

@@ -1,8 +1,8 @@
-import type { StorybookConfig } from '@storybook/react-vite';
+import { defineMain } from '@storybook/react-vite/node';
 
 const SERVER_ONLY = '\0server-only';
 
-const config: StorybookConfig = {
+export default defineMain({
   stories: ['../src/**/*.stories.tsx'],
   addons: [
     '@storybook/addon-a11y',
@@ -37,6 +37,4 @@ const config: StorybookConfig = {
       },
     ],
   }),
-};
-
-export default config;
+});

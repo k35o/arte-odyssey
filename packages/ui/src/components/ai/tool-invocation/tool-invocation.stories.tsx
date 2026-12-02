@@ -1,30 +1,27 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import type { ToolState } from '../types';
 import { ToolInvocation } from './tool-invocation';
 
-const meta: Meta<typeof ToolInvocation> = {
+const meta = preview.meta({
   title: 'components/ai/tool-invocation',
   component: ToolInvocation,
   args: {
     name: 'search_web',
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof ToolInvocation>;
-
-export const Running: Story = {
+export const Running = meta.story({
   args: {
     state: 'input-available',
     input: { query: 'k8ordo UI とは' },
   },
-};
+});
 
-export const Success: Story = {
+export const Success = meta.story({
   args: {
     state: 'output-available',
     input: { query: 'k8ordo UI とは' },
@@ -34,18 +31,18 @@ export const Success: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText('出力')).toBeVisible();
   },
-};
+});
 
-export const Failed: Story = {
+export const Failed = meta.story({
   args: {
     state: 'output-error',
     input: { query: 'k8ordo UI とは' },
     errorText: 'ネットワークエラー',
     defaultOpen: true,
   },
-};
+});
 
-export const Denied: Story = {
+export const Denied = meta.story({
   args: {
     state: 'output-denied',
     input: { query: 'k8ordo UI とは' },
@@ -57,9 +54,9 @@ export const Denied: Story = {
       canvas.getByText('ツールの実行は許可されませんでした。'),
     ).toBeVisible();
   },
-};
+});
 
-export const DeniedWithReason: Story = {
+export const DeniedWithReason = meta.story({
   args: {
     state: 'output-denied',
     input: { query: 'k8ordo UI とは' },
@@ -75,9 +72,9 @@ export const DeniedWithReason: Story = {
       canvas.getByText('外部検索は無効になっています'),
     ).toBeVisible();
   },
-};
+});
 
-export const ApprovalRequested: Story = {
+export const ApprovalRequested = meta.story({
   args: {
     name: 'delete_file',
     state: 'approval-requested',
@@ -102,11 +99,11 @@ export const ApprovalRequested: Story = {
       approved: true,
     });
   },
-};
+});
 
-export const ApprovalDeny: Story = {
+export const ApprovalDeny = meta.story({
   args: {
-    ...ApprovalRequested.args,
+    ...ApprovalRequested.input.args,
     onApprovalResponse: fn(),
   },
   play: async ({ canvas, userEvent, args }) => {
@@ -117,11 +114,11 @@ export const ApprovalDeny: Story = {
       approved: false,
     });
   },
-};
+});
 
-export const ApprovalWithRequestReason: Story = {
+export const ApprovalWithRequestReason = meta.story({
   args: {
-    ...ApprovalRequested.args,
+    ...ApprovalRequested.input.args,
     approval: {
       id: 'approval-1',
       requestReason: 'notes/2026-09.md を完全に削除します。',
@@ -132,13 +129,13 @@ export const ApprovalWithRequestReason: Story = {
       canvas.getByText('notes/2026-09.md を完全に削除します。'),
     ).toBeVisible();
   },
-};
+});
 
 let finishAnswering = () => {};
 
-export const ApprovalWhileAnswering: Story = {
+export const ApprovalWhileAnswering = meta.story({
   args: {
-    ...ApprovalRequested.args,
+    ...ApprovalRequested.input.args,
     // 答えを送り終わるまで返らない。その間に二度答えられないことを見る
     onApprovalResponse: fn(
       () =>
@@ -167,7 +164,7 @@ export const ApprovalWhileAnswering: Story = {
       finishAnswering();
     }
   },
-};
+});
 
 const AnsweredInPlace = () => {
   const [state, setState] = useState<ToolState>('approval-requested');
@@ -191,7 +188,7 @@ const AnsweredInPlace = () => {
   );
 };
 
-export const FocusAfterAnswer: Story = {
+export const FocusAfterAnswer = meta.story({
   render: () => <AnsweredInPlace />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: '許可' }));
@@ -210,9 +207,9 @@ export const FocusAfterAnswer: Story = {
       canvas.getByRole('button', { name: /delete_file/u }),
     ).toHaveFocus();
   },
-};
+});
 
-export const FocusAfterKeyboardAnswer: Story = {
+export const FocusAfterKeyboardAnswer = meta.story({
   render: () => <AnsweredInPlace />,
   play: async ({ canvas, userEvent }) => {
     const heading = canvas.getByRole('button', { name: /delete_file/u });
@@ -232,11 +229,11 @@ export const FocusAfterKeyboardAnswer: Story = {
     );
     await expect(heading).toHaveFocus();
   },
-};
+});
 
-export const AutomaticApproval: Story = {
+export const AutomaticApproval = meta.story({
   args: {
-    ...ApprovalRequested.args,
+    ...ApprovalRequested.input.args,
     approval: { id: 'approval-1', isAutomatic: true },
   },
   play: async ({ canvas }) => {
@@ -246,11 +243,11 @@ export const AutomaticApproval: Story = {
     ).not.toBeInTheDocument();
     await expect(canvas.queryByRole('group')).not.toBeInTheDocument();
   },
-};
+});
 
-export const ApprovalWithoutHandler: Story = {
+export const ApprovalWithoutHandler = meta.story({
   args: {
-    ...ApprovalRequested.args,
+    ...ApprovalRequested.input.args,
     onApprovalResponse: undefined,
   },
   play: async ({ canvas }) => {
@@ -261,9 +258,9 @@ export const ApprovalWithoutHandler: Story = {
       canvas.queryByRole('button', { name: '許可' }),
     ).not.toBeInTheDocument();
   },
-};
+});
 
-export const Collapsed: Story = {
+export const Collapsed = meta.story({
   args: {
     state: 'output-available',
     input: { query: 'k8ordo UI とは' },
@@ -275,4 +272,4 @@ export const Collapsed: Story = {
     await userEvent.click(trigger);
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   },
-};
+});

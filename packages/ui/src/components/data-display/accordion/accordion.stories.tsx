@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect } from 'storybook/test';
 
 import { Accordion } from '.';
+import preview from '../../../../.storybook/preview';
 
 import styles from './accordion.stories.module.css';
 
@@ -42,15 +42,12 @@ const ControlledAccordion = () => {
   );
 };
 
-const meta: Meta<typeof Accordion.Root> = {
+const meta = preview.meta({
   title: 'components/data-display/accordion',
   component: Accordion.Root,
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Accordion.Root>;
-
-export const Primary: Story = {
+export const Primary = meta.story({
   args: {},
   play: async ({ canvas }) => {
     const heading = canvas.getByRole('heading', {
@@ -141,8 +138,8 @@ export const Primary: Story = {
       </Accordion.Item>
     </Accordion.Root>
   ),
-};
+});
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: () => <ControlledAccordion />,
-};
+});

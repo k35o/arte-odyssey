@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { Button } from '../components/buttons/button';
 import { Card } from '../components/data-display/card';
 import { Code } from '../components/data-display/code';
@@ -17,14 +17,11 @@ import styles from './high-contrast.stories.module.css';
 
 // OS の設定を再現できるのは Vitest の専用プロジェクト（Playwright の
 // forcedColors / contrast）だけなので、ふだんの一覧とスナップショットからは外す
-const meta: Meta = {
+const meta = preview.meta({
   title: 'styles/high-contrast',
   tags: ['!dev', '!autodocs'],
   parameters: { chromatic: { disableSnapshot: true } },
-};
-
-export default meta;
-type Story = StoryObj;
+});
 
 const isTransparent = (color: string): boolean =>
   color === 'transparent' || /^rgba\([^)]*,\s*0\)$/u.test(color);
@@ -77,7 +74,7 @@ const CARD_OPTIONS = [
   { value: 'comments', label: 'Inline comments' },
 ];
 
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   tags: ['forced-colors'],
   render: () => (
     <div className={styles.parts}>
@@ -173,9 +170,9 @@ export const ForcedColors: Story = {
 
     await expect(isPainted(progress)).toBe(true);
   },
-};
+});
 
-export const ForcedColorsOwnColors: Story = {
+export const ForcedColorsOwnColors = meta.story({
   tags: ['forced-colors'],
   render: () => (
     <div className={styles.parts}>
@@ -198,11 +195,11 @@ export const ForcedColorsOwnColors: Story = {
     await userEvent.tab();
     const picker = canvas.getByLabelText('パレットから選ぶ');
     await expect(picker).toHaveFocus();
-    const preview = getComputedStyle(partOf(picker.nextElementSibling));
-    await expect(preview.outlineColor).toBe(canvasText);
-    await expect(preview.boxShadow).toBe('none');
+    const previewStyle = getComputedStyle(partOf(picker.nextElementSibling));
+    await expect(previewStyle.outlineColor).toBe(canvasText);
+    await expect(previewStyle.boxShadow).toBe('none');
   },
-};
+});
 
 const TEXT_TOKENS = [
   { token: 'text-fg-base', className: styles.fgBase },
@@ -227,7 +224,7 @@ const Samples = () => (
   </div>
 );
 
-export const ContrastMore: Story = {
+export const ContrastMore = meta.story({
   tags: ['contrast-more'],
   parameters: {
     // 高コントラストでは、ページとカードの地、各ステータスの地の上の文字を AAA にする
@@ -250,4 +247,4 @@ export const ContrastMore: Story = {
     await expect(matchMedia('(prefers-contrast: more)').matches).toBe(true);
     await expect(drawsOutline(canvas.getByTestId('card'))).toBe(true);
   },
-};
+});

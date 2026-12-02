@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
 
 import { ContextMenu } from '.';
+import preview from '../../../../.storybook/preview';
 
 import styles from './context-menu.stories.module.css';
 
@@ -35,7 +35,7 @@ const FileArea = () => (
   </ContextMenu.Root>
 );
 
-const meta: Meta<typeof ContextMenu.Root> = {
+const meta = preview.meta({
   title: 'components/overlays/context-menu',
   component: ContextMenu.Root,
   render: () => <FileArea />,
@@ -46,10 +46,7 @@ const meta: Meta<typeof ContextMenu.Root> = {
       </div>
     ),
   ],
-};
-
-export default meta;
-type Story = StoryObj<typeof ContextMenu.Root>;
+});
 
 const areaOf = (canvas: { getByText: (text: string) => HTMLElement }) =>
   canvas.getByText('ここで右クリック');
@@ -65,7 +62,7 @@ const settledRect = async (menu: HTMLElement) => {
 };
 
 // 右クリックした点にメニューを出し、先頭の項目へフォーカスを移す
-export const OpensAtThePointer: Story = {
+export const OpensAtThePointer = meta.story({
   play: async ({ canvas }) => {
     const area = areaOf(canvas);
     const rect = area.getBoundingClientRect();
@@ -85,9 +82,9 @@ export const OpensAtThePointer: Story = {
     await expect(menuRect.top).toBeGreaterThanOrEqual(rect.top + 30);
     await expect(menuRect.top).toBeLessThan(rect.top + 30 + 16);
   },
-};
+});
 
-export const RunsAnItemAndReturnsFocus: Story = {
+export const RunsAnItemAndReturnsFocus = meta.story({
   play: async ({ canvas, userEvent }) => {
     const area = areaOf(canvas);
     area.focus();
@@ -105,9 +102,9 @@ export const RunsAnItemAndReturnsFocus: Story = {
     // 見えない点に出したメニューなので、開く前にいた要素へ戻す
     await expect(area).toHaveFocus();
   },
-};
+});
 
-export const EscapeCloses: Story = {
+export const EscapeCloses = meta.story({
   play: async ({ canvas, userEvent }) => {
     const area = areaOf(canvas);
     area.focus();
@@ -121,9 +118,9 @@ export const EscapeCloses: Story = {
     });
     await expect(area).toHaveFocus();
   },
-};
+});
 
-export const OpensASubMenu: Story = {
+export const OpensASubMenu = meta.story({
   play: async ({ canvas, userEvent }) => {
     const area = areaOf(canvas);
     fireEvent.contextMenu(area, { clientX: 100, clientY: 100 });
@@ -139,4 +136,4 @@ export const OpensASubMenu: Story = {
 
     await expect(sortByName).toHaveBeenCalledOnce();
   },
-};
+});

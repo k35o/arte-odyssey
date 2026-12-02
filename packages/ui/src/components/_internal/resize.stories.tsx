@@ -1,21 +1,21 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import type { FC } from 'react';
+import type { ComponentProps, FC } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 
+import preview from '../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../.storybook/rendering';
 import { Resize } from './resize';
 
-const meta: Meta<typeof Resize> = {
-  title: 'internal/resize',
-  component: Resize,
-  tags: ['!dev', '!autodocs'],
-  // 自分では何も描かないので、スクリーンショットで確かめられることが無い
-  parameters: { chromatic: { disableSnapshot: true }, vrt: { skip: true } },
-};
-
-export default meta;
-type Story = StoryObj<typeof Resize>;
+// component に Resize を渡すと、どのストーリーも args に children を求められる。
+// ストーリーは Resize を包んだ部品を描き、args では onChange だけを渡す
+const meta = preview
+  .type<{ args: Pick<ComponentProps<typeof Resize>, 'onChange'> }>()
+  .meta({
+    title: 'internal/resize',
+    tags: ['!dev', '!autodocs'],
+    // 自分では何も描かないので、スクリーンショットで確かめられることが無い
+    parameters: { chromatic: { disableSnapshot: true }, vrt: { skip: true } },
+  });
 
 const Growable: FC<{ onChange: () => void }> = ({ onChange }) => {
   const [isWide, setIsWide] = useState(false);
@@ -36,7 +36,7 @@ const Growable: FC<{ onChange: () => void }> = ({ onChange }) => {
   );
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   args: { onChange: fn() },
   render: ({ onChange }) => <Growable onChange={onChange} />,
   play: async ({ args, canvas, userEvent }) => {
@@ -56,7 +56,7 @@ export const Default: Story = {
       expect(args.onChange).toHaveBeenCalledTimes(2);
     });
   },
-};
+});
 
 const Added: FC<{ onChange: () => void }> = ({ onChange }) => {
   const [isShown, setIsShown] = useState(false);
@@ -78,7 +78,7 @@ const Added: FC<{ onChange: () => void }> = ({ onChange }) => {
 };
 
 // 後からマウントされた子も、張り直しなしで観測される。
-export const AddedLater: Story = {
+export const AddedLater = meta.story({
   args: { onChange: fn() },
   render: ({ onChange }) => <Added onChange={onChange} />,
   play: async ({ args, canvas, userEvent }) => {
@@ -90,4 +90,4 @@ export const AddedLater: Story = {
       expect(args.onChange).toHaveBeenCalledTimes(1);
     });
   },
-};
+});

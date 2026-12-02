@@ -1,21 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, FC } from 'react';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import { Tooltip } from '.';
+import preview from '../../../../.storybook/preview';
 import { Button } from '../../buttons/button';
 
 import styles from './tooltip.stories.module.css';
 
-const meta: Meta<typeof Tooltip.Root> = {
+const meta = preview.meta({
   title: 'components/overlays/tooltip',
   component: Tooltip.Root,
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Tooltip.Root>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <Tooltip.Root placement="bottom-start">
       <Tooltip.Trigger
@@ -44,7 +41,7 @@ export const Default: Story = {
       }
     });
   },
-};
+});
 
 const ComparisonRow: FC<{
   caption: string;
@@ -76,7 +73,7 @@ const ComparisonRow: FC<{
  * ホバー寛容化の変種を触り比べるための比較ストーリー。
  * trigger から tooltip 本体へポインタを移動して、閉じずに渡れるかを確かめる。
  */
-export const HoverForgivenessComparison: Story = {
+export const HoverForgivenessComparison = meta.story({
   render: () => (
     <div className={styles.comparison}>
       <ComparisonRow
@@ -99,13 +96,13 @@ export const HoverForgivenessComparison: Story = {
       />
     </div>
   ),
-};
+});
 
 /**
  * 透明ブリッジの可視化。trigger と content の 8px の隙間を覆う当たり判定が
  * 着色される。placement の辺（flip 前の要求値）に応じて付く側が変わる。
  */
-export const BridgeDebug: Story = {
+export const BridgeDebug = meta.story({
   render: () => (
     <>
       <style>{`[popover]:has(> [role='tooltip'])::before {
@@ -134,10 +131,10 @@ export const BridgeDebug: Story = {
       </div>
     </>
   ),
-};
+});
 
 // closeDelay は既定値（150ms）のまま検証し、デフォルト挙動を固定するテストにする。
-export const StaysOpenWhileMovingToContent: Story = {
+export const StaysOpenWhileMovingToContent = meta.story({
   render: () => (
     <Tooltip.Root placement="bottom-start">
       <Tooltip.Trigger
@@ -169,4 +166,4 @@ export const StaysOpenWhileMovingToContent: Story = {
       expect(tooltip).not.toBeVisible();
     });
   },
-};
+});

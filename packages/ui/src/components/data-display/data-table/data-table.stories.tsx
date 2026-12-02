@@ -1,22 +1,19 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 
 import { DataTable } from '.';
 import type { DataTableColumn, DataTableSort } from '.';
+import preview from '../../../../.storybook/preview';
 import { EmptyState } from '../../feedback/empty-state';
 import { Badge } from '../badge';
 
-const meta: Meta<typeof DataTable> = {
+const meta = preview.meta({
   title: 'components/data-display/data-table',
   component: DataTable,
   parameters: {
     layout: 'padded',
   },
-};
-
-export default meta;
-type Story = StoryObj<typeof DataTable>;
+});
 
 type Member = {
   id: string;
@@ -88,7 +85,7 @@ const namesInOrder = (table: HTMLElement): string[] =>
     .getAllByRole('rowheader')
     .map((cell) => cell.textContent);
 
-export const Sorting: Story = {
+export const Sorting = meta.story({
   render: () => <Controlled />,
   play: async ({ canvas, userEvent }) => {
     const table = canvas.getByRole('table', { name: 'メンバー' });
@@ -114,9 +111,9 @@ export const Sorting: Story = {
       canvas.getByRole('columnheader', { name: '役割' }),
     ).not.toHaveAttribute('aria-sort');
   },
-};
+});
 
-export const Selection: Story = {
+export const Selection = meta.story({
   render: () => <Controlled />,
   play: async ({ canvas, userEvent }) => {
     const all = canvas.getByRole('checkbox', { name: 'すべての行を選択' });
@@ -138,9 +135,9 @@ export const Selection: Story = {
     await userEvent.click(all);
     await expect(inoue).not.toBeChecked();
   },
-};
+});
 
-export const ColumnVisibility: Story = {
+export const ColumnVisibility = meta.story({
   render: () => <Controlled />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: '表示する列' }));
@@ -159,9 +156,9 @@ export const ColumnVisibility: Story = {
       canvas.getByRole('columnheader', { name: '名前' }),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   render: () => (
     <DataTable
       columns={COLUMNS}
@@ -180,10 +177,10 @@ export const Empty: Story = {
       canvas.getByRole('checkbox', { name: 'すべての行を選択' }),
     ).toBeDisabled();
   },
-};
+});
 
 // 状態を渡さなければ、並べ替えも選択も列の切り替えも出ない
-export const Plain: Story = {
+export const Plain = meta.story({
   render: () => (
     <DataTable
       columns={COLUMNS}
@@ -196,4 +193,4 @@ export const Plain: Story = {
     await expect(canvas.queryByRole('checkbox')).not.toBeInTheDocument();
     await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
   },
-};
+});

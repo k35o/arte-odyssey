@@ -1,20 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 
 import { ListBox } from '.';
+import preview from '../../../../.storybook/preview';
 import { ListIcon } from '../../icons/list';
 import type { Option } from './../../../types/variables';
 
 import styles from './list-box.stories.module.css';
 
-const meta: Meta<typeof ListBox> = {
+const meta = preview.meta({
   title: 'components/overlays/list-box',
   component: ListBox,
-};
-
-export default meta;
-type Story = StoryObj<typeof ListBox>;
+});
 
 const OPTIONS: readonly Option[] = [
   { value: '1', label: 'りんご' },
@@ -44,7 +41,7 @@ const DefaultRender = () => {
   );
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: () => <DefaultRender />,
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole('combobox', {
@@ -53,7 +50,7 @@ export const Default: Story = {
     trigger.focus();
     await userEvent.keyboard('{Enter}');
   },
-};
+});
 
 const WithLabelRender = () => {
   const [selected, setSelected] = useState<string>();
@@ -72,7 +69,7 @@ const WithLabelRender = () => {
 };
 
 // label は「何を選ぶ入力か」をアクセシブル名に足す。可視テキストは現在値のまま。
-export const WithLabel: Story = {
+export const WithLabel = meta.story({
   render: () => <WithLabelRender />,
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole('combobox', {
@@ -92,7 +89,7 @@ export const WithLabel: Story = {
       ).toHaveTextContent('バナナ');
     });
   },
-};
+});
 
 const WithHelpContentRender = () => {
   const [selected, setSelected] = useState<string>('1');
@@ -113,7 +110,7 @@ const WithHelpContentRender = () => {
 
 // helpContent は listbox の外（ポップオーバー直下）に置く。
 // listbox の直下に置くと axe の aria-required-children 違反になる。
-export const WithHelpContent: Story = {
+export const WithHelpContent = meta.story({
   render: () => <WithHelpContentRender />,
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole('combobox', { name: '果物 りんご' });
@@ -127,7 +124,7 @@ export const WithHelpContent: Story = {
     // listbox の外に出しても、読み上げには aria-describedby で繋がっている
     await expect(listbox).toHaveAccessibleDescription('ひとつだけ選べます');
   },
-};
+});
 
 const IconTriggerRender = () => {
   const [selected, setSelected] = useState<string>('2');
@@ -144,7 +141,7 @@ const IconTriggerRender = () => {
   );
 };
 
-export const IconTrigger: Story = {
+export const IconTrigger = meta.story({
   render: () => <IconTriggerRender />,
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole('combobox', { name: '果物 バナナ' });
@@ -154,11 +151,11 @@ export const IconTrigger: Story = {
       expect(canvas.getByRole('listbox')).toBeVisible();
     });
   },
-};
+});
 
 // value / onChange を渡さない非制御利用。defaultValue が初期選択になり、
 // 選択状態はコンポーネント内部で保持される
-export const Uncontrolled: Story = {
+export const Uncontrolled = meta.story({
   render: () => <ListBox defaultValue="2" label="果物" options={OPTIONS} />,
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole('combobox', { name: '果物 バナナ' });
@@ -175,4 +172,4 @@ export const Uncontrolled: Story = {
       ).toBeVisible();
     });
   },
-};
+});

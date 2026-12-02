@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { clsx } from 'clsx';
 import type { ComponentProps, FC } from 'react';
 import { expect, waitFor } from 'storybook/test';
 
 import { TableOfContents } from '.';
 import type { TableOfContentsItem } from '.';
+import preview from '../../../../.storybook/preview';
 
 import styles from './table-of-contents.stories.module.css';
 
@@ -71,7 +71,7 @@ const Layout: FC<
   </div>
 );
 
-const meta: Meta<typeof TableOfContents> = {
+const meta = preview.meta({
   title: 'components/navigation/table-of-contents',
   component: TableOfContents,
   parameters: {
@@ -81,15 +81,12 @@ const meta: Meta<typeof TableOfContents> = {
     items: ITEMS,
   },
   render: (args) => <Layout {...args} />,
-};
-
-export default meta;
-type Story = StoryObj<typeof TableOfContents>;
+});
 
 const currentLink = (canvasElement: HTMLElement) =>
   canvasElement.querySelector('a[aria-current="location"]');
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await expect(
       canvas.getByRole('navigation', { name: '目次' }),
@@ -112,11 +109,11 @@ export const Default: Story = {
       expect(currentLink(canvasElement)).toHaveTextContent('インストール');
     });
   },
-};
+});
 
 // 最後の節が短くて見出しが読み取り位置まで来なくても、文書の終わりまで
 // 来たら最後の見出しを今の見出しにする
-export const LastShortSection: Story = {
+export const LastShortSection = meta.story({
   render: (args) => <Layout {...args} shortLastSection />,
   play: async ({ canvasElement }) => {
     const root = document.scrollingElement ?? document.documentElement;
@@ -126,10 +123,10 @@ export const LastShortSection: Story = {
       expect(currentLink(canvasElement)).toHaveTextContent('よくある質問');
     });
   },
-};
+});
 
 // 縦書きの文書では、右から左へ読み進む向きで今の見出しを決める
-export const VerticalDocument: Story = {
+export const VerticalDocument = meta.story({
   beforeEach: () => {
     const root = document.documentElement;
     const previous = root.style.writingMode;
@@ -150,9 +147,9 @@ export const VerticalDocument: Story = {
       expect(currentLink(canvasElement)).toHaveTextContent('よくある質問');
     });
   },
-};
+});
 
-export const CustomLabel: Story = {
+export const CustomLabel = meta.story({
   args: {
     label: 'この記事の内容',
   },
@@ -161,4 +158,4 @@ export const CustomLabel: Story = {
       canvas.getByRole('navigation', { name: 'この記事の内容' }),
     ).toBeInTheDocument();
   },
-};
+});

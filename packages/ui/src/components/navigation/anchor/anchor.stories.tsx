@@ -1,19 +1,16 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import { Anchor } from './anchor';
 
-const meta: Meta<typeof Anchor> = {
+const meta = preview.meta({
   title: 'components/navigation/anchor',
   component: Anchor,
-};
-
-export default meta;
-type Story = StoryObj<typeof Anchor>;
+});
 
 // kind は renderAnchor に渡す値で、<a> の属性ではない。新しいタブで開くことは
 // 読み上げ専用の文言で伝え、リンクは本文の行の流れに乗ったまま折り返す
-export const External: Story = {
+export const External = meta.story({
   args: {
     href: 'https://example.com',
     children: 'external link',
@@ -27,11 +24,11 @@ export const External: Story = {
     );
     await expect(getComputedStyle(link).display).toBe('inline');
   },
-};
+});
 
 // 外のリンクかは URL の形で決める。プロトコル相対（`//`、ブラウザが同じに
 // 読む `/\`）も外。`http` で始まる相対パスや `mailto:` は内のまま
-export const ExternalByUrlShape: Story = {
+export const ExternalByUrlShape = meta.story({
   render: () => (
     <>
       {[
@@ -64,9 +61,9 @@ export const ExternalByUrlShape: Story = {
       ).not.toHaveAttribute('target');
     }
   },
-};
+});
 
-export const Internal: Story = {
+export const Internal = meta.story({
   args: {
     href: '/blog',
     children: 'internal link',
@@ -74,10 +71,10 @@ export const Internal: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('link')).not.toHaveAttribute('kind');
   },
-};
+});
 
 // 内部リンクだけをルーターの Link に差し替えるときは、kind で分ける
-export const RenderAnchor: Story = {
+export const RenderAnchor = meta.story({
   render: () => (
     <>
       {['/blog', 'https://example.com'].map((href) => (
@@ -109,4 +106,4 @@ export const RenderAnchor: Story = {
       }),
     ).not.toHaveAttribute('data-router-link');
   },
-};
+});

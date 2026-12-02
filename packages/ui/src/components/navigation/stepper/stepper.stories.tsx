@@ -1,8 +1,9 @@
-import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator } from '@storybook/react-vite';
 import { clsx } from 'clsx';
 import { expect, fn, within } from 'storybook/test';
 
 import { Stepper } from '.';
+import preview from '../../../../.storybook/preview';
 
 import styles from './stepper.stories.module.css';
 
@@ -12,7 +13,7 @@ const STEPS = [
   { label: '確認', description: '内容を見直して送る' },
 ];
 
-const meta: Meta<typeof Stepper> = {
+const meta = preview.meta({
   title: 'components/navigation/stepper',
   component: Stepper,
   args: {
@@ -26,12 +27,9 @@ const meta: Meta<typeof Stepper> = {
       </div>
     ),
   ],
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Stepper>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     defaultValue: 1,
   },
@@ -45,9 +43,9 @@ export const Default: Story = {
     // 押して戻れるのは interactive のときだけ
     await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
   },
-};
+});
 
-export const Interactive: Story = {
+export const Interactive = meta.story({
   args: {
     defaultValue: 2,
     interactive: true,
@@ -64,10 +62,10 @@ export const Interactive: Story = {
     await expect(plan).toHaveAttribute('aria-current', 'step');
     await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
   },
-};
+});
 
 // 押したボタンはいまの段になって消えるので、フォーカスはその段へ移す
-export const InteractiveKeepsFocus: Story = {
+export const InteractiveKeepsFocus = meta.story({
   args: {
     defaultValue: 2,
     interactive: true,
@@ -81,9 +79,9 @@ export const InteractiveKeepsFocus: Story = {
     const [plan] = canvas.getAllByRole('listitem');
     await expect(plan).toContainElement(document.activeElement as HTMLElement);
   },
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: {
     defaultValue: 1,
     orientation: 'vertical',
@@ -92,9 +90,9 @@ export const Vertical: Story = {
     const list = canvas.getByRole('list', { name: '申し込みの手順' });
     await expect(within(list).getAllByRole('listitem')).toHaveLength(3);
   },
-};
+});
 
-export const AllDone: Story = {
+export const AllDone = meta.story({
   args: {
     defaultValue: 3,
   },
@@ -103,7 +101,7 @@ export const AllDone: Story = {
       await expect(item).toHaveTextContent('完了');
     }
   },
-};
+});
 
 // 段の間の線と段の印。どちらも読み上げない飾りで、線だけが中身を持たない
 const connectorsOf = (canvasElement: HTMLElement) => [
@@ -119,7 +117,7 @@ const markersOf = (canvasElement: HTMLElement) => [
 
 // 狭い幅に長い文言を並べても、線は文言に幅を取られず、どの段の間でも同じ長さを保つ
 // 押せる段は印と文言の周りに余白を取り、段の間の線は押せる範囲に含めない
-export const InteractiveTarget: Story = {
+export const InteractiveTarget = meta.story({
   args: {
     defaultValue: 2,
     interactive: true,
@@ -135,9 +133,9 @@ export const InteractiveTarget: Story = {
       await expect(button).not.toContainElement(connector);
     }
   },
-};
+});
 
-export const NarrowWithLongLabels: Story = {
+export const NarrowWithLongLabels = meta.story({
   args: {
     defaultValue: 1,
     steps: [
@@ -172,10 +170,10 @@ export const NarrowWithLongLabels: Story = {
       await expect(top).toBeGreaterThanOrEqual(bottom ?? Infinity);
     }
   },
-};
+});
 
 // flex の行の中に置かれても、横並びは置かれた先の幅いっぱいに広がる
-export const InFlexRow: Story = {
+export const InFlexRow = meta.story({
   args: {
     defaultValue: 1,
     steps: [
@@ -196,7 +194,7 @@ export const InFlexRow: Story = {
     const list = canvas.getByRole('list').getBoundingClientRect();
     await expect(list.width).toBeCloseTo(row.width, 0);
   },
-};
+});
 
 // 横書きの例の最大幅（42rem）と同じだけの長さを、縦書きの行の向きに取る
 const writingVertical: Decorator = (Story) => (
@@ -206,7 +204,7 @@ const writingVertical: Decorator = (Story) => (
 );
 
 // 縦書きの中では段が上から下へ並ぶので、段の間の線は縦に引く
-export const VerticalWritingMode: Story = {
+export const VerticalWritingMode = meta.story({
   args: {
     defaultValue: 1,
   },
@@ -220,10 +218,10 @@ export const VerticalWritingMode: Story = {
       await expect(height).toBeGreaterThan(width);
     }
   },
-};
+});
 
 // 縦書きで段を縦（ブロック方向）に積むと、段は右から左へ並ぶので、線は横に引く
-export const VerticalOrientationInVerticalWritingMode: Story = {
+export const VerticalOrientationInVerticalWritingMode = meta.story({
   args: {
     defaultValue: 1,
     orientation: 'vertical',
@@ -238,4 +236,4 @@ export const VerticalOrientationInVerticalWritingMode: Story = {
       await expect(width).toBeGreaterThan(height);
     }
   },
-};
+});

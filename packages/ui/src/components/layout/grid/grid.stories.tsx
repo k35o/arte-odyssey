@@ -1,16 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../../.storybook/preview';
 import { Grid } from './grid';
 
 import styles from './grid.stories.module.css';
 
-const meta: Meta<typeof Grid> = {
+const meta = preview.meta({
   title: 'components/layout/grid',
   component: Grid,
-};
-
-export default meta;
-type Story = StoryObj<typeof Grid>;
+});
 
 const items = Array.from({ length: 8 }, (_, i) => (
   <div className={styles.item} key={`item-${i}`}>
@@ -18,42 +14,42 @@ const items = Array.from({ length: 8 }, (_, i) => (
   </div>
 ));
 
-export const Default: Story = {
+export const Default = meta.story({
   render: (args) => <Grid {...args}>{items}</Grid>,
-};
+});
 
-export const FixedCols: Story = {
+export const FixedCols = meta.story({
   render: () => <Grid cols={3}>{items}</Grid>,
-};
+});
 
-export const AutoFill: Story = {
+export const AutoFill = meta.story({
   render: () => (
     <Grid cols="auto-fill" minItemSize={32}>
       {items}
     </Grid>
   ),
-};
+});
 
-export const AutoFit: Story = {
+export const AutoFit = meta.story({
   render: () => (
     <Grid cols="auto-fit" minItemSize={32}>
       {items}
     </Grid>
   ),
-};
+});
 
-export const GapSmall: Story = {
+export const GapSmall = meta.story({
   render: () => (
     <Grid cols={4} gap="sm">
       {items}
     </Grid>
   ),
-};
+});
 
-export const GapLarge: Story = {
+export const GapLarge = meta.story({
   render: () => (
     <Grid cols={4} gap="xl">
       {items}
     </Grid>
   ),
-};
+});

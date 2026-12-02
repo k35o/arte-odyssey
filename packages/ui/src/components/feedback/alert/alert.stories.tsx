@@ -1,48 +1,45 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import { Anchor } from '../../navigation/anchor';
 import { Alert } from './alert';
 
 import styles from './alert.stories.module.css';
 
-const meta: Meta<typeof Alert> = {
+const meta = preview.meta({
   title: 'components/feedback/alert',
   component: Alert,
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Alert>;
-
-export const Success: Story = {
+export const Success = meta.story({
   args: {
     tone: 'success',
     message: 'Success',
   },
-};
+});
 
-export const Info: Story = {
+export const Info = meta.story({
   args: {
     tone: 'info',
     message: 'Info',
   },
-};
+});
 
-export const Warning: Story = {
+export const Warning = meta.story({
   args: {
     tone: 'warning',
     message: 'Warning',
   },
-};
+});
 
-export const Error: Story = {
+export const Error = meta.story({
   args: {
     tone: 'error',
     message: 'Error',
   },
-};
+});
 
-export const ArrayMessage: Story = {
+export const ArrayMessage = meta.story({
   args: {
     tone: 'error',
     message: [
@@ -51,9 +48,9 @@ export const ArrayMessage: Story = {
       '利用規約に同意してください',
     ],
   },
-};
+});
 
-export const DuplicateArrayMessage: Story = {
+export const DuplicateArrayMessage = meta.story({
   args: {
     tone: 'error',
     message: [
@@ -70,16 +67,16 @@ export const DuplicateArrayMessage: Story = {
       );
     }
   },
-};
+});
 
-export const SingleArrayMessage: Story = {
+export const SingleArrayMessage = meta.story({
   args: {
     tone: 'success',
     message: ['Success'],
   },
-};
+});
 
-export const ActionLink: Story = {
+export const ActionLink = meta.story({
   args: {
     tone: 'warning',
     message:
@@ -90,9 +87,9 @@ export const ActionLink: Story = {
       </a>
     ),
   },
-};
+});
 
-export const ActionAnchor: Story = {
+export const ActionAnchor = meta.story({
   args: {
     tone: 'info',
     message: '新しいバージョンが利用可能です。',
@@ -102,9 +99,9 @@ export const ActionAnchor: Story = {
       </Anchor>
     ),
   },
-};
+});
 
-export const ActionButton: Story = {
+export const ActionButton = meta.story({
   args: {
     tone: 'info',
     message: 'プロフィールの設定が完了していません。',
@@ -114,9 +111,9 @@ export const ActionButton: Story = {
       </button>
     ),
   },
-};
+});
 
-export const ArrayMessageWithAction: Story = {
+export const ArrayMessageWithAction = meta.story({
   args: {
     tone: 'warning',
     message: [
@@ -129,18 +126,18 @@ export const ArrayMessageWithAction: Story = {
       </Anchor>
     ),
   },
-};
+});
 
-export const Closable: Story = {
+export const Closable = meta.story({
   args: {
     tone: 'warning',
     message:
       'お使いのブラウザでは一部の機能が正しく動作しない可能性があります。最新版への更新をおすすめします。',
     onClose: () => {},
   },
-};
+});
 
-export const WithActionAndClose: Story = {
+export const WithActionAndClose = meta.story({
   args: {
     tone: 'warning',
     message:
@@ -152,9 +149,9 @@ export const WithActionAndClose: Story = {
     ),
     onClose: () => {},
   },
-};
+});
 
-export const ArrayMessageWithClose: Story = {
+export const ArrayMessageWithClose = meta.story({
   args: {
     tone: 'error',
     message: [
@@ -164,4 +161,4 @@ export const ArrayMessageWithClose: Story = {
     ],
     onClose: () => {},
   },
-};
+});

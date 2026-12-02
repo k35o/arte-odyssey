@@ -1,21 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import { Alert } from '../../feedback/alert';
 import { Prose } from './prose';
 
 import styles from './prose.stories.module.css';
 
-const meta: Meta<typeof Prose> = {
+const meta = preview.meta({
   title: 'components/data-display/prose',
   component: Prose,
   parameters: {
     layout: 'padded',
   },
-};
-
-export default meta;
-type Story = StoryObj<typeof Prose>;
+});
 
 const styleOf = (element: Element | null) =>
   getComputedStyle(element as Element);
@@ -69,7 +66,7 @@ const Article = () => (
   </>
 );
 
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <div className={styles.article} lang="ja">
       <Prose>
@@ -103,10 +100,10 @@ export const Default: Story = {
       styleOf(canvas.getByText('const answer = 42;')).backgroundColor,
     ).toBe('rgba(0, 0, 0, 0)');
   },
-};
+});
 
 // 段落の間は空くが、最初の子の上には余白を足さない
-export const Flow: Story = {
+export const Flow = meta.story({
   render: () => (
     <div className={styles.article} lang="ja">
       <Prose>
@@ -128,11 +125,11 @@ export const Flow: Story = {
     await expect(heading.marginBlockStart).toBe('48px');
     await expect(afterHeading.marginBlockStart).toBe('12px');
   },
-};
+});
 
 // 部品は自分の見た目を持つ。前後の間は本文と同じに空くが、部品の中の
 // リストや段落は Prose の組版を受けない
-export const ComponentsInside: Story = {
+export const ComponentsInside = meta.story({
   render: () => (
     <div className={styles.article} lang="ja">
       <Prose>
@@ -150,11 +147,11 @@ export const ComponentsInside: Story = {
     await expect(styleOf(list).listStyleType).toBe('none');
     await expect(styleOf(list).paddingInlineStart).toBe('0px');
   },
-};
+});
 
 // GFM（remark-gfm）が付けるクラスは、素の HTML の一部として整える。
 // remark-gfm のチェックボックスには名前が無いので、ここでは aria-label を足している
-export const GitHubFlavored: Story = {
+export const GitHubFlavored = meta.story({
   render: () => (
     <div className={styles.article} lang="ja">
       <Prose>
@@ -224,10 +221,10 @@ export const GitHubFlavored: Story = {
         .textDecorationLine,
     ).toBe('underline');
   },
-};
+});
 
 // 日本語でない本文の強調は、傍点ではなく斜体にする
-export const English: Story = {
+export const English = meta.story({
   render: () => (
     <div className={styles.article} lang="en">
       <Prose>
@@ -244,10 +241,10 @@ export const English: Story = {
     await expect(em.fontStyle).toBe('italic');
     await expect(em.textEmphasisStyle).toBe('none');
   },
-};
+});
 
 // 縦書きの本文は、段落の頭を 1 字下げる
-export const Vertical: Story = {
+export const Vertical = meta.story({
   parameters: {
     writingMode: 'vertical',
   },
@@ -266,4 +263,4 @@ export const Vertical: Story = {
         .textIndent,
     ).toBe('16px');
   },
-};
+});

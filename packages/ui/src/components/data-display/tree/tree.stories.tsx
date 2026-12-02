@@ -1,22 +1,19 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, fn } from 'storybook/test';
 
 import { Tree } from '.';
 import type { TreeItem } from '.';
+import preview from '../../../../.storybook/preview';
 
 import styles from './tree.stories.module.css';
 
-const meta: Meta<typeof Tree> = {
+const meta = preview.meta({
   title: 'components/data-display/tree',
   component: Tree,
   parameters: {
     layout: 'padded',
   },
-};
-
-export default meta;
-type Story = StoryObj<typeof Tree>;
+});
 
 const FILES: TreeItem[] = [
   {
@@ -46,7 +43,7 @@ const item =
       { name },
     );
 
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   args: {
     items: FILES,
     label: 'ファイル',
@@ -100,11 +97,11 @@ export const Keyboard: Story = {
     );
     await expect(byName('src')).toHaveAttribute('aria-selected', 'false');
   },
-};
+});
 
 const change = fn();
 
-export const ClickToSelectAndToggle: Story = {
+export const ClickToSelectAndToggle = meta.story({
   args: {
     items: FILES,
     label: 'ファイル',
@@ -123,7 +120,7 @@ export const ClickToSelectAndToggle: Story = {
     await expect(byName('src')).toHaveAttribute('aria-expanded', 'true');
     await expect(byName('index.ts')).toHaveFocus();
   },
-};
+});
 
 const ControlledTree = () => {
   const [expandedIds, setExpandedIds] = useState<readonly string[]>([
@@ -147,7 +144,7 @@ const ControlledTree = () => {
 };
 
 // 開いている枝と選択は外から渡せる。Tab で入るのは選ばれている項目
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: () => <ControlledTree />,
   play: async ({ canvas, userEvent }) => {
     const byName = item(canvas);
@@ -159,10 +156,10 @@ export const Controlled: Story = {
     await userEvent.keyboard('{ArrowUp}{Enter}');
     await expect(canvas.getByText('選択中: button')).toBeInTheDocument();
   },
-};
+});
 
 // 縦書きでは項目が右から左へ並ぶので、左が次、下が開く
-export const Vertical: Story = {
+export const Vertical = meta.story({
   parameters: {
     writingMode: 'vertical',
   },
@@ -179,4 +176,4 @@ export const Vertical: Story = {
     await userEvent.keyboard('{ArrowLeft}');
     await expect(byName('components')).toHaveFocus();
   },
-};
+});

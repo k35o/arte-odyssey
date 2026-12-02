@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { Button } from '../../buttons/button';
 import { Card } from './card';
@@ -15,15 +15,12 @@ const topmostAt = (element: Element): Element | null => {
   );
 };
 
-const meta: Meta<typeof Card> = {
+const meta = preview.meta({
   title: 'components/data-display/card',
   component: Card,
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof Card>;
-
-export const Primary: Story = {
+export const Primary = meta.story({
   render: () => (
     <Card>
       <div className={styles.body}>
@@ -34,9 +31,9 @@ export const Primary: Story = {
       </div>
     </Card>
   ),
-};
+});
 
-export const Interactive: Story = {
+export const Interactive = meta.story({
   render: () => (
     <div className={styles.list}>
       <Card interactive>
@@ -65,13 +62,13 @@ export const Interactive: Story = {
       </Card>
     </div>
   ),
-};
+});
 
 /**
  * `href` で、カード全体が 1 つのリンクになる。リンクの名前はカードの中の文字。
  * 中のリンクはその上に出て、別に押せる。
  */
-export const WholeCardLink: Story = {
+export const WholeCardLink = meta.story({
   render: () => (
     <Card href="https://example.com/articles/1">
       <div className={styles.actionsBody}>
@@ -96,14 +93,14 @@ export const WholeCardLink: Story = {
     await expect(topmostAt(canvas.getByText('記事タイトル'))).toBe(card);
     await expect(topmostAt(tag)).toBe(tag);
   },
-};
+});
 
 /**
  * `openInNewTab` で新しいタブに開くリンクは、`Anchor` と同じ辞書の文言
  * （`opensInNewTab`）をリンクの名前の終わりに添えて、新しいタブで開くことを
  * 読み上げに伝える。文言は画面には出さない。
  */
-export const WholeCardLinkNewTab: Story = {
+export const WholeCardLinkNewTab = meta.story({
   render: () => (
     <Card href="https://example.com/articles/1" openInNewTab>
       <div className={styles.body}>
@@ -121,13 +118,13 @@ export const WholeCardLinkNewTab: Story = {
     await expect(card).toHaveAttribute('rel', 'noopener noreferrer');
     await expect(canvas.getByText('新しいタブで開きます')).not.toBeVisible();
   },
-};
+});
 
 /**
  * `action` で、カード全体が 1 つのボタンになる。キーボードでも押せ、中の
  * ボタンはその上で別に押せる。
  */
-export const WholeCardAction: Story = {
+export const WholeCardAction = meta.story({
   args: { action: fn() },
   render: ({ action }) => (
     <Card action={action}>
@@ -156,7 +153,7 @@ export const WholeCardAction: Story = {
     await userEvent.keyboard('{Enter}');
     await expect(args.action).toHaveBeenCalledOnce();
   },
-};
+});
 
 let finishAction = (): void => {};
 const actionUntilFinished = (): Promise<void> =>
@@ -168,7 +165,7 @@ const actionUntilFinished = (): Promise<void> =>
  * `action` が返した promise が終わるまで、カードは保留中として押されても
  * 何もしない。
  */
-export const WholeCardActionPending: Story = {
+export const WholeCardActionPending = meta.story({
   args: { action: fn(actionUntilFinished) },
   render: ({ action }) => (
     <Card action={action}>
@@ -197,9 +194,9 @@ export const WholeCardActionPending: Story = {
       expect(card).not.toHaveAttribute('aria-busy');
     });
   },
-};
+});
 
-export const Bordered: Story = {
+export const Bordered = meta.story({
   render: () => (
     <Card variant="outline">
       <div className={styles.body}>
@@ -210,9 +207,9 @@ export const Bordered: Story = {
       </div>
     </Card>
   ),
-};
+});
 
-export const FitWidth: Story = {
+export const FitWidth = meta.story({
   render: () => (
     <Card width="fit">
       <div className={styles.body}>
@@ -220,4 +217,4 @@ export const FitWidth: Story = {
       </div>
     </Card>
   ),
-};
+});

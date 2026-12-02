@@ -1,25 +1,22 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import type { FC } from 'react';
 import { expect, waitFor } from 'storybook/test';
 
 import { Conversation } from '.';
+import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { Message } from '../message';
 
 import styles from './conversation.stories.module.css';
 
-const meta: Meta<typeof Conversation.Root> = {
+const meta = preview.meta({
   title: 'components/ai/conversation',
   component: Conversation.Root,
-};
-
-export default meta;
-type Story = StoryObj<typeof Conversation.Root>;
+});
 
 const items = Array.from({ length: 20 }, (_, i) => i);
 
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <div className={styles.frame}>
       <Conversation.Root>
@@ -39,10 +36,10 @@ export const Default: Story = {
       </Conversation.Root>
     </div>
   ),
-};
+});
 
 // マウント時に最新（最下部）へ自動スクロールすることを検証する。
-export const StickToBottom: Story = {
+export const StickToBottom = meta.story({
   parameters: { vrt: { skip: true } },
   render: () => (
     <div className={styles.frame}>
@@ -67,7 +64,7 @@ export const StickToBottom: Story = {
       canvas.queryByRole('button', { name: '最新のメッセージへ移動' }),
     ).toBeNull();
   },
-};
+});
 
 const isAtBottom = (log: HTMLElement): boolean =>
   log.scrollHeight - log.scrollTop - log.clientHeight < 1;
@@ -101,7 +98,7 @@ const Growing: FC = () => {
 };
 
 // 最下部から離れると ScrollButton が出て、押すと最下部へ戻って消える。
-export const ScrollButtonWhenScrolledUp: Story = {
+export const ScrollButtonWhenScrolledUp = meta.story({
   parameters: { vrt: { skip: true } },
   render: () => <Growing />,
   play: async ({ canvas, userEvent }) => {
@@ -126,10 +123,10 @@ export const ScrollButtonWhenScrolledUp: Story = {
       ).toBeNull();
     });
   },
-};
+});
 
 // 最下部にいる間は、メッセージが増えても最下部に追従する。
-export const FollowNewMessagesAtBottom: Story = {
+export const FollowNewMessagesAtBottom = meta.story({
   parameters: { vrt: { skip: true } },
   render: () => <Growing />,
   play: async ({ canvas, userEvent }) => {
@@ -144,10 +141,10 @@ export const FollowNewMessagesAtBottom: Story = {
       expect(isAtBottom(log)).toBe(true);
     });
   },
-};
+});
 
 // 読み返している最中は、メッセージが増えても位置を奪わない。
-export const KeepPositionWhenScrolledUp: Story = {
+export const KeepPositionWhenScrolledUp = meta.story({
   parameters: { vrt: { skip: true } },
   render: () => <Growing />,
   play: async ({ canvas, userEvent }) => {
@@ -167,4 +164,4 @@ export const KeepPositionWhenScrolledUp: Story = {
     await afterRenderingUpdate();
     await expect(log.scrollTop).toBe(0);
   },
-};
+});

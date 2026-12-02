@@ -1,20 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor } from 'storybook/test';
 
 import { Carousel } from '.';
+import preview from '../../../../.storybook/preview';
 
 import styles from './carousel.stories.module.css';
 
-const meta: Meta<typeof Carousel.Root> = {
+const meta = preview.meta({
   title: 'components/data-display/carousel',
   component: Carousel.Root,
   parameters: {
     layout: 'padded',
   },
-};
-
-export default meta;
-type Story = StoryObj<typeof Carousel.Root>;
+});
 
 const SEASONS = [
   { name: '春', note: '桜が咲き、新しい年度が始まる' },
@@ -37,7 +34,7 @@ const SeasonSlides = () =>
     </Carousel.Slide>
   ));
 
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <div className={styles.frame}>
       <Carousel.Root label="四季">
@@ -72,10 +69,10 @@ export const Default: Story = {
       expect(positionOf(canvasElement)).toHaveTextContent('3/4');
     });
   },
-};
+});
 
 // region とスライドは、読み上げでカルーセルとスライドだと分かる
-export const Semantics: Story = {
+export const Semantics = meta.story({
   render: () => (
     <div className={styles.frame}>
       <Carousel.Root label="四季">
@@ -94,10 +91,10 @@ export const Semantics: Story = {
     await expect(slides[0]).toHaveAccessibleName('春');
     await expect(slides[0]).toHaveAttribute('aria-roledescription', 'スライド');
   },
-};
+});
 
 // 複数枚を並べるときは「何枚目か」を出さず、送り終えたら次へを止める
-export const SeveralPerView: Story = {
+export const SeveralPerView = meta.story({
   render: () => (
     <div className={styles.wideFrame}>
       <Carousel.Root label="四季" slideSize="sm">
@@ -118,11 +115,11 @@ export const SeveralPerView: Story = {
       expect(next).toBeDisabled();
     });
   },
-};
+});
 
 // トラックそのものにフォーカスを置けるので、矢印キーでもスクロールできる
 // （play の userEvent は合成イベントでスクロールを起こせないので、フォーカスまでを見る）
-export const FocusableTrack: Story = {
+export const FocusableTrack = meta.story({
   render: () => (
     <div className={styles.frame}>
       <Carousel.Root label="四季" slideSize="lg">
@@ -135,10 +132,10 @@ export const FocusableTrack: Story = {
 
     await expect(canvasElement.querySelector('[tabindex="0"]')).toHaveFocus();
   },
-};
+});
 
 // 続けて押しても、押した回数だけ送れる
-export const RapidClicks: Story = {
+export const RapidClicks = meta.story({
   render: () => (
     <div className={styles.frame}>
       <Carousel.Root label="四季">
@@ -158,9 +155,9 @@ export const RapidClicks: Story = {
       expect(positionOf(canvasElement)).toHaveTextContent('3/4');
     });
   },
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   parameters: {
     writingMode: 'vertical',
   },
@@ -182,4 +179,4 @@ export const Vertical: Story = {
       expect(positionOf(canvasElement)).toHaveTextContent('2/4');
     });
   },
-};
+});

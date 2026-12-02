@@ -1,19 +1,16 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, screen, waitFor } from 'storybook/test';
 
 import { DropdownMenu } from '.';
+import preview from '../../../../.storybook/preview';
 import { tokenColor } from '../../../../.storybook/tokens';
 import { MoonIcon } from '../../icons/moon';
 
-const meta: Meta<typeof DropdownMenu.Root> = {
+const meta = preview.meta({
   title: 'components/overlays/dropdown-menu',
   component: DropdownMenu.Root,
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof DropdownMenu.Root>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger label="操作" />
@@ -46,9 +43,9 @@ export const Default: Story = {
     trigger.focus();
     await userEvent.keyboard('{Enter}');
   },
-};
+});
 
-export const TriggerByIcon: Story = {
+export const TriggerByIcon = meta.story({
   render: () => (
     <DropdownMenu.Root>
       <DropdownMenu.IconTrigger
@@ -84,7 +81,7 @@ export const TriggerByIcon: Story = {
     trigger.focus();
     await userEvent.keyboard('{Enter}');
   },
-};
+});
 
 const menuWithSubMenu = (
   <DropdownMenu.Root>
@@ -159,7 +156,7 @@ const linkMenu = (
  * `href` を渡した項目は `<a role="menuitem">` になる。矢印キーで移れて、押すと
  * メニューを閉じ、遷移はブラウザに任せる。
  */
-export const LinkItems: Story = {
+export const LinkItems = meta.story({
   render: () => linkMenu,
   play: async ({ canvas, userEvent }) => {
     visit.mockClear();
@@ -184,9 +181,9 @@ export const LinkItems: Story = {
       expect(trigger).toHaveAttribute('aria-expanded', 'false');
     });
   },
-};
+});
 
-export const LinkItemSpace: Story = {
+export const LinkItemSpace = meta.story({
   render: () => linkMenu,
   play: async ({ canvas, userEvent }) => {
     visit.mockClear();
@@ -207,9 +204,9 @@ export const LinkItemSpace: Story = {
       expect(trigger).toHaveAttribute('aria-expanded', 'false');
     });
   },
-};
+});
 
-export const TriggerProps: Story = {
+export const TriggerProps = meta.story({
   render: () => (
     <>
       <DropdownMenu.Root>
@@ -246,9 +243,9 @@ export const TriggerProps: Story = {
         .backgroundColor,
     ).toBe('rgba(0, 0, 0, 0)');
   },
-};
+});
 
-export const WithSubMenu: Story = {
+export const WithSubMenu = meta.story({
   render: () => menuWithSubMenu,
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole('button', { name: '操作' });
@@ -275,7 +272,7 @@ export const WithSubMenu: Story = {
       expect(subTrigger).toHaveFocus();
     });
   },
-};
+});
 
 // 項目を自前の部品にまとめても、矢印キーは描かれた並びのとおりに移る
 const ClipboardItems = () => (
@@ -295,7 +292,7 @@ const ClipboardItems = () => (
   </>
 );
 
-export const ItemsInOwnComponent: Story = {
+export const ItemsInOwnComponent = meta.story({
   render: () => (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger label="操作" />
@@ -329,13 +326,13 @@ export const ItemsInOwnComponent: Story = {
       });
     }
   },
-};
+});
 
 /**
  * safe triangle の可視化。サブメニューを hover で開いてトリガーの上で
  * ポインタを動かすと、サブメニューへの斜め移動を許す三角形が着色される。
  */
-export const SubMenuSafeTriangleDebug: Story = {
+export const SubMenuSafeTriangleDebug = meta.story({
   render: () => (
     <>
       <style>{`[data-submenu-trigger]::after {
@@ -344,4 +341,4 @@ export const SubMenuSafeTriangleDebug: Story = {
       {menuWithSubMenu}
     </>
   ),
-};
+});
