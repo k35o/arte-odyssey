@@ -82,8 +82,8 @@ pnpm check         # check:write to auto-fix
   imports, and augments `@k8ordo/i18n`'s `Register` with
   `locale: LocaleOf<typeof locales>`. When the file is there without that
   export, nothing is generated for i18n and `generate` returns a warning
-  the plugin logs once, since every message would otherwise compile
-  unchecked without a word. An application with no `src/i18n.ts` gets
+  the plugin logs once, since every message would otherwise fail to
+  compile with an error that names the missing `Register`, not the export. An application with no `src/i18n.ts` gets
   neither and writes the augmentation by hand, as one outside the framework
   does. `watchChange` regenerates on every change to `<root>/src/i18n.ts`
   (Vite already watches the root) and leaves the route table's modules

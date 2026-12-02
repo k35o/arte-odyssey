@@ -541,13 +541,13 @@ export const hydrationFix = message({
 });
 
 export const typesTitle = message({
-  ja: '型の付かない`href()`と`params`',
-  en: 'Untyped `href()` and `params`',
+  ja: '生成したあとも出る`no route table is registered`',
+  en: '`no route table is registered` with `.k8ordo/` generated',
 });
 
 export const typesCause = message({
-  ja: '`tsconfig.json`の`include`に`.k8ordo/`が含まれていません。`.k8ordo`はドットで始まるので、`".k8ordo"`とディレクトリ名だけを書いても読み込まれません。型はclone直後と同じになります。',
-  en: 'The `include` in `tsconfig.json` does not cover `.k8ordo/`. The name starts with a dot, so an entry that names only the directory, `".k8ordo"`, does not pick it up. The types then look as they do right after a clone.',
+  ja: '`tsconfig.json`の`include`に`.k8ordo/`が含まれていません。`.k8ordo`はドットで始まるので、`".k8ordo"`とディレクトリ名だけを書いても読み込まれません。型はclone直後と同じで、パターンを渡したところが型エラーになります。',
+  en: 'The `include` in `tsconfig.json` does not cover `.k8ordo/`. The name starts with a dot, so an entry that names only the directory, `".k8ordo"`, does not pick it up. The types then look as they do right after a clone, and every pattern is a type error.',
 });
 
 export const typesFix = message({
@@ -556,13 +556,13 @@ export const typesFix = message({
 });
 
 export const freshTitle = message({
-  ja: 'clone直後の`PageProps`の型',
-  en: '`PageProps` types after a clone',
+  ja: 'clone直後の`no route table is registered`',
+  en: '`no route table is registered` after a clone',
 });
 
 export const freshCause = message({
-  ja: "`.k8ordo/`は生成物でgitに入らないので、cloneした直後にはまだありません。ルート表が無いあいだ、`PageProps`の`params`は文字列の型になります。`mode: 'server'`では`request`と`search`も型から消え、`Property 'request' does not exist`のエラーになります。",
-  en: "`.k8ordo/` is generated and not in git, so a fresh clone does not have it yet. Without the route table, `params` in `PageProps` is typed as strings. Under `mode: 'server'`, `request` and `search` drop out of it too, and `tsc` reports `Property 'request' does not exist`.",
+  ja: '`.k8ordo/`は生成物でgitに入らないので、cloneした直後にはまだありません。ルート表が無いあいだ、`PageProps`や`href()`に渡したパターンは、すべて`no route table is registered`の型エラーになります。`env`から読む名前は`no server schema is registered`、文言は`no locale set is registered`の型エラーになります。',
+  en: '`.k8ordo/` is generated and not in git, so a fresh clone does not have it yet. Without the route table, every pattern handed to `PageProps` or `href()` is a type error saying `no route table is registered`. A name read from `env` says `no server schema is registered`, and a message `no locale set is registered`.',
 });
 
 export const freshFix = message({
@@ -576,8 +576,8 @@ export const localesUnexportedTitle = message({
 });
 
 export const localesUnexportedCause = message({
-  ja: '`@k8ordo/i18n`に依存するアプリで、`src/i18n.ts`がロケールの集合を`locales`という名前でexportしていません。`export *`と、型だけのexportは数えません。このとき`@k8ordo/i18n`の`Register`は生成されず、ロケールが欠けた文言も型エラーになりません。',
-  en: 'In an application that depends on `@k8ordo/i18n`, `src/i18n.ts` does not export the locale set by the name `locales`. `export *` and a type-only export do not count. `@k8ordo/i18n`’s `Register` is then not generated, and a message missing a locale compiles.',
+  ja: '`@k8ordo/i18n`に依存するアプリで、`src/i18n.ts`がロケールの集合を`locales`という名前でexportしていません。`export *`と、型だけのexportは数えません。このとき`@k8ordo/i18n`の`Register`は生成されず、すべての文言が`no locale set is registered`の型エラーになります。',
+  en: 'In an application that depends on `@k8ordo/i18n`, `src/i18n.ts` does not export the locale set by the name `locales`. `export *` and a type-only export do not count. `@k8ordo/i18n`’s `Register` is then not generated, and every message is a type error saying `no locale set is registered`.',
 });
 
 export const localesUnexportedFix = message({
