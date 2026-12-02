@@ -54,6 +54,9 @@ describe('a route file that is a Client Component, under vite dev', () => {
 
   beforeAll(async () => {
     served = await serveFixture('client-routes', { mode: 'static' });
+    // 立てたばかりの dev サーバーは最初の要求でモジュールを変換するので、その時間を
+    // 1 件目のテストに入れない。React はこの報告を描画のたびに出すので、先に描いても消えない
+    await (await fetch(`${served.origin}/index.rsc`)).text();
   }, 120_000);
 
   afterAll(async () => {
