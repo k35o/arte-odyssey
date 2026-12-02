@@ -29,7 +29,7 @@ repositories.
 ## Documentation
 
 - [ordo.k8o.me](https://ordo.k8o.me) — the documentation site
-- [Storybook](https://main--687a213c85e2e4589d8db1bb.chromatic.com) — every `@k8ordo/ui` story
+- [Storybook](https://ordo.k8o.me/storybook/) — every `@k8ordo/ui` story
 - `packages/<name>/docs/GUIDE.md` — each package's design guide, with `llms.txt` as its index
 
 Every package ships its `docs/` inside the published npm package, so an AI
