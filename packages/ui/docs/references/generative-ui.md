@@ -439,8 +439,9 @@ model instead:
   and `Checkbox` and `Switch` draw it after their own label. The mark is
   hidden from screen readers, so the field says it is required once, through
   its control: a single field's input takes the `required` attribute
-  (`Autocomplete`'s text input `aria-required`), and so does every radio of
-  `Radio` and `RadioCard`, whose group is named by the label alone.
+  (`Autocomplete`'s and `Combobox`'s text input `aria-required`), and so
+  does every radio of `Radio` and `RadioCard`, whose group is named by the
+  label alone.
   `CheckboxGroup` and `CheckboxCard` render no `required` attribute, since
   HTML has none that asks for at least one checked box; the built-in
   `required` wording ends the group's name instead. Nothing is checked: a

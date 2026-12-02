@@ -388,6 +388,16 @@ describe('入力欄の描画', () => {
       }),
       / aria-required="true"/u,
     ],
+    [
+      'Combobox',
+      renderers.Combobox({
+        props: { name: 'city', label: '名前', options, required: true },
+        children: [],
+        value: '',
+        setValue: ignore,
+      }),
+      / aria-required="true"/u,
+    ],
   ])(
     '%s に required を書くと、ラベルに必須の印が出て、入力する要素が必須になる',
     (_, node, required) => {
