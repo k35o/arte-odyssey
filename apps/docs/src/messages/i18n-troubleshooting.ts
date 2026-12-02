@@ -16,8 +16,8 @@ export const missingTitle = message({
 });
 
 export const missingCause = message({
-  ja: '文言に、そのロケールの文がありません。ロケールの型が`Register`に登録される前に書いた文言や、`as`で型を通した文言、JavaScriptで書いた文言で起こります。',
-  en: 'A message has no text for that locale. It happens to a message written before `Register` carried the locale type, forced through with `as`, or written in JavaScript.',
+  ja: '文言に、そのロケールの文がありません。`as`で型を通した文言や、JavaScriptで書いた文言で起こります。',
+  en: 'A message has no text for that locale. It happens to a message forced through with `as`, or written in JavaScript.',
 });
 
 export const missingFix = message({
@@ -40,19 +40,34 @@ export const noSetFix = message({
   en: 'In an `@k8ordo/framework` app, export the set from `src/i18n.ts` as `locales`. In tests and Storybook, import `src/i18n.ts` from a setup file and from `.storybook/preview.tsx`. For how, see ',
 });
 
-export const untypedTitle = message({
-  ja: '型エラーにならない文の不足',
-  en: 'A missing locale that is not a type error',
+export const unregisteredTitle = message({
+  ja: '`no locale set is registered`の型エラー',
+  en: 'The `no locale set is registered` type error',
 });
 
-export const untypedCause = message({
-  ja: '`Register`にロケールの型が登録されていません。登録されるまで`RegisteredLocale`は`string`なので、どのロケールの組み合わせでも通ります。',
-  en: '`Register` does not carry the locale type. Until it does, `RegisteredLocale` is `string`, and any combination of locales passes.',
+export const unregisteredCause = message({
+  ja: '`Register`にロケールの型が登録されていないか、登録したモジュールがTypeScriptのプロジェクトに含まれていません。登録が無いと、`message`はどのロケールも受け付けません。',
+  en: '`Register` does not carry the locale type, or the module that registers it is not part of the TypeScript project. Without it, `message` accepts no locale.',
 });
 
-export const untypedFix = message({
+export const unregisteredFix = message({
   ja: "ロケールの一覧を定義するモジュールに、`declare module '@k8ordo/i18n'`で`Register`を書きます。そのモジュールがTypeScriptのプロジェクトに含まれているかも確かめます。`@k8ordo/framework`のアプリでは`Register`が生成されます。生成される条件は`@k8ordo/framework`の",
   en: "Write `Register` with `declare module '@k8ordo/i18n'` in the module that defines the locale set, and check that the module is part of the TypeScript project. In an `@k8ordo/framework` app `Register` is generated; for when, see `@k8ordo/framework`’s ",
+});
+
+export const literalTitle = message({
+  ja: '`is not a literal union`の型エラー',
+  en: 'The `is not a literal union` type error',
+});
+
+export const literalCause = message({
+  ja: '`Register`の`locale`に、`string`のようなリテラルの和集合でない型を書いています。',
+  en: '`Register`’s `locale` is a type that is not a union of literals, such as `string`.',
+});
+
+export const literalFix = message({
+  ja: '`locale`には、集合から取り出した`LocaleOf<typeof locales>`を書きます。',
+  en: 'Set `locale` to `LocaleOf<typeof locales>`, taken from the set.',
 });
 
 export const frozenTitle = message({

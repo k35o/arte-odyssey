@@ -17,9 +17,27 @@
 // oxlint-disable-next-line typescript/consistent-type-definitions, typescript/no-empty-object-type -- augmentation needs a merge-open interface
 export interface Register {}
 
-/** The application's locale union once `Register` is merged; `string` before. */
+// 登録が無いときや広いロケールを never にしないのは、型エラーに理由を載せるため。
+// never だと Variants が {} になり、どのロケールを並べた message も黙って通る
+type Unregistered =
+  '@k8ordo/i18n: no locale set is registered; declare Register.locale, or under @k8ordo/framework generate .k8ordo/ and include it in tsconfig';
+type NotLiteral =
+  '@k8ordo/i18n: Register.locale is not a literal union; register LocaleOf<typeof locales>';
+
+type IsPatternType<L extends string> =
+  // oxlint-disable-next-line typescript/no-empty-object-type -- 必須のプロパティが無い索引かを {} で問う
+  {} extends Record<L, unknown> ? true : never;
+
+/**
+ * The application's locale union once `Register` is merged. Without a locale
+ * in `Register`, or with one that is not a union of literals (`string`), it is
+ * a string saying so, which no locale satisfies: a message is then a type
+ * error that names the cause rather than one checked against nothing.
+ */
 export type RegisteredLocale = Register extends {
   locale: infer L extends string;
 }
-  ? L
-  : string;
+  ? true extends (L extends unknown ? IsPatternType<L> : never)
+    ? NotLiteral
+    : L
+  : Unregistered;

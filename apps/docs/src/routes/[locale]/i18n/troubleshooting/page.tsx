@@ -32,11 +32,17 @@ const SYMPTOMS: readonly Symptom[] = [
     link: { path: '/:locale/i18n/testing', label: m.i18n.navTesting },
   },
   {
-    id: 'untyped',
-    title: t.untypedTitle,
-    cause: t.untypedCause,
-    fix: t.untypedFix,
+    id: 'unregistered',
+    title: t.unregisteredTitle,
+    cause: t.unregisteredCause,
+    fix: t.unregisteredFix,
     link: { path: '/:locale/framework/routing', label: m.framework.navRouting },
+  },
+  {
+    id: 'literal',
+    title: t.literalTitle,
+    cause: t.literalCause,
+    fix: t.literalFix,
   },
   {
     id: 'frozen',
