@@ -49,6 +49,9 @@ import { renderers } from '@k8ordo/ui/catalog/render';
   `value.schema` is a zod schema of what the format's state may hold for the
   field, the `value` its renderer takes: a string for a `TextField`, a number
   or `null` for a `NumberField`, an array of strings for a `CheckboxGroup`.
+  It checks the type alone: a date's format, or whether the value is one of
+  the `options`, is asked of what the model writes in `props`, not of what
+  the state holds.
 - `events`: present on a component the user acts on in a way the application
   should hear about. It maps each event's name to a description for the model.
   `Button`, `IconButton`, `Card`, and `DropdownMenuItem` have one, `press`.
@@ -338,27 +341,29 @@ catalogPropIssues(
 
 What a bound prop starts from is still something the model wrote: the `state`
 of a json-render spec, the data model an A2UI agent sends. Check it in the same
-round. For a field's value, `catalogValueIssues(type, value)` checks what the
-state holds with `value.schema`, and reports under the prop that carries the
-value:
+round. For a field's value bound to state, `catalogValueIssues(type, value)`
+checks what the state holds with `value.schema`, and reports under the prop
+that carries the value. That checks the type alone: a `DatePicker` bound to
+`"tomorrow"` passes, since a date's format and whether a value is one of the
+`options` are asked of what the model writes in props, not of what the state
+holds.
 
 ```ts
 catalogValueIssues('NumberField', '2');
 // ['NumberField.defaultValue: Invalid input: expected number, received string']
 ```
 
-For any other prop bound to state, such as a `Badge`'s `label` read with
-`{ "$state": "/status" }`, hand `catalogPropIssues` what the state holds as
-that prop alone, with every other prop of the entry in `unresolved`. Add to
-each of these issues where the value came from, since the model has to fix the
-state and not the element. A path that holds nothing yet has nothing to check.
+Any other prop the format replaces with what the state holds, such as a
+`Badge`'s `label` read with `{ "$state": "/status" }`, is a prop like the ones
+the model wrote, and the glue parses it with them before drawing. Put what
+the state holds in its place and hand `catalogPropIssues` the props together,
+so the checks across props run too. Add to each issue under such a prop where
+the value came from, since the model has to fix the state and not the
+element. A path that holds nothing yet has nothing to check: leave the prop in
+`unresolved`.
 
 ```ts
-catalogPropIssues(
-  'Badge',
-  { label: 3 },
-  { unresolved: ['tone', 'variant', 'size'] },
-);
+catalogPropIssues('Badge', { label: 3, tone: 'info' });
 // ['Badge.label: Invalid input: expected string, received number']
 ```
 

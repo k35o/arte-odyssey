@@ -155,14 +155,14 @@ export const validateChoice = message({
   en: 'An option’s `value` cannot be an empty string, which is the value of a field with nothing chosen. To offer no choice in a `Select`, write `placeholder`.',
 });
 
+export const validateRepair = message({
+  ja: '`catalogPropIssues`は、形式の構造の検証のあとに要素ごとに呼びます。集めた誤りは、モデルに送り返します。',
+  en: 'Call `catalogPropIssues` for every element after the format’s own structural check, and send the issues back to the model.',
+});
+
 export const validateValue = message({
   ja: '状態に結び付けた入力欄の値は、`catalogValueIssues`で確かめます。モデルが書いた最初の状態の値を渡すと、誤りを`NumberField.defaultValue`のように値を持つpropの位置で返します。',
   en: 'Check the value of a field bound to state with `catalogValueIssues`. Pass it what the state the model wrote holds, and it reports under the prop that carries the value, as `NumberField.defaultValue`.',
-});
-
-export const validateRepair = message({
-  ja: '形式の構造の検証のあとに要素ごとに呼び、集めた誤りをモデルに送り返します。',
-  en: 'Call it for every element after the format’s own structural check, and send the issues back to the model.',
 });
 
 export const promptTitle = message({
