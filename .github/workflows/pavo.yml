@@ -16,7 +16,7 @@ permissions:
 jobs:
   pavo:
     if: ${{ github.event_name != 'issue_comment' || startsWith(github.event.comment.body, '/pavo') }}
-    uses: k35o/pavo/.github/workflows/review.yml@5d4db962c57ec312890d56fcd9012b5ff4675c86 # main
+    uses: k35o/pavo/.github/workflows/review.yml@9e979d318fd7f9051f90806634001a5c18222e1b # main
     with:
       instructions: default,react,typescript
       extra_prompt: |
