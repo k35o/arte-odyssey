@@ -73,7 +73,6 @@ const componentOf = (name: CatalogName): ComponentRenderer<OpenUIProps> => {
         ? []
         : heldValueIssues(
             name,
-            value.prop,
             field?.value,
             `the form state holds for ${JSON.stringify(own.name ?? '')}`,
           );

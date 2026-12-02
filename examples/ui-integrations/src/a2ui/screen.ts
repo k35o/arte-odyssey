@@ -196,7 +196,6 @@ const heldIssuesOf = (
         ? []
         : heldValueIssues(
             type,
-            value.prop,
             surface.dataModel.get(path),
             `the data model holds at ${JSON.stringify(path)}`,
           ).map((issue) => `[${id}] ${issue}`);

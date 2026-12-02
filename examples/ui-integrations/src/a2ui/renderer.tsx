@@ -76,7 +76,7 @@ const viewOf = (name: CatalogName): View => {
     }
     const { prop } = entry.value;
     const held = props[prop];
-    const issues = heldValueIssues(name, prop, held, 'the data model holds');
+    const issues = heldValueIssues(name, held, 'the data model holds');
     if (issues.length > 0) {
       return <Unparsed issues={issues} />;
     }
