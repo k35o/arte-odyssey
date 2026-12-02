@@ -5,9 +5,7 @@ packages:
 
 allowBuilds:
   '@openuidev/lang-core': false
-  '@tailwindcss/oxide': false
   esbuild: false
-  sharp: false
   # wranglerの依存。pages deployはAPIアップロードのみでworkerd実行は不要
   workerd: false
 
@@ -35,7 +33,6 @@ catalog:
   '@vitest/browser-playwright': 5.1.2
   '@vitest/browser-preview': 5.1.2
   '@vitest/coverage-v8': 5.1.2
-  '@vitest/expect': 5.1.2
   '@vitest/mocker': 5.1.2
   '@vitest/pretty-format': 5.1.2
   '@vitest/snapshot': 5.1.2
@@ -79,15 +76,11 @@ overrides:
   # 木全体を catalog の 1 バージョンに寄せて、vitest のコピーを 1 つに保つ。
   # 版は書かず catalog を指す。overrides に数字を置くと catalog だけが更新された
   # ときに overrides が黙って巻き戻す pin になり、上げたつもりで上がらない。
-  # @vitest/runner は v5 で vitest 本体に取り込まれ公開が止まったので 5 系が無い。
-  # vite-plus は再エクスポートのため (dist/test/plugins/runner.js、32 バイト) に
-  # 参照しているだけで実行時には読まれないため、4.1.11 のまま残す。
   vitest: 'catalog:'
   '@vitest/browser': 'catalog:'
   '@vitest/browser-playwright': 'catalog:'
   '@vitest/browser-preview': 'catalog:'
   '@vitest/coverage-v8': 'catalog:'
-  '@vitest/expect': 'catalog:'
   '@vitest/mocker': 'catalog:'
   '@vitest/pretty-format': 'catalog:'
   '@vitest/snapshot': 'catalog:'
@@ -96,8 +89,6 @@ overrides:
   '@vitest/utils': 'catalog:'
 
 minimumReleaseAgeExclude:
-  # examples/ui-integrations だけが使う。A2UI 1.0 に対応した版がまだ 7 日を経ていない
-  - '@a2ui/*'
   - '@better-css-modules/*'
   - '@k8o/*'
   - 'storybook-addon-determinism'

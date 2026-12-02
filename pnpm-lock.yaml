@@ -277,7 +277,6 @@ overrides:
   '@vitest/browser-playwright': 5.1.2
   '@vitest/browser-preview': 5.1.2
   '@vitest/coverage-v8': 5.1.2
-  '@vitest/expect': 5.1.2
   '@vitest/mocker': 5.1.2
   '@vitest/pretty-format': 5.1.2
   '@vitest/snapshot': 5.1.2
