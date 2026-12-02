@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: 'AIのコーディングエージェントに、`@k8ordo/ui`の正しい使い方を読ませる設定です。設計のガイドとリファレンスはnpmパッケージに同梱され、StorybookはMCPで参照できます。',
-  en: 'How to point an AI coding agent at the correct usage of `@k8ordo/ui`. The design guide and the references ship inside the npm package, and Storybook is available over MCP.',
+  ja: 'AIのコーディングエージェントに、`@k8ordo/ui`の正しい使い方を読ませる設定です。設計のガイドとリファレンスはnpmパッケージに同梱され、公開しているStorybookはアプリのStorybookに取り込めます。',
+  en: 'How to point an AI coding agent at the correct usage of `@k8ordo/ui`. The design guide and the references ship inside the npm package, and the published Storybook can be composed into your app’s Storybook.',
 });
 
 export const setupTitle = message({
@@ -50,19 +50,19 @@ export const surfaceProps = message({
   en: 'The props of every component, as JSON',
 });
 
-export const surfaceMcp = message({
-  ja: '公開しているStorybookのMCPエンドポイントです',
-  en: 'The MCP endpoint of the published Storybook',
+export const surfaceStorybook = message({
+  ja: '公開しているStorybookです。すべてのストーリーと、コンポーネントのpropsがあります',
+  en: 'The published Storybook, with every story and the props of each component',
 });
 
-export const mcpTitle = message({
-  ja: 'StorybookのMCP',
-  en: 'Storybook over MCP',
+export const compositionTitle = message({
+  ja: 'Storybookのcomposition',
+  en: 'Storybook composition',
 });
 
-export const mcpDescription = message({
-  ja: 'MCPクライアントの設定に足します。エージェントは、コンポーネントのドキュメントとprops、ストーリーを参照できるようになります。',
-  en: 'Add this to your MCP client’s configuration. The agent can then look up each component’s docs, props, and stories.',
+export const compositionDescription = message({
+  ja: 'アプリのStorybook（11以降）の`.storybook/main.ts`に足します。エージェントは、そのStorybookのCLI（`npx storybook skills component-docs`）で、`@k8ordo/ui`のコンポーネントとpropsも引けるようになります。',
+  en: 'Add this to `.storybook/main.ts` of your app’s Storybook (11 or later). The agent can then look up `@k8ordo/ui`’s components and props too, with that Storybook’s CLI (`npx storybook skills component-docs`).',
 });
 
 export const generatedTitle = message({

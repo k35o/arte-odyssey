@@ -5,12 +5,11 @@ import type { FC } from 'react';
 import { CodeBlock } from '../../../../../components/code-block';
 import { PageTitle } from '../../../../../components/page-title';
 import { Rich } from '../../../../../components/rich';
+import { STORYBOOK_URL } from '../../../../../constants';
 import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/ai/agents.module.css';
-
-const MCP_URL = 'https://main--687a213c85e2e4589d8db1bb.chromatic.com/mcp';
 
 const SURFACES: Array<{
   path: string;
@@ -107,12 +106,12 @@ a component that is listed in none of them does not exist.`}
           ))}
           <div className={styles.surface}>
             <dt>
-              <Anchor href={MCP_URL} openInNewTab>
-                <Code>{MCP_URL}</Code>
+              <Anchor href={`${STORYBOOK_URL}/`} openInNewTab>
+                <Code>{`${STORYBOOK_URL}/`}</Code>
               </Anchor>
             </dt>
             <dd className={styles.description}>
-              <Rich>{m.aiAgents.surfaceMcp()}</Rich>
+              <Rich>{m.aiAgents.surfaceStorybook()}</Rich>
             </dd>
           </div>
         </dl>
@@ -124,21 +123,17 @@ a component that is listed in none of them does not exist.`}
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.aiAgents.mcpTitle()}</Rich>
+          <Rich>{m.aiAgents.compositionTitle()}</Rich>
         </Heading>
         <CodeBlock
-          code={`{
-  "mcpServers": {
-    "k8ordo": {
-      "type": "http",
-      "url": "${MCP_URL}"
-    }
-  }
-}`}
-          lang="json"
+          code={`// .storybook/main.ts
+refs: {
+  k8ordo: { title: '@k8ordo/ui', url: '${STORYBOOK_URL}' },
+},`}
+          lang="ts"
         />
         <p className={page.mute}>
-          <Rich>{m.aiAgents.mcpDescription()}</Rich>
+          <Rich>{m.aiAgents.compositionDescription()}</Rich>
         </p>
       </section>
       <Separator color="mute" />
