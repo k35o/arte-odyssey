@@ -50,8 +50,10 @@ import { renderers } from '@k8ordo/ui/catalog/render';
   field, the `value` its renderer takes: a string for a `TextField`, a number
   or `null` for a `NumberField`, an array of strings for a `CheckboxGroup`.
   It checks the type alone: a date's format, or whether the value is one of
-  the `options`, is asked of what the model writes in `props`, not of what
-  the state holds.
+  the `options`, is not asked of a value bound to state, which the user
+  edits. A value prop the format only reads from state is a prop like the
+  others, checked with them by the `props` schema (see
+  [Checking what a model wrote](#checking-what-a-model-wrote)).
 - `events`: present on a component the user acts on in a way the application
   should hear about. It maps each event's name to a description for the model.
   `Button`, `IconButton`, `Card`, and `DropdownMenuItem` have one, `press`.
@@ -345,8 +347,7 @@ round. For a field's value bound to state, `catalogValueIssues(type, value)`
 checks what the state holds with `value.schema`, and reports under the prop
 that carries the value. That checks the type alone: a `DatePicker` bound to
 `"tomorrow"` passes, since a date's format and whether a value is one of the
-`options` are asked of what the model writes in props, not of what the state
-holds.
+`options` are not asked of a value the user edits.
 
 ```ts
 catalogValueIssues('NumberField', '2');
