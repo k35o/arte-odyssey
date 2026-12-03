@@ -854,6 +854,9 @@ importers:
         specifier: 0.0.8
         version: 0.0.8
     devDependencies:
+      '@k8ordo/contracts':
+        specifier: workspace:^
+        version: link:../contracts
       '@k8ordo/router':
         specifier: workspace:^
         version: link:../router
