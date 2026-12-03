@@ -91,17 +91,19 @@ packages/
   color-scheme/          # @k8ordo/color-scheme
 examples/
   ui-integrations/       # @k8ordo/ui × A2UI, json-render, OpenUI, and the AI SDK (Vite)
-  ui-nextjs/             # @k8ordo/ui × Next.js
+  nextjs/                # ui, state, i18n, color-scheme, and form × Next.js (App Router)
   ui-css-modules/        # @k8ordo/ui with CSS Modules, no Tailwind
   static-basic/          # an application on @k8ordo/framework, mode: 'static'
   server-basic/          # an application on @k8ordo/framework, mode: 'server', with @k8ordo/form
 ```
 
 Examples are applications built from k8ordo's own pieces — `@k8ordo/framework`
-in either mode, plus whichever `@k8ordo/*` packages they need. The `ui-*`
-examples show concern packages inside someone else's framework (Next.js, plain
-Vite), since working wherever React runs is what makes each one a package of
-its own.
+in either mode, plus whichever `@k8ordo/*` packages they need. The concern
+packages also show themselves inside someone else's framework, since working
+wherever React runs is what makes each one a package of its own: `nextjs` runs
+`@k8ordo/ui`, `@k8ordo/state`, `@k8ordo/i18n`, `@k8ordo/color-scheme`, and
+`@k8ordo/form` on Next.js's App Router, and the `ui-*` examples run
+`@k8ordo/ui` on plain Vite.
 
 | Command                   |                                                                                                      |
 | ------------------------- | ---------------------------------------------------------------------------------------------------- |

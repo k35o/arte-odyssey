@@ -251,63 +251,6 @@ const DataTableWidget: FC<{ props: CatalogProps<'DataTable'> }> = ({
   );
 };
 
-const DialogWidget: FC<{
-  props: CatalogProps<'Dialog'>;
-  children: ReactNode;
-}> = ({ props, children }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  return (
-    <>
-      <Button
-        onClick={() => {
-          setIsOpen(true);
-        }}
-      >
-        {props.triggerLabel}
-      </Button>
-      <Dialog
-        isOpen={isOpen}
-        onClose={() => {
-          setIsOpen(false);
-        }}
-        side={props.side}
-        title={props.title}
-      >
-        {children}
-      </Dialog>
-    </>
-  );
-};
-
-const DrawerWidget: FC<{
-  props: CatalogProps<'Drawer'>;
-  children: ReactNode;
-}> = ({ props, children }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  return (
-    <>
-      <Button
-        onClick={() => {
-          setIsOpen(true);
-        }}
-        variant="outline"
-      >
-        {props.triggerLabel}
-      </Button>
-      <Drawer
-        isOpen={isOpen}
-        onClose={() => {
-          setIsOpen(false);
-        }}
-        side={props.side}
-        title={props.title}
-      >
-        {children}
-      </Drawer>
-    </>
-  );
-};
-
 const ToastWidget: FC<{ props: CatalogProps<'Toast'> }> = ({ props }) => {
   const { open } = useToast();
   return (
@@ -658,10 +601,28 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
     />
   ),
   Dialog: ({ props, children }) => (
-    <DialogWidget props={props}>{children}</DialogWidget>
+    <Dialog
+      renderTrigger={(trigger) => (
+        <Button {...trigger}>{props.triggerLabel}</Button>
+      )}
+      side={props.side}
+      title={props.title}
+    >
+      {children}
+    </Dialog>
   ),
   Drawer: ({ props, children }) => (
-    <DrawerWidget props={props}>{children}</DrawerWidget>
+    <Drawer
+      renderTrigger={(trigger) => (
+        <Button {...trigger} variant="outline">
+          {props.triggerLabel}
+        </Button>
+      )}
+      side={props.side}
+      title={props.title}
+    >
+      {children}
+    </Drawer>
   ),
   Popover: ({ props, children }) => (
     <Popover.Root>

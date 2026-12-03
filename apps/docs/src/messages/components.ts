@@ -1198,13 +1198,17 @@ export const dialog = {
     ja: '画面の中央か下から開くモーダルのダイアログです。`title`は閉じるボタンの付いた見出しになり、ダイアログの名前になります。',
     en: 'A modal dialog that opens in the center or from the bottom of the screen. `title` becomes a heading with a close button, and names the dialog.',
   }),
+  triggerDescription: message({
+    ja: '`renderTrigger`に渡した関数が、ダイアログを開くボタンを描きます。受け取ったpropsをボタンに展開すると、ブラウザが`command="show-modal"`でダイアログを開くので、JavaScriptが動く前にも開きます。stateから開くときは、代わりに`isOpen`を使います。',
+    en: 'The function given to `renderTrigger` draws the button that opens the dialog. Spread the props it receives onto the button, and the browser opens the dialog with `command="show-modal"`, so it opens before JavaScript runs. To open it from state, use `isOpen` instead.',
+  }),
   alertDialogTitle: message({
     ja: 'アラートダイアログ',
     en: 'Alert dialog',
   }),
   alertDialogDescription: message({
-    ja: '`role="alertdialog"`は`<dialog>`自身に付きます。`description`は子の上に描かれ、ダイアログの説明として読み上げられるのはこの文だけです。ボタンやフォームの入った本文は説明になりません。',
-    en: '`role="alertdialog"` goes on the `<dialog>` itself. `description` is drawn above the children, and it is the only text read out as the dialog’s description; a body that holds buttons or a form never is.',
+    ja: '`isOpen`で、stateから開け閉めします。`role="alertdialog"`は`<dialog>`自身に付きます。`description`は子の上に描かれ、ダイアログの説明として読み上げられるのはこの文だけです。ボタンやフォームの入った本文は説明になりません。',
+    en: '`isOpen` opens and closes it from state. `role="alertdialog"` goes on the `<dialog>` itself. `description` is drawn above the children, and it is the only text read out as the dialog’s description; a body that holds buttons or a form never is.',
   }),
   sideTitle: message({
     ja: '下から開く',
@@ -1219,8 +1223,8 @@ export const dialog = {
     en: 'Without a heading',
   }),
   labelDescription: message({
-    ja: '見出しを描かないときは、`title`の代わりに`label`で名前を付けます。閉じるボタンも描かないので、閉じる操作を中に置くか、Escapeと枠外のクリックに任せます。',
-    en: 'A dialog that draws no heading is named by `label` instead of `title`. It draws no close button either, so put a way to close it inside, or leave it to Escape and a click outside.',
+    ja: '見出しを描かないときは、`title`の代わりに`label`で名前を付けます。閉じるボタンも描かないので、閉じる操作を中に置くか、Escapeと枠外のクリックに任せます。`<form method="dialog">`の送信ボタンは、JavaScriptが無くてもダイアログを閉じます。',
+    en: 'A dialog that draws no heading is named by `label` instead of `title`. It draws no close button either, so put a way to close it inside, or leave it to Escape and a click outside. A submit button in a `<form method="dialog">` closes the dialog without JavaScript.',
   }),
   closingTitle: message({
     ja: '閉じたときの動き',
@@ -1242,8 +1246,8 @@ export const dialog = {
 
 export const drawer = {
   description: message({
-    ja: '画面の端から出るパネルです。ナビゲーションや補助の操作を、ページを離れずに出すときに使います。',
-    en: 'A panel that slides in from the edge of the screen. Use it for navigation or secondary actions without leaving the page.',
+    ja: '画面の端から出るパネルです。ナビゲーションや補助の操作を、ページを離れずに出すときに使います。開け閉めは`Dialog`と同じで、`renderTrigger`のボタンはJavaScriptが動く前にも開きます。',
+    en: 'A panel that slides in from the edge of the screen. Use it for navigation or secondary actions without leaving the page. It opens and closes like `Dialog`: the `renderTrigger` button opens it before JavaScript runs.',
   }),
   customContentTitle: message({
     ja: '独自の中身',
