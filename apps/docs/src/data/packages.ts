@@ -382,6 +382,57 @@ export const PACKAGES: PackageEntry[] = [
       },
     ],
   },
+  {
+    name: '@k8ordo/external',
+    label: 'External',
+    path: '/:locale/external',
+    description: m.external.description,
+    groups: [
+      {
+        label: m.nav.groupStart,
+        sections: [
+          { path: '/:locale/external/get-started', label: m.nav.getStarted },
+        ],
+      },
+      {
+        label: m.nav.groupGuides,
+        sections: [
+          {
+            path: '/:locale/external/browser-state',
+            label: m.external.navBrowserState,
+          },
+          { path: '/:locale/external/events', label: m.external.navEvents },
+          { path: '/:locale/external/tabs', label: m.external.navTabs },
+          { path: '/:locale/external/timers', label: m.external.navTimers },
+          { path: '/:locale/external/polling', label: m.external.navPolling },
+          {
+            path: '/:locale/external/resources',
+            label: m.external.navResources,
+          },
+          { path: '/:locale/external/instead', label: m.external.navInstead },
+          { path: '/:locale/external/testing', label: m.external.navTesting },
+        ],
+      },
+      {
+        label: m.nav.groupConcepts,
+        sections: [
+          {
+            path: '/:locale/external/how-it-works',
+            label: m.external.navHowItWorks,
+          },
+        ],
+      },
+      {
+        label: m.nav.groupReference,
+        sections: [
+          {
+            path: '/:locale/external/reference',
+            label: m.external.navReference,
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 /** A package's pages in reading order, across its groups. */
