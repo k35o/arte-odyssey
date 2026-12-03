@@ -3,15 +3,16 @@
 import { useForm } from '@k8ordo/form';
 import type { FormFields } from '@k8ordo/form';
 import { useAppState } from '@k8ordo/state';
-import type { OutputOf } from '@k8ordo/state';
+import type { ValuesOf } from '@k8ordo/state';
 import { Button, Checkbox, FormControl, TextField } from '@k8ordo/ui';
 
 import { inStockOnly, keyword, search, searching } from '../messages/products';
 import { productsState } from '../state';
+import type { productsSchema } from '../state';
 
 type Props = {
-  fields: FormFields<typeof productsState.url>;
-  initialUrl: OutputOf<typeof productsState.url>;
+  fields: FormFields<typeof productsSchema>;
+  initialUrl: ValuesOf<typeof productsState.url>;
 };
 
 export function ProductFilter({ fields, initialUrl }: Props) {

@@ -1,17 +1,18 @@
 'use client';
 
 import { TreePathname } from '@k8ordo/contracts';
+import type { ValuesOf } from '@k8ordo/field';
 import { use, useCallback, useMemo, useSyncExternalStore } from 'react';
-import type { output } from 'zod/v4/core';
 
 import type { CookieState } from './cookie-state';
+import type { UrlFields } from './fields';
 import type { MemoryState } from './memory-state';
-import type { HashOf, OutputOf, PageState } from './page-state';
-import type { StateSchema, StateValues } from './schema/object';
+import type { HashOf, PageState, SlotOf } from './page-state';
 import type { LocalState, SessionState } from './storage-state';
 import type { Patch, Store, UpdateHandle } from './store/core';
 import { kindOf } from './store/kind';
 import type { UpdateOptions } from './store/page-store';
+import type { StateValues } from './values';
 
 export type AnyState =
   | PageState
@@ -22,18 +23,18 @@ export type AnyState =
 
 type StateOf<Def> =
   Def extends PageState<infer Url, infer Entry, infer Hash>
-    ? OutputOf<Url> & OutputOf<Entry> & HashOf<Hash>
-    : Def extends LocalState<infer Schema>
-      ? output<Schema>
-      : Def extends SessionState<infer Schema>
-        ? output<Schema>
-        : Def extends CookieState<infer Schema>
-          ? output<Schema>
+    ? SlotOf<Url> & SlotOf<Entry> & HashOf<Hash>
+    : Def extends LocalState<infer Fields>
+      ? ValuesOf<Fields>
+      : Def extends SessionState<infer Fields>
+        ? ValuesOf<Fields>
+        : Def extends CookieState<infer Fields>
+          ? ValuesOf<Fields>
           : Def extends MemoryState<infer Values>
             ? Values
             : never;
 
-type UrlStateOf<Def> = Def extends PageState<infer Url> ? OutputOf<Url> : never;
+type UrlStateOf<Def> = Def extends PageState<infer Url> ? SlotOf<Url> : never;
 
 type Options = {
   initialUrl?: Readonly<StateValues> | undefined;
@@ -52,7 +53,7 @@ type UpdateFn<Def> = (
 // `Record<never, never>` would admit any object literal, so a memory or
 // local state would silently accept `{ initialUrl }`. `never` is what says
 // "this kind takes no options".
-type OptionsFor<Def> = Def extends { kind: 'page'; url: StateSchema }
+type OptionsFor<Def> = Def extends { kind: 'page'; url: UrlFields }
   ? {
       /**
        * The RSC-parsed url state, passed down as a prop. It seeds SSR and
@@ -63,7 +64,7 @@ type OptionsFor<Def> = Def extends { kind: 'page'; url: StateSchema }
        */
       initialUrl?: Readonly<UrlStateOf<Def>> | undefined;
     }
-  : Def extends CookieState<infer Schema>
+  : Def extends CookieState<infer Fields>
     ? {
         /**
          * What `parseCookies(request.cookies)` returned on the server, passed
@@ -71,7 +72,7 @@ type OptionsFor<Def> = Def extends { kind: 'page'; url: StateSchema }
          * those two renders see the defaults, which flashes once the cookie
          * is read in the browser. `undefined` is the same as leaving it out.
          */
-        initialCookie?: Readonly<output<Schema>> | undefined;
+        initialCookie?: Readonly<ValuesOf<Fields>> | undefined;
       }
     : never;
 

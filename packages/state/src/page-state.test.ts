@@ -1,3 +1,4 @@
+import { field as formField } from '@k8ordo/field';
 import { href } from '@k8ordo/router';
 import {
   afterEach,
@@ -8,26 +9,25 @@ import {
   it,
   vi,
 } from 'vite-plus/test';
-import { z } from 'zod';
-import * as zm from 'zod/mini';
 
 import { defineCookieState } from './cookie-state';
+import { field } from './fields';
 import { defineMemoryState } from './memory-state';
 import { definePageState, urlReader } from './page-state';
 import { defineLocalState, defineSessionState } from './storage-state';
 import { useAppState } from './use-app-state';
 
 const listState = definePageState('list', {
-  url: z.object({
-    q: z.string().default(''),
-    page: z.coerce.number().int().min(1).default(1),
-    tags: z.array(z.string()).default([]),
-    sort: z.enum(['new', 'old']).optional(),
-  }),
+  url: {
+    q: field.string(),
+    page: field.integer({ min: 1, default: 1 }),
+    tags: field.list(field.string()),
+    sort: field.enum(['new', 'old']),
+  },
 });
 
 describe('urlReader', () => {
-  it('reads a search the way the definition its schema came from does', () => {
+  it('reads a search the way the definition its fields came from does', () => {
     const read = urlReader(listState.url);
     const search = new URLSearchParams('q=shoes&page=zero&tags=a&tags=b');
     expect(read(search)).toStrictEqual(listState.parseUrl(search));
@@ -39,10 +39,10 @@ describe('urlReader', () => {
     });
   });
 
-  it('refuses a spelling a URL cannot round-trip, when it is built', () => {
+  it('refuses fields a URL cannot hold, when it is built', () => {
     expect(() =>
-      urlReader(z.object({ open: z.boolean().default(false) })),
-    ).toThrow(/url boolean fields must use z.stringbool\(\).*: open$/u);
+      urlReader({ tags: field.list(field.string(), { default: ['a'] }) }),
+    ).toThrow(/^urlReader: url field "tags" is a list with a default/u);
   });
 });
 
@@ -56,7 +56,7 @@ describe('parseUrl', () => {
     });
   });
 
-  it('coerces the string the URL carries into the schema type', () => {
+  it('reads the string the URL carries as the declared kind', () => {
     const parsed = listState.parseUrl(new URLSearchParams('q=shoes&page=3'));
     expect(parsed.q).toBe('shoes');
     expect(parsed.page).toBe(3);
@@ -68,31 +68,30 @@ describe('parseUrl', () => {
     expect(parsed.q).toBe('shoes');
   });
 
-  it('keeps a stringbool field when a neighbouring param is salvaged', () => {
-    // stringbool は自分の出力（boolean）を入力として受け付けない。salvage の
-    // 仕上げがその出力をスキーマに通し直していた頃は、page が 1 つ弾かれる
-    // だけで q と inStock まで既定値に戻っていた
-    const filters = definePageState('filters', {
-      url: z.object({
-        q: z.string().default(''),
-        page: z.coerce.number().int().min(1).default(1),
-        inStock: z.stringbool().default(false),
-      }),
-    });
-
-    expect(
-      filters.parseUrl(new URLSearchParams('q=shoes&page=0&inStock=true')),
-    ).toStrictEqual({ q: 'shoes', page: 1, inStock: true });
-  });
-
   it('treats a constraint violation like any other broken param', () => {
     expect(listState.parseUrl(new URLSearchParams('page=0')).page).toBe(1);
+    expect(listState.parseUrl(new URLSearchParams('page=1.5')).page).toBe(1);
   });
 
-  it('collects repeated params into an array field', () => {
+  it('collects repeated params into a list', () => {
     expect(
       listState.parseUrl(new URLSearchParams('tags=a&tags=b')).tags,
     ).toStrictEqual(['a', 'b']);
+  });
+
+  it('drops the items of a list it refuses and keeps the rest', () => {
+    const picks = definePageState('picks', {
+      url: { tags: field.list(field.enum(['sale', 'new'])) },
+    });
+    expect(
+      picks.parseUrl(new URLSearchParams('tags=sale&tags=old&tags=new')).tags,
+    ).toStrictEqual(['sale', 'new']);
+  });
+
+  it('reads the first of repeated params into a single field', () => {
+    expect(listState.parseUrl(new URLSearchParams('q=red&q=blue')).q).toBe(
+      'red',
+    );
   });
 
   it('reads the record shape frameworks hand to a page', () => {
@@ -109,132 +108,73 @@ describe('parseUrl', () => {
     });
   });
 
-  it('ignores params the schema does not declare', () => {
+  it('ignores params the fields do not name', () => {
     expect(listState.parseUrl(new URLSearchParams('other=1')).q).toBe('');
   });
 
-  it('leaves an optional field undefined until the URL provides it', () => {
+  it('leaves a field with no empty value undefined until the URL provides it', () => {
     expect(listState.parseUrl(new URLSearchParams()).sort).toBeUndefined();
     expect(listState.parseUrl(new URLSearchParams('sort=new')).sort).toBe(
       'new',
     );
+    expect(
+      listState.parseUrl(new URLSearchParams('sort=newest')).sort,
+    ).toBeUndefined();
+  });
+
+  it('reads a boolean as true and false, anything else as its default', () => {
+    const flags = definePageState('flags', {
+      url: { open: field.boolean({ default: true }) },
+    });
+    expect(flags.parseUrl(new URLSearchParams('open=false')).open).toBe(false);
+    expect(flags.parseUrl(new URLSearchParams('open=1')).open).toBe(true);
+    expect(flags.parseUrl(new URLSearchParams()).open).toBe(true);
   });
 });
 
 describe('definePageState', () => {
-  it('rejects a url array field whose default is not [] — [] could never be written', () => {
+  it('refuses a list with a default in the url — [] could never be written', () => {
     expect(() =>
       definePageState('tags', {
-        url: z.object({ tags: z.array(z.string()).default(['x']) }),
+        url: { tags: field.list(field.string(), { default: ['x'] }) },
       }),
-    ).toThrow(/default to \[\]/u);
-    expect(() =>
-      definePageState('tags-optional', {
-        url: z.object({ tags: z.array(z.string()).optional() }),
-      }),
-    ).toThrow(/default to \[\]/u);
+    ).toThrow(
+      /^definePageState: url field "tags" is a list with a default — an absent param and an empty list are the same URL/u,
+    );
   });
 
-  it('round-trips an empty array field through the URL', () => {
+  it('refuses an object in the url, which a param cannot spell', () => {
+    expect(() =>
+      definePageState('nested', {
+        // @ts-expect-error a URL param holds one string or a list of them
+        url: { filter: field.object({ min: field.number() }) },
+      }),
+    ).toThrow(
+      /^definePageState: url field "filter" is an object, which a URL param cannot spell$/u,
+    );
+  });
+
+  it('refuses what only a form declares, naming it', () => {
+    expect(() =>
+      definePageState('form-field', {
+        url: { q: formField.string({ required: true }) },
+      }),
+    ).toThrow(
+      /^definePageState: url field "q" is required — a state reads an absent value as its default$/u,
+    );
+  });
+
+  it('round-trips an empty list through the URL', () => {
     expect(listState.href('', { tags: [] })).toBe('');
     expect(listState.parseUrl(new URLSearchParams()).tags).toStrictEqual([]);
   });
 
-  it('rejects a url boolean field that is not stringbool — "false" would read as true', () => {
-    expect(() =>
-      definePageState('flag', {
-        url: z.object({ flag: z.coerce.boolean().default(true) }),
-      }),
-    ).toThrow(/stringbool/u);
-    expect(() =>
-      definePageState('flag-plain', {
-        url: z.object({ flag: z.boolean().default(true) }),
-      }),
-    ).toThrow(/stringbool/u);
-  });
-
-  it('round-trips a stringbool field through the URL', () => {
+  it('round-trips a boolean through the URL in one spelling', () => {
     const flags = definePageState('flags', {
-      url: z.object({ open: z.stringbool().default(true) }),
+      url: { open: field.boolean({ default: true }) },
     });
     expect(flags.href('', { open: false })).toBe('?open=false');
-    expect(flags.parseUrl(new URLSearchParams('open=false')).open).toBe(false);
-    expect(flags.parseUrl(new URLSearchParams()).open).toBe(true);
-  });
-
-  it('writes a stringbool field in its own spelling, so a custom one reads back', () => {
-    const flags = definePageState('flags-spelled', {
-      url: z.object({
-        gift: z.stringbool({ truthy: ['yes'], falsy: ['no'] }).default(false),
-      }),
-    });
-    expect(flags.href('', { gift: true })).toBe('?gift=yes');
-    expect(flags.parseUrl(new URLSearchParams('gift=yes')).gift).toBe(true);
-  });
-
-  it('rejects a url array of booleans that are not stringbool — "false" would read as true', () => {
-    expect(() =>
-      definePageState('flag-list', {
-        url: z.object({ flags: z.array(z.coerce.boolean()).default([]) }),
-      }),
-    ).toThrow(/url boolean fields must use z.stringbool\(\).*: flags\[\]$/u);
-    expect(() =>
-      definePageState('flag-list-mini', {
-        url: zm.object({
-          flags: zm._default(zm.array(zm.boolean()), []),
-        }),
-      }),
-    ).toThrow(/stringbool/u);
-  });
-
-  it('writes each stringbool of a url array in its own spelling, so a custom one reads back', () => {
-    const answers = definePageState('answers', {
-      url: z.object({
-        answers: z
-          .array(z.stringbool({ truthy: ['yes'], falsy: ['no'] }))
-          .default([]),
-      }),
-    });
-    expect(answers.href('', { answers: [true, false] })).toBe(
-      '?answers=yes&answers=no',
-    );
-    expect(
-      answers.parseUrl(new URLSearchParams('answers=yes&answers=no')).answers,
-    ).toStrictEqual([true, false]);
-  });
-
-  it('salvage cannot smuggle a combination an object-level refine forbids', () => {
-    const range = definePageState('range', {
-      url: z
-        .object({
-          min: z.coerce.number().default(0),
-          max: z.coerce.number().default(10),
-        })
-        .refine((value) => value.min <= value.max),
-    });
-    // max が壊れて default の 10 に落ちると min=20 が refine に反するので、
-    // 全体が defaults へ落ちる。組み合わせが保てるなら salvage は生きる。
-    expect(range.parseUrl(new URLSearchParams('min=20&max=abc'))).toStrictEqual(
-      { min: 0, max: 10 },
-    );
-    expect(range.parseUrl(new URLSearchParams('min=5&max=abc'))).toStrictEqual({
-      min: 5,
-      max: 10,
-    });
-  });
-
-  it('names the real problem when a refine rejects the defaults', () => {
-    expect(() =>
-      definePageState('bad-refine', {
-        url: z.object({ a: z.string().default('x') }).refine(() => false),
-      }),
-    ).toThrow(/rejects its own defaults/u);
-  });
-
-  it('rejects a url field that cannot parse from absence, naming it', () => {
-    expect(() =>
-      definePageState('broken', { url: z.object({ q: z.string() }) }),
-    ).toThrow(/absence.*q/u);
+    expect(flags.href('', { open: true })).toBe('');
   });
 });
 
@@ -245,7 +185,7 @@ describe('href', () => {
     expect(listState.href('/products')).toBe('/products');
   });
 
-  it('serializes an array field as repeated params', () => {
+  it('serializes a list as repeated params', () => {
     expect(listState.href('', { tags: ['a', 'b'] })).toBe('?tags=a&tags=b');
   });
 
@@ -256,12 +196,9 @@ describe('href', () => {
     expect(parsed.page).toBe(3);
   });
 
-  it('refuses a value with no URL serialization instead of writing garbage', () => {
-    const dated = definePageState('dated', {
-      url: z.object({ since: z.date().optional() }),
-    });
-    expect(() => dated.href('', { since: new Date(0) })).toThrow(
-      /no URL serialization/u,
+  it('refuses a value of another kind instead of writing garbage', () => {
+    expect(() => listState.href('', { page: '2' as never })).toThrow(
+      /^href: url field "page" holds a string, which field\.integer\(\) cannot write to a URL$/u,
     );
   });
 
@@ -320,8 +257,8 @@ describe('href', () => {
 });
 
 const deckState = definePageState('deck', {
-  url: z.object({ mode: z.enum(['view', 'present']).default('view') }),
-  hash: z.coerce.number().int().min(1).default(1),
+  url: { mode: field.enum(['view', 'present'], { default: 'view' }) },
+  hash: field.integer({ min: 1, default: 1 }),
 });
 
 describe('the hash slot', () => {
@@ -343,9 +280,7 @@ describe('the hash slot', () => {
   });
 
   it('percent-encodes a fragment, so any string is one value', () => {
-    const noteState = definePageState('note', {
-      hash: z.string().default(''),
-    });
+    const noteState = definePageState('note', { hash: field.string() });
     expect(noteState.href('/items', { hash: 'a b%41#c' })).toBe(
       '/items#a%20b%2541%23c',
     );
@@ -359,38 +294,30 @@ describe('the hash slot', () => {
 
   it('can be the only slot', () => {
     const tabState = definePageState('tab', {
-      hash: z.enum(['a', 'b']).default('a'),
+      hash: field.enum(['a', 'b'], { default: 'a' }),
     });
     expect(tabState.href('/items', { hash: 'b' })).toBe('/items#b');
   });
 
-  it('rejects a hash that cannot parse from absence', () => {
-    expect(() => definePageState('bare', { hash: z.string() })).toThrow(
-      /hash must tolerate absence/u,
-    );
-  });
-
-  it('rejects a boolean that is not stringbool — "false" would read as true', () => {
+  it('refuses a list, which a fragment cannot spell', () => {
     expect(() =>
-      definePageState('flag', { hash: z.coerce.boolean().default(false) }),
-    ).toThrow(/z\.stringbool\(\)/u);
+      // @ts-expect-error a fragment holds one value
+      definePageState('many', { hash: field.list(field.string()) }),
+    ).toThrow(
+      /^definePageState: hash field "hash" is a list, which a fragment cannot spell$/u,
+    );
   });
 
   it('rejects a url or entry field named hash beside it, the name the value takes in the state', () => {
     expect(() =>
       definePageState('clash', {
-        url: z.object({ hash: z.string().default('') }),
+        url: { hash: field.string() },
         // @ts-expect-error hash is the name the fragment's value takes
-        hash: z.string().default(''),
+        hash: field.string(),
       }),
-    ).toThrow(/"clash" declares hash beside a url or entry field named hash/u);
-  });
-
-  it('reads a zod/mini schema the same way', () => {
-    const miniState = definePageState('mini-deck', {
-      hash: zm._default(zm.coerce.number().check(zm.int(), zm.gte(1)), 1),
-    });
-    expect(miniState.href('/items', { hash: 4 })).toBe('/items#4');
+    ).toThrow(
+      /^definePageState: "clash" declares hash beside a url or entry field named hash/u,
+    );
   });
 });
 
@@ -398,100 +325,63 @@ describe('the entry slot', () => {
   it('rejects a field declared in both url and entry, naming it', () => {
     expect(() =>
       definePageState('twice', {
-        url: z.object({ q: z.string().default('') }),
+        url: { q: field.string() },
         // @ts-expect-error q is already a url field
-        entry: z.object({ q: z.string().default('') }),
+        entry: { q: field.string() },
       }),
-    ).toThrow(/both url and entry.*q/u);
+    ).toThrow(/^definePageState: "twice" declares in both url and entry: q$/u);
   });
 
   it('rejects a definition with neither slot', () => {
     // @ts-expect-error at least one slot is required
-    expect(() => definePageState('empty', {})).toThrow(/neither/u);
+    expect(() => definePageState('empty', {})).toThrow(
+      /^definePageState: "empty" declares neither url, entry nor hash$/u,
+    );
   });
 
-  it('applies the absence rule to entry fields too', () => {
-    expect(() =>
-      definePageState('strict-entry', {
-        entry: z.object({ step: z.number() }),
-      }),
-    ).toThrow(/entry fields.*step/u);
-  });
-
-  it('an entry-only definition still builds plain links', () => {
+  it('holds an object, which a history entry keeps whole', () => {
     const wizard = definePageState('wizard', {
-      entry: z.object({ step: z.number().default(1) }),
+      entry: {
+        draft: field.object({ step: field.integer({ default: 1 }) }),
+      },
     });
     expect(wizard.href('/signup')).toBe('/signup');
     expect(wizard.href('/signup?step=2#top')).toBe('/signup?step=2#top');
   });
 });
 
-describe('a schema written with zod/mini', () => {
-  const miniState = definePageState('mini', {
-    url: zm.object({
-      q: zm._default(zm.string(), ''),
-      page: zm._default(zm.coerce.number().check(zm.int(), zm.gte(1)), 1),
-    }),
-  });
-
-  it('parses and serializes the same way', () => {
-    expect(miniState.parseUrl(new URLSearchParams('page=4'))).toStrictEqual({
-      q: '',
-      page: 4,
-    });
-    expect(miniState.href('/items', { page: 4, q: '' })).toBe('/items?page=4');
-  });
-
-  it('collects repeated params into a wrapped array of stringbool', () => {
-    const flags = definePageState('mini-flags', {
-      url: zm.object({
-        on: zm._default(zm.stringbool(), false),
-        picks: zm._default(zm.array(zm.stringbool()), []),
-      }),
-    });
-
-    expect(
-      flags.parseUrl(new URLSearchParams('on=true&picks=true&picks=false')),
-    ).toStrictEqual({ on: true, picks: [true, false] });
-  });
-
-  it('reads every value of a param whose array is piped into a transform', () => {
-    const sorted = definePageState('mini-sorted', {
-      url: zm.object({
-        tags: zm.pipe(
-          zm._default(zm.array(zm.string()), []),
-          zm.transform((tags) => tags.toSorted()),
-        ),
-      }),
-    });
-
-    expect(sorted.parseUrl(new URLSearchParams('tags=b&tags=a'))).toStrictEqual(
-      { tags: ['a', 'b'] },
-    );
-  });
-
-  it('refuses the same spellings a URL cannot round-trip', () => {
-    expect(() =>
-      definePageState('mini-boolean', {
-        url: zm.object({ on: zm._default(zm.boolean(), false) }),
-      }),
-    ).toThrow(/z\.stringbool\(\)/u);
-    expect(() =>
-      definePageState('mini-array', {
-        url: zm.object({ tags: zm._default(zm.array(zm.string()), ['a']) }),
-      }),
-    ).toThrow(/default to \[\]/u);
-  });
-});
-
 describe('parseUrl type', () => {
-  it('derives the output type from the schema', () => {
+  it('derives the value types from the fields', () => {
     const parsed = listState.parseUrl(new URLSearchParams());
-    expectTypeOf(parsed.q).toEqualTypeOf<string>();
-    expectTypeOf(parsed.page).toEqualTypeOf<number>();
-    expectTypeOf(parsed.tags).toEqualTypeOf<string[]>();
-    expectTypeOf(parsed.sort).toEqualTypeOf<'new' | 'old' | undefined>();
+    expectTypeOf(parsed).toEqualTypeOf<{
+      q: string;
+      page: number;
+      tags: string[];
+      sort: 'new' | 'old' | undefined;
+    }>();
+  });
+
+  it('types a date as its string and a boolean without undefined', () => {
+    const typed = definePageState('typed', {
+      url: {
+        from: field.date(),
+        open: field.boolean(),
+        picks: field.list(field.enum(['a', 'b'])),
+      },
+    });
+    expectTypeOf(typed.parseUrl(new URLSearchParams())).toEqualTypeOf<{
+      from: string | undefined;
+      open: boolean;
+      picks: Array<'a' | 'b'>;
+    }>();
+  });
+
+  it('keeps the types of fields held in a variable', () => {
+    const fields = { sort: field.enum(['new', 'old'], { default: 'new' }) };
+    const sorted = definePageState('sorted', { url: fields });
+    expectTypeOf(sorted.parseUrl(new URLSearchParams()).sort).toEqualTypeOf<
+      'new' | 'old'
+    >();
   });
 });
 
@@ -505,18 +395,12 @@ describe('useAppState options', () => {
 // コンポーネントの形にしてある。initialUrl は url スロットを持つ
 // page state に、initialCookie は cookie state にしか無い
 const OptionsRejectedByTypes = () => {
-  const memory = defineMemoryState('m', { open: false });
-  const local = defineLocalState('l', z.object({ v: z.string().default('') }));
-  const session = defineSessionState(
-    's',
-    z.object({ v: z.string().default('') }),
-  );
-  const cookie = defineCookieState(
-    'c',
-    z.object({ v: z.string().default('') }),
-  );
+  const memory = defineMemoryState('m', { initial: { open: false } });
+  const local = defineLocalState('l', { fields: { v: field.string() } });
+  const session = defineSessionState('s', { fields: { v: field.string() } });
+  const cookie = defineCookieState('c', { fields: { v: field.string() } });
   const entryOnly = definePageState('e', {
-    entry: z.object({ open: z.boolean().default(false) }),
+    entry: { open: field.boolean() },
   });
 
   // @ts-expect-error memory state has no url slot to seed
@@ -535,6 +419,8 @@ const OptionsRejectedByTypes = () => {
   useAppState(cookie, { initialCookie: { v: 1 } });
   // @ts-expect-error the url slot's own fields are still checked
   useAppState(listState, { initialUrl: { q: 1 } });
+  // @ts-expect-error an enum field takes only its values
+  useAppState(listState, { initialUrl: { sort: 'top' } });
 };
 
 describe('href under a base', () => {

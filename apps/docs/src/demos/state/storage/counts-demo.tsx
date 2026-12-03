@@ -4,10 +4,10 @@ import {
   defineLocalState,
   defineMemoryState,
   defineSessionState,
+  field,
   useAppState,
 } from '@k8ordo/state';
 import { Button, Code } from '@k8ordo/ui';
-import * as z from 'zod/mini';
 
 import * as m from '../../../messages';
 
@@ -15,14 +15,16 @@ import styles from './counts-demo.module.css';
 
 const t = m.stateStorage;
 
-const count = z.object({
-  count: z._default(z.number().check(z.int(), z.gte(0)), 0),
-});
+const count = { count: field.integer({ min: 0, default: 0 }) };
 
 // 3 つとも同じ形にして、違いが置き場所だけになるようにする
-const localCount = defineLocalState('storage-demo-local', count);
-const sessionCount = defineSessionState('storage-demo-session', count);
-const memoryCount = defineMemoryState('storage-demo-memory', { count: 0 });
+const localCount = defineLocalState('storage-demo-local', { fields: count });
+const sessionCount = defineSessionState('storage-demo-session', {
+  fields: count,
+});
+const memoryCount = defineMemoryState('storage-demo-memory', {
+  initial: { count: 0 },
+});
 
 type RowProps = {
   place: string;

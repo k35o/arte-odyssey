@@ -1,6 +1,7 @@
+import { field as formField } from '@k8ordo/field';
 import { describe, expect, it } from 'vite-plus/test';
-import { z } from 'zod';
 
+import { field } from './fields';
 import { defineMemoryState } from './memory-state';
 import { defineLocalState, defineSessionState } from './storage-state';
 
@@ -33,26 +34,39 @@ const evaluateInline = (
 };
 
 describe('defineLocalState', () => {
-  it('applies the absence rule to local fields too', () => {
+  it('refuses a field a state never holds, naming it', () => {
     expect(() =>
-      defineLocalState('strict-local', z.object({ view: z.string() })),
-    ).toThrow(/local fields.*view/u);
+      defineLocalState('strict-local', {
+        fields: { secret: formField.password() },
+      }),
+    ).toThrow(
+      /^defineLocalState: local field "secret" is a password, which a state never holds$/u,
+    );
+  });
+
+  it('refuses a version without a migrate, and a migrate without a version', () => {
+    expect(() =>
+      // @ts-expect-error a version comes with its migrate
+      defineLocalState('half', { fields: {}, version: 2 }),
+    ).toThrow(/^defineLocalState: "half" has a version but no migrate$/u);
+    expect(() =>
+      // @ts-expect-error a migrate comes with its version
+      defineLocalState('half', { fields: {}, migrate: () => ({}) }),
+    ).toThrow(/^defineLocalState: "half" has a migrate but no version$/u);
   });
 
   it('exposes the storage key the store writes under', () => {
-    const theme = defineLocalState(
-      'theme',
-      z.object({ mode: z.enum(['light', 'dark']).optional() }),
-    );
+    const theme = defineLocalState('theme', {
+      fields: { mode: field.enum(['light', 'dark']) },
+    });
     expect(theme.storageKey).toBe('k8ordo-state:theme');
   });
 });
 
 describe('inlineRead', () => {
-  const theme = defineLocalState(
-    'theme',
-    z.object({ mode: z.enum(['light', 'dark']).optional() }),
-  );
+  const theme = defineLocalState('theme', {
+    fields: { mode: field.enum(['light', 'dark']) },
+  });
 
   it('evaluates to the stored object before hydration', () => {
     const stored = storageWith({
@@ -100,10 +114,9 @@ describe('inlineRead', () => {
   });
 
   it('escapes the key so no key can break the literal or close the script', () => {
-    const odd = defineLocalState(
-      'a"b\\c</script><d',
-      z.object({ n: z.number().default(0) }),
-    );
+    const odd = defineLocalState('a"b\\c</script><d', {
+      fields: { n: field.number({ default: 0 }) },
+    });
     const expression = odd.inlineRead();
     expect(expression).not.toContain('</script>');
     expect(expression).not.toContain('<');
@@ -113,15 +126,18 @@ describe('inlineRead', () => {
 });
 
 describe('defineSessionState', () => {
-  const draft = defineSessionState(
-    'draft',
-    z.object({ step: z.number().default(1) }),
-  );
+  const draft = defineSessionState('draft', {
+    fields: { step: field.integer({ default: 1 }) },
+  });
 
-  it('applies the absence rule to session fields too', () => {
+  it('refuses a field a state never holds, naming it', () => {
     expect(() =>
-      defineSessionState('strict-session', z.object({ step: z.number() })),
-    ).toThrow(/session fields.*step/u);
+      defineSessionState('strict-session', {
+        fields: { upload: formField.file() },
+      }),
+    ).toThrow(
+      /^defineSessionState: session field "upload" is a file, which a state never holds$/u,
+    );
   });
 
   it('exposes the storage key the store writes under', () => {
@@ -143,7 +159,7 @@ describe('defineSessionState', () => {
 describe('defineMemoryState', () => {
   it('detaches the definition from the initial-values object it was given', () => {
     const initial = { open: false };
-    const def = defineMemoryState('detached', initial);
+    const def = defineMemoryState('detached', { initial });
     initial.open = true;
     expect(def.initial.open).toBe(false);
   });

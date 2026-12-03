@@ -1,6 +1,7 @@
-import { defineLocalState, useAppState } from '@k8ordo/state';
-import * as z from 'zod/mini';
+import { defineLocalState, field, useAppState } from '@k8ordo/state';
 
-const localState = defineLocalState('local', z.object({ on: z.boolean() }));
+const localState = defineLocalState('local', {
+  fields: { on: field.boolean() },
+});
 
 export const useLocal = (): unknown => useAppState(localState);

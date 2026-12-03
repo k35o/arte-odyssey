@@ -5,8 +5,9 @@ the two faces of a history entry (typed URL search params + hidden entry
 state) over the Navigation API; `defineLocalState` is localStorage,
 `defineSessionState` sessionStorage (the same store over the other area),
 `defineCookieState` a cookie the browser writes and the server reads,
-`defineMemoryState` a typed shared box with no schema. One zod schema per
-boundary place (url, entry, local, session, cookie) derives the server read
+`defineMemoryState` a typed shared box with no fields. Each boundary place
+(url, entry, local, session, cookie) declares its fields once with `field`
+(`@k8ordo/field`'s builders), and that declaration derives the server read
 (`parseUrl`, `parseCookies`), canonical links (`href`, on the router's URL), stale-data
 salvage, and the client subscription (`useAppState`). The shared discipline
 (React 19 / RSC assumed, Baseline newly available only, no polyfills) and how
@@ -27,8 +28,8 @@ pnpm check         # check:write to auto-fix
 ## The invariants
 
 - **Definitions are pure; stores are browser-only.** A definition holds
-  schemas (a memory definition: its initial values) and pure functions. The
-  live store is created lazily by the first `useAppState`, in a registry keyed
+  declarations (a memory definition: its initial values) and pure
+  functions. The live store is created lazily by the first `useAppState`, in a registry keyed
   by `kind + string key` — that is what survives HMR and what
   `resetStateRegistry()` (the `./testing` entry, never the main one) clears
   for tests. Nothing in the package touches
@@ -38,7 +39,7 @@ pnpm check         # check:write to auto-fix
   `store/kind.ts`'s WeakMap, how its kind's store is made and what the
   server and hydration renders show (`setKind`), handing the store its
   codecs; `useAppState` only looks that up (`kindOf`), which throws
-  `… was not created by <definer> of this module instance` for a definition
+  `useAppState: "<key>" was not created by <definer> of this module instance` for a definition
   from another copy of the package. It imports no store itself: a bundler
   puts what a module importing `useAppState` loads together, so a module
   defining only a local state would otherwise carry every kind's store and
@@ -46,10 +47,10 @@ pnpm check         # check:write to auto-fix
   from the definitions, so there is no cycle between the two.
   `src/chunks.test.ts` bundles a module per kind and reads what each loads.
 - **`update()` applies synchronously and writes in a microtask.** The echo is
-  canonical — the merged state passes the schema inside `update()` with the
-  same salvage an arrival gets, so no render ever shows a value the schema
-  rejects. On page, local, session and cookie state, all `update()` calls
-  made synchronously in one handler share one write and one
+  canonical — the merged state is read through the fields inside `update()`
+  with the same salvage an arrival gets, so no render ever shows a value a
+  field refuses. On page, local, session and cookie state, all `update()`
+  calls made synchronously in one handler share one write and one
   `{committed, finished}` handle (an `await` between calls starts a new
   batch). A page batch that lands back where it started must not navigate or
   touch the entry; local, session and cookie have no such check and rewrite
@@ -59,7 +60,7 @@ pnpm check         # check:write to auto-fix
   `updateCurrentEntry()` (no navigation, so `history: 'push'` has no effect),
   local and session are one `setItem`, cookie one `cookieStore.set()` whose
   promise settles
-  the handle. Memory has neither schema nor write to batch: each call swaps
+  the handle. Memory has neither fields nor write to batch: each call swaps
   the snapshot and returns its own handle, settled on the spot.
 - **A `replace` that changes the URL keeps 100 ms from the last url write.**
   WebKit rejects a document's navigations past 200 in ten seconds
@@ -75,11 +76,11 @@ pnpm check         # check:write to auto-fix
   `AbortError`: a navigation cannot be started from inside the `navigate`
   event that leaves the page (it aborts that one), so the write cannot be
   finished first, and written later it would land on the next page.
-- **The hash slot is one value, and a fragment the schema rejects is left
-  alone.** `hash/codec.ts` reads `location.hash` through one schema (not an
+- **The hash slot is one value, and a fragment the field refuses is left
+  alone.** `hash/codec.ts` reads `location.hash` through one field (not an
   object: a fragment is one string) and the value is the field `hash` of the
   flat state, so a `url` or `entry` field of that name is refused. A
-  rejected fragment is an anchor: it reads as the default, and because
+  refused fragment is an anchor: it reads as the default, and because
   `flush` compares live values, writing the default over it changes nothing
   and it stays. `urlChanged` includes the hash, so a hash write is thinned
   and pushed like a url write. Setting a fragment is a `hashChange` the
@@ -136,9 +137,9 @@ pnpm check         # check:write to auto-fix
   params and only its own namespace in the entry-state object — the rest of
   both travels untouched with every write it makes.
 - **Change detection is per key and exact** (`store/core.ts`): notification
-  filters on the definition's static key set (the schema's, or memory's
-  initial values) with `sameValue` — `Object.is`, recursing structurally into
-  arrays and plain objects (anything else — Date, Map, class instances —
+  filters on the definition's static key set (the declared fields, or
+  memory's initial values) with `sameValue` — `Object.is`, recursing
+  structurally into arrays and plain objects (anything else — Date, Map, class instances —
   compares by reference); unchanged fields keep their object identity across
   snapshots.
 - **Refused Web Storage is not an error on screen.** A browser that blocks
@@ -153,8 +154,8 @@ pnpm check         # check:write to auto-fix
   until the next load.
 - **Boundary data is input.** URL params, Web Storage and cookie JSON, and
   restored entry state salvage field-by-field to their own defaults — never a
-  throw, never a poisoned sibling. Memory has no schema because its values
-  never cross a boundary.
+  throw, never a poisoned sibling, and a list keeps the items it accepts.
+  Memory has no fields because its values never cross a boundary.
 - **A versioned row is `[version, values]`; an unversioned one is the bare
   values object** (`row/codec.ts`). Local and cookie definitions take an
   optional `{ version, migrate }`; the array envelope can never be mistaken
@@ -180,18 +181,18 @@ pnpm check         # check:write to auto-fix
   follows. Session state takes no version by design.
 - **A url value is canonicalized by the road it comes back on.** The url
   codec's `salvage` is `parse(new URLSearchParams(search(values)))`, not a
-  parse of the typed values: a one-way spelling (`z.stringbool()`'s
-  `string → boolean`) must never see its own output, or `update()` lands on
-  the default. Two spellings the round trip cannot hold are refused when the
-  codec is built — a url array whose default is not `[]` (absence and an
-  empty list are the same URL) and any boolean, a field or an array's item,
-  that is not `z.stringbool()` (`"false"` is truthy to `z.coerce.boolean()`). A value with no URL spelling
-  at all throws out of `update()` before the batch is touched, since a
-  rejected handle is invisible to the fire-and-forget caller that is the
-  normal case. Entry, local, session and cookie `salvage` hand the typed
-  values straight to the schema — no structured clone, no JSON — so those
-  schemas must accept their own output, and a local, session or cookie value
-  JSON cannot hold (a Date) survives the echo and is lost on the next load.
+  `read` of the typed values: the echo is what the URL will hold, so a
+  difference no URL carries (`-0` and `0`) never reaches it. What a URL
+  cannot hold is refused when the codec is built (`refuseUnheld`) — an
+  object, a list of anything but a scalar kind, and a list with a `default`
+  (absence and an empty list are the same URL, so it could never write
+  `[]`). A value with no URL spelling (`write` returns `null`: a string for
+  an integer field) throws out of `update()` before the batch is touched,
+  since a rejected handle is invisible to the fire-and-forget caller that is
+  the normal case. Entry, local, session and cookie `salvage` is the codec's
+  `parse` — `read` of `field.object(fields)` over the typed values, no
+  structured clone, no JSON — which holds because a declaration reads its
+  own output unchanged, and only values JSON keeps (a date is its string).
 - **A link is built on the router's URL.** `href(url, values)` takes the
   destination as the router built it — `@k8ordo/router`'s `href()`, a
   Next.js `Route`, or `''` for the page itself — and rewrites only this
@@ -216,7 +217,7 @@ pnpm check         # check:write to auto-fix
   navigate, so they work under any router.
 - **A cookie state is a preference, never a secret.** The browser writes it,
   so it cannot be `HttpOnly`; the server reads it as input through the
-  schema. It is written `Path=/; SameSite=Lax; Max-Age=400 days` (the API adds
+  fields. It is written `Path=/; SameSite=Lax; Max-Age=400 days` (the API adds
   `Secure`): `Lax` because the API's default `Strict` drops the cookie from
   the first request arriving from another site, which is exactly where the
   server render would otherwise show the defaults. Reads go through
@@ -238,15 +239,16 @@ pnpm check         # check:write to auto-fix
 
 ```
 src/
-  schema/object.ts     StateSchema, absence rule, per-field salvage parse
-  url/codec.ts         schema ⇄ URLSearchParams: parse + canonical search
-  hash/codec.ts        HashCodec: one schema ⇄ the URL's fragment
-  entry/codec.ts       StoredCodec: read typed stored values (entry, local, session, cookie)
-  page-state.ts        definePageState(); slot disjointness; urlReader (a url schema's reader, for the framework)
+  fields.ts            field (StateBuilders), the place types (UrlField(s), HashField, StoredFields), refuseUnheld, FieldValues
+  values.ts            StateValues, isRecord, sameValue
+  url/codec.ts         url fields ⇄ URLSearchParams: parse + canonical search
+  hash/codec.ts        HashCodec: one field ⇄ the URL's fragment
+  entry/codec.ts       StoredCodec: read stored values as field.object(fields) (entry, local, session, cookie)
+  page-state.ts        definePageState(); slot disjointness; urlReader (a url declaration's reader, for the framework)
   storage-state.ts     defineLocalState() / defineSessionState(); storageKey, inlineRead
   cookie-state.ts      defineCookieState(); cookie name, parseCookies, cookie() for a server's write
   row/codec.ts         RowCodec: [version, values] envelope, migrate, stale write-back flag
-  memory-state.ts      defineMemoryState() — no schema by design
+  memory-state.ts      defineMemoryState() — no fields by design
   store/core.ts        snapshot core: key-diff notify, picks, update handles
   store/kind.ts        setKind / kindOf: the store and initial values each definition binds
   store/registry.ts    kind+key-keyed store registry + resetStateRegistry()
@@ -261,20 +263,24 @@ fixtures/
   traversal/           a page on useAppState, for going back
 ```
 
-## Reading a schema through zod's core
+## Declarations from `@k8ordo/field`
 
-Everything goes through `zod/v4/core`, which `zod` and `zod/mini` share.
-Wrapper peeling (`default`, `optional`, `catch`, pipes) matches the core's
-schema classes (`$ZodOptional`, `$ZodPipe`, …) with `instanceof` and reads
-their typed `_zod.def` to decide whether a url field takes one param value or
-`getAll`, and an array's `element` (`$ZodArray`) to hold its items to the
-boolean rule — the same reading as `@k8ordo/form`'s walk. zod answers
-`instanceof` by the traits a schema was built with, not by its prototype, so a
-`zod/mini` schema matches the same classes; `page-state.test.ts` holds it for
-both entries. Parsing is `safeParse`, and a url boolean is written with
-`safeEncode`, in its schema's own spelling (a custom
-`z.stringbool({ truthy: ['yes'] })` cannot read back `String(true)`) — which
-is why `@k8ordo/form`'s checkbox for the same field submits the same string.
+`field` is `@k8ordo/field`'s builders, re-exported typed as `StateBuilders`
+(no `required`, `messages`, `password` or `file`), and every read and write
+goes through that package's `read`, `write` and `fallbackOf`. The package
+is private: `deps.alwaysBundle` in `vite.config.ts` bundles it into `dist`,
+so it is a devDependency here and never a peer. A declaration is plain data
+and may come from another copy of it — `@k8ordo/form`'s builders, typed
+with `required` — so the types are not the only guard: `refuseUnheld`
+(`fields.ts`) refuses by name, as `<api>: <place> field "<name>" …`, what a
+place cannot hold — a `file` or `password`, a `required` field, and in the
+url or hash anything a string cannot spell — recursing through a stored
+list's item and an object's fields. A stored slot is read as one
+`field.object(fields)` (`entry/codec.ts`), so salvage descends into objects
+and lists the same way in every place; a url param is read with
+`read(declared, getAll(key))`, a scalar taking the first string, and the url
+codec's salvage is `parse(search(values))` (_A url value is canonicalized by
+the road it comes back on_).
 
 ## Conventions
 
@@ -283,8 +289,8 @@ is why `@k8ordo/form`'s checkbox for the same field submits the same string.
   definition is the one place `k8ordo-state:<key>` is spelled — the store
   reads it from there — and `inlineRead()` renders the pre-hydration read as
   a self-contained expression so an app never hand-writes the key or the
-  JSON envelope into an inline script. The schema cannot run there, which is
-  why it returns the raw object or `null` and the GUIDE calls it untrusted;
+  JSON envelope into an inline script. The fields cannot be read there,
+  which is why it returns the raw object or `null` and the GUIDE calls it untrusted;
   for a versioned definition it also returns `null` for any other version,
   since `migrate` cannot run there either.
   A cookie definition likewise owns `cookieName` (`k8ordo-state.<key>` — `.`,
@@ -300,7 +306,7 @@ is why `@k8ordo/form`'s checkbox for the same field submits the same string.
 - Duplicate definition keys within a kind are NOT detected at runtime: an
   HMR re-evaluation legitimately re-registers the same key, so a warning
   would cry wolf on every edit. The GUIDE tells users to treat keys as
-  global names; revisit only with a schema-fingerprint comparison.
+  global names; revisit only with a comparison of the declarations.
 - Browser tests play the router with `mountPageUrl()` (`src/testing.ts`, the
   `./testing` entry users get): a `navigate` listener that intercepts as
   `@k8ordo/router` does (`routerIntercepts`), placing neither viewport nor

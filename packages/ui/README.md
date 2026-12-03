@@ -39,7 +39,7 @@ components' own wording should speak something other than English.
 | ------------------ | ------- | -------- | ---------------------------------------------------------------------- |
 | `react`            | ≥19.3.0 | yes      | the components and hooks                                               |
 | `react-dom`        | ≥19.3.0 | yes      | portals and `useFormStatus`                                            |
-| `@k8ordo/i18n`     | ^4.1.0  | optional | the components' own wording in the current locale (English without it) |
+| `@k8ordo/i18n`     | ^5.0.0  | optional | the components' own wording in the current locale (English without it) |
 | `typescript`       | ≥7.0.0  | optional | the shipped type declarations                                          |
 | `@types/react`     | ≥19.3.0 | optional | the shipped type declarations                                          |
 | `@types/react-dom` | ≥19.3.0 | optional | the shipped type declarations                                          |

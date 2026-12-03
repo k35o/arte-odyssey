@@ -1,5 +1,4 @@
-import { defineLocalState } from '@k8ordo/state';
-import * as z from 'zod/mini';
+import { defineLocalState, field } from '@k8ordo/state';
 
 export type ColorScheme = 'light' | 'dark';
 
@@ -16,10 +15,9 @@ export type ColorSchemePreference = ColorScheme | 'system';
  * so a visitor who never chose is never pinned to what the system said on
  * their first visit.
  */
-export const colorSchemeState = defineLocalState(
-  'color-scheme',
-  z.object({ preference: z.optional(z.enum(['light', 'dark'])) }),
-);
+export const colorSchemeState = defineLocalState('color-scheme', {
+  fields: { preference: field.enum(['light', 'dark']) },
+});
 
 const systemQuery = (scheme: ColorScheme): string =>
   `(prefers-color-scheme: ${scheme})`;

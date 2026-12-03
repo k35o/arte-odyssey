@@ -1,8 +1,7 @@
-import { definePageState } from '@k8ordo/state';
-import * as z from 'zod/mini';
+import { definePageState, field } from '@k8ordo/state';
 
 // 商品一覧の絞り込み。URL の search に置き、ページ（サーバー）もこの
-// スキーマで読む
+// 宣言で読む
 export const listState = definePageState('products', {
-  url: z.object({ q: z.optional(z.string()) }),
+  url: { q: field.string() },
 });

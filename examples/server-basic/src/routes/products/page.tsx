@@ -12,8 +12,8 @@ export default async function ProductsPage({
   search: { q },
 }: PageProps<'/products'>) {
   // Server Component なので、データは直接読む
-  const products = (await listProducts()).filter(
-    (product) => q === undefined || product.name.includes(q),
+  const products = (await listProducts()).filter((product) =>
+    product.name.includes(q),
   );
   return (
     <>

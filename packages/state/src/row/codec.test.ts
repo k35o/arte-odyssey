@@ -1,22 +1,23 @@
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import { z } from 'zod';
 
 import { defineCookieState } from '../cookie-state';
+import { field } from '../fields';
 import { defineLocalState } from '../storage-state';
 import type { Versioning } from './codec';
 
 // v1 は { layout: 'list' | 'cards' } を書いていた。v2 で view に改名した
-const viewSchema = z.object({
-  view: z.enum(['grid', 'table']).default('grid'),
-  pageSize: z.number().default(20),
-});
+const viewFields = {
+  view: field.enum(['grid', 'table'], { default: 'grid' }),
+  pageSize: field.number({ default: 20 }),
+};
 
-const migrateView = vi.fn<Versioning<typeof viewSchema>['migrate']>((old) => ({
+const migrateView = vi.fn<Versioning<typeof viewFields>['migrate']>((old) => ({
   view: old.layout === 'list' ? 'table' : 'grid',
   pageSize: old.pageSize,
 }));
 
-const viewCookie = defineCookieState('view', viewSchema, {
+const viewCookie = defineCookieState('view', {
+  fields: viewFields,
   version: 2,
   migrate: migrateView,
 });
@@ -57,7 +58,7 @@ describe('version and migrate', () => {
     expect(migrateView).toHaveBeenCalledWith({ layout: 'list' }, 0);
   });
 
-  it('passes what migrate returns through the schema, field by field', () => {
+  it('reads what migrate returns field by field', () => {
     const values = viewCookie.parseCookies(
       cookiesWith([1, { layout: 'list', pageSize: 'many' }]),
     );
@@ -67,7 +68,8 @@ describe('version and migrate', () => {
 
   it('reads a row a failing migrate cannot turn as nothing stored, and says so with the key', () => {
     const thrown = new Error('unexpected shape');
-    const failing = defineCookieState('failing', viewSchema, {
+    const failing = defineCookieState('failing', {
+      fields: viewFields,
       version: 2,
       migrate: () => {
         throw thrown;
@@ -128,7 +130,8 @@ describe('version and migrate', () => {
 
   it('refuses to write over a cookie a failing migrate cannot turn', () => {
     const thrown = new Error('unexpected shape');
-    const failing = defineCookieState('failing', viewSchema, {
+    const failing = defineCookieState('failing', {
+      fields: viewFields,
       version: 2,
       migrate: () => {
         throw thrown;
@@ -151,34 +154,38 @@ describe('version and migrate', () => {
   it('refuses a version that is not a positive integer', () => {
     for (const version of [0, -1, 1.5, Number.NaN]) {
       expect(() =>
-        defineLocalState('bad-version', viewSchema, {
+        defineLocalState('bad-version', {
+          fields: viewFields,
           version,
           migrate: () => ({}),
         }),
-      ).toThrow(/version must be a positive integer/u);
+      ).toThrow(
+        /^defineLocalState: "bad-version" version must be a positive integer/u,
+      );
     }
   });
 
-  it('keeps the keys migrate returns to the schema’s', () => {
+  it('keeps the keys migrate returns to the fields', () => {
     expect(MigrateKeysCheckedByTypes).toBeInstanceOf(Function);
   });
 });
 
 // 型検査だけが目的で、呼ばない
 const MigrateKeysCheckedByTypes = (): void => {
-  defineLocalState('typed', viewSchema, {
+  defineLocalState('typed', {
+    fields: viewFields,
     version: 2,
-    // @ts-expect-error `layout` is not a key of the schema any more
+    // @ts-expect-error `layout` is not a field any more
     migrate: (old) => ({ layout: old.layout }),
   });
 };
 
 describe('inlineRead of a versioned local state', () => {
-  const theme = defineLocalState(
-    'theme',
-    z.object({ mode: z.enum(['light', 'dark']).optional() }),
-    { version: 2, migrate: () => ({}) },
-  );
+  const theme = defineLocalState('theme', {
+    fields: { mode: field.enum(['light', 'dark']) },
+    version: 2,
+    migrate: () => ({}),
+  });
 
   const evaluateWith = (text: string | null): unknown => {
     const storage: Pick<Storage, 'getItem'> = { getItem: () => text };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { sameValue } from './object';
+import { sameValue } from './values';
 
 describe('sameValue', () => {
   it('treats structurally equal plain objects and arrays as unchanged', () => {

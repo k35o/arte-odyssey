@@ -1,8 +1,7 @@
-import { definePageState, useAppState } from '@k8ordo/state';
-import * as z from 'zod/mini';
+import { definePageState, field, useAppState } from '@k8ordo/state';
 
 const pageState = definePageState('page', {
-  url: z.object({ q: z._default(z.string(), '') }),
+  url: { q: field.string() },
 });
 
 export const usePage = (): unknown => useAppState(pageState);

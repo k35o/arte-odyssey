@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 import { createRoot } from 'react-dom/client';
-import { z } from 'zod';
 
+import { field } from '../../src/fields';
 import { definePageState } from '../../src/page-state';
 import { useAppState } from '../../src/use-app-state';
 
@@ -12,7 +12,7 @@ navigation.addEventListener('navigate', (event) => {
 });
 
 const listState = definePageState('list', {
-  url: z.object({ page: z.coerce.number().int().min(1).default(1) }),
+  url: { page: field.integer({ min: 1, default: 1 }) },
 });
 
 const Pager: FC = () => {
@@ -33,8 +33,8 @@ const Pager: FC = () => {
 };
 
 const panelState = definePageState('panel', {
-  url: z.object({ tab: z.enum(['a', 'b']).default('a') }),
-  entry: z.object({ expanded: z.array(z.string()).default([]) }),
+  url: { tab: field.enum(['a', 'b'], { default: 'a' }) },
+  entry: { expanded: field.list(field.string()) },
 });
 
 const Panel: FC = () => {

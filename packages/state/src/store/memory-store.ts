@@ -1,5 +1,5 @@
 import type { MemoryState } from '../memory-state';
-import type { StateValues } from '../schema/object';
+import type { StateValues } from '../values';
 import { createStoreCore, resolvePatch, settledHandle } from './core';
 import type { Patch, Store, UpdateHandle } from './core';
 import { getOrCreateStore } from './registry';
@@ -11,7 +11,13 @@ const createMemoryStore = (def: MemoryState): Store => {
   // Nothing external to write to and nothing to coalesce: the write is the
   // snapshot swap itself, so the handle settles on the spot.
   const update = (patch: Patch): UpdateHandle => {
-    const resolved = resolvePatch(patch, core.snapshot(), keys, def.key);
+    const resolved = resolvePatch(
+      'update',
+      patch,
+      core.snapshot(),
+      keys,
+      def.key,
+    );
     core.applyNext({ ...core.snapshot(), ...resolved });
     return settledHandle();
   };

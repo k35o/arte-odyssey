@@ -2,17 +2,17 @@ import type { FC } from 'react';
 import { useLayoutEffect } from 'react';
 import { afterEach, expect, it } from 'vite-plus/test';
 import { render } from 'vitest-browser-react';
-import { z } from 'zod';
 
+import { field } from './fields';
 import * as main from './index';
 import { definePageState } from './page-state';
 import { mountPageUrl, resetStateRegistry } from './testing';
 import { useAppState } from './use-app-state';
 
 const deckState = definePageState('testing-deck', {
-  url: z.object({ q: z.string().default('') }),
-  entry: z.object({ open: z.boolean().default(false) }),
-  hash: z.coerce.number().int().min(1).default(1),
+  url: { q: field.string() },
+  entry: { open: field.boolean() },
+  hash: field.integer({ min: 1, default: 1 }),
 });
 
 let update: ReturnType<typeof useAppState<typeof deckState>>[1] | undefined;

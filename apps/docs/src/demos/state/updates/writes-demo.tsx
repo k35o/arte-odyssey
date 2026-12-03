@@ -1,9 +1,8 @@
 'use client';
 
-import { definePageState, useAppState } from '@k8ordo/state';
+import { definePageState, field, useAppState } from '@k8ordo/state';
 import { Button, Code } from '@k8ordo/ui';
 import { useEffect, useId, useRef, useState } from 'react';
-import * as z from 'zod/mini';
 
 import { jsLiteral } from '../../../components/js-literal';
 import * as m from '../../../messages';
@@ -15,13 +14,13 @@ const t = m.stateUpdates;
 // a と b は URL、c は履歴エントリ。どのボタンがどの書き込みになるかを、
 // ブラウザが受け取ったイベントそのもので見せる
 const demoState = definePageState('state-updates-demo', {
-  url: z.object({
-    a: z._default(z.coerce.number().check(z.int(), z.gte(0)), 0),
-    b: z._default(z.coerce.number().check(z.int(), z.gte(0)), 0),
-  }),
-  entry: z.object({
-    c: z._default(z.number().check(z.int(), z.gte(0)), 0),
-  }),
+  url: {
+    a: field.integer({ min: 0, default: 0 }),
+    b: field.integer({ min: 0, default: 0 }),
+  },
+  entry: {
+    c: field.integer({ min: 0, default: 0 }),
+  },
 });
 
 /**

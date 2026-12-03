@@ -1,43 +1,32 @@
-import { analyzeSchema, isRecord, parseWithSalvage } from '../schema/object';
-import type { StateSchema, StateValues } from '../schema/object';
+import { field, read } from '@k8ordo/field';
+import type { FieldData } from '@k8ordo/field';
+
+import { refuseUnheld } from '../fields';
+import type { StoredFields } from '../fields';
+import type { StateValues } from '../values';
 
 export type StoredCodec = {
   keys: readonly string[];
   defaults: Readonly<StateValues>;
   parse: (stored: unknown) => StateValues;
-  /** Runs already-typed values through the schema, salvage included. */
   salvage: (values: Readonly<StateValues>) => StateValues;
 };
 
-/**
- * The read side shared by every slot that stores typed values (history entry
- * state, localStorage JSON): no string serialization to derive — only care
- * that what comes back may have been written by an older schema, or by
- * nobody.
- */
 export const createStoredCodec = (
-  schema: StateSchema,
-  slot: string,
+  api: string,
+  place: 'entry' | 'local' | 'session' | 'cookie',
+  fields: StoredFields,
 ): StoredCodec => {
-  const info = analyzeSchema(schema, slot);
-
-  const parse = (stored: unknown): StateValues => {
-    const raw: StateValues = {};
-    if (isRecord(stored)) {
-      for (const key of info.keys) {
-        if (key in stored) raw[key] = stored[key];
-      }
-    }
-    return parseWithSalvage(info, raw);
+  for (const [key, declared] of Object.entries(fields)) {
+    refuseUnheld(api, place, key, declared);
+  }
+  const object: FieldData = field.object(fields);
+  const parse = (stored: unknown): StateValues =>
+    read(object, stored).value as StateValues;
+  return {
+    keys: Object.keys(fields),
+    defaults: parse(undefined),
+    parse,
+    salvage: parse,
   };
-
-  const salvage = (values: Readonly<StateValues>): StateValues => {
-    const own: StateValues = {};
-    for (const key of info.keys) {
-      if (key in values) own[key] = values[key];
-    }
-    return parseWithSalvage(info, own);
-  };
-
-  return { keys: info.keys, defaults: info.defaults, parse, salvage };
 };

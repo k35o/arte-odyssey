@@ -35,12 +35,12 @@ dependencies in either mode: the build bundles what the application runs.
 
 | Package               | Version           | Required | Needed for                                                     |
 | --------------------- | ----------------- | -------- | -------------------------------------------------------------- |
-| `@k8ordo/router`      | ^4.1.0            | yes      | routing, re-exported by the framework                          |
+| `@k8ordo/router`      | ^5.0.0            | yes      | routing, re-exported by the framework                          |
 | `react`               | ≥19.3.0           | yes      | rendering                                                      |
 | `react-dom`           | ≥19.3.0           | yes      | rendering                                                      |
 | `vite`                | ≥8.1.0            | yes      | the build (`framework()` is a Vite plugin)                     |
-| `@k8ordo/state`       | ^4.1.0            | optional | a page that exports `search`, read through its `urlReader`     |
-| `@k8ordo/i18n`        | ^4.1.0            | optional | `src/i18n.ts`, whose locale set the generated `Register` names |
+| `@k8ordo/state`       | ^5.0.0            | optional | a page that exports `search`, read through its `urlReader`     |
+| `@k8ordo/i18n`        | ^5.0.0            | optional | `src/i18n.ts`, whose locale set the generated `Register` names |
 | `oxc-transform-react` | ≥0.152.0 <0.157.0 | optional | `reactCompiler: true` (React Compiler)                         |
 | `@vercel/functions`   | ^3.0.0            | optional | `waitUntil()` on Vercel, under `vercel()`                      |
 

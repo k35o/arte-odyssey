@@ -1,5 +1,5 @@
-import { sameValue } from '../schema/object';
-import type { StateValues } from '../schema/object';
+import { sameValue } from '../values';
+import type { StateValues } from '../values';
 
 /**
  * Mirrors `navigation.navigate()`'s own return shape: an object holding the
@@ -192,6 +192,7 @@ export const createStoreCore = (
  * this, so reaching it means an untyped caller — fail loudly, not silently.
  */
 export const resolvePatch = (
+  api: string,
   patch: Patch,
   current: StateValues,
   keys: readonly string[],
@@ -200,7 +201,7 @@ export const resolvePatch = (
   const resolved = typeof patch === 'function' ? patch({ ...current }) : patch;
   for (const key of Object.keys(resolved)) {
     if (!keys.includes(key)) {
-      throw new TypeError(`"${label}" has no field "${key}"`);
+      throw new TypeError(`${api}: "${label}" has no field "${key}"`);
     }
   }
   return resolved;

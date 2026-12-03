@@ -1,10 +1,9 @@
 'use client';
 
-import { definePageState, useAppState } from '@k8ordo/state';
+import { definePageState, field, useAppState } from '@k8ordo/state';
 import { Badge, DataTable, EmptyState, Pagination } from '@k8ordo/ui';
 import type { DataTableColumn, DataTableSort } from '@k8ordo/ui';
 import { useState } from 'react';
-import * as z from 'zod/mini';
 
 import styles from './data-table-previews.module.css';
 
@@ -97,11 +96,11 @@ const PAGE_SIZE = 3;
 // 並べ替えとページは URL（共有される面）に置く。リンクを渡した相手にも
 // 同じ並びの同じページが見え、戻るで前の並びに戻る
 const membersState = definePageState('ui-data-table-demo', {
-  url: z.object({
-    sort: z._default(z.enum(['', 'name', 'projects']), ''),
-    dir: z._default(z.enum(['ascending', 'descending']), 'ascending'),
-    page: z._default(z.coerce.number().check(z.int(), z.gte(1)), 1),
-  }),
+  url: {
+    sort: field.enum(['', 'name', 'projects'], { default: '' }),
+    dir: field.enum(['ascending', 'descending'], { default: 'ascending' }),
+    page: field.integer({ min: 1, default: 1 }),
+  },
 });
 
 export function DataTableUrlStatePreview() {
