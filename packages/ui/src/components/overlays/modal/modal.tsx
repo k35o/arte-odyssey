@@ -1,7 +1,7 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import type { FC, PropsWithChildren, Ref } from 'react';
 
 import type { ModalSide } from '../../../types/variables';
@@ -53,9 +53,15 @@ export const Modal: FC<
   const mergedRef = useMemo(() => mergeRefs(dialogRef, ref), [ref]);
   const [dialogOpen, setDialogOpen] = useState(defaultOpen ?? false);
   const open = isOpen ?? dialogOpen;
+  const reportClose = useEffectEvent(() => {
+    setDialogOpen(false);
+    onClose?.();
+  });
 
   // 閉じるのは後始末に任せる。依存が変わったときも、Activity で隠れて effect が
-  // 外れたときも、showModal した <dialog> が文書を inert にしたまま残らない
+  // 外れたときも、showModal した <dialog> が文書を inert にしたまま残らない。
+  // close のイベントは後のタスクで届き、後始末で閉じたのか利用者が閉じたのかを
+  // 区別できないので、閉じるその場で届く beforetoggle を開いている間だけ聞く
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!open || dialog === null) {
@@ -64,7 +70,14 @@ export const Modal: FC<
     if (!dialog.open) {
       dialog.showModal();
     }
+    const handleBeforeToggle = (event: ToggleEvent) => {
+      if (event.newState === 'closed') {
+        reportClose();
+      }
+    };
+    dialog.addEventListener('beforetoggle', handleBeforeToggle);
     return () => {
+      dialog.removeEventListener('beforetoggle', handleBeforeToggle);
       if (dialog.open) {
         dialog.close();
       }
@@ -100,15 +113,6 @@ export const Modal: FC<
         if (e.target === e.currentTarget && dialogRef.current) {
           dialogRef.current.close();
         }
-      }}
-      onClose={(event) => {
-        // 呼び出し側が閉じたとき（state がもう閉じている）は知らせない。StrictMode
-        // が effect を付け直すと、後始末の close のイベントは開き直した後に届く
-        if (!open || event.currentTarget.open) {
-          return;
-        }
-        setDialogOpen(false);
-        onClose?.();
       }}
       ref={mergedRef}
       role={role === 'alertdialog' ? role : undefined}
