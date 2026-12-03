@@ -1,3 +1,4 @@
+import { acceptLocale } from '@k8ordo/contracts';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { currentLocale } from './current';
@@ -31,9 +32,9 @@ describe('resetLocaleRegistry', () => {
     expect(() => home()).toThrow(/no locale set is defined here/u);
   });
 
-  it('drops the locale a paramsSchema entered with the storage it was kept in', () => {
-    const locales = defineLocales({ ja: tokyo, en: utc });
-    locales.paramsSchema['~standard'].validate({ locale: 'en' });
+  it('drops the locale a route’s params entered with the storage it was kept in', () => {
+    defineLocales({ ja: tokyo, en: utc });
+    acceptLocale({ locale: 'en' });
     expect(currentLocale()).toBe('en');
 
     resetLocaleRegistry();

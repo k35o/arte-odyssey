@@ -160,6 +160,49 @@ describe.each(browserTypes)('the built site in $name', ({ type }) => {
       problems: [],
     });
   }, 60_000);
+
+  // 全ページではなくロケールの直下（ホームと各パッケージの入口）だけを開く。
+  // ヘッダーがページごとに違うのは、ロケールと、今いるパッケージの名前が太く
+  // なることだけだから。16px 刻みなのは、rem で書いた切り替えの幅がどれも
+  // 16px の倍数で、切り替えの直後の幅を必ず踏むため
+  it('lets no page at the top of a locale scroll sideways, from 320px to 1280px wide', async () => {
+    const tops = written.filter((pathname) =>
+      /^\/[^/]+(\/[^/]+)?$/.test(pathname),
+    );
+    const measured: Array<{
+      pathname: string;
+      width: number;
+      overflow: number;
+    }> = [];
+    const rest = tops.values();
+    await Promise.all(
+      Array.from({ length: AT_ONCE }, async () => {
+        for (const pathname of rest) {
+          const page = await context.newPage();
+          await page.goto(`${origin}${pathname}`);
+          await hydrated(page);
+          for (let width = 320; width <= 1280; width += 16) {
+            await page.setViewportSize({ width, height: 800 });
+            const overflow = await page.evaluate(async () => {
+              await document.fonts.ready;
+              const { scrollWidth, clientWidth } = document.documentElement;
+              return scrollWidth - clientWidth;
+            });
+            measured.push({ pathname, width, overflow });
+          }
+          await page.close();
+        }
+      }),
+    );
+    expect(
+      measured
+        .filter(({ overflow }) => overflow > 0)
+        .map(
+          ({ pathname, width, overflow }) =>
+            `${pathname} at ${width}px by ${overflow}px`,
+        ),
+    ).toStrictEqual([]);
+  }, 300_000);
 });
 
 describe('the @k8ordo/ui Storybook under /storybook/', () => {

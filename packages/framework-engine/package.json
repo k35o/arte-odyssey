@@ -41,6 +41,7 @@
   },
   "devDependencies": {
     "@k8ordo/contracts": "workspace:^",
+    "@k8ordo/field": "workspace:^",
     "@k8ordo/router": "workspace:^",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

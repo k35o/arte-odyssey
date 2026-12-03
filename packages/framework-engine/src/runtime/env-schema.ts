@@ -1,25 +1,7 @@
+import { explain, read } from '@k8ordo/field';
+import type { Issue, ObjectData } from '@k8ordo/field';
+
 export const ENV_MODULE = 'src/env.ts';
-
-type PathSegment = PropertyKey | { readonly key: PropertyKey };
-
-type Issue = {
-  readonly message: string;
-  readonly path?: readonly PathSegment[] | undefined;
-};
-
-type StandardResult =
-  | { readonly value: unknown; readonly issues?: undefined }
-  | { readonly issues: readonly Issue[] };
-
-// 非同期の検証は受けない。環境は設定や handler の読み込みの途中で読むので、
-// 待てる場所が無い
-type EnvSchema = {
-  readonly '~standard': {
-    readonly validate: (
-      value: unknown,
-    ) => StandardResult | Promise<StandardResult>;
-  };
-};
 
 export type EnvSide = 'server' | 'client';
 
@@ -29,23 +11,11 @@ export type EnvRead =
   | { readonly values: Readonly<Record<string, unknown>> }
   | { readonly problem: string };
 
-const isSchema = (value: unknown): value is EnvSchema =>
+const isDeclaration = (value: unknown): value is ObjectData =>
   typeof value === 'object' &&
   value !== null &&
-  '~standard' in value &&
-  typeof value['~standard'] === 'object' &&
-  value['~standard'] !== null &&
-  'validate' in value['~standard'] &&
-  typeof value['~standard'].validate === 'function';
-
-const kindOf = (value: unknown): string => {
-  if (value === null) return 'null';
-  if (Array.isArray(value)) return 'an array';
-  return typeof value === 'object' ? 'an object' : `a ${typeof value}`;
-};
-
-const keyOf = (segment: PathSegment): string =>
-  String(typeof segment === 'object' ? segment.key : segment);
+  '~kind' in value &&
+  value['~kind'] === 'object';
 
 const isPublic = (name: string, envPrefix: readonly string[]): boolean =>
   envPrefix.some((prefix) => name.startsWith(prefix));
@@ -70,7 +40,7 @@ const misplaced = (
   return null;
 };
 
-// 環境を写したり列挙したりせず、スキーマが尋ねた名前だけを読ませる。Deno は
+// 環境を写したり列挙したりせず、宣言が尋ねた名前だけを読ませる。Deno は
 // 許した名前のほかを読むと、列挙も含めて拒む
 const sideOf = (
   side: EnvSide,
@@ -93,73 +63,48 @@ const sideOf = (
   });
 };
 
-const lineOf = (
-  side: EnvSide,
-  issue: Issue,
-  source: EnvSource,
-  envPrefix: readonly string[],
-): string => {
-  const [first] = issue.path ?? [];
-  if (first === undefined) return `  ${issue.message}`;
-  const name = keyOf(first);
-  const value = source[name];
-  // メッセージはスキーマのライブラリのもので、拒んだ値を引用するものがある。
-  // 環境の値は秘密でありうり、メッセージはビルドのログに残るので、その変数の
-  // 値を含むメッセージは出さない
-  const quotes =
-    value !== undefined && value !== '' && issue.message.includes(value);
-  return `  ${(issue.path ?? []).map(keyOf).join('.')}: ${
-    misplaced(side, name, envPrefix) ??
-    (quotes
-      ? 'refused — the schema’s message quotes the value, so it is left out'
-      : issue.message)
-  }`;
-};
+// 説明は値を引用しない。環境の値は秘密でありうり、説明はビルドのログに残る
+const lineOf = (issue: Issue): string =>
+  `  ${issue.path.join('.')}: ${explain(issue)}`;
 
 /**
- * Runs the `side` schema `src/env.ts` exports over the variables of `source`
- * on that side — the ones `envPrefix` names for `client`, the rest for
- * `server` — and words what it refused without a value of the environment
- * in it.
+ * Reads the variables of `source` on `side` — the ones `envPrefix` names
+ * for `client`, the rest for `server` — through the `side` declaration
+ * `src/env.ts` exports, and words what it refused without a value of the
+ * environment in it.
  */
 export const readEnv = (
   side: EnvSide,
-  schema: unknown,
+  declaration: unknown,
   source: EnvSource,
   envPrefix: readonly string[],
 ): EnvRead => {
-  if (!isSchema(schema)) {
+  if (!isDeclaration(declaration)) {
     return {
-      problem: `${ENV_MODULE} exports ${side}, which is not a schema — it takes one in the shape Standard Schema describes, as zod’s z.object() is`,
+      problem: `${ENV_MODULE} exports ${side}, which is not a declaration — it takes field.object({ … }) from '@k8ordo/framework'`,
     };
   }
-  const given = sideOf(side, source, envPrefix);
-  const result = schema['~standard'].validate(given);
-  if (result instanceof Promise) {
+  const refused = Object.entries(declaration.fields).flatMap(
+    ([name, field]) => {
+      const reason =
+        misplaced(side, name, envPrefix) ??
+        (field['~kind'] === 'list'
+          ? 'is a list, and a variable holds one string'
+          : field['~kind'] === 'object'
+            ? 'is an object, and a variable holds one string'
+            : null);
+      return reason === null ? [] : [`  ${name}: ${reason}`];
+    },
+  );
+  if (refused.length > 0) {
     return {
-      problem: `the ${side} schema ${ENV_MODULE} exports validates asynchronously, and the environment is read before anything could wait for it`,
+      problem: `the ${side} declaration ${ENV_MODULE} exports declares what it cannot read:\n${refused.join('\n')}`,
     };
   }
-  if (result.issues !== undefined) {
+  const { value, issues } = read(declaration, sideOf(side, source, envPrefix));
+  if (issues.length > 0) {
     return {
-      problem: `the environment does not satisfy the ${side} schema ${ENV_MODULE} exports:\n${result.issues
-        .map((issue) => lineOf(side, issue, given, envPrefix))
-        .join('\n')}`,
-    };
-  }
-  const { value } = result;
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return {
-      problem: `the ${side} schema ${ENV_MODULE} exports has to produce an object, a property per variable, and produced ${kindOf(value)}`,
-    };
-  }
-  const wrongSide = Object.keys(value).flatMap((name) => {
-    const reason = misplaced(side, name, envPrefix);
-    return reason === null ? [] : [`  ${name}: ${reason}`];
-  });
-  if (wrongSide.length > 0) {
-    return {
-      problem: `the ${side} schema ${ENV_MODULE} exports produces a variable of the other side:\n${wrongSide.join('\n')}`,
+      problem: `the environment does not satisfy the ${side} declaration ${ENV_MODULE} exports:\n${issues.map(lineOf).join('\n')}`,
     };
   }
   return { values: value as Readonly<Record<string, unknown>> };

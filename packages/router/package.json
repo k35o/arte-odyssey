@@ -53,6 +53,7 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
     "@k8ordo/contracts": "workspace:^",
+    "@k8ordo/field": "workspace:^",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",

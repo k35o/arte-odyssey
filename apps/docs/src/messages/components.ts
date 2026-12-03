@@ -1231,8 +1231,8 @@ export const dialog = {
     en: 'Closing',
   }),
   closingDescription: message({
-    ja: '`onClose`は、開いているはずのダイアログが閉じたときに呼ばれます。Escape、枠外のクリック、閉じるボタン、`<form method="dialog">`、`<Activity>`で隠れたときです。`isOpen`を`false`にして自分で閉じたときは呼ばれないので、`onClose`で前のページへ戻るダイアログが2回戻ることはありません。閉じている間も子は外れず、制御していない入力欄は次に開くまで値を保ちます。開くたびに初めからにしたいときは、`isOpen`を条件にして子を描きます。',
-    en: '`onClose` is called when the dialog closes while it is meant to be open: Escape, a click outside, the close button, a `<form method="dialog">`, or `<Activity>` hiding it. It is not called when you set `isOpen` to `false` yourself, so a dialog that goes back a page in `onClose` never goes back twice. The children stay mounted while the dialog is closed, and an uncontrolled field keeps its value until the next opening. To start over on every opening, render the children under `isOpen`.',
+    ja: '`onClose`は、開いているはずのダイアログが閉じたときに呼ばれます。Escape、枠外のクリック、閉じるボタン、`<form method="dialog">`、`<dialog>`の`close()`です。`isOpen`を`false`にして自分で閉じたときは呼ばれないので、`onClose`で前のページへ戻るダイアログが2回戻ることはありません。開いたダイアログが`<Activity>`で隠れると、ダイアログはトップレイヤーから外れます。見えないダイアログの後ろで、ページが操作できないまま残ることはありません。`<Activity>`がまた表示すると、ダイアログは開き直します。このとき`onClose`は呼ばれず、`isOpen`もそのままです。閉じている間も子は外れず、制御していない入力欄は次に開くまで値を保ちます。開くたびに初めからにしたいときは、`isOpen`を条件にして子を描きます。',
+    en: '`onClose` is called when the dialog closes while it is meant to be open: Escape, a click outside, the close button, a `<form method="dialog">`, or `close()` on the `<dialog>`. It is not called when you set `isOpen` to `false` yourself, so a dialog that goes back a page in `onClose` never goes back twice. When an `<Activity>` hides an open dialog, the dialog leaves the top layer, so the page is not left inert behind a dialog nobody sees. It opens again when the `<Activity>` shows it, without calling `onClose` or changing `isOpen`. The children stay mounted while the dialog is closed, and an uncontrolled field keeps its value until the next opening. To start over on every opening, render the children under `isOpen`.',
   }),
   portalRootTitle: message({
     ja: 'トップレイヤーとポータル',

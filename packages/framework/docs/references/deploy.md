@@ -429,7 +429,8 @@ export default {
 **It runs wherever `AsyncLocalStorage` does.** Past the web platform's
 `Request`, `Response` and streams, the one thing the handler takes from its
 runtime is `AsyncLocalStorage` from `node:async_hooks`: React keeps each
-render's state in it, and a `paramsSchema` writes to it. Node.js, Bun, Deno,
+render's state in it, and the locale a `[locale]` route accepted is kept
+there. Node.js, Bun, Deno,
 and Cloudflare Workers with the `nodejs_compat` flag all have it, and each
 takes the handler as it is once it is imported:
 

@@ -1,53 +1,42 @@
+import { field } from '@k8ordo/field';
 import { describe, expect, it } from 'vite-plus/test';
 
 import { readEnv } from './env-schema';
 
-type Issue = { readonly message: string; readonly path?: readonly string[] };
-
-const schemaOf = (
-  validate: (
-    input: Readonly<Record<string, string>>,
-  ) =>
-    | { readonly value: unknown }
-    | { readonly issues: readonly Issue[] }
-    | Promise<{ readonly value: unknown }>,
-) => ({
-  '~standard': {
-    version: 1,
-    vendor: 'test',
-    validate: (input: unknown) =>
-      validate(input as Readonly<Record<string, string>>),
-  },
-});
-
-const keepingUndeclared = schemaOf((input) => ({ value: input }));
-
 const VITE = ['VITE_'];
 
 describe('readEnv', () => {
-  it('hands the server schema every variable but the public ones', () => {
+  it('reads the variables the server declaration names, as their kinds', () => {
+    const server = field.object({
+      DATABASE_URL: field.url({ required: true }),
+      POOL_SIZE: field.integer({ min: 1, default: 10 }),
+      VERBOSE: field.boolean(),
+    });
     expect(
       readEnv(
         'server',
-        keepingUndeclared,
-        { DATABASE_URL: 'postgres://db', VITE_PAGE_SIZE: '20' },
+        server,
+        { DATABASE_URL: 'postgres://db', VERBOSE: 'true', UNDECLARED: 'x' },
         VITE,
       ),
-    ).toStrictEqual({ values: { DATABASE_URL: 'postgres://db' } });
+    ).toStrictEqual({
+      values: { DATABASE_URL: 'postgres://db', POOL_SIZE: 10, VERBOSE: true },
+    });
   });
 
-  it('hands the client schema the public variables only', () => {
+  it('reads the public variables the client declaration names', () => {
+    const client = field.object({ VITE_PAGE_SIZE: field.integer() });
     expect(
       readEnv(
         'client',
-        keepingUndeclared,
+        client,
         { DATABASE_URL: 'postgres://db', VITE_PAGE_SIZE: '20' },
         VITE,
       ),
-    ).toStrictEqual({ values: { VITE_PAGE_SIZE: '20' } });
+    ).toStrictEqual({ values: { VITE_PAGE_SIZE: 20 } });
   });
 
-  it('reads only the variables the schema asks for, never the whole environment', () => {
+  it('reads only the variables the declaration names, never the whole environment', () => {
     const listing = new Proxy(
       { DATABASE_URL: 'postgres://db' },
       {
@@ -56,95 +45,76 @@ describe('readEnv', () => {
         },
       },
     );
-    const asking = schemaOf((input) => ({
-      value: { DATABASE_URL: input.DATABASE_URL },
-    }));
-    expect(readEnv('server', asking, listing, VITE)).toStrictEqual({
+    const server = field.object({ DATABASE_URL: field.string() });
+    expect(readEnv('server', server, listing, VITE)).toStrictEqual({
       values: { DATABASE_URL: 'postgres://db' },
     });
   });
 
-  it('names every variable the schema refused, with its message', () => {
-    const refusing = schemaOf(() => ({
-      issues: [
-        { message: 'Required', path: ['DATABASE_URL'] },
-        { message: 'Invalid URL', path: ['CACHE_URL'] },
-      ],
-    }));
-    expect(readEnv('server', refusing, {}, VITE)).toStrictEqual({
+  it('names every variable it refused, and why, without its value', () => {
+    const server = field.object({
+      DATABASE_URL: field.url({ required: true }),
+      SECRET: field.string({ minLength: 32 }),
+      PORT: field.integer({ max: 65_535 }),
+    });
+    expect(
+      readEnv('server', server, { SECRET: 's3cr3t-token', PORT: '8o' }, VITE),
+    ).toStrictEqual({
       problem: [
-        'the environment does not satisfy the server schema src/env.ts exports:',
-        '  DATABASE_URL: Required',
-        '  CACHE_URL: Invalid URL',
+        'the environment does not satisfy the server declaration src/env.ts exports:',
+        '  DATABASE_URL: is missing',
+        '  SECRET: is shorter than 32 characters',
+        '  PORT: is not a number',
       ].join('\n'),
     });
   });
 
-  it('leaves out a message that quotes the value it refused', () => {
-    const quoting = schemaOf((input) => ({
-      issues: [
-        {
-          message: `Expected a URL but received "${String(input.SECRET)}"`,
-          path: ['SECRET'],
-        },
-      ],
-    }));
+  it('refuses a public name in the server declaration, before reading anything', () => {
+    const server = field.object({ VITE_API_KEY: field.string() });
     expect(
-      readEnv('server', quoting, { SECRET: 's3cr3t-token' }, VITE),
+      readEnv('server', server, { VITE_API_KEY: 'key' }, VITE),
     ).toStrictEqual({
       problem: [
-        'the environment does not satisfy the server schema src/env.ts exports:',
-        '  SECRET: refused — the schema’s message quotes the value, so it is left out',
-      ].join('\n'),
-    });
-  });
-
-  it('says a public variable the server schema asks for is the client’s', () => {
-    const asking = schemaOf(() => ({
-      issues: [{ message: 'Required', path: ['VITE_API_KEY'] }],
-    }));
-    expect(
-      readEnv('server', asking, { VITE_API_KEY: 'key' }, VITE),
-    ).toStrictEqual({
-      problem: [
-        'the environment does not satisfy the server schema src/env.ts exports:',
+        'the server declaration src/env.ts exports declares what it cannot read:',
         '  VITE_API_KEY: starts with envPrefix (VITE_), which makes it public — declare it in client and read it as import.meta.env.VITE_API_KEY',
       ].join('\n'),
     });
   });
 
-  it('refuses a variable the schema produces on the other side', () => {
-    const defaulting = schemaOf(() => ({ value: { API_URL: 'https://api' } }));
-    expect(
-      readEnv('client', defaulting, {}, ['VITE_', 'PUBLIC_']),
-    ).toStrictEqual({
+  it('refuses a name in the client declaration the browser is not handed', () => {
+    const client = field.object({
+      API_URL: field.url({ default: 'https://api.example.com' }),
+    });
+    expect(readEnv('client', client, {}, ['VITE_', 'PUBLIC_'])).toStrictEqual({
       problem: [
-        'the client schema src/env.ts exports produces a variable of the other side:',
+        'the client declaration src/env.ts exports declares what it cannot read:',
         '  API_URL: does not start with envPrefix (VITE_ or PUBLIC_), which a variable the browser reads is named with — rename it, or declare it in server',
       ].join('\n'),
     });
   });
 
-  it('refuses a schema that validates asynchronously', () => {
-    const waiting = schemaOf(async () => ({ value: {} }));
-    expect(readEnv('server', waiting, {}, VITE)).toStrictEqual({
-      problem:
-        'the server schema src/env.ts exports validates asynchronously, and the environment is read before anything could wait for it',
+  it('refuses a list or an object, which no variable holds', () => {
+    const server = field.object({
+      HOSTS: field.list(field.string()),
+      DB: field.object({ URL: field.string() }),
+    });
+    expect(readEnv('server', server, {}, VITE)).toStrictEqual({
+      problem: [
+        'the server declaration src/env.ts exports declares what it cannot read:',
+        '  HOSTS: is a list, and a variable holds one string',
+        '  DB: is an object, and a variable holds one string',
+      ].join('\n'),
     });
   });
 
-  it('refuses a schema that produces anything but an object', () => {
-    const listing = schemaOf((input) => ({ value: Object.keys(input) }));
-    expect(readEnv('server', listing, {}, VITE)).toStrictEqual({
-      problem:
-        'the server schema src/env.ts exports has to produce an object, a property per variable, and produced an array',
-    });
-  });
-
-  it('refuses an export that is not a schema', () => {
+  it('refuses an export that is not field.object', () => {
     expect(readEnv('client', { VITE_PAGE_SIZE: 20 }, {}, VITE)).toStrictEqual({
       problem:
-        'src/env.ts exports client, which is not a schema — it takes one in the shape Standard Schema describes, as zod’s z.object() is',
+        "src/env.ts exports client, which is not a declaration — it takes field.object({ … }) from '@k8ordo/framework'",
+    });
+    expect(readEnv('server', field.string(), {}, VITE)).toStrictEqual({
+      problem:
+        "src/env.ts exports server, which is not a declaration — it takes field.object({ … }) from '@k8ordo/framework'",
     });
   });
 });

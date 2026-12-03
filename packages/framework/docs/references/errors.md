@@ -96,7 +96,7 @@ what an `error.tsx` is — and the rest of the frame stays up.
 
 ## A page that is not there
 
-A params schema decides what a URL's params look like; whether the thing they
+A params declaration decides what a URL's params look like; whether the thing they
 name exists is the page's to say. `notFound()` says it:
 
 ```tsx

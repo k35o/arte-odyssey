@@ -29,19 +29,6 @@ const envDirOf = (root: string, config: UserConfig): string | false => {
   return config.envDir === undefined ? root : path.resolve(root, config.envDir);
 };
 
-const isJson = (value: unknown): boolean => {
-  if (value === null) return true;
-  if (typeof value === 'string' || typeof value === 'boolean') return true;
-  if (typeof value === 'number') return Number.isFinite(value);
-  if (Array.isArray(value)) return value.every(isJson);
-  if (typeof value !== 'object') return false;
-  const prototype = Object.getPrototypeOf(value) as unknown;
-  return (
-    (prototype === Object.prototype || prototype === null) &&
-    Object.values(value).every(isJson)
-  );
-};
-
 export type PublicEnv = {
   readonly define: Readonly<Record<string, string>>;
   readonly problem: string | null;
@@ -50,10 +37,11 @@ export type PublicEnv = {
 const NO_PUBLIC_ENV: PublicEnv = { define: {}, problem: null };
 
 /**
- * Runs the `client` schema `src/env.ts` exports over the public variables
- * Vite would read for `mode`, and turns what it produced into `define`
- * entries: `import.meta.env.VITE_PAGE_SIZE` is then the number the schema
- * made of the string, in every environment, under `vite dev` and in a build.
+ * Reads the public variables Vite would read for `mode` through the
+ * `client` declaration `src/env.ts` exports, and turns what it read into
+ * `define` entries: `import.meta.env.VITE_PAGE_SIZE` is then the number the
+ * declaration read from the string, in every environment, under `vite dev`
+ * and in a build.
  * A refusal comes back as `problem` rather than thrown, for the plugin to
  * say where it applies — `k8ordo generate` writes types and runs nothing.
  */
@@ -65,10 +53,10 @@ export const publicEnv = async (
   const found = await envModuleOf(root);
   if (found === null || !found.client) return NO_PUBLIC_ENV;
   const envPrefix = resolveEnvPrefix(config);
-  let schema: unknown;
+  let declaration: unknown;
   try {
     ({
-      module: { client: schema },
+      module: { client: declaration },
     } = await runnerImport<{ client?: unknown }>(found.module, {
       root,
       logLevel: 'silent',
@@ -81,20 +69,11 @@ export const publicEnv = async (
   }
   const read = readEnv(
     'client',
-    schema,
+    declaration,
     loadEnv(mode, envDirOf(root, config), envPrefix),
     envPrefix,
   );
   if ('problem' in read) return { define: {}, problem: read.problem };
-  const unwritable = Object.entries(read.values)
-    .filter(([, value]) => value !== undefined && !isJson(value))
-    .map(([name]) => `  ${name}`);
-  if (unwritable.length > 0) {
-    return {
-      define: {},
-      problem: `the client schema ${ENV_MODULE} exports produces what the build cannot write in as JSON — a public variable is a string, a finite number, a boolean, null, or an array or a plain object of those:\n${unwritable.join('\n')}`,
-    };
-  }
   return {
     define: Object.fromEntries(
       Object.entries(read.values).map(([name, value]) => [
@@ -173,4 +152,4 @@ export const envImportRefusal = (files: readonly string[]): string =>
     .map((file) => `  ${file}`)
     .join(
       '\n',
-    )}\npass what a client component needs as a prop, or declare a public variable in the client schema ${ENV_MODULE} exports and read it as import.meta.env`;
+    )}\npass what a client component needs as a prop, or declare a public variable in the client declaration ${ENV_MODULE} exports and read it as import.meta.env`;

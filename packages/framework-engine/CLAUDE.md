@@ -9,9 +9,9 @@ rather than bundling, so an application's import and the handler are one
 module — beside it, then tells the engine where they landed
 (`EngineHost.runtimeDir`) and which mode the application chose
 (`EngineHost.mode`). Nothing outside this repository can resolve the name.
-The engine bundles `@k8ordo/contracts` in turn (`dist/contracts/`, which
-the runtime imports relatively), and the framework copies that directory
-beside `dist/runtime/` too.
+The engine bundles `@k8ordo/contracts` and `@k8ordo/field` in turn
+(`dist/contracts/`, `dist/field/`, which the runtime imports relatively),
+and the framework copies those directories beside `dist/runtime/` too.
 `./redirect` (`runtime/redirect.ts`) is the third entry, for types only:
 the framework's root re-exports `RedirectTarget` from it, since a type
 taken from `.` brings the plugin's chunk, and with it Vite's and React's
@@ -94,22 +94,32 @@ pnpm check         # check:write to auto-fix
   hand-written augmentation left in an application still compiles:
   TypeScript accepts a property declared twice with one type.
 - **The environment is read against `src/env.ts`, once, where its values
-  are known.** `src/env.ts` exports `server` and `client`, Standard
-  Schemas told apart by Vite's `envPrefix`: `runtime/env-schema.ts`'s
-  `readEnv` hands each schema the variables of its side only, through a
-  Proxy that hides the other side's names (Object's own members aside) and
-  never lists the environment — Deno refuses a listing without full
-  `--allow-env` — and refuses a name the schema produces on the other side,
-  an asynchronous schema, and an output that is not an object. It words
-  every issue by its path, and a schema's message holding the value of the
-  variable it is about is replaced, so no value reaches a log. The public
+  are known.** `src/env.ts` exports `server` and `client`,
+  `field.object({ … })` declarations (`@k8ordo/field`, bundled) told apart
+  by Vite's `envPrefix`. `runtime/env-schema.ts`'s `readEnv` refuses an
+  export that is not one (`src/env.ts exports client, which is not a
+  declaration — …`), then, before reading anything, every declared name of
+  the other side and every `list` or `object` field (a variable holds one
+  string), together under `the <side> declaration src/env.ts exports
+  declares what it cannot read:`. Then it reads the declaration with
+  `read` over a Proxy that hides the other side's names (Object's own
+  members aside) and never lists the environment — Deno refuses a listing
+  without full `--allow-env`; `read` touches only the declared keys. Unset
+  (and, but for text, empty) is absent: `default`, else refused by
+  `required`, else the kind's empty value (`undefined` for most). Each
+  issue is worded by `@k8ordo/field`'s `explain`, which never holds the
+  value (`  DATABASE_URL: is missing`), under `the environment does not
+  satisfy the <side> declaration src/env.ts exports:`. A declaration only
+  produces strings, finite numbers, booleans and `undefined`, so there is
+  no check for an asynchronous reader, a non-object output, a message
+  quoting the value, or a client value JSON cannot write. The public
   side is Vite's: the `config` hook (`plugin/env.ts`'s `publicEnv`)
   imports `src/env.ts` with Vite's `runnerImport` when it exports `client`,
-  runs that schema over `loadEnv(mode, envDir, envPrefix)`, and returns
-  `define['import.meta.env.NAME']` for each name it produced — Vite merges
-  an application's define over its own env in dev and in a build, so the
-  output replaces the string everywhere. A value that is not JSON is
-  refused. The refusal is kept, not thrown (`clientProblem`):
+  reads `loadEnv(mode, envDir, envPrefix)` through that declaration, and
+  returns `define['import.meta.env.NAME']` for each name it declares (one
+  read as `undefined` is defined as `undefined`) — Vite merges an
+  application's define over its own env in dev and in a build, so the
+  value replaces the string everywhere. The refusal is kept, not thrown (`clientProblem`):
   `buildStart` throws it in a build, `vite dev` logs it and answers every
   request with it, and `k8ordo generate`, which resolves the config and
   builds nothing, never says it. The server side is read in the RSC graph,
@@ -128,18 +138,21 @@ pnpm check         # check:write to auto-fix
   loads — a static build stops, `node dist/server.js` exits — and under it
   `settleEnv` hands the problem back and `respond` answers every request
   with a `500` saying it. `env` is a Proxy over what `settleEnv` kept: it
-  throws before the handler read the environment, with no `server` schema,
-  and under `vite dev` while a problem stands, and refuses writes.
+  throws before the handler read the environment, with no `server`
+  declaration (`env holds nothing: src/env.ts exports no server declaration
+  — …`), and under `vite dev` while a problem stands, and refuses writes.
   `resolveId` refuses `@k8ordo/framework/env` in every environment but
   `rsc` — the browser's, and the SSR render of client components, which
   runs where the handler never read it — at once under `vite dev` and by
   name in one error at the engine's `buildApp` (`post`, ahead of the
   modes' own). The generator types both sides (`envModuleOf` reads the
   exports by syntax): `register.gen.ts` augments `@k8ordo/framework/env`'s
-  `Register` with `env: Produced<typeof server>`, and Vite's global
-  `ImportMetaEnv` with `client`'s output and `ViteTypeOptions` with
-  `strictImportMetaEnv`, whenever either is exported; a `src/env.ts`
-  exporting neither is warned about. `vite dev` restarts on any change to
+  `Register` with `env: Produced<typeof server>` (`Produced` reads the
+  declaration's `'~types'`, so an export that is not `field.object` is a
+  type error there), and Vite's global `ImportMetaEnv` with what `client`
+  reads and `ViteTypeOptions` with `strictImportMetaEnv`, whenever either
+  is exported; a `src/env.ts` exporting neither is warned about (`… export
+  the declarations as server and client`). `vite dev` restarts on any change to
   `src/env.ts`, as Vite does on a `.env` file, since the defines are
   config. `runtime/env-schema.test.ts` and `runtime/env.test.ts` hold the
   reading, `plugin/env.test.ts` the defines, and `runtime/env-handler.test.ts`
@@ -174,8 +187,9 @@ pnpm check         # check:write to auto-fix
   it also takes the one segment `[name]` takes. The handler needs nothing of
   its own: the router hands the param over as its segments, each decoded, and
   `Match['params']` is the type everything between the match and the route
-  file carries (the schemas, a guard, a shell's known params) — a
-  `paramsSchema` receives the array and may replace it. A `redirect.ts`
+  file carries (the declarations, a guard, a shell's known params) — a
+  `paramsSchema` reads the array with `field.list(…)`, one refused segment
+  refusing the pattern, and may replace it. A `redirect.ts`
   target moves one with the same spelling, `:name+`, every segment as the URL
   spelled it; `:name` there has no value. Mode-free here: what refuses it
   under `'static'` is `@k8ordo/framework`, through `restDirOf`.
@@ -718,34 +732,47 @@ pnpm check         # check:write to auto-fix
   hoisted (a `<title>`) stays behind. The cost is the page responding later
   than its shell paints, and a background tab hydrating when it is shown.
   It then waits for the client components the page renders (see above).
-- **A `paramsSchema` export is found by parsing, run before render.**
+- **A `paramsSchema` export is found by parsing, read before render.**
+  It is a `field.object({ … })` declaration (`@k8ordo/field`, bundled; the
+  application imports `field` from `@k8ordo/framework`).
   `generate/write.ts` reads each page/layout and asks Vite's parser
   (`parseSync`, oxc) for the module's exports — an import would evaluate
   the page before anything is compiled, and a regex over the text mistook a
   code sample for the export and missed a destructured one; `emit.ts`
   imports a layout's beside the layout, checks each against
   `ParamsSchemaFor<pattern>` (`Checked` in `SchemaChecks`, since a page's is
-  a type off the module it reads), lists per page pattern the schemas along
-  its stack in `paramSchemas` — a function of the page's module, which reads
-  the page's own off it — and types the page by them (`ParamSchemas`). The
-  handler's `find` walks `routes.matchAll`, every pattern that fits, and for
-  each in turn reads the page (or `route.ts`) and runs the stack through
-  `runtime/params.ts`, synchronously, so a refused value is a pattern that
-  did not match and the catch-all answers under 404.
-  A catch-all is never refused: the schemas of the layouts above its
+  a type off the module it reads), lists per page pattern the declarations
+  along its stack in `paramSchemas` — a function of the page's module, which
+  reads the page's own off it — and types the page by them (`ParamSchemas`).
+  The handler's `find` walks `routes.matchAll`, every pattern that fits, and
+  for each in turn reads the page (or `route.ts`) and reads the stack
+  through `runtime/params.ts`'s `parseParams`: outer first, each
+  declaration `read` over the strings the pathname carried (never the
+  previous one's value), what it read laid over them, so the later one's
+  value stands for a param two declare. Any issue is a pattern that did not
+  match, and the catch-all answers under 404; a rest param is read by a
+  `field.list(…)`, and one refused segment refuses it. A route file exporting
+  anything but a `~kind: 'object'` declaration throws `paramsSchema: a route
+  file exports <kind> as paramsSchema, which takes field.object({ … }) from
+  '@k8ordo/framework'` — the generated table's type check does not stop
+  `vite dev`. There is nothing asynchronous to wait on and no transform: a
+  declaration is data.
+  A catch-all is never refused: the declarations of the layouts above its
   not-found (`catchAllSchemas`, apart from `paramSchemas` because the router
-  types pages and links by those) run through `parseCatchAllParams` for what
-  they write, and the not-found renders in their context when all accept, in
-  none when one refuses. It and every layout receive strings.
-  Each pattern's schemas run in an async context of their own, and the
-  guards, the Server Action a `POST` carries and the render all run inside
-  the answering pattern's (`enter`): a schema may write there
-  (`@k8ordo/i18n` records the accepted locale, so an action posted from
-  `/ja/…` builds its messages in `ja`), and neither a refused pattern's write
-  nor any other reaches the handler's caller, which under static mode
-  is one context for every page.
+  types pages and links by those) are read through `parseCatchAllParams` for
+  the locale they accept, and the not-found renders in their context when
+  all accept, in none when one refuses. It and every layout receive strings.
+  Each pattern's declarations are read in an async context of their own
+  (`AsyncResource.runInAsyncScope`), and the guards, the Server Action a
+  `POST` carries and the render all run inside the answering pattern's
+  (`enter`, `AsyncLocalStorage.snapshot()`). `parseParams` hands what each
+  declaration read to `acceptLocale` (`@k8ordo/contracts`), which makes a
+  `locale` the registered set has the current locale there with
+  `enterWith` — so an action posted from `/ja/…` builds its messages in
+  `ja` — and neither a refused pattern's locale nor any other reaches the
+  handler's caller, which under static mode is one context for every page.
 - **Only a page that declared it reads the search.** A page exporting
-  `search` (a `@k8ordo/state` url schema) is found by parsing, like
+  `search` (a `@k8ordo/state` url declaration) is found by parsing, like
   `paramsSchema`; the generated table reads it through state's
   `urlReader` in `searchReaders`, made from the page's module (the handler
   keeps one per module), types the page's `search` by what that returns
@@ -784,7 +811,7 @@ pnpm check         # check:write to auto-fix
   grammar but not of the router's table: the generator lists, per pattern,
   the guards along its directories (`guards`, outer first; `/*` always
   carries the root's, for a URL nothing answers), and the handler runs them
-  after the params schemas matched — inside the answering pattern's `enter`
+  after the params declarations matched — inside the answering pattern's `enter`
   — and before the Server Action and the render (`runtime/guard.ts`). A
   `redirect.ts` is answered before them. A payload request is handed to
   the guards as the page's (`pageRequestOf`: a `GET` or `HEAD` made again at
@@ -966,13 +993,13 @@ pnpm check         # check:write to auto-fix
   (`open`, those no layout above it receives — `fallbackShapes`, the one
   walk the grammar, the emitter and `@k8ordo/framework`'s `src/paths.ts` all
   read),
-  and the layouts' schemas. Under `'server'` it is `{}` and nothing of a
+  and the layouts' declarations. Under `'server'` it is `{}` and nothing of a
   fallback.tsx is imported. A request is a shell request when its pattern
   has an entry and only open params hold `FALLBACK_SEGMENT` (`!fallback`):
   the URL is the shell pathname itself, so the build, `vite dev` (after the
   framework's rewrite) and a host reach it the same way
-  (`runtime/shell.ts`). The page's schema never runs for it — there is no
-  value — and the layouts' run over the params it fills, a refusal walking
+  (`runtime/shell.ts`). The page's declaration is never read for it — there
+  is no value — and the layouts' are, over the params it fills, a refusal walking
   on as for a page. Layouts receive those params and the shell pathname;
   the fallback.tsx receives nothing and renders inside `FallbackBoundary`,
   under the router's `BrowserPathname`, so a URL read below it waits for the
@@ -985,7 +1012,7 @@ pnpm check         # check:write to auto-fix
   directory — anywhere else is a problem, in both modes — and
   `pathsFiles(tree)` lists them, outermost first, each with its directory's
   pattern. Under `'static'` the generated table lists `paths`, keyed by the
-  file, each a late `() => import()` (`load`) with the schemas of the
+  file, each a late `() => import()` (`load`) with the declarations of the
   layouts in the directories above the file's (`schemas` — the shells'
   rule: not a layout in its own directory, nor the page beside it, since
   either may read the parameter being asked for), and checks every default
@@ -999,10 +1026,10 @@ pnpm check         # check:write to auto-fix
   is the union of one tuple per distinct stack (`[typeof a_params] | []`),
   and the router's `ParsedParams` distributes over it, so `Paths` is the
   union of what each receives.
-  `entry.rsc` exports `pathValues(file, above)`, which runs the spellings
-  the build wrote through those schemas (`parseParams`),
+  `entry.rsc` exports `pathValues(file, above)`, which reads the spellings
+  the build wrote with those declarations (`parseParams`),
   answers `null` without loading the file when one refuses, and otherwise
-  calls its default export with what they produced and hands back whatever
+  calls its default export with what they read and hands back whatever
   it returned as `values`: the static build calls it from the built bundle,
   and `vite dev` from the same entry through the RSC environment's runner,
   so a paths.ts runs in the pages' module graph (the application's aliases,
@@ -1089,7 +1116,7 @@ src/
   runtime/client-ready.ts    when the client components a payload's trees name have loaded, each element walked handed on
   runtime/recover.tsx        a failed client render falls back to a document load
   runtime/reload.ts          location.reload, the one seam a test can watch
-  runtime/params.ts          runs the paramsSchema exports along a matched stack, and above a not-found
+  runtime/params.ts          reads the paramsSchema declarations along a matched stack, and above a not-found; hands acceptLocale what each read
   runtime/mount.tsx          hydrate the HTML as rendered; renderedHere, whether it was rendered where the browser is
   runtime/hydrating-pathname.ts  the pathname @k8ordo/i18n reads while HTML rendered elsewhere is hydrated, and when it is
   runtime/pathname.ts        decodePathname, before a pathname may name a file
@@ -1110,10 +1137,10 @@ src/
   runtime/shell.ts           whether a matched request is a shell, and the params it fills
   runtime/page-shown.tsx     rendered behind the page's own content: tells the HTML render the page is in place
   runtime/cancel.ts          a stream whose reader giving up is told first, before the render behind it hears
-  runtime/env-schema.ts      readEnv: a src/env.ts schema run over its side of the environment, refusals worded without a value
+  runtime/env-schema.ts      readEnv: a src/env.ts declaration read over its side of the environment, what it cannot read refused first, refusals worded without a value
   runtime/env-store.ts       settleEnv, run as the handler loads, and what env reads
   runtime/env.ts             @k8ordo/framework/env: env, Register, Env
-  plugin/env.ts              publicEnv (the client schema's defines), the environment handed to vite dev and a static build, virtual:k8ordo/env, the import refusal
+  plugin/env.ts              publicEnv (the client declaration's defines), the environment handed to vite dev and a static build, virtual:k8ordo/env, the import refusal
   runtime/virtual.d.ts       types of virtual:k8ordo/routes, virtual:k8ordo/env and K8ORDO_MODE
   host.ts                    Mode, EngineOptions and FRAMEWORK, the package the engine is bundled into
   index.ts
@@ -1128,7 +1155,8 @@ fixtures/
   redirect-beside-literal/src/routes/  a [slug]/redirect.ts beside about/page.tsx,
                              whose handler runtime/redirect-order.test.ts calls
   rest/src/routes/           [...name] directories holding a page under a
-                             layout, a page with a schema, a route.ts under a
+                             layout, a page declaring a list of integers, a
+                             route.ts under a
                              guard and a redirect.ts, beside a literal and a
                              [name], whose handler runtime/rest.test.ts calls
   ended/src/routes/          a guard that says redirect() after writing a
@@ -1139,7 +1167,7 @@ fixtures/
   fallback/src/routes/       pages with a fallback.tsx (a server one, one that
                              says notFound(), a 'use client' one, one with a
                              not-found.tsx beside it) under a layout whose
-                             schema refuses a value, which
+                             declaration refuses a value, which
                              runtime/fallback.test.ts builds in both modes
   streaming/src/routes/      pages that await their data, with and without a
                              loading.tsx (and one under a loading.tsx already
@@ -1199,7 +1227,7 @@ fixtures/
   head-scripts/src/routes/   a layout writing an inline script in <head> and
                              importing CSS, which runtime/head-scripts.test.ts
                              opens in each engine with the CSS held back
-  env/                       a src/env.ts of hand-written Standard Schemas,
+  env/                       a src/env.ts of field.object declarations,
                              a .env, a layout reading env at its module's
                              top level and a page reading a public variable
                              from a Server and a client component, which

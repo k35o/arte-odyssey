@@ -4,11 +4,11 @@
 > dir }, en: … })` declares the set once — each locale with the time zone its
 > dates are shown in and its text direction — and derives membership,
 > negotiation, the URL segment
-> (`localize` / `delocalize`), the `[locale]` params schema in the shape
-> `@k8ordo/framework` runs, and the current locale
+> (`localize` / `delocalize`), the `[locale]` route's params declaration
+> `@k8ordo/framework` reads, and the current locale
 > (`getLocale()`). Each message is a function — `message({ ja, en })` — that
-> reads the locale where it is called: on the server the request the schema
-> accepted, in the browser the URL. The same call renders in a Server
+> reads the locale where it is called: on the server the one the request's
+> `[locale]` route accepted, in the browser the URL. The same call renders in a Server
 > Component and in a Client Component; there is no provider and no hook; a
 > bundler keeps only the messages a client module names. `Register` carries
 > the app's locale union so a message missing a locale does not compile, and
@@ -33,7 +33,8 @@ When installed via npm, these docs live under `node_modules/@k8ordo/i18n/docs/`.
   from on each side, `/` (`redirect(href('/:locale', …))` from a
   `guard.ts` in server mode, an effect in static mode) and `<html lang>` / `dir`, the static build's
   `[locale]/paths.ts`, and pairing with `@k8ordo/router` / `@k8ordo/ui` /
-  `@k8ordo/form` (and zod's default wording in the request's locale).
+  `@k8ordo/form` (its built-in words in the request's locale, and
+  `registerMessages` for another).
 
 ## Entry point
 
@@ -41,7 +42,13 @@ When installed via npm, these docs live under `node_modules/@k8ordo/i18n/docs/`.
   locale's `{ timeZone, dir }` by tag (both required; an unknown time zone
   throws) and returns `{ all, definitions, default, is, negotiate, localize,
   delocalize, paramsSchema, getLocale, run, negotiateRequest, dateTimeFormat,
-  numberFormat, relativeTimeFormat, pluralRules, listFormat }`; the last five
+  numberFormat, relativeTimeFormat, pluralRules, listFormat }`;
+  `paramsSchema` is the `[locale]` segment's declaration,
+  `field.object({ locale: field.enum(all, { required: true }) })` (plain
+  data, typed `Field<{ locale: L }, ObjectData>`), which a `[locale]` layout
+  exports (`export const { paramsSchema } = locales`) — `@k8ordo/framework`
+  reads it and makes the locale it accepted current for that pattern's
+  render, guards and Server Actions; the last five
   return the `Intl` object for the current locale, cached per locale and
   options, and `dateTimeFormat` always in that locale's `timeZone` (its
   options type refuses one); `localize(pathname, locale)` replaces a leading
@@ -75,4 +82,4 @@ When installed via npm, these docs live under `node_modules/@k8ordo/i18n/docs/`.
   (`@k8ordo/framework` runs `src/i18n.ts` before any route file; a test or a
   Storybook preview imports it). Types: `Locales`, `LocaleOf`, `LocaleDefinition`, `IntlFormats`, `LocaleDateTimeFormatOptions`, `Message`,
   `Variants`, `Register`, `RegisteredLocale`, `Delocalized`,
-  `LocaleParamsSchema`, `LocalesOptions`, `NegotiateRequestOptions`.
+  `LocalesOptions`, `NegotiateRequestOptions`.

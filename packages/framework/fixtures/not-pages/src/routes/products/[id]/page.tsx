@@ -1,18 +1,7 @@
+import { field } from '@k8ordo/field';
 import { notFound } from '@k8ordo/router';
 
-// このパッケージは zod に依存しないので、Standard Schema を手で書く
-export const paramsSchema = {
-  '~standard': {
-    version: 1,
-    vendor: 'fixture',
-    validate: (value: unknown) => {
-      const { id } = value as { readonly id: string };
-      return /^\d+$/u.test(id)
-        ? { value: { id: Number(id) } }
-        : { issues: [{ message: `${id} is not a number` }] };
-    },
-  },
-} as const;
+export const paramsSchema = field.object({ id: field.integer() });
 
 const PRODUCTS = new Map([[1, 'first product']]);
 

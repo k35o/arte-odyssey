@@ -2,7 +2,7 @@
 
 The locale axis of an application, owned. One locale set declares which
 locales exist and which is the default, and derives the URL segment, the
-params schema of the `[locale]` route, negotiation from `navigator.languages`
+params declaration of the `[locale]` route, negotiation from `navigator.languages`
 or `Accept-Language`, and the static build's path list. Each message is a
 function — `message({ ja: 'ホーム', en: 'Home' })` — that reads the locale
 where it is called: the request on the server, the URL in the browser. So the
@@ -40,8 +40,10 @@ pnpm add @k8ordo/i18n
 
 No React import and no schema library: a message is a plain function, and a
 locale set is a list that checks membership itself. `locales.paramsSchema`
-speaks Standard Schema, which is what `@k8ordo/framework` runs for a
-route's params. On a server the current locale rides on
+is plain data — the `field.object({ … })` declaration `@k8ordo/framework`
+reads a route's params with, the locale one of the set's — and the framework
+makes the locale it accepted the current one. On a server the current locale
+rides on
 `AsyncLocalStorage`, reached through `process.getBuiltinModule`, so a server
 runtime has to provide that API; Node 24, which the framework modes require,
 does.
@@ -90,8 +92,8 @@ export const greeting = message({
 });
 ```
 
-The `[locale]` route's layout declares the schema; accepting a locale makes it
-the locale of that render:
+The `[locale]` route's layout declares the param; the framework makes the
+locale it accepts the locale of that render:
 
 ```tsx
 // src/routes/[locale]/layout.tsx

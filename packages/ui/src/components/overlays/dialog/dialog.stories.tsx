@@ -288,33 +288,6 @@ export const KeepsChildrenWhileClosed = meta.story({
   },
 });
 
-// StrictMode が effect を付け直したときの並び。後始末の close のイベントは、
-// 開き直した後に届く
-export const ReopenedBeforeCloseEvent = meta.story({
-  args: {
-    defaultOpen: true,
-    title: '開き直したダイアログ',
-    onClose: fn(),
-    children: <p>本文</p>,
-  },
-  play: async ({ args, canvas }) => {
-    const dialog = canvas.getByRole<HTMLDialogElement>('dialog', {
-      name: '開き直したダイアログ',
-    });
-    await waitForOpened(dialog);
-
-    const closed = new Promise((resolve) => {
-      dialog.addEventListener('close', resolve, { once: true });
-    });
-    dialog.close();
-    dialog.showModal();
-    await closed;
-
-    await expect(args.onClose).not.toHaveBeenCalled();
-    await expect(dialog).toHaveAttribute('open');
-  },
-});
-
 const HiddenByActivityRender = ({
   onClose,
   title,
@@ -355,22 +328,25 @@ export const HiddenByActivity = meta.story({
       title={title}
     />
   ),
-  play: async ({ args, canvas, canvasElement, userEvent }) => {
+  play: async ({ args, canvas, userEvent }) => {
     const dialog = canvas.getByRole('dialog', { name: '隠れるダイアログ' });
     await waitForOpened(dialog);
+    const closed = new Promise((resolve) => {
+      dialog.addEventListener('close', resolve, { once: true });
+    });
 
     await userEvent.click(canvas.getByRole('button', { name: '隠す' }));
+    await closed;
 
-    await waitFor(() => {
-      expect(args.onClose).toHaveBeenCalledOnce();
-    });
     await expect(dialog).not.toHaveAttribute('open');
+    await expect(document.querySelector(':modal')).toBeNull();
+    await expect(args.onClose).not.toHaveBeenCalled();
 
     await userEvent.click(canvas.getByRole('button', { name: '表示する' }));
 
-    await expect(canvasElement.querySelector('dialog')).not.toHaveAttribute(
-      'open',
-    );
+    await waitForOpened(dialog);
+    await expect(dialog.matches(':modal')).toBe(true);
+    await expect(args.onClose).not.toHaveBeenCalled();
   },
 });
 

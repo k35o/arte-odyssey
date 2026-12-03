@@ -1,17 +1,17 @@
 /**
  * `@k8ordo/framework/env`: the server's environment, read against the
- * `server` schema `src/env.ts` exports as the request handler loads — what
- * that schema produced, not the strings the environment held. The framework
+ * `server` declaration `src/env.ts` exports as the request handler loads —
+ * what that declaration read, not the strings the environment held. The framework
  * points that entry at this file in the runtime it copies, as it does
  * `./server`, so the module the handler fills is the one an application
  * imports. Only code the handler runs reads it: a module the browser loads
  * importing it is refused, and the public variables are Vite's
- * `import.meta.env`, which the `client` schema types and checks.
+ * `import.meta.env`, which the `client` declaration types and checks.
  */
 import { envValues } from './env-store';
 
 /**
- * Merged once, so `env` knows what the `server` schema produces.
+ * Merged once, so `env` knows what the `server` declaration reads.
  * `@k8ordo/framework` generates it into `.k8ordo/register.gen.ts`.
  *
  * The one `interface` here, kept so because it exists to be merged (see the
@@ -23,7 +23,7 @@ export interface Register {}
 // キーを never でなく理由の文にするのは、読んだ名前の型エラーにその理由を
 // 載せるため。Record<never, never> では「{} に無い」としか出ない
 type Unregistered =
-  '@k8ordo/framework/env: no server schema is registered; export server from src/env.ts, generate .k8ordo/ and include it in tsconfig';
+  '@k8ordo/framework/env: no server declaration is registered; export server from src/env.ts, generate .k8ordo/ and include it in tsconfig';
 
 /**
  * What `env` holds once `Register` is merged. Before, it holds no name: any
@@ -52,9 +52,9 @@ const reading: ProxyHandler<object> = {
 };
 
 /**
- * The server's environment: what the `server` schema in `src/env.ts`
+ * The server's environment: what the `server` declaration in `src/env.ts`
  * produced. Reading it throws where the request handler has not read the
  * environment (a module evaluated on its own, as a test may), and under
- * `vite dev` while the environment does not satisfy the schema.
+ * `vite dev` while the environment does not satisfy the declaration.
  */
 export const env = new Proxy({}, reading) as Env;

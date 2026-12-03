@@ -253,7 +253,7 @@ export const envModuleOf = async (root: string): Promise<EnvModule | null> => {
 };
 
 // 黙って何も生成しないと、宣言したつもりの環境が読まれず型も付かない
-const ENV_UNEXPORTED = `${ENV_MODULE} exports neither server nor client by name (\`export *\` and a type-only export do not count), so nothing in it is read — export the schemas as server and client`;
+const ENV_UNEXPORTED = `${ENV_MODULE} exports neither server nor client by name (\`export *\` and a type-only export do not count), so nothing in it is read — export the declarations as server and client`;
 
 /**
  * Without the generated `Register`, every message is a type error that names

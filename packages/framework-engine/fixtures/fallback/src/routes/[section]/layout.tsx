@@ -1,18 +1,10 @@
+import { field } from '@k8ordo/field';
 import type { ReactNode } from 'react';
 
-// 手書きの Standard Schema。closed という区分だけを拒む
-export const paramsSchema = {
-  '~standard': {
-    version: 1,
-    vendor: 'fixture',
-    validate: (value: unknown) => {
-      const { section } = value as { section: string };
-      return section === 'closed'
-        ? { issues: [{ message: 'this section is closed' }] }
-        : { value: { section } };
-    },
-  },
-} as const;
+// closed という区分だけを拒む
+export const paramsSchema = field.object({
+  section: field.string({ pattern: '(?!closed$).*' }),
+});
 
 export default function SectionLayout({
   children,

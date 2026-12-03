@@ -1,18 +1,7 @@
+import { field } from '@k8ordo/field';
 import type { ReactNode } from 'react';
 
-// z.object({ year: z.coerce.number() }) を手で書く。このパッケージは zod に依存しない
-export const paramsSchema = {
-  '~standard': {
-    version: 1,
-    vendor: 'fixture',
-    validate: (value: unknown) => {
-      const { year } = value as { readonly year: string };
-      return /^\d+$/u.test(year)
-        ? { value: { year: Number(year) } }
-        : { issues: [{ message: `${year} is not a year` }] };
-    },
-  },
-} as const;
+export const paramsSchema = field.object({ year: field.integer() });
 
 export default function YearLayout({
   children,

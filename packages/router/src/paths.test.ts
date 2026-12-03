@@ -1,12 +1,13 @@
+import type { Field, ObjectData } from '@k8ordo/field';
 import { describe, expectTypeOf, it } from 'vite-plus/test';
 
-import type { ParsedParams, StandardSchemaLike } from './paths';
+import type { ParsedParams } from './paths';
 
-type LocaleLayout = StandardSchemaLike<{
-  locale: 'en' | 'ja';
-  year: number;
-}>;
-type ArchivePage = StandardSchemaLike<{ year: Date }>;
+type LocaleLayout = Field<
+  { locale: 'en' | 'ja' | undefined; year: number | undefined },
+  ObjectData
+>;
+type ArchivePage = Field<{ year: `${number}-${number}-${number}` }, ObjectData>;
 
 type Archive = ParsedParams<
   '/:locale/:year/:slug',
@@ -15,7 +16,13 @@ type Archive = ParsedParams<
 
 describe('ParsedParams', () => {
   it('types a param two schemas name by the later one, which runs last', () => {
-    expectTypeOf<Archive['year']>().toEqualTypeOf<Date>();
+    expectTypeOf<
+      Archive['year']
+    >().toEqualTypeOf<`${number}-${number}-${number}`>();
+  });
+
+  it('types a declared param as present, since a pattern’s param is never empty', () => {
+    expectTypeOf<Archive['locale']>().toEqualTypeOf<'en' | 'ja'>();
   });
 
   it('keeps the type of a param only an outer schema names', () => {

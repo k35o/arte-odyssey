@@ -2,7 +2,7 @@
 
 `@k8ordo/i18n` — the locale axis, owned. `defineLocales` is the set (the
 list with each locale's `timeZone` and `dir`, the default, membership,
-negotiation, the URL segment, the `[locale]` params schema, the current
+negotiation, the URL segment, the `[locale]` params declaration, the current
 locale); `message` is one message
 as a function that reads the current locale where it is called. No provider, no hook. The shared discipline
 (React 19 / RSC assumed, Baseline newly available only, no polyfills) and
@@ -36,18 +36,22 @@ pnpm check         # check:write to auto-fix
   same build runs in a browser) and stored on `globalThis`
   (`localeStorageSlot` in `@k8ordo/contracts`), because the RSC and SSR
   environments are separate module graphs in one process and both must see
-  the value. `paramsSchema.validate` sets it with `enterWith`, which writes
+  the value. `paramsSchema` is plain data —
+  `field.object({ locale: field.enum(all, { required: true }) })` — and
+  sets nothing. The framework sets it: its `parseParams`
+  (`packages/framework-engine/src/runtime/params.ts`) hands what each
+  declaration read to `acceptLocale` from `@k8ordo/contracts`, which puts a
+  `locale` the registered set has into the storage with `enterWith`, writing
   to whatever async context it runs in; the scope is the framework's side.
-  The engine runs each pattern's schemas in a context of their own and
-  starts the render in the one of the pattern that answered
-  (`packages/framework-engine/src/runtime/params.ts`), so a locale accepted
-  by a pattern a later schema refused is dropped, and a static build
-  rendering many pages from one context lends no page's locale to another or
-  to `404.html`. The catch-all runs the schemas of the layouts above its
-  not-found too, without being refused by them, so a 404 under `/en/…`
-  renders in `en`. Outside the browser, a runtime with no `AsyncLocalStorage`
-  makes `validate` throw, as `run` does — accepting a locale `getLocale()`
-  cannot see would silently render the default. In the browser
+  The engine reads each pattern's declarations in a context of their own and
+  starts the render in the one of the pattern that answered, so a locale
+  accepted by a pattern a later declaration refused is dropped, and a static
+  build rendering many pages from one context lends no page's locale to
+  another or to `404.html`. The catch-all reads the declarations of the
+  layouts above its not-found too, without being refused by them, so a 404
+  under `/en/…` renders in `en`. Outside the browser, a runtime with no
+  `AsyncLocalStorage` makes `acceptLocale` throw, as `run` does — accepting
+  a locale `getLocale()` cannot see would silently render the default. In the browser
   `location.pathname`'s first segment below Vite's `base`
   (`browserPathname` in `@k8ordo/contracts`) is the locale, read as a message
   renders. That agrees with the server's HTML only where the HTML was
@@ -58,7 +62,7 @@ pnpm check         # check:write to auto-fix
   it and renders the page again at the URL
   (`packages/framework-engine/src/runtime/hydrating-pathname.ts`). The
   engine cannot import this package, so both bundle `@k8ordo/contracts`,
-  where the slot and `browserPathname` are written once. Do not add a provider or a hook; do
+  where the slot, `acceptLocale` and `browserPathname` are written once. Do not add a provider or a hook; do
   not pass the locale as a prop.
 - **The last set to define itself is the one messages read.**
   `defineLocales` registers `{ default, is }` on `globalThis` (last wins, so
@@ -117,7 +121,7 @@ pnpm check         # check:write to auto-fix
 - **`delocalize` says `null`, never the default.** It reports what a
   pathname spells and nothing else. The fallback is `getLocale()`'s, and
   that is what the docs have the root layout's `<html lang dir>` read: the
-  locale the schemas accepted, which is the one every message under it
+  locale the declarations accepted, which is the one every message under it
   renders in, a 404 included. Do not document a second way to write
   `<html lang>` from the pathname; on a 404 whose `not-found.tsx` sits above
   `[locale]` the two disagree.
@@ -130,7 +134,7 @@ pnpm check         # check:write to auto-fix
 ```
 src/
   locales.ts          defineLocales(): the set; negotiate; localize/delocalize;
-                      the Standard Schema for [locale] (no schema library);
+                      the params declaration for [locale] (@k8ordo/field, bundled);
                       getLocale / run
   message.ts          message(): one message as a function; Message, Variants
   current.ts          currentLocale(), typed by Register; where the locale is
@@ -149,10 +153,14 @@ src/
   Augmentations in tests need the same `oxlint-disable-next-line
   typescript/consistent-type-definitions` the state package uses, or
   `vp check --fix` rewrites them into a `type` and breaks the merge.
-- The Standard Schema object is hand-written (`LocaleParamsSchema`) so the
-  package has no zod peer; keep `version: 1`, `vendor`, and the sync
-  `validate` shape the framework's `parseParams` reads.
-- Tests that call `paramsSchema.validate` wrap it in `locales.run` so the
-  `enterWith` does not leak into later tests.
+- `paramsSchema` is built with `field` from `@k8ordo/field`, a private
+  package bundled at pack time (`deps.alwaysBundle`) beside
+  `@k8ordo/contracts`, so the package has no peer for it; it is typed
+  `Field<{ locale: L }, ObjectData>`, which the router's `ParamsSchemaFor`
+  accepts.
+- Tests read the declaration with `read(locales.paramsSchema, …)` from
+  `@k8ordo/field`, and stand in for the framework with `acceptLocale` from
+  `@k8ordo/contracts`, inside `locales.run` so the `enterWith` does not leak
+  into later tests.
 - Tests state a guarantee in their name, English; comments and commits are
   Japanese except docs/ and this file.
