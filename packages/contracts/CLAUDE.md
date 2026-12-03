@@ -28,7 +28,7 @@ pnpm check         # check:write to auto-fix
   `globalThis` under a registry symbol. `globals.ts` is the one list of
   those names (`Slot`), and `tree-pathname.ts` keeps the one React context
   there. A `Symbol.for('@k8ordo/…')` anywhere outside this package is a
-  second spelling of a promise.
+  second spelling of a promise, and `pnpm check:principles` refuses it.
 - **Only what two packages agree on, or a name on `globalThis`.** A
   promise between members: the context a tree's pathname is provided under
   (`TreePathname`: the router and the framework provide it, state reads
