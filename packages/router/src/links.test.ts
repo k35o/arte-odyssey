@@ -42,7 +42,7 @@ describe('bindParams', () => {
       '/ja/files/a%20b/c',
     );
     expect(() => bound('/:locale/files/:path+', { path: [] })).toThrow(
-      '"/:locale/files/:path+" needs at least one segment for ":path+"',
+      'href: "/:locale/files/:path+" needs at least one segment for ":path+"',
     );
   });
 

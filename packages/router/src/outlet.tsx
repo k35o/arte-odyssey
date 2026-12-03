@@ -30,7 +30,9 @@ export const RenderStack: FC<StackValue> = ({ stack, index }) => {
 export const Outlet: FC = () => {
   const ctx = use(StackContext);
   if (ctx === null) {
-    throw new Error('Outlet must render inside <Router>');
+    throw new Error(
+      'Outlet: no <Router> above it — under @k8ordo/framework a layout renders children instead',
+    );
   }
   return <RenderStack stack={ctx.stack} index={ctx.index} />;
 };

@@ -7,4 +7,4 @@ import { createSafeContext } from '../../../helpers/create-safe-context';
 export const [AccordionItemContext, useAccordionItem] = createSafeContext<{
   id: string;
   summaryOnClick: MouseEventHandler<HTMLElement> | undefined;
-}>('useAccordionItem must be used within Accordion.Item');
+}>('Accordion: no <Accordion.Item> above it');
