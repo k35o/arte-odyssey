@@ -1,1 +1,1 @@
-export { Drawer } from './drawer';
+export { Drawer, type DrawerTriggerProps } from './drawer';
