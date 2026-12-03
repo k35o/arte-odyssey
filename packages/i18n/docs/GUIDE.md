@@ -4,13 +4,14 @@ The locale axis of an application, owned.
 
 One locale set declares which locales exist and which is the default, and
 derives everything that depends on the list: the URL segment, the params
-schema of the `[locale]` route, negotiation from `navigator.languages` or
-`Accept-Language`, and the static build's path list. Each message is a
+declaration of the `[locale]` route, negotiation from `navigator.languages`
+or `Accept-Language`, and the static build's path list. Each message is a
 function — `message({ ja: 'ホーム', en: 'Home' })` — that reads the locale
-where it is called. On the server that is the request the `[locale]` schema
-accepted; in the browser it is the URL. So the same call renders in a Server
-Component and in a Client Component, there is no provider and no hook, and a
-bundler keeps only the messages a client module names.
+where it is called. On the server that is the locale the request's
+`[locale]` route accepted; in the browser it is the URL. So the same call
+renders in a Server Component and in a Client Component, there is no
+provider and no hook, and a bundler keeps only the messages a client module
+names.
 
 Like every k8ordo package it assumes React 19 and Server Components, uses
 only what has reached Baseline newly available, and ships no polyfills or
@@ -133,7 +134,7 @@ the definition, not later.
 | `negotiateRequest(…)` | The best supported tag for a request: the choice given, then `Accept-Language`.   |
 | `localize`            | `'/ui'` → `'/en/ui'`; `'/'` → `'/en'`; `'/ja/ui'` → `'/en/ui'`.                   |
 | `delocalize`          | `'/en/ui'` → `{ locale: 'en', pathname: '/ui' }`; `'/x'` → `{ locale: null, … }`. |
-| `paramsSchema`        | The `[locale]` segment's schema (Standard Schema; no schema library).             |
+| `paramsSchema`        | The `[locale]` segment's params declaration, `field.object({ locale: … })`.       |
 | `getLocale()`         | The locale of the render in progress. Not a hook.                                 |
 | `run(locale, fn)`     | Server only: runs `fn` with `locale` current.                                     |
 | `dateTimeFormat`…     | `Intl` for the current locale ([Formatting](#formatting)).                        |
@@ -349,25 +350,30 @@ takes the tag from `locales.getLocale()`.
 
 ## Where the locale comes from
 
-**On the server**, `paramsSchema` accepting a locale makes it the current
-one for the render of the page that accepted it — the Server Components, the
-HTML they become, and the client components that run on the server for
-that HTML — and for nothing else. Concurrent renders stay apart
+**On the server**, `paramsSchema` is data: `field.object({ locale:
+field.enum(locales.all, { required: true }) })`, which refuses a segment
+outside the set. What makes a locale current is `@k8ordo/framework`: as it
+reads a route's params, a param named `locale` that the set has becomes the
+current locale for the render of the page that accepted it — the Server
+Components, the HTML they become, and the client components that run on the
+server for that HTML — its guards and the Server Action a `POST` carries,
+and for nothing else. Concurrent renders stay apart
 (`AsyncLocalStorage`). An acceptance belongs to the pattern that answered,
-not to the request: when a schema further down the same stack refuses
-(`/en/blog/nope`, where the page's slug schema says no), the pattern does
-not answer and the locale goes with it. The 404 that answers instead runs
-the schemas above its `not-found.tsx` on its own, so it is in the locale its
-URL names — `/en/blog/nope` as `/en/nothing` is — and in the default under a
-segment the set refuses (`/fr/nothing`). Outside a `[locale]` route — a
-test, code that runs before the route matched — use
+not to the request: when a declaration further down the same stack refuses
+(`/en/blog/nope`, where the page's slug declaration says no), the pattern
+does not answer and the locale goes with it. The 404 that answers instead
+reads the declarations above its `not-found.tsx` on its own, so it is in the
+locale its URL names — `/en/blog/nope` as `/en/nothing` is — and in the
+default under a segment the set refuses (`/fr/nothing`). Outside a
+`[locale]` route — a test, code that runs before the route matched — use
 `locales.run(locale, fn)`; and when nothing names a locale, messages render
 in the default.
 
 The server keeps the locale in `AsyncLocalStorage`, reached through
-`process.getBuiltinModule`. A runtime without them throws from
-`paramsSchema` and from `run`, rather than accepting a locale and rendering
-the page in the default.
+`process.getBuiltinModule`. On a runtime without them the framework throws
+as it accepts a locale
+(`acceptLocale: this runtime has no AsyncLocalStorage to scope a locale to`),
+and `run` throws too, rather than rendering the page in the default.
 
 **In the browser**, the URL is the locale: the first segment of
 `location.pathname`, read when a message is called. Changing locale is a
@@ -488,10 +494,10 @@ useEffect(() => {
 ### `<html lang>` and `dir`
 
 The root layout sits above `[locale]` and reads the locale the way a message
-does, with `locales.getLocale()`. On a page the schema has already run for
-that page, and a 404 runs the schemas of the layouts above its
+does, with `locales.getLocale()`. On a page the declaration has already been
+read for that page, and a 404 reads the declarations of the layouts above its
 `not-found.tsx`, so it is the locale the page's own messages render in — the
-URL's where a schema accepted it, the default where none did:
+URL's where a declaration accepted it, the default where none did:
 
 ```tsx
 const locale = locales.getLocale();
@@ -540,17 +546,17 @@ A page with a `fallback.tsx` beside it is the exception: its shell stands
 below each locale (`/ja/blog/:slug`, `/en/blog/:slug`), answering in the
 browser the slugs the build did not write.
 
-A shell runs the schemas of the layouts above it, never its page's: there
-is no value for the page's to parse. With the schema on
+A shell reads the declarations of the layouts above it, never its page's:
+there is no value for the page's to read. With the declaration on
 `[locale]/layout.tsx`, as in [The shape of it](#the-shape-of-it), the
 locale is set for every page below it, shells included, and a shell's
 messages come out in the locale it stands under.
 
-Each path is rendered as its own request, so the schema names the locale
-for each and the messages come out in that locale; the build renders several
-at once, and none lends its locale to another. The `404.html` a static host
-serves for everything else is rendered once, by the catch-all under the
-build's sentinel segment, which the schema refuses — so it is in the default
+Each path is rendered as its own request, so the declaration names the
+locale for each and the messages come out in that locale; the build renders
+several at once, and none lends its locale to another. The `404.html` a
+static host serves for everything else is rendered once, by the catch-all
+under the build's sentinel segment, which the declaration refuses — so it is in the default
 locale whatever the build rendered before it, and cannot follow the
 visitor's. The browser hydrates it as written: while it hydrates, messages
 read the pathname it was rendered for, so they agree with the text written
@@ -613,71 +619,46 @@ export function DocumentLocale() {
   next to the set with `registerMessages` from `@k8ordo/ui/i18n`. The module
   that defines the set has to be loaded in the browser too, or the components
   there speak English.
-- **`@k8ordo/form`**: constraint messages are messages, and a message called
-  where the constraint is declared keeps the text of whatever locale was
-  current then. Hand zod the message instead, so it is called when zod
-  reports the issue — and a `defineForm` rule the same way, which calls it
-  when the rule is reported:
+- **`@k8ordo/form`**: its built-in words for a refusal come in `ja` and
+  `en` and follow the locale messages render in, as `@k8ordo/ui`'s do, with
+  nothing passed; a regional tag reads its language's (`en-US` reads
+  `en`). Another locale, or a built-in one with some words replaced,
+  is registered next to the set with `registerMessages` from
+  `@k8ordo/form/i18n`.
+
+  Words of the application's own are messages, and a message called where
+  the field is declared keeps the text of whatever locale was current then.
+  Hand the field's `messages` and a rule the message itself instead: a
+  function is called when the refusal is reported — by `formFields` as it
+  derives, by `parseForm` as it reads:
 
   ```ts
   // src/lib/talk-form.ts
-  import {
-    reasonRequired,
-    titleRequired,
-    titleTooLong,
-  } from '../messages/talk';
+  import { defineForm, field, requiredWhen } from '@k8ordo/form';
 
-  export const talkForm = defineForm(
-    z.object({
-      title: z
-        .string()
-        .min(1, { error: titleRequired })
-        .max(120, { error: () => titleTooLong(120) }),
-      status: z.enum(['draft', 'rejected']),
-      reason: z.string(),
-    }),
-    [requiredWhen('reason', 'status', 'rejected', reasonRequired)],
-  );
+  import { reasonRequired, titleTooLong } from '../messages/talk';
+
+  export const talkForm = defineForm({
+    fields: {
+      title: field.string({
+        required: true,
+        maxLength: 120,
+        messages: { tooLong: titleTooLong },
+      }),
+      status: field.enum(['draft', 'rejected'], { required: true }),
+      reason: field.string(),
+    },
+    rules: [requiredWhen('reason', 'status', 'rejected', reasonRequired)],
+  });
   ```
 
   The definition stays at module scope; what has to happen per request is
   calling it, and `formFields` is called during the page's render, as
-  `@k8ordo/form`'s guide writes it. A Server Action posted from a `[locale]` page runs in that page's
-  locale in server mode — the framework runs the page's params
-  schemas for the action's request too — so `parseForm` in it needs nothing
-  more. Anywhere else — an action run outside the framework, a job — call it
-  inside `locales.run`.
-
-  A check written without `{ error }` speaks zod's own wording, and zod
-  keeps one configuration for the whole process (`z.config`), so a fixed
-  `z.config(z.locales.en())` answers every request in English. To word
-  those checks in the request's locale as well, make the configuration read
-  the locale each time zod reports, from a module of its own:
-
-  ```ts
-  // src/lib/zod-locale.ts
-  import type { Variants } from '@k8ordo/i18n';
-  import * as z from 'zod'; // or 'zod/mini'
-
-  import { locales } from '../i18n';
-
-  const zodLocales = {
-    ja: z.locales.ja(),
-    en: z.locales.en(),
-  } satisfies Variants<{ localeError: z.core.$ZodErrorMap }>;
-
-  z.config({
-    localeError: (issue) => zodLocales[locales.getLocale()].localeError(issue),
-  });
-  ```
-
-  Import it first in every module that declares a schema
-  (`import './zod-locale';` at the top of `src/lib/talk-form.ts`). Keep it
-  out of `src/i18n.ts`: the framework loads that file in the browser too, and
-  zod would come with it. `satisfies Variants<…>` makes a locale added to the
-  set and missing here a type error. This is the fallback for the checks
-  left without a message; a message per check is still how to word the ones
-  a person reads.
+  `@k8ordo/form`'s guide writes it. A Server Action posted from a `[locale]`
+  page runs in that page's locale in server mode — the framework reads the
+  page's params declarations for the action's request too — so `parseForm`
+  in it needs nothing more. Anywhere else — an action run outside the
+  framework, a job — call it inside `locales.run`.
 
 ### Adding a locale
 
@@ -704,18 +685,34 @@ or names itself:
    registerMessages('ar', ar);
    ```
 
-4. If the application words zod's default messages per locale (the
-   `zod-locale.ts` above), its table is a type error until it has an `ar`
-   entry.
+4. `@k8ordo/form` ships words for `ja` and `en` only too, and fails the
+   first time a word is needed in `ar`, naming `registerMessages`. Register
+   one next to the set; typed as `Messages` from `@k8ordo/form/i18n`, a
+   missing word is a type error:
 
-Nothing else is written per locale. The `[locale]` schema, negotiation,
+   ```ts
+   // src/i18n.ts
+   import {
+     en as formEn,
+     registerMessages as registerFormMessages,
+   } from '@k8ordo/form/i18n';
+   import type { Messages as FormMessages } from '@k8ordo/form/i18n';
+
+   const arForm: FormMessages = {
+     ...formEn,
+     valueMissing: () => 'هذا الحقل مطلوب.',
+   };
+   registerFormMessages('ar', arForm);
+   ```
+
+Nothing else is written per locale. The `[locale]` declaration, negotiation,
 `localize`, the static build's `[locale]/paths.ts` (it returns
 `locales.all`) and `<html lang dir>` (it reads `definitions`) all follow the
 set.
 
 ## What it guarantees
 
-- A locale outside the list never reaches a page: the schema refuses it.
+- A locale outside the list never reaches a page: the declaration refuses it.
 - A message missing a locale does not compile, and without `Register` —
   `@k8ordo/framework`'s generated files, or one written by hand — no message
   does.
@@ -725,7 +722,7 @@ set.
   throws, naming the module that has to run first.
 - Arguments to a function message are typed by the function.
 - A page under `[locale]` never renders in a locale its URL does not spell:
-  on the server its schema accepted that locale, and in the browser the URL
+  on the server its declaration accepted that locale, and in the browser the URL
   is what is read. A locale accepted for one page reaches no other page, no
   404, and nothing rendered after it; a 404 is in the locale its own URL
   names, or the default.
@@ -737,10 +734,8 @@ set.
 ## Testing
 
 Under Node, `locales.run('en', () => home())` renders in `en`; without
-it, the default. Called directly, `paramsSchema` sets the locale for the
-rest of the caller's async context — the framework gives each pattern's
-schemas a context of their own, a test does not — so wrap a test that
-validates in `run` to keep tests apart. A test that calls `defineLocales`
+it, the default. `paramsSchema` is data and sets nothing: a test of a page
+under `[locale]` puts the locale it renders in with `run`. A test that calls `defineLocales`
 itself replaces the set messages read: the last one defined wins. In a
 browser environment, `history.replaceState(null, '', '/en/…')` is the locale
 and `run` throws; an environment that defines `document`, such as jsdom or

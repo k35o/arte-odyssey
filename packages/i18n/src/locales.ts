@@ -5,37 +5,12 @@ import {
   localeStorage,
 } from '@k8ordo/contracts';
 import type { LocaleStorage } from '@k8ordo/contracts';
+import { field } from '@k8ordo/field';
+import type { Field, ObjectData } from '@k8ordo/field';
 
 import { parseAcceptLanguage } from './accept-language';
 import { intlFormats } from './format';
 import type { IntlFormats } from './format';
-
-/**
- * The one shape every validation library agrees on (Standard Schema), as far
- * as `@k8ordo/framework` reads it for a route's `paramsSchema`.
- * Declared here rather than depended on so the package carries no schema
- * library: a locale set is a list, and a list can check membership itself.
- */
-export type LocaleParamsSchema<L extends string> = {
-  readonly '~standard': {
-    readonly version: 1;
-    readonly vendor: '@k8ordo/i18n';
-    readonly validate: (value: unknown) =>
-      | { readonly value: { readonly locale: L }; readonly issues?: undefined }
-      | {
-          readonly issues: ReadonlyArray<{
-            readonly message: string;
-            readonly path: readonly ['locale'];
-          }>;
-        };
-    readonly types?:
-      | {
-          readonly input: { readonly locale: string };
-          readonly output: { readonly locale: L };
-        }
-      | undefined;
-  };
-};
 
 export type Delocalized<L extends string> = {
   /** The locale the first segment spelled, or `null` when it spelled none. */
@@ -112,18 +87,17 @@ export type Locales<
   /** The inverse: `'/en/ui'` → `{ locale: 'en', pathname: '/ui' }`, `'/x'` → `{ locale: null, pathname: '/x' }`. */
   readonly delocalize: (pathname: string) => Delocalized<L>;
   /**
-   * A params schema for a `[locale]` route segment, in the shape
-   * `@k8ordo/framework` runs: `export const paramsSchema =
-   * locales.paramsSchema` makes `/fr/…` a pathname the pattern does not
-   * answer. On a server, accepting a locale also makes it the current one for
-   * the render of the page that accepted it, which is how `getLocale()` knows
-   * it there; a server runtime without `AsyncLocalStorage` throws instead.
+   * The params declaration of a `[locale]` route segment, for
+   * `@k8ordo/framework`: `export const paramsSchema = locales.paramsSchema`
+   * makes `/fr/…` a pathname the pattern does not answer. On a server, the
+   * framework makes the locale it accepted the current one for the render of
+   * the page that accepted it, which is how `getLocale()` knows it there.
    */
-  readonly paramsSchema: LocaleParamsSchema<L>;
+  readonly paramsSchema: Field<{ locale: L }, ObjectData>;
   /**
    * The locale of the render in progress. In the browser it is the first
-   * segment of `location.pathname` below Vite's `base`; on the server it is what `paramsSchema`
-   * accepted for this request, or what `run` set. Neither names one → the
+   * segment of `location.pathname` below Vite's `base`; on the server it is the locale a
+   * `[locale]` route accepted for this request, or what `run` set. Neither names one → the
    * default. Not a hook: call it anywhere, including inside a message.
    */
   readonly getLocale: () => L;
@@ -319,32 +293,10 @@ export const defineLocales = <
     return is(current) ? current : fallback;
   };
 
-  const paramsSchema: LocaleParamsSchema<L> = {
-    '~standard': {
-      version: 1,
-      vendor: '@k8ordo/i18n',
-      validate: (value) => {
-        const locale =
-          typeof value === 'object' && value !== null && 'locale' in value
-            ? value.locale
-            : undefined;
-        if (!is(locale)) {
-          return {
-            issues: [
-              {
-                message: `expected one of ${JSON.stringify(list)}, received ${JSON.stringify(locale)}`,
-                path: ['locale'],
-              },
-            ],
-          };
-        }
-        // validate は描画を包めないので run ではなく enterWith で書く。値が
-        // どの描画に届くかは、スキーマを走らせる側（フレームワーク）が決める。
-        if (!inBrowser) serverStorage('locales.paramsSchema').enterWith(locale);
-        return { value: { locale } };
-      },
-    },
-  };
+  // 件数は上で確かめた
+  const paramsSchema = field.object({
+    locale: field.enum(list as [L, ...L[]], { required: true }),
+  });
 
   // message() は集合を引数に取らない（取ると宣言がバンドラに副作用と映る）
   // ので、既定値と membership はここで登録して、そちらから読ませる。

@@ -139,11 +139,13 @@ export const unread: Paths<'/:locale/posts/:id'> = ({ locale }) => [locale.toUpp
   it('types the params above, where paths.ts files under different layouts share a pattern, as what every one of them receives', async () => {
     const pathsType = fileURLToPath(new URL('paths-type.ts', import.meta.url));
     const diagnostics = await diagnosticsOf(`
-import type { ParsedParamsMap, StandardSchemaLike } from '@k8ordo/router';
+import type { ParsedParamsMap } from '@k8ordo/router';
 import type { Paths } from ${JSON.stringify(pathsType)};
 
-declare const locale_layout_params: StandardSchemaLike<{ readonly locale: 'ja' | 'en' }>;
-declare const year_layout_params: StandardSchemaLike<{ readonly year: number }>;
+// field の宣言が型に持つ値の型だけを書く
+type Declared<Value> = { readonly '~types'?: { readonly value: Value } };
+declare const locale_layout_params: Declared<{ readonly locale: 'ja' | 'en' }>;
+declare const year_layout_params: Declared<{ readonly year: number }>;
 
 declare module '@k8ordo/router' {
   interface Register {

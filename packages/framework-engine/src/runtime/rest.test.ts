@@ -70,19 +70,17 @@ describe('a [...name] directory, answered by the built handler', () => {
     expect(await htmlOf('/files/readme')).toContain('<h1>readme</h1>');
   });
 
-  it('comes after a [name] beside it, and answers what its schema refused', async () => {
+  it('comes after a [name] beside it, and answers what its declaration refused', async () => {
     expect(await htmlOf('/files/7')).toContain('data-id="7"');
     expect(await htmlOf('/files/seven')).toContain('data-path="seven"');
   });
 
-  it('hands a paramsSchema the array, and its page what the schema made of it', async () => {
-    expect(await htmlOf('/docs/guide/intro')).toContain(
-      'data-path="GUIDE|INTRO"',
-    );
+  it('hands a paramsSchema the array, and its page what the declaration read of it', async () => {
+    expect(await htmlOf('/docs/2/10')).toContain('data-total="12"');
   });
 
-  it('is a pathname it does not answer when its schema refuses, so the not-found does', async () => {
-    const response = await answer('/docs/private/keys');
+  it('is a pathname it does not answer when its declaration refuses a segment, so the not-found does', async () => {
+    const response = await answer('/docs/2/keys');
     expect(response.status).toBe(404);
     expect(await response.text()).toContain('<h1>not found</h1>');
   });

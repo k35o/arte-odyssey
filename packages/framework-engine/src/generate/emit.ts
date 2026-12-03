@@ -960,12 +960,12 @@ export type RegisterOptions = {
 
 const ENV_ENTRY = `${FRAMEWORK}/env`;
 
-// アプリが書くのはスキーマで、値の型はその出力。Standard Schema の型の形で
-// 制約するので、スキーマでないものを export すると生成したファイルが型エラーになる
+// アプリが書くのは宣言で、値の型はそれが読む値。field.object の形で制約するので、
+// 宣言でないものを export すると生成したファイルが型エラーになる
 const PRODUCED = [
-  '// What a schema in src/env.ts produces.',
-  "type Produced<Schema extends { readonly '~standard': { readonly types?: { readonly output: unknown } | undefined } }> =",
-  "  NonNullable<Schema['~standard']['types']>['output'];",
+  '// What a declaration in src/env.ts reads.',
+  "type Produced<Declaration extends { readonly '~kind': 'object'; readonly '~types'?: { readonly value: unknown } }> =",
+  "  NonNullable<Declaration['~types']>['value'];",
 ];
 
 const envLines = (env: NonNullable<RegisterOptions['envModule']>): string[] => [

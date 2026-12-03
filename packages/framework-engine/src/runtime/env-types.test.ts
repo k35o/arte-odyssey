@@ -57,7 +57,7 @@ const diagnosticsOf = async (source: string): Promise<string> => {
   }
 };
 
-describe('env where no server schema is registered', () => {
+describe('env where no server declaration is registered', () => {
   it('is told why at every name read from it', async () => {
     const output = await diagnosticsOf(`
 import { env } from '@k8ordo/framework/env';
@@ -65,7 +65,7 @@ import { env } from '@k8ordo/framework/env';
 export const greeting = env.GREETING;
 `);
     expect(output).toBe(
-      `app.ts(4,29): error TS2339: Property 'GREETING' does not exist on type 'Readonly<Record<"@k8ordo/framework/env: no server schema is registered; export server from src/env.ts, generate .k8ordo/ and include it in tsconfig", never>>'.`,
+      `app.ts(4,29): error TS2339: Property 'GREETING' does not exist on type 'Readonly<Record<"@k8ordo/framework/env: no server declaration is registered; export server from src/env.ts, generate .k8ordo/ and include it in tsconfig", never>>'.`,
     );
   }, 60_000);
 });

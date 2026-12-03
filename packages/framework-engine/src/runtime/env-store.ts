@@ -6,14 +6,14 @@ export type EnvSettings = {
   readonly server?: unknown;
   readonly source: EnvSource;
   readonly envPrefix: readonly string[];
-  /** What the client schema refused as the config loaded, if it did. */
+  /** What the client declaration refused as the config loaded, if it did. */
   readonly clientProblem: string | null;
   /** Under `vite dev`: a problem is answered per request instead of thrown. */
   readonly lenient: boolean;
 };
 
-const NO_SERVER_SCHEMA: EnvRead = {
-  problem: `env holds nothing: ${ENV_MODULE} exports no server schema — declare there the variables the server reads`,
+const NO_SERVER_DECLARATION: EnvRead = {
+  problem: `env holds nothing: ${ENV_MODULE} exports no server declaration — declare there the variables the server reads`,
 };
 
 let read: EnvRead | undefined;
@@ -27,7 +27,7 @@ export const settleEnv = (settings: EnvSettings): string | null => {
   const declared = Object.hasOwn(settings, 'server');
   read = declared
     ? readEnv('server', settings.server, settings.source, settings.envPrefix)
-    : NO_SERVER_SCHEMA;
+    : NO_SERVER_DECLARATION;
   const problem =
     settings.clientProblem ??
     (declared && 'problem' in read ? read.problem : null);
@@ -35,7 +35,7 @@ export const settleEnv = (settings: EnvSettings): string | null => {
   return problem;
 };
 
-/** What the server schema produced; throws what stands in its way. */
+/** What the server declaration read; throws what stands in its way. */
 export const envValues = (): Readonly<Record<string, unknown>> => {
   if (read === undefined) {
     throw new Error(

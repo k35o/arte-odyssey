@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 describe('a server build', () => {
-  it('reads the server environment where it runs, and holds the public variables as the client schema produced them', async () => {
+  it('reads the server environment where it runs, and holds the public variables as the client declaration read them', async () => {
     vi.stubEnv('GREETING', 'from the host');
     const built = await buildFixture('env');
     try {
@@ -56,11 +56,11 @@ describe('a server build', () => {
     }
   }, 120_000);
 
-  it('stops, naming the variable and not its value, when the public environment does not satisfy the client schema', async () => {
+  it('stops, naming the variable and not its value, when the public environment does not satisfy the client declaration', async () => {
     vi.stubEnv('VITE_PAGE_SIZE', 'twenty');
     const failed = buildFixture('env');
     await expect(failed).rejects.toThrow(
-      'the environment does not satisfy the client schema src/env.ts exports:\n  VITE_PAGE_SIZE: Expected an integer',
+      'the environment does not satisfy the client declaration src/env.ts exports:\n  VITE_PAGE_SIZE: is not a number',
     );
     await rm(path.join(root, 'dist'), { recursive: true, force: true });
   }, 120_000);
@@ -103,7 +103,7 @@ describe('vite dev', () => {
         expect(answer.status).toBe(500);
         const body = await answer.text();
         expect(body).toBe(
-          'the environment does not satisfy the client schema src/env.ts exports:\n  VITE_PAGE_SIZE: Expected an integer',
+          'the environment does not satisfy the client declaration src/env.ts exports:\n  VITE_PAGE_SIZE: is not a number',
         );
       }
     } finally {

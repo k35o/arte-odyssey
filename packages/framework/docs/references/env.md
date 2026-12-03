@@ -1,33 +1,51 @@
 # Environment variables
 
 `src/env.ts` declares what the application reads from its environment, in
-either mode. It exports up to two schemas, any Standard Schema that
-validates synchronously (zod's `z.object()`, Valibot's `v.object()`,
-ArkType's `type()`):
+either mode. It exports up to two declarations, each
+`field.object({ … })` with `field` from `@k8ordo/framework`:
 
 ```ts
 // src/env.ts
-import { z } from 'zod';
+import { field } from '@k8ordo/framework';
 
 // Read only by code the request handler runs.
-export const server = z.object({
-  DATABASE_URL: z.url(),
-  SESSION_SECRET: z.string().min(32),
+export const server = field.object({
+  DATABASE_URL: field.url({ required: true }),
+  SESSION_SECRET: field.string({ required: true, minLength: 32 }),
+  POOL_SIZE: field.integer({ min: 1, default: 10 }),
 });
 
 // Public: in every environment, the browser's included.
-export const client = z.object({
-  VITE_PAGE_SIZE: z.coerce.number().int().positive(),
+export const client = field.object({
+  VITE_PAGE_SIZE: field.integer({ min: 1, default: 20 }),
 });
 ```
 
+A variable holds one string, which each builder reads as its kind, with the
+constraints a route's params take
+([Parameters](params.md#parameters-with-a-declaration)): a text kind
+(`string`, `email`, `url`, `tel`) the string, `number` and `integer` a
+number, `boolean` only `true` or `false`, `enum` one of its values, and
+`date`, `time` and `datetime` the string in their format. An unset variable
+is absent, and so is an empty one of any kind but text: it reads as its
+`default`, is refused when `required`, and is otherwise the kind's empty
+value — `''` for text, `false` for a boolean, `undefined` for the rest. A
+text kind reads an empty variable as `''`, which only `required` refuses.
+
 The two are told apart by name, as Vite tells them apart: a variable whose
 name starts with Vite's `envPrefix` (`VITE_` unless the config says
-otherwise) is public, and every other is the server's. The `server` schema
-is never given a public variable, and the `client` schema is given nothing
-else. Either schema producing a name of the other side is refused, as is a
-`server` schema asking for a public one: Vite hands such a variable to the
-browser whatever the schema says.
+otherwise) is public, and every other is the server's. The `server`
+declaration is never given a public variable, and the `client` declaration is
+given nothing else. Before anything is read, a declaration naming a variable
+of the other side is refused — Vite hands a public variable to the browser
+whatever `server` says, and never hands `client` any other — and so is a
+`field.list()` or a `field.object()` in either:
+
+```text
+the server declaration src/env.ts exports declares what it cannot read:
+  VITE_API_KEY: starts with envPrefix (VITE_), which makes it public — declare it in client and read it as import.meta.env.VITE_API_KEY
+  ALLOWED_HOSTS: is a list, and a variable holds one string
+```
 
 The framework finds `src/env.ts` by its file name and reads its exports from
 its syntax, as it reads a route file's: `export *` and a type-only export do
@@ -44,9 +62,9 @@ import { env } from '@k8ordo/framework/env';
 export const database = connect(env.DATABASE_URL);
 ```
 
-`env` holds what the `server` schema produced, not the strings the
-environment held: with `z.coerce.number()` a value is a number. It is
-read-only, and typed by the schema's output through the generated
+`env` holds what the `server` declaration read, not the strings the
+environment held: with `field.integer()` a value is a number. It is
+read-only, and typed by what the declaration reads through the generated
 `.k8ordo/register.gen.ts` (below).
 
 Code the request handler runs reads it: a page, a layout, a `route.ts`, a
@@ -63,7 +81,7 @@ compiled:
 @k8ordo/framework/env holds the server's environment, and a module the browser loads cannot read it — these are, and import it:
   src/components/settings.tsx
   src/lib/database.ts
-pass what a client component needs as a prop, or declare a public variable in the client schema src/env.ts exports and read it as import.meta.env
+pass what a client component needs as a prop, or declare a public variable in the client declaration src/env.ts exports and read it as import.meta.env
 ```
 
 A value passed to a client component as a prop is in the HTML and the
@@ -74,8 +92,8 @@ Reading `env` where the handler has not read the environment — a module
 evaluated on its own, as a unit test may — throws
 `env is read where the request handler has not loaded src/env.ts`. Test such
 code through the built handler ([Testing](../GUIDE.md#testing)). With no
-`server` schema, reading it throws
-`env holds nothing: src/env.ts exports no server schema`.
+`server` declaration, reading it throws
+`env holds nothing: src/env.ts exports no server declaration — declare there the variables the server reads`.
 
 ## Public variables
 
@@ -92,13 +110,11 @@ export function Pager() {
 Public variables are Vite's own `import.meta.env`, read the way Vite reads
 them for the mode (`.env`, `.env.local`, `.env.[mode]`,
 `.env.[mode].local` in `envDir`, and the process's environment, which
-wins). The framework runs the `client` schema over them and writes what it
-produced in place of each string — in the browser, the HTML render and the
-server alike, under `vite dev` and in a build — so
-`import.meta.env.VITE_PAGE_SIZE` is the number the schema made. A value is
-written into the build as JSON, so it has to be a string, a finite number,
-a boolean, `null`, or an array or a plain object of those; anything else
-(a `Date`, a `bigint`) stops the build, naming the variable.
+wins). The framework reads them through the `client` declaration and writes
+what it read in place of each string — in the browser, the HTML render and
+the server alike, under `vite dev` and in a build — so
+`import.meta.env.VITE_PAGE_SIZE` is the number the declaration read. A
+variable the declaration reads as `undefined` is written in as `undefined`.
 
 A public variable is in the bundle: never put a secret in one. A variable
 starting with `envPrefix` that `client` does not declare is still in
@@ -107,8 +123,8 @@ starting with `envPrefix` that `client` does not declare is still in
 
 ## Types
 
-When `src/env.ts` exports either schema, `.k8ordo/register.gen.ts` types
-both sides:
+When `src/env.ts` exports either declaration, `.k8ordo/register.gen.ts`
+types both sides:
 
 ```ts
 // .k8ordo/register.gen.ts (generated)
@@ -126,20 +142,25 @@ declare global {
 }
 ```
 
-`env` then has exactly the `server` schema's output, and `import.meta.env`
-the `client` schema's beside Vite's own (`MODE`, `DEV`, `PROD`, `SSR`,
+`env` then has exactly what the `server` declaration reads —
+`DATABASE_URL: string`, `POOL_SIZE: number` — and `import.meta.env` what the
+`client` one reads beside Vite's own (`MODE`, `DEV`, `PROD`, `SSR`,
 `BASE_URL`): `strictImportMetaEnv` makes a public variable `src/env.ts`
 does not declare a type error, which holds when it declares only `server`
-too. An export that is not a Standard Schema is a type error in the
-generated file. Without the generated `Register` — no `server` export, or
-`.k8ordo/` not written or not in `include` — every name read from `env` is a
-type error that says `no server schema is registered`. `k8ordo generate` writes it without the environment, so a
-CI job type-checks without the values a build reads.
+too. A number, an enum, a date or a time with neither `default` nor
+`required` is typed with `undefined`. An export that is not `field.object({ … })` is a type error in
+the generated file, and throws as the environment is read:
+`src/env.ts exports client, which is not a declaration — it takes field.object({ … }) from '@k8ordo/framework'`.
+Without the generated `Register` — no `server` export, or `.k8ordo/` not
+written or not in `include` — every name read from `env` is a type error that
+says `no server declaration is registered`. `k8ordo generate` writes it
+without the environment, so a CI job type-checks without the values a build
+reads.
 
 ## When the environment is read
 
-The schemas run once, where the values are known, and nothing reads the
-environment per request.
+The declarations are read once, where the values are known, and nothing
+reads the environment per request.
 
 - **`vite dev`** reads both sides as the dev server starts, `.env` files
   included. When the environment does not satisfy `src/env.ts` the server
@@ -151,20 +172,21 @@ environment per request.
   them into the build. The server variables are read where the built
   handler is loaded — `node dist/server.js`, `vite preview`, a function on
   Vercel, a Worker — from `process.env` alone: no `.env` file is read in
-  production. When they do not satisfy the schema the handler does not
+  production. When they do not satisfy the declaration the handler does not
   load: `node dist/server.js` exits with `1`, naming each variable refused.
   `node --env-file=.env dist/server.js` reads a file into `process.env`, and
   a host's own settings do the same. On Cloudflare Workers `process.env`
   holds the Worker's variables and secrets under `nodejs_compat` with a
   compatibility date of 2025-04-01 or later. Deno reads only what
   `--allow-env` permits, and the handler asks for nothing but the names the
-  schema reads: `--allow-env=DATABASE_URL,SESSION_SECRET`.
+  declaration reads: `--allow-env=DATABASE_URL,SESSION_SECRET,POOL_SIZE`.
 
-No message names a value. A schema's own message that quotes the value it
-refused is replaced, since a log is where a secret leaks:
+No message names a value, since a log is where a secret leaks. Each refusal
+says what the variable is not:
 
 ```text
-the environment does not satisfy the server schema src/env.ts exports:
-  DATABASE_URL: Invalid URL
-  SESSION_SECRET: refused — the schema’s message quotes the value, so it is left out
+the environment does not satisfy the server declaration src/env.ts exports:
+  DATABASE_URL: is missing
+  SESSION_SECRET: is shorter than 32 characters
+  POOL_SIZE: is not a number
 ```

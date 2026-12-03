@@ -33,3 +33,23 @@ export type {
 } from '@k8ordo/router';
 export type { RedirectTarget } from '@k8ordo/framework-engine/redirect';
 export type { Paths } from './paths-type';
+export { field } from './field';
+// 推論した宣言の型を d.ts に書けるよう、宣言の型はここから出す。出さないと、
+// 型が framework の dist の中の束ねた場所を指して書けなくなる
+export type {
+  BooleanData,
+  EnumData,
+  Field,
+  FieldData,
+  ListData,
+  NumberData,
+  ObjectData,
+  ScalarData,
+  TextBuilders,
+  TextData,
+  TextKind,
+  TimeData,
+  TimeKind,
+  ValueOf,
+  ValuesOf,
+} from '@k8ordo/field';

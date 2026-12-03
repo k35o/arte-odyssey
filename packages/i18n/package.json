@@ -49,6 +49,7 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
     "@k8ordo/contracts": "workspace:^",
+    "@k8ordo/field": "workspace:^",
     "@vitest/browser-playwright": "catalog:",
     "publint": "catalog:",
     "typescript": "catalog:",

@@ -8,22 +8,10 @@ import { describe, expect, it } from 'vite-plus/test';
 import { publicEnv } from './env';
 import type { PublicEnv } from './env';
 
-const CLIENT = `
-export const client = {
-  '~standard': {
-    version: 1,
-    vendor: 'test',
-    validate: (input) => ({
-      value: Object.fromEntries(
-        Object.entries(input).map(([name, value]) => [name, (PRODUCE)(value)]),
-      ),
-    }),
-  },
-};
-`;
-
-const clientProducing = (produce: string): string =>
-  CLIENT.replace('PRODUCE', produce);
+// 一時ディレクトリのアプリは @k8ordo/framework を解決できないので、field が
+// 返すデータをそのまま書く
+const declaring = (side: 'client' | 'server', fields: string): string =>
+  `export const ${side} = { '~kind': 'object', fields: { ${fields} } };\n`;
 
 // アプリを一時ディレクトリに作り、その root で読む
 const publicEnvIn = async (
@@ -49,11 +37,14 @@ const publicEnvIn = async (
 };
 
 describe('publicEnv', () => {
-  it('puts what the client schema produced in place of the string Vite read for the mode', async () => {
+  it('puts what the client declaration read in place of the string Vite read for the mode', async () => {
     expect(
       await publicEnvIn(
         {
-          'src/env.ts': clientProducing('Number'),
+          'src/env.ts': declaring(
+            'client',
+            "VITE_PAGE_SIZE: { '~kind': 'integer' }",
+          ),
           '.env': 'VITE_PAGE_SIZE=10\nDATABASE_URL=postgres://db\n',
           '.env.staging': 'VITE_PAGE_SIZE=30\n',
         },
@@ -69,24 +60,24 @@ describe('publicEnv', () => {
     expect(
       await publicEnvIn(
         {
-          'src/env.ts': clientProducing('(value) => value.toUpperCase()'),
+          'src/env.ts': declaring(
+            'client',
+            "PUBLIC_NAME: { '~kind': 'string' }",
+          ),
           'env/.env': 'PUBLIC_NAME=site\nVITE_NAME=ignored\n',
         },
         { config: { envDir: 'env', envPrefix: 'PUBLIC_' } },
       ),
     ).toStrictEqual({
-      define: { 'import.meta.env.PUBLIC_NAME': '"SITE"' },
+      define: { 'import.meta.env.PUBLIC_NAME': '"site"' },
       problem: null,
     });
   });
 
-  it('defines nothing without a client schema', async () => {
+  it('defines nothing without a client declaration', async () => {
     expect(
       await publicEnvIn({
-        'src/env.ts': CLIENT.replace(
-          'export const client',
-          'export const server',
-        ),
+        'src/env.ts': declaring('server', "DATABASE_URL: { '~kind': 'url' }"),
         '.env': 'VITE_PAGE_SIZE=10\n',
       }),
     ).toStrictEqual({ define: {}, problem: null });
@@ -99,22 +90,20 @@ describe('publicEnv', () => {
     });
   });
 
-  it('refuses a value the build cannot write in as JSON, naming the variable', async () => {
+  it('defines a variable the environment does not hold as undefined', async () => {
     expect(
       await publicEnvIn({
-        'src/env.ts': clientProducing('(value) => new Date(value)'),
-        '.env': 'VITE_LAUNCH=2026-12-01\n',
+        'src/env.ts': declaring('client', "VITE_LIMIT: { '~kind': 'integer' }"),
       }),
     ).toStrictEqual({
-      define: {},
-      problem:
-        'the client schema src/env.ts exports produces what the build cannot write in as JSON — a public variable is a string, a finite number, a boolean, null, or an array or a plain object of those:\n  VITE_LAUNCH',
+      define: { 'import.meta.env.VITE_LIMIT': 'undefined' },
+      problem: null,
     });
   });
 
   it('says that src/env.ts could not be loaded, rather than throwing', async () => {
     const { define, problem } = await publicEnvIn({
-      'src/env.ts': `import './missing';\n${CLIENT}`,
+      'src/env.ts': `import './missing';\n${declaring('client', '')}`,
     });
     expect(define).toStrictEqual({});
     expect(problem).toMatch(/^src\/env\.ts could not be loaded: /u);

@@ -81,13 +81,16 @@ src/routes/
 
 ```tsx
 // src/routes/products/[id]/page.tsx
-import { notFound } from '@k8ordo/framework';
+import { field, notFound } from '@k8ordo/framework';
 import type { PageProps } from '@k8ordo/framework';
+
+// /products/shoes is not this page: the walk goes on to not-found.tsx
+export const paramsSchema = field.object({ id: field.integer({ min: 1 }) });
 
 export default async function ProductPage({
   params,
 }: PageProps<'/products/:id'>) {
-  const product = await findProduct(params.id);
+  const product = await findProduct(params.id); // a number
   if (product === undefined) notFound();
   return <h1>{product.name}</h1>;
 }
@@ -127,7 +130,7 @@ import { href } from '@k8ordo/framework';
 import { redirect } from '@k8ordo/framework/server';
 
 export async function createTalk(_previous: FormState, formData: FormData) {
-  const parsed = parseForm(talkSchema, formData);
+  const parsed = parseForm(talkForm, formData); // @k8ordo/form
   if (!parsed.success) return parsed.state;
   await insertTalk(parsed.data);
   redirect(href('/talks')); // 303 without JavaScript, a navigation with it
@@ -141,18 +144,23 @@ but `AsyncLocalStorage`, so Node.js, Bun, Deno and Cloudflare Workers
 (`nodejs_compat`) all run it, and `vercel()` from `@k8ordo/framework/vercel`
 writes a build for Vercel.
 
-The environment is declared once, in `src/env.ts`, with any Standard
-Schema: `server` for what code the handler runs reads, through `env` from
-`@k8ordo/framework/env`, and `client` for Vite's public variables, whose
-output the build writes into `import.meta.env`. Both are typed in
-`.k8ordo/`, and a module the browser loads that imports `env` is refused:
+The environment is declared once, in `src/env.ts`, with the same `field`
+builders: `server` for what code the handler runs reads, through `env` from
+`@k8ordo/framework/env`, and `client` for Vite's public variables, which the
+build writes into `import.meta.env` as the declaration read them. Both are
+typed in `.k8ordo/`, no message quotes a value, and a module the browser
+loads that imports `env` is refused:
 
 ```ts
 // src/env.ts
-import { z } from 'zod';
+import { field } from '@k8ordo/framework';
 
-export const server = z.object({ DATABASE_URL: z.url() });
-export const client = z.object({ VITE_PAGE_SIZE: z.coerce.number() });
+export const server = field.object({
+  DATABASE_URL: field.url({ required: true }),
+});
+export const client = field.object({
+  VITE_PAGE_SIZE: field.integer({ default: 20 }),
+});
 ```
 
 Under `mode: 'static'` there is no request, so the build refuses by name
@@ -187,7 +195,7 @@ This application is built with `@k8ordo/framework` (see `mode` in
 pathname space and holds only page.tsx, layout.tsx, not-found.tsx,
 error.tsx, loading.tsx, fallback.tsx, redirect.ts, guard.ts and route.ts;
 components go in `src/components/` and every other module (Server Actions,
-schemas, state definitions, data, helpers) in `src/lib/`, since a
+form and state definitions, data, helpers) in `src/lib/`, since a
 `_`-prefixed directory there is a URL segment, not a private one. Never
 edit `.k8ordo/` — it is generated, with the `Register` augmentations: the
 route table's, `@k8ordo/i18n`'s when `src/i18n.ts` exports the locale

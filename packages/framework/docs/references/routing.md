@@ -39,7 +39,7 @@ src/lib/                every other module, flat
   though it checks where each sits
   ([Values the build did not write](#values-the-build-did-not-write)). Any
   other file is refused: components live outside `routes/` in
-  `src/components/` and every other module — Server Actions, schemas, state
+  `src/components/` and every other module — Server Actions, form and state
   definitions, data, helpers — in `src/lib/`, and a route file imports them
   from there. Only a file or directory whose name starts with `.` is
   skipped, so a `.DS_Store` or an editor's swap file does not break the
@@ -333,7 +333,7 @@ export function GET({ params }: RouteContext<'/files/:path+'>) {
 - **The value is an array of segments**, each decoded on its own:
   `/files/a%2Fb/c` is `['a/b', 'c']`. A `page.tsx`, a `layout.tsx`, a
   `route.ts` and a `guard.ts` in the directory all receive it, and a
-  `paramsSchema` there validates the array and may replace it
+  `paramsSchema` there reads the array with `field.list(…)` and may replace it
   ([Parameters](params.md#rest-parameters)).
 - **A link takes the same array**: `href('/files/:path+', { path: ['a/b', 'c'] })`
   is `/files/a%2Fb/c`. An empty array, or an empty segment, throws.
@@ -646,7 +646,7 @@ what it imported in that place. Under `mode: 'server'` the `Page` and
 `Layout` types also carry `request`, typed by `RouteRequest` from
 `@k8ordo/framework/server`. `redirects` is where each `redirect.ts`
 sends the visitor once the walk of `routes` reaches its pattern,
-`paramSchemas` holds, per page pattern, the schemas it runs when the walk
+`paramSchemas` holds, per page pattern, the declarations it reads when the walk
 reaches that pattern, before the page renders — a page's own read off the
 page once the walk has imported it — `routeModules` what imports the
 `route.ts` that answers a pattern (the place of each, and of each
@@ -710,8 +710,8 @@ registered wherever a message is called, even in a module that never imports
 it.
 
 It types the environment too, when `src/env.ts` exports a `server` or a
-`client` schema: `env` from `@k8ordo/framework/env` and Vite's
-`import.meta.env` take the schemas' output
+`client` declaration: `env` from `@k8ordo/framework/env` and Vite's
+`import.meta.env` take what the declarations read
 ([Environment variables](env.md#types)).
 
 Neither file names `@k8ordo/router`: they import from

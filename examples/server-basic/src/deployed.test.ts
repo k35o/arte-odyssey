@@ -325,7 +325,7 @@ describe('the copied build, started with an environment of its own', () => {
     const said = await saidBy(server);
     expect(server.exitCode).toBe(1);
     expect(said).toContain(
-      'the environment does not satisfy the server schema src/env.ts exports:\n  GUESTBOOK_LIMIT: ',
+      'the environment does not satisfy the server declaration src/env.ts exports:\n  GUESTBOOK_LIMIT: is not a number',
     );
     expect(said).not.toContain('plenty');
   });

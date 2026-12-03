@@ -53,8 +53,6 @@ const WITHHELD: Readonly<Record<string, string>> = {
   ParamValue:
     'a building block of BoundParams and RegisteredParams, which are re-exported',
   SchemaOutput: 'a building block of ParsedParams',
-  StandardSchemaLike:
-    'the shape a paramsSchema export is checked against; the schema library provides it',
 };
 
 /** The names a module exports, types included, by the module they come from. */
@@ -97,13 +95,14 @@ describe('the root entry', () => {
     ).toStrictEqual([]);
   });
 
-  it('exports no value of its own, so the router stays the one copy — only the types a paths.ts and a redirect.ts are written against', async () => {
+  it('exports nothing of the router’s own making — only field, its types, and the types a paths.ts and a redirect.ts are written against', async () => {
     const own = (
       await exportsOf(fileURLToPath(new URL('index.ts', import.meta.url)))
     ).filter(({ from }) => from !== '@k8ordo/router');
-    expect(own).toStrictEqual([
+    expect(own.filter(({ from }) => from !== '@k8ordo/field')).toStrictEqual([
       { name: 'RedirectTarget', from: '@k8ordo/framework-engine/redirect' },
       { name: 'Paths', from: './paths-type' },
+      { name: 'field', from: './field' },
     ]);
   });
 });

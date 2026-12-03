@@ -5,8 +5,10 @@ and spell, written once. **Private**: it is never published. Each member that
 declares values bundles it at pack time (`deps.alwaysBundle` in its
 `vite.config.ts`) and hands its users the builders as `field`: `@k8ordo/state`
 for its places, `@k8ordo/form` for a form's fields, `@k8ordo/framework` for a
-route's params and the environment. Nothing outside this repository can
-resolve the name. The shared discipline (React 19 / RSC assumed, Baseline
+route's params and the environment. `@k8ordo/i18n` builds its `[locale]`
+params declaration with it, the framework's engine reads declarations with
+it, and `@k8ordo/router` names its types for `ParsedParams`. Nothing outside
+this repository can resolve the name. The shared discipline (React 19 / RSC assumed, Baseline
 newly available only) is in the repository root's [`CLAUDE.md`](../../CLAUDE.md).
 
 It is not `@k8ordo/contracts`: that package holds what two members agree on

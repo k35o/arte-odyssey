@@ -1,20 +1,12 @@
+import { field } from '@k8ordo/field';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { EnvSettings } from './env-store';
 
-const schemaOf = (validate: (input: Record<string, string>) => unknown) => ({
-  '~standard': {
-    version: 1,
-    vendor: 'test',
-    validate: (input: unknown) => validate(input as Record<string, string>),
-  },
+const greeting = field.object({
+  GREETING: field.string({ required: true }),
+  RETRIES: field.integer({ default: 3 }),
 });
-
-const greeting = schemaOf((input) =>
-  input.GREETING === undefined
-    ? { issues: [{ message: 'Required', path: ['GREETING'] }] }
-    : { value: { GREETING: input.GREETING.toUpperCase() } },
-);
 
 const settings: EnvSettings = {
   source: {},
@@ -41,12 +33,16 @@ describe('env', () => {
     );
   });
 
-  it('holds what the server schema produced, not the strings', async () => {
+  it('holds what the server declaration read, not the strings', async () => {
     const { read, settleEnv } = await loaded();
     expect(
-      settleEnv({ ...settings, server: greeting, source: { GREETING: 'hi' } }),
+      settleEnv({
+        ...settings,
+        server: greeting,
+        source: { GREETING: 'hi', RETRIES: '5' },
+      }),
     ).toBeNull();
-    expect(read()).toStrictEqual({ GREETING: 'HI' });
+    expect(read()).toStrictEqual({ GREETING: 'hi', RETRIES: 5 });
   });
 
   it('cannot be written to', async () => {
@@ -55,41 +51,41 @@ describe('env', () => {
     expect(() => {
       Object.assign(env, { GREETING: 'changed' });
     }).toThrow(TypeError);
-    expect(read()).toStrictEqual({ GREETING: 'HI' });
+    expect(read()).toStrictEqual({ GREETING: 'hi', RETRIES: 3 });
   });
 
-  it('stops the handler loading when the environment does not satisfy the schema', async () => {
+  it('stops the handler loading when the environment does not satisfy the declaration', async () => {
     const { settleEnv } = await loaded();
     expect(() => settleEnv({ ...settings, server: greeting })).toThrow(
-      'the environment does not satisfy the server schema src/env.ts exports:\n  GREETING: Required',
+      'the environment does not satisfy the server declaration src/env.ts exports:\n  GREETING: is missing',
     );
   });
 
-  it('stops the handler loading when the client schema refused', async () => {
+  it('stops the handler loading when the client declaration refused', async () => {
     const { settleEnv } = await loaded();
     expect(() =>
       settleEnv({
         ...settings,
         server: greeting,
         source: { GREETING: 'hi' },
-        clientProblem: 'the client schema refused',
+        clientProblem: 'the client declaration refused',
       }),
-    ).toThrow('the client schema refused');
+    ).toThrow('the client declaration refused');
   });
 
   it('hands the problem back under vite dev, and throws it where env is read', async () => {
     const { read, settleEnv } = await loaded();
     expect(settleEnv({ ...settings, server: greeting, lenient: true })).toBe(
-      'the environment does not satisfy the server schema src/env.ts exports:\n  GREETING: Required',
+      'the environment does not satisfy the server declaration src/env.ts exports:\n  GREETING: is missing',
     );
-    expect(read).toThrow('GREETING: Required');
+    expect(read).toThrow('GREETING: is missing');
   });
 
-  it('lets the handler load without a server schema, and throws where env is read', async () => {
+  it('lets the handler load without a server declaration, and throws where env is read', async () => {
     const { read, settleEnv } = await loaded();
     expect(settleEnv(settings)).toBeNull();
     expect(read).toThrow(
-      'env holds nothing: src/env.ts exports no server schema',
+      'env holds nothing: src/env.ts exports no server declaration',
     );
   });
 });

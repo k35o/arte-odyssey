@@ -16,8 +16,7 @@
     "@k8ordo/state": "workspace:^",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "server-only": "catalog:",
-    "zod": "catalog:"
+    "server-only": "catalog:"
   },
   "devDependencies": {
     "@k8ordo/framework": "workspace:^",

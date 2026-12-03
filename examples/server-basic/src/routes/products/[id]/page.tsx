@@ -1,15 +1,12 @@
-import { notFound } from '@k8ordo/framework';
+import { field, notFound } from '@k8ordo/framework';
 import type { PageProps } from '@k8ordo/framework';
-import * as z from 'zod/mini';
 
 import { findProduct } from '../../../lib/catalog.server';
 
 // [id] が受け取る値の形。合わないパスはこのルートが答えない（404）
-export const paramsSchema = z.object({
-  id: z.coerce.number().check(z.int(), z.positive()),
-});
+export const paramsSchema = field.object({ id: field.integer({ min: 1 }) });
 
-// params はスキーマの出力型: Register 経由で number になる
+// params は宣言が読む値の型: Register 経由で number になる
 export default async function ProductPage({
   params,
 }: PageProps<'/products/:id'>) {

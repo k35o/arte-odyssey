@@ -35,7 +35,7 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   `foo-:bar` are refused), and returns a table that answers
   `match(pathname)`, the first pattern that fits, and `matchAll(pathname)`,
   every one in declaration order — the framework walks the second and passes
-  over a fit whose param a schema refused; `<Router routes>` mounts it on the Navigation API and
+  over a fit whose param a `paramsSchema` declaration refused; `<Router routes>` mounts it on the Navigation API and
   `<Outlet />` renders the rest of the matched stack; a branch's `error`
   component (props `ErrorProps`, `{ error, reset }`; type `ErrorComponent`)
   renders in the layout's hole when what is below throws; the next
@@ -58,7 +58,8 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   `useParams(pattern)` returns
   typed params and throws if rendered under a different pattern; under the
   framework `Register` also carries `params` — the type each pattern's
-  `paramsSchema` produces — so `href` takes a param as the page receives it
+  `paramsSchema` declaration (`field.object({ … })`) reads, a param the
+  pattern names never `undefined` — so `href` takes a param as the page receives it
   (`ParsedParams` / `ParsedParamsMap` / `ParamsSchemaFor` / `ParamsOf` /
   `ErrorComponent` are the types the generated code imports); `useRoute()`
   is the untyped form. `@k8ordo/state` builds on the URL `href` returns
@@ -88,7 +89,7 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   itself (`export const href = bindParams(…)`), with those params supplied
   by the source at each call (still overridable), for a segment every link
   shares. `PageProps<P>` / `LayoutProps<P>` type a framework route file's
-  props by its pattern (`PageProps`' `params` from the registered schemas,
+  props by its pattern (`PageProps`' `params` from the registered declarations,
   `LayoutProps`' `params` always strings and its `P` any pattern, a layout's
   with no page of its own included; `request` when the generated `Register`
   says the mode has one), and `RouteContext<P>` types a framework `route.ts` method export's
@@ -120,8 +121,9 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   `MatchablePattern`; registration: `Register`, `RegisteredPattern`,
   `RegisteredNavigablePattern`, `RegisteredParams` (what a link takes),
   `RegisteredPageParams` (what a page receives), `PageProps`, `LayoutProps`;
-  paths and schemas: `ParamsOf`, `PathFor`, `ParamValue`,
-  `StandardSchemaLike`, `SchemaOutput`, `ParamsSchemaFor`, `ParsedParams`,
+  paths and params declarations: `ParamsOf`, `PathFor`, `ParamValue`,
+  `SchemaOutput` (what a declaration reads), `ParamsSchemaFor` (the
+  `field.object({ … })` a pattern's route file may declare), `ParsedParams`,
   `ParsedParamsMap`; options and handlers: `MatchOptions`
   (`{ inclusive? }`), `BoundParams` (what `bindParams`'s source returns),
   `NavigationHandler` (`{ claim, load, apply, refresh? }`).

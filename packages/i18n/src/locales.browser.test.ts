@@ -1,4 +1,8 @@
-import { hydratingPathnameSlot, localeSetSlot } from '@k8ordo/contracts';
+import {
+  acceptLocale,
+  hydratingPathnameSlot,
+  localeSetSlot,
+} from '@k8ordo/contracts';
 import {
   afterEach,
   beforeEach,
@@ -60,10 +64,15 @@ describe('getLocale (browser)', () => {
     }
   });
 
-  it('accepts a locale in paramsSchema without anywhere to keep it: the URL already is the locale', () => {
-    expect(
-      locales.paramsSchema['~standard'].validate({ locale: 'en' }),
-    ).toStrictEqual({ value: { locale: 'en' } });
+  it('takes no locale from a route’s params: the URL already is the locale', () => {
+    const original = location.pathname;
+    try {
+      history.replaceState(null, '', '/ja/ui');
+      acceptLocale({ locale: 'en' });
+      expect(locales.getLocale()).toBe('ja');
+    } finally {
+      history.replaceState(null, '', original);
+    }
   });
 
   it('refuses run: the URL is the locale here', () => {

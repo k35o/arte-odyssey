@@ -8,6 +8,7 @@ export {
 } from './globals';
 export type { Slot } from './globals';
 export {
+  acceptLocale,
   browserPathname,
   currentLocale,
   inBrowser,

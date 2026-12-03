@@ -126,7 +126,7 @@ is the framework's, everything after it is state's.
 ### A page that reads the search
 
 Server mode only. A page may say what of the search it reads, by exporting
-the url schema:
+the url declaration:
 
 ```tsx
 // src/routes/products/page.tsx
@@ -189,7 +189,8 @@ this application wants mode: 'server'
 ## Forms
 
 `@k8ordo/form` derives a form's constraint attributes, its messages and its
-server-side validation from one zod schema. Under `mode: 'static'` it pairs
+server-side validation from one declaration, `defineForm` over its `field`
+builders. Under `mode: 'static'` it pairs
 with `@k8ordo/state` for search and filter forms, which are GET forms and
 work before JavaScript loads. Under `mode: 'server'` a form may also post to
 a [Server Action](actions.md), so the submission has somewhere to arrive.
