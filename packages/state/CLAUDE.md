@@ -87,8 +87,8 @@ pnpm check         # check:write to auto-fix
   of that id, entry state carried by `navigate`'s `state`); dropping it is
   not a fragment navigation, and WebKit announces it with `hashChange` true
   and `destination.sameDocument` false, loading a document unless it is
-  intercepted — which is why `@k8ordo/router`'s `isOurs` reads both, and why
-  the browser tests' `interceptAsRouter` does.
+  intercepted — which is why `routerIntercepts` (`@k8ordo/contracts`) reads
+  both, for the router and for `mountPageUrl` alike.
 - **A pending batch survives concurrent events.** `sync`/`onStorage` overlay
   the unflushed patch on the fresh platform values, and `flush` rebuilds its
   target from live values + patch — never from the snapshot. Without both, a
@@ -108,10 +108,9 @@ pnpm check         # check:write to auto-fix
   router commits the URL before the next tree arrives, and the tree being
   left stays on screen meanwhile; one `useSyncExternalStore` snapshot cannot
   answer both. `<Router>` and `@k8ordo/framework`'s runtime provide, per
-  tree, the pathname it was applied for (`tree-pathname.ts`: a context
-  reached through `Symbol.for('@k8ordo/router/tree-pathname')` on
-  `globalThis`, since this package never loads the router; the
-  name is a promise between the three, changed in one release), and
+  tree, the pathname it was applied for (`TreePathname`, a context
+  `@k8ordo/contracts` keeps on `globalThis`, which this package bundles
+  as the router does, since it never loads the router), and
   `useAppState` hands it to a page store. When the URL's pathname moves,
   the store freezes the snapshot (and the picks handed out) for the
   pathname left, if anything there subscribes, and answers a tree whose
@@ -304,7 +303,8 @@ is why `@k8ordo/form`'s checkbox for the same field submits the same string.
   global names; revisit only with a schema-fingerprint comparison.
 - Browser tests play the router with `mountPageUrl()` (`src/testing.ts`, the
   `./testing` entry users get): a `navigate` listener that intercepts as
-  `@k8ordo/router`'s `isOurs` does, placing neither viewport nor focus.
+  `@k8ordo/router` does (`routerIntercepts`), placing neither viewport nor
+  focus.
   Without it, `navigation.navigate()` in the test iframe would be a
   cross-document load and kill the runner. Its cleanup resets the registry
   before it puts the URL back — a store disposed first cannot write a

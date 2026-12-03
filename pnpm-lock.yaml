@@ -968,6 +968,9 @@ importers:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'
         version: 0.18.5
+      '@k8ordo/contracts':
+        specifier: workspace:^
+        version: link:../contracts
       '@k8ordo/router':
         specifier: workspace:^
         version: link:../router

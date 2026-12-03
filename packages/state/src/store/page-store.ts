@@ -1,3 +1,5 @@
+import { normalizePathname } from '@k8ordo/contracts';
+
 import type { PageInternals, PageState } from '../page-state';
 import { isRecord, sameValue } from '../schema/object';
 import type { StateValues } from '../schema/object';
@@ -46,17 +48,7 @@ const readLive = (def: PageState, page: PageInternals): Live => {
   };
 };
 
-/**
- * The URL's pathname as the router compares a tree's: a trailing slash is
- * not another page. `@k8ordo/router`'s `normalizePathname`, spelled again —
- * this package never imports the router.
- */
-const livePathname = (): string => {
-  const { pathname } = location;
-  let end = pathname.length;
-  while (end > 1 && pathname.charAt(end - 1) === '/') end -= 1;
-  return pathname.slice(0, end);
-};
+const livePathname = (): string => normalizePathname(location.pathname);
 
 const createPageStore = (def: PageState, page: PageInternals): Store => {
   const initial = readLive(def, page);
