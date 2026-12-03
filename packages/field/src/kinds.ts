@@ -1,0 +1,132 @@
+/**
+ * What a value is refused for, named after the `ValidityState` flag the
+ * browser sets for the same mistake, so a form shows one message for it on
+ * either side. `tooFew` and `tooMany` count the items of a list, which no
+ * control of HTML's does.
+ */
+export type Flag =
+  | 'valueMissing'
+  | 'typeMismatch'
+  | 'patternMismatch'
+  | 'tooLong'
+  | 'tooShort'
+  | 'rangeUnderflow'
+  | 'rangeOverflow'
+  | 'stepMismatch'
+  | 'badInput'
+  | 'tooFew'
+  | 'tooMany';
+
+/** Wording shown to a visitor: the text, or a function that returns it where it is shown. */
+export type Message = string | (() => string);
+
+/** A field's own words for a refusal, by flag, ahead of the built-in ones. */
+export type FieldMessages = Partial<Readonly<Record<Flag, Message>>>;
+
+export type TextKind = 'string' | 'email' | 'url' | 'tel' | 'password';
+export type TimeKind = 'date' | 'time' | 'datetime';
+export type Kind =
+  | TextKind
+  | 'number'
+  | 'integer'
+  | 'boolean'
+  | 'enum'
+  | TimeKind
+  | 'file'
+  | 'list'
+  | 'object';
+
+type Common = {
+  readonly required?: boolean;
+  readonly messages?: FieldMessages;
+};
+
+export type TextData = Common & {
+  readonly '~kind': TextKind;
+  readonly default?: string;
+  readonly minLength?: number;
+  readonly maxLength?: number;
+  readonly pattern?: string;
+};
+
+export type NumberData = Common & {
+  readonly '~kind': 'number' | 'integer';
+  readonly default?: number;
+  readonly min?: number;
+  readonly max?: number;
+  readonly step?: number;
+};
+
+export type BooleanData = Common & {
+  readonly '~kind': 'boolean';
+  readonly default?: boolean;
+};
+
+export type EnumData = Common & {
+  readonly '~kind': 'enum';
+  readonly values: readonly string[];
+  readonly default?: string;
+};
+
+export type TimeData = Common & {
+  readonly '~kind': TimeKind;
+  readonly default?: string;
+  readonly min?: string;
+  readonly max?: string;
+};
+
+export type FileData = Common & {
+  readonly '~kind': 'file';
+  readonly accept?: string;
+};
+
+export type ListData = {
+  readonly '~kind': 'list';
+  readonly item: FieldData;
+  readonly default?: readonly unknown[];
+  readonly min?: number;
+  readonly max?: number;
+  readonly messages?: FieldMessages;
+};
+
+export type ObjectData = {
+  readonly '~kind': 'object';
+  readonly fields: Readonly<Record<string, FieldData>>;
+};
+
+/** A value one place carries, as the data a declaration is. */
+export type FieldData =
+  | TextData
+  | NumberData
+  | BooleanData
+  | EnumData
+  | TimeData
+  | FileData
+  | ListData
+  | ObjectData;
+
+/** A value a URL or an environment variable can spell: one string. */
+export type ScalarData = Exclude<FieldData, FileData | ListData | ObjectData>;
+
+/**
+ * A declaration with the type of the value it reads as. `~types` is never
+ * set: it only carries the value type, as Standard Schema's `types` does.
+ */
+export type Field<
+  Value = unknown,
+  Data extends FieldData = FieldData,
+> = Data & {
+  readonly '~types'?: { readonly value: Value };
+};
+
+/** The value a declaration reads as. */
+export type ValueOf<F> = F extends {
+  readonly '~types'?: { readonly value: infer Value };
+}
+  ? Value
+  : never;
+
+/** The values a record of declarations reads as. */
+export type ValuesOf<Fields> = {
+  -readonly [Key in keyof Fields]: ValueOf<Fields[Key]>;
+};
