@@ -2018,10 +2018,13 @@ Props:
 
 ### Accordion
 
-A collapsible section, as a compound component. `Accordion.Button` takes the
-heading `level` it sits at (required, the same words as `Heading`) and draws
-the button inside that heading element, as the WAI-ARIA accordion pattern
-asks; do not wrap it in a heading of your own.
+A collapsible section, as a compound component. Each `Accordion.Item` is a
+`<details>` and its `Accordion.Button` the `<summary>`, so a section opens and
+closes before hydration and without JavaScript, and the browser opens it to
+show a find-in-page match. `Accordion.Button` takes the heading `level` of the
+title (required, the same words as `Heading`) and draws that heading element
+inside the `<summary>`; do not wrap it in a heading of your own. A controlled
+item (`isOpen`) opens only when its owner changes `isOpen`.
 
 ```tsx
 import { Accordion } from '@k8ordo/ui';

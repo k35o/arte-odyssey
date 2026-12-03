@@ -3,7 +3,8 @@
 import { useId } from 'react';
 import type { FC, PropsWithChildren } from 'react';
 
-import { AccordionItemProvider } from './context';
+import { useDetailsState } from '../../_internal/details-state';
+import { AccordionItemContext } from './context';
 
 import styles from './accordion-item.module.css';
 
@@ -15,14 +16,17 @@ export const AccordionItem: FC<
   }>
 > = ({ children, isOpen, defaultOpen = false, onChange }) => {
   const id = useId();
+  const { detailsProps, summaryOnClick } = useDetailsState({
+    isOpen,
+    defaultOpen,
+    onChange,
+  });
+
   return (
-    <AccordionItemProvider
-      defaultOpen={defaultOpen}
-      id={id}
-      isOpen={isOpen}
-      onChange={onChange}
-    >
-      <div className={styles.root}>{children}</div>
-    </AccordionItemProvider>
+    <AccordionItemContext value={{ id, summaryOnClick }}>
+      <details className={styles.root} {...detailsProps}>
+        {children}
+      </details>
+    </AccordionItemContext>
   );
 };
