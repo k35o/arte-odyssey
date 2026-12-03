@@ -74,9 +74,9 @@ pnpm check         # check:write to auto-fix
 - **The locale set's `Register` is generated from `src/i18n.ts`.**
   `localeSetOf` (`generate/write.ts`) looks for it only in an application
   whose `package.json` lists `@k8ordo/i18n` and from whose root the package
-  resolves: the manifest, because `@k8ordo/ui` makes it a peer that npm
-  hoists into applications that never use it — whose own `locales` would
-  then make every locale `never`; the resolution, because the augmentation
+  resolves: the manifest, because a package installed for another's sake
+  can be hoisted into an application that never uses it — whose own
+  `locales` would then make every locale `never`; the resolution, because the augmentation
   names the package and TypeScript refuses one it cannot find. When
   `src/i18n.ts` exports `locales`, read with `exportsOf` as a route file's
   exports are (nothing is imported; a type-only export and `export *` do

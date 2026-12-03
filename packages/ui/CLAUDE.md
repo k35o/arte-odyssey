@@ -399,8 +399,12 @@ field that puts the `id` on a text input (`ColorPicker`, `DatePicker`,
 ### Built-in wording
 
 A component reads its own wording with `getMessages()` (`src/i18n/current.ts`),
-which looks the dictionary up in `@k8ordo/i18n`'s `currentLocale()` — English
-when the application has defined no locale set. It is a plain function, not a
+which looks the dictionary up in the current locale `@k8ordo/i18n`'s set
+resolves — English when the application has no `@k8ordo/i18n` or has defined
+no set. `@k8ordo/i18n` is an optional peer and never imported: the locale is
+read through `@k8ordo/contracts`' `currentLocale()`, which both bundle, and
+`registerMessages` takes the tag as a `string`, refusing one that is not
+BCP 47, since no type of `@k8ordo/i18n` can be named here. It is a plain function, not a
 hook, so wording never makes a component a client module:
 `src/components/compound-rsc.test.ts` keeps the ones that only read wording
 (`Spinner`, `Anchor`, `Card`, `Breadcrumb`, `Code`, `Alert`, `Callout`, `Reasoning`, `ToolInvocation`) free

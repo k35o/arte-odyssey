@@ -1284,8 +1284,8 @@ export const commandPalette = {
 
 export const popover = {
   description: message({
-    ja: 'トリガーの要素の近くに開くパネルです。いつも`role="dialog"`で開き、`label`が名前になります。地と角丸と影は`Popover.Content`が描くので、中身の余白は中に置く要素で作ります。位置はCSS Anchor Positioningで決めます。',
-    en: 'A panel that opens next to its trigger. It always opens as `role="dialog"`, named by `label`. `Popover.Content` draws the ground, the corners and the shadow, so the padding comes from what you put inside. CSS Anchor Positioning places it.',
+    ja: 'トリガーの要素の近くに開くパネルです。いつも`role="dialog"`で開き、`label`が名前になります。地と角丸と影は`Popover.Content`が描くので、中身の余白は中に置く要素で作ります。位置はCSS Anchor Positioningで決めます。トリガーは`popovertarget`で開くので、JavaScriptが動く前にも開きます。',
+    en: 'A panel that opens next to its trigger. It always opens as `role="dialog"`, named by `label`. `Popover.Content` draws the ground, the corners and the shadow, so the padding comes from what you put inside. CSS Anchor Positioning places it. The trigger opens it with `popovertarget`, so it opens before JavaScript runs.',
   }),
   placementTitle: message({
     ja: '配置',
@@ -1295,8 +1295,8 @@ export const popover = {
 
 export const dropdownMenu = {
   description: message({
-    ja: 'ボタンから開くメニューです。項目は`label`と`onAction`で作り、`href`を渡すとリンクになります。`SubMenu`で入れ子にできます。',
-    en: 'A menu that opens from a button. Each item has a `label` and an `onAction`, or an `href` to make it a link. `SubMenu` nests one.',
+    ja: 'ボタンから開くメニューです。項目は`label`と`onAction`で作り、`href`を渡すとリンクになります。`SubMenu`で入れ子にできます。JavaScriptが動く前にもメニューは開き、`href`の項目はたどれます。',
+    en: 'A menu that opens from a button. Each item has a `label` and an `onAction`, or an `href` to make it a link. `SubMenu` nests one. The menu opens before JavaScript runs, and an item with an `href` can be followed.',
   }),
   iconTriggerTitle: message({
     ja: 'アイコンのトリガー',

@@ -1,6 +1,4 @@
-import { uiMessagesSlot } from '@k8ordo/contracts';
-import { currentLocale } from '@k8ordo/i18n';
-import type { RegisteredLocale } from '@k8ordo/i18n';
+import { currentLocale, uiMessagesSlot } from '@k8ordo/contracts';
 
 import { en } from './en';
 import { ja } from './ja';
@@ -24,19 +22,27 @@ const registry = (): Map<string, Messages> => {
 /**
  * Registers the built-in text for one locale — a locale `ja` and `en` do not
  * cover, or one of them with some keys replaced (`{ ...en, close: 'Dismiss' }`).
- * Call it next to `defineLocales`, in the module both the server and the
- * browser import; the last registration for a locale wins.
+ * Call it in a module both the server and the browser import — next to
+ * `@k8ordo/i18n`'s `defineLocales` when the application has one; the last
+ * registration for a locale wins. Without `@k8ordo/i18n` the components
+ * speak `en`, so that is the one locale worth registering. The tag is
+ * written as the locale set spells it, and one that is not BCP 47 is refused.
  */
-export const registerMessages = (
-  locale: RegisteredLocale,
-  messages: Messages,
-): void => {
+export const registerMessages = (locale: string, messages: Messages): void => {
+  try {
+    Intl.getCanonicalLocales(locale);
+  } catch {
+    throw new RangeError(
+      `registerMessages: ${JSON.stringify(locale)} is not a BCP 47 language tag`,
+    );
+  }
   registry().set(locale, messages);
 };
 
 /**
  * The locale the components speak: `@k8ordo/i18n`'s current locale, or `en`
- * when the application has defined no locale set. Not a hook.
+ * when the application has defined no locale set or does not use
+ * `@k8ordo/i18n` at all. Not a hook.
  */
 export const getLocale = (): string => currentLocale() ?? 'en';
 
@@ -54,7 +60,7 @@ export const getMessages = (): Messages => {
   const messages = find(locale) ?? find(new Intl.Locale(locale).language);
   if (messages === undefined) {
     throw new TypeError(
-      `@k8ordo/ui: no built-in text for ${JSON.stringify(locale)} — register it with registerMessages(${JSON.stringify(locale)}, …) from '@k8ordo/ui/i18n'`,
+      `getMessages: no built-in text for ${JSON.stringify(locale)} — register it with registerMessages(${JSON.stringify(locale)}, …) from '@k8ordo/ui/i18n'`,
     );
   }
   return messages;

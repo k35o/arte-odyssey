@@ -2503,6 +2503,13 @@ one element can be the trigger of a popover and of a tooltip at once (an
 `IconButton` as a `Popover.Trigger`), and a trigger keeps an `anchor-name` of
 its own.
 
+The trigger's props carry `popoverTarget`, so a server-rendered popover opens
+and closes from its trigger before hydration and without JavaScript, placed by
+the same implicit anchor. Until JavaScript runs, only the trigger closes it:
+Escape, a click outside, and tabbing out are handled once it hydrates, and a
+popover opened before then closes as it hydrates. Spread every prop onto a
+`<button>`, which is what `popovertarget` works on.
+
 Props (Root):
 
 - `children`: `ReactNode`
@@ -2556,7 +2563,9 @@ Props (Tooltip.Trigger):
 
 ### DropdownMenu
 
-A dropdown menu, as a compound component.
+A dropdown menu, as a compound component. Like `Popover`, it opens from its
+trigger before JavaScript runs; until then a link item (`href`) is followed,
+and an action item (`onAction`) does nothing.
 
 ```tsx
 import { DropdownMenu } from '@k8ordo/ui';
@@ -2947,13 +2956,13 @@ export const BrandIcon = ({ size = 'md' }: Partial<BaseIconProps>) => (
 
 ## i18n (message dictionary)
 
-The wording components own internally (close, required, loading, …) comes from a dictionary, picked by `@k8ordo/i18n`'s current locale. There is no provider and nothing to pass.
+The wording components own internally (close, required, loading, …) comes from a dictionary, picked by `@k8ordo/i18n`'s current locale when the application has it — an optional peer this package never imports. There is no provider and nothing to pass.
 
 - An application that defines its locale set with `defineLocales` gets the locale its messages render in: the one the URL names, or the set's default.
-- An application that defines no set gets **English**, whatever its URL starts with, so the server and the browser agree.
+- An application without `@k8ordo/i18n`, or that defines no set, gets **English**, whatever its URL starts with, so the server and the browser agree.
 - The module defining the set has to be loaded in the browser as well; where no set is defined the components speak English.
 
-`ja` and `en` ship with the library. Register any other locale — or replace a built-in one — with `registerMessages`, next to where the set is defined:
+`ja` and `en` ship with the library. Register any other locale — or replace a built-in one — with `registerMessages`, next to where the set is defined (with no set, `en` is the one the components read). It takes the tag as the set spells it, and refuses one that is not BCP 47:
 
 ```tsx
 import { en, registerMessages } from '@k8ordo/ui/i18n';

@@ -116,9 +116,11 @@ const ColumnMenu = <Row,>({
     <Popover.Root placement="bottom-end">
       <Popover.Trigger
         renderItem={(props) => (
+          // 列を隠すのはスクリプトなので、動く前に開いても何も変えられない
           <Button
             {...props}
             color="base"
+            popoverTarget={undefined}
             size="sm"
             type="button"
             variant="outline"
