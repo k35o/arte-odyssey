@@ -1,5 +1,7 @@
+import { normalizePathname } from '@k8ordo/contracts';
+
 import { usePathname } from './location';
-import { normalizePathname, readParams } from './paths';
+import { readParams } from './paths';
 import type { ParamsOf } from './paths';
 import type { RegisteredNavigablePattern, RegisteredPattern } from './register';
 
