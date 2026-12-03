@@ -86,8 +86,8 @@ export const ApprovalRequested = meta.story({
     // 折りたたんだままでも判断できるよう、問いとボタンはパネルの外に出る
     const decision = canvas.getByRole('group', { name: 'delete_file' });
     await expect(
-      canvas.getByRole('button', { name: /delete_file/u }),
-    ).toHaveAttribute('aria-expanded', 'false');
+      canvas.getByText('delete_file').closest('details'),
+    ).not.toHaveAttribute('open');
     await expect(decision).toHaveTextContent(
       'このツールの実行を許可しますか？',
     );
@@ -204,7 +204,7 @@ export const FocusAfterAnswer = meta.story({
       ).not.toBeInTheDocument(),
     );
     await expect(
-      canvas.getByRole('button', { name: /delete_file/u }),
+      canvas.getByText('delete_file').closest('summary'),
     ).toHaveFocus();
   },
 });
@@ -212,7 +212,7 @@ export const FocusAfterAnswer = meta.story({
 export const FocusAfterKeyboardAnswer = meta.story({
   render: () => <AnsweredInPlace />,
   play: async ({ canvas, userEvent }) => {
-    const heading = canvas.getByRole('button', { name: /delete_file/u });
+    const heading = canvas.getByText('delete_file').closest('summary');
     await userEvent.tab();
     await expect(heading).toHaveFocus();
     await userEvent.tab();
@@ -241,7 +241,9 @@ export const AutomaticApproval = meta.story({
     await expect(
       canvas.queryByRole('button', { name: '許可' }),
     ).not.toBeInTheDocument();
-    await expect(canvas.queryByRole('group')).not.toBeInTheDocument();
+    await expect(
+      canvas.queryByRole('group', { name: 'delete_file' }),
+    ).not.toBeInTheDocument();
   },
 });
 
@@ -267,9 +269,9 @@ export const Collapsed = meta.story({
     output: '結果',
   },
   play: async ({ canvas, userEvent }) => {
-    const trigger = canvas.getByRole('button', { name: /search_web/u });
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    await userEvent.click(trigger);
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    const label = canvas.getByText('search_web');
+    await expect(label.closest('details')).not.toHaveAttribute('open');
+    await userEvent.click(label);
+    await expect(label.closest('details')).toHaveAttribute('open');
   },
 });
