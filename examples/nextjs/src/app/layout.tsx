@@ -1,21 +1,31 @@
-import { ToastProvider } from '@k8ordo/ui';
-import { Noto_Sans_JP } from 'next/font/google';
+import { ColorSchemeScript } from '@k8ordo/color-scheme';
+import type { ReactNode } from 'react';
+
+import { Providers } from '../components/providers';
+import { SiteHeader } from '../components/site-header';
+import { locales } from '../i18n';
 
 import './globals.css';
 
-const notoSansJP = Noto_Sans_JP({
-  subsets: ['latin'],
-});
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: ReactNode }) {
+  const locale = locales.getLocale();
   return (
-    <html lang="ja">
-      <body className={notoSansJP.className}>
-        <ToastProvider>{children}</ToastProvider>
+    // ColorSchemeScript がサーバーの描いていない dark を足すので、その差分は報告させない
+    <html
+      dir={locales.definitions[locale].dir}
+      lang={locale}
+      suppressHydrationWarning
+    >
+      <head>
+        <ColorSchemeScript />
+      </head>
+      <body className="bg-bg-base text-fg-base">
+        <Providers>
+          <SiteHeader />
+          <main className="mx-auto flex max-w-xl flex-col gap-6 p-8">
+            {children}
+          </main>
+        </Providers>
       </body>
     </html>
   );

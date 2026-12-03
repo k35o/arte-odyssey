@@ -382,6 +382,18 @@ importers:
 
   examples/nextjs:
     dependencies:
+      '@k8ordo/color-scheme':
+        specifier: workspace:^
+        version: link:../../packages/color-scheme
+      '@k8ordo/form':
+        specifier: workspace:^
+        version: link:../../packages/form
+      '@k8ordo/i18n':
+        specifier: workspace:^
+        version: link:../../packages/i18n
+      '@k8ordo/state':
+        specifier: workspace:^
+        version: link:../../packages/state
       '@k8ordo/ui':
         specifier: workspace:^
         version: link:../../packages/ui
@@ -394,6 +406,9 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@tailwindcss/postcss':
         specifier: 'catalog:'

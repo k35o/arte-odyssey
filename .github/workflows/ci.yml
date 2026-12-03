@@ -91,6 +91,11 @@ jobs:
       - name: Generate the route tables of the framework applications
         run: pnpm --filter docs --filter example-static-basic --filter example-server-basic build
 
+      # Next.js の例も、ページの PageProps を next typegen が書く .next/types から読む。
+      # TypeScript ジョブは typecheck のスクリプトが自分で生成する
+      - name: Generate the route types of the Next.js example
+        run: pnpm --filter example-nextjs exec next typegen
+
       - name: Run lint and format check
         run: pnpm check
 
