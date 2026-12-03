@@ -26,6 +26,7 @@ export default defineConfig({
     dts: true,
     outDir: 'dist',
     unbundle: true,
+    deps: { alwaysBundle: ['@k8ordo/contracts'] },
   },
   test: {
     fsModuleCache: true,

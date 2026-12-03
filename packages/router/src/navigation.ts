@@ -1,5 +1,6 @@
 'use client';
 
+import { normalizePathname, routerIntercepts } from '@k8ordo/contracts';
 import {
   addTransitionType,
   createContext,
@@ -15,40 +16,7 @@ import {
 import { leftAt, rememberLeftAt, restoreLeftAt } from './left-at';
 import type { Position } from './left-at';
 import { appPathname } from './location';
-import { decodeOrKeep, normalizePathname } from './paths';
-
-/**
- * What the decision below reads. Spelled out rather than taking the event,
- * because a `NavigateEvent` cannot be constructed in a test — its destination
- * is not constructible — and this decision is the whole contract with the
- * platform.
- */
-export type NavigationFacts = Pick<
-  NavigateEvent,
-  'canIntercept' | 'hashChange' | 'downloadRequest' | 'navigationType'
-> & {
-  readonly formData: FormData | null;
-  readonly destination: Pick<NavigationDestination, 'sameDocument'>;
-};
-
-/**
- * Whether this navigation is the application's to handle at all.
- *
- * A reload is a request for a fresh document, and a POST submission carries a
- * body only the server can act on: intercepting either means silently doing
- * nothing where the platform would have done the obvious thing. A GET form
- * has no `formData`, so the search-shaped navigations `@k8ordo/state` builds
- * still come through here.
- */
-export const isOurs = (event: NavigationFacts): boolean =>
-  event.canIntercept &&
-  // WebKit は fragment を外す移動（/p#a から /p）にも hashChange を立てるが、行き先を
-  // 同じ文書とは言わず、横取りしなければ文書を読み込み直す。ブラウザに任せるのは
-  // 文書の中の fragment への移動だけ
-  !(event.hashChange && event.destination.sameDocument) &&
-  event.downloadRequest === null &&
-  event.navigationType !== 'reload' &&
-  event.formData === null;
+import { decodeOrKeep } from './paths';
 
 export type NavigationHandler<T> = {
   /**
@@ -375,7 +343,7 @@ export function useInterceptedNavigation<T>(handler: NavigationHandler<T>): {
       // もので、位置はこのあとブラウザが戻す
       if (
         traverse &&
-        isOurs(event) &&
+        routerIntercepts(event) &&
         key !== '' &&
         key === (onScreenEntry.current ?? navigation.currentEntry?.key) &&
         applying.current === null
@@ -396,7 +364,7 @@ export function useInterceptedNavigation<T>(handler: NavigationHandler<T>): {
       // それより前の entry を並べず、そこへの traverse の行き先に key を付けない。
       // 離れた位置を引けないので、そのときだけ戻すのをブラウザに任せる
       const keyless = traverse && key === '';
-      if (!isOurs(event)) {
+      if (!routerIntercepts(event)) {
         if (keyless) onScreenEntry.current = '';
         else if (onScreenEntry.current === '') onScreenEntry.current = null;
         return;

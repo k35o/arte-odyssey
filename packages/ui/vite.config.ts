@@ -162,6 +162,7 @@ export default defineConfig({
       // 絶対パスで作られ、ビルドする場所ごとにクラス名が変わる
       lightningcss: { projectRoot: import.meta.dirname },
     },
+    deps: { alwaysBundle: ['@k8ordo/contracts'] },
   },
   test: {
     fsModuleCache: true,

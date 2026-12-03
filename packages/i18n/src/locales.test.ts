@@ -1,3 +1,4 @@
+import { localeSetSlot, localeStorageSlot } from '@k8ordo/contracts';
 import { beforeEach, describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
 import { currentLocale } from './current';
@@ -276,11 +277,9 @@ describe('message', () => {
   });
 
   it('throws where no set is defined rather than picking a variant, even while a locale is named', () => {
-    const key = Symbol.for('@k8ordo/i18n/locales');
-    const registry = globalThis as { [key]?: unknown };
-    const saved = registry[key];
+    const saved = localeSetSlot.get();
     try {
-      registry[key] = undefined;
+      localeSetSlot.set(undefined);
       expect(() => nav.home()).toThrow(
         /no locale set is defined here — the module that calls defineLocales has to run before any message/u,
       );
@@ -288,7 +287,7 @@ describe('message', () => {
         /no locale set is defined here/u,
       );
     } finally {
-      registry[key] = saved;
+      localeSetSlot.set(saved);
     }
   });
 });
@@ -311,12 +310,10 @@ describe('getLocale / run (server)', () => {
   });
 
   it('refuses to accept or run a locale where there is no AsyncLocalStorage to keep it in', () => {
-    const key = Symbol.for('@k8ordo/i18n/storage');
-    const registry = globalThis as { [key]?: unknown };
-    const saved = registry[key];
+    const saved = localeStorageSlot.get();
     const { getBuiltinModule } = process;
     try {
-      registry[key] = undefined;
+      localeStorageSlot.set(undefined);
       Object.assign(process, { getBuiltinModule: undefined });
       const { validate } = locales.paramsSchema['~standard'];
       expect(() => validate({ locale: 'en' })).toThrow(/no AsyncLocalStorage/u);
@@ -328,7 +325,7 @@ describe('getLocale / run (server)', () => {
       });
     } finally {
       Object.assign(process, { getBuiltinModule });
-      registry[key] = saved;
+      localeStorageSlot.set(saved);
     }
   });
 
@@ -356,15 +353,13 @@ describe('currentLocale', () => {
 
   it('is null where no set is defined, even while a locale is named', () => {
     // 集合を定義していないアプリでは、サーバーもブラウザも null で揃う。
-    const key = Symbol.for('@k8ordo/i18n/locales');
-    const registry = globalThis as { [key]?: unknown };
-    const saved = registry[key];
+    const saved = localeSetSlot.get();
     try {
-      registry[key] = undefined;
+      localeSetSlot.set(undefined);
       expect(currentLocale()).toBeNull();
       expect(locales.run('en', () => currentLocale())).toBeNull();
     } finally {
-      registry[key] = saved;
+      localeSetSlot.set(saved);
     }
   });
 });

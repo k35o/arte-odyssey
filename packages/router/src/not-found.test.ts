@@ -1,3 +1,4 @@
+import { NOT_FOUND_BRAND } from '@k8ordo/contracts';
 import { describe, expect, it } from 'vite-plus/test';
 
 import { isNotFound, notFound } from './not-found';
@@ -15,7 +16,7 @@ describe('notFound', () => {
 
   it('is recognised by its brand, so a second copy of the package agrees', () => {
     const fromAnotherCopy = Object.assign(new Error('not found'), {
-      [Symbol.for('k8ordo.not-found')]: true,
+      [NOT_FOUND_BRAND]: true,
     });
     expect(isNotFound(fromAnotherCopy)).toBe(true);
   });

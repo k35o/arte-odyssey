@@ -1,3 +1,4 @@
+import { localeSetSlot, uiMessagesSlot } from '@k8ordo/contracts';
 import { defineLocales } from '@k8ordo/i18n';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
@@ -17,25 +18,23 @@ declare module '@k8ordo/i18n' {
 
 // @k8ordo/i18n の集合も ui の辞書も globalThis に登録されるので、テストごとに
 // 空へ戻し、終わったら元に戻す。
-const LOCALES_KEY = Symbol.for('@k8ordo/i18n/locales');
-const MESSAGES_KEY = Symbol.for('@k8ordo/ui/messages');
-const registry = globalThis as {
-  [LOCALES_KEY]?: unknown;
-  [MESSAGES_KEY]?: unknown;
-};
+const messagesSlot = uiMessagesSlot<unknown>();
 
 const tokyo = { timeZone: 'Asia/Tokyo', dir: 'ltr' } as const;
 const utc = { timeZone: 'UTC', dir: 'ltr' } as const;
 
-let saved: { locales: unknown; messages: unknown };
+let saved: {
+  locales: ReturnType<typeof localeSetSlot.get>;
+  messages: ReturnType<typeof messagesSlot.get>;
+};
 beforeEach(() => {
-  saved = { locales: registry[LOCALES_KEY], messages: registry[MESSAGES_KEY] };
-  registry[LOCALES_KEY] = undefined;
-  registry[MESSAGES_KEY] = undefined;
+  saved = { locales: localeSetSlot.get(), messages: messagesSlot.get() };
+  localeSetSlot.set(undefined);
+  messagesSlot.set(undefined);
 });
 afterEach(() => {
-  registry[LOCALES_KEY] = saved.locales;
-  registry[MESSAGES_KEY] = saved.messages;
+  localeSetSlot.set(saved.locales);
+  messagesSlot.set(saved.messages);
 });
 
 describe('getMessages', () => {

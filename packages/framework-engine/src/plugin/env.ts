@@ -1,5 +1,6 @@
 import path from 'node:path';
 
+import { envSourcesSlot } from '@k8ordo/contracts';
 import { loadEnv, resolveEnvPrefix, runnerImport } from 'vite';
 import type { UserConfig } from 'vite';
 
@@ -13,14 +14,14 @@ export const ENV_ENTRY = `${FRAMEWORK}/env`;
 // vite dev と静的ビルドでは、handler は設定を読んだのと同じプロセスで動く。
 // .env の値をコードに書き込まず、ここを通して渡す。dev サーバーは 1 プロセスに
 // いくつも立ちうるので、root ごとに分ける
-const SOURCES = Symbol.for('@k8ordo/framework/env-sources');
+const SOURCES = envSourcesSlot<Map<string, EnvSource>>();
 
-type Sources = Map<string, EnvSource>;
-
-const sources = (): Sources => {
-  const holder = globalThis as { [SOURCES]?: Sources };
-  holder[SOURCES] ??= new Map();
-  return holder[SOURCES];
+const sources = (): Map<string, EnvSource> => {
+  const existing = SOURCES.get();
+  if (existing !== undefined) return existing;
+  const created = new Map<string, EnvSource>();
+  SOURCES.set(created);
+  return created;
 };
 
 const envDirOf = (root: string, config: UserConfig): string | false => {
@@ -152,7 +153,7 @@ export const envModuleSource = (options: EnvModuleSource): string =>
     // ものを読むなど）。そこには渡した環境が無いので、サーバーと同じく process.env を読む
     `  source: ${
       options.published
-        ? `globalThis[Symbol.for(${JSON.stringify(SOURCES.description)})]?.get(${JSON.stringify(options.root)}) ?? process.env`
+        ? `globalThis[Symbol.for(${JSON.stringify(SOURCES.key.description)})]?.get(${JSON.stringify(options.root)}) ?? process.env`
         : 'process.env'
     },`,
     `  envPrefix: ${JSON.stringify(options.envPrefix)},`,

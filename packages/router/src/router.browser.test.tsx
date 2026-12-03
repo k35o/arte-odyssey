@@ -1,4 +1,5 @@
-import type { Context, FC } from 'react';
+import { TreePathname } from '@k8ordo/contracts';
+import type { FC } from 'react';
 import {
   lazy,
   startTransition,
@@ -797,16 +798,10 @@ it('keeps the scroll position and names the load in progress while it loads agai
   await expect.element(screen.getByTestId('pending')).toHaveTextContent('none');
 });
 
-// 木ごとの pathname の読み手。@k8ordo/state は同じ名前の context で、ページの
-// 状態を画面の木に結ぶ。名前は state と framework と共有の約束
+// 木ごとの pathname の読み手。@k8ordo/state は同じ context で、ページの
+// 状態を画面の木に結ぶ
 const TreeProbe: FC<{ id: string }> = ({ id }) => (
-  <span data-testid={id}>
-    {use(
-      (globalThis as Record<symbol, Context<string | null>>)[
-        Symbol.for('@k8ordo/router/tree-pathname')
-      ] as Context<string | null>,
-    )}
-  </span>
+  <span data-testid={id}>{use(TreePathname)}</span>
 );
 
 it('names the pathname each tree was applied for, the old one until the next tree is on screen', async () => {
