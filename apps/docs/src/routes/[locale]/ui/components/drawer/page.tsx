@@ -56,14 +56,10 @@ export default function DrawerPage() {
             <Rich>{m.components.common.basicUsageTitle()}</Rich>
           </Heading>
           <ComponentPreview
-            code={`const [isOpen, setIsOpen] = useState(false);
-
-<Button onClick={() => setIsOpen(true)}>
-  Open Drawer
-</Button>
-<Drawer
-  isOpen={isOpen}
-  onClose={() => setIsOpen(false)}
+            code={`<Drawer
+  renderTrigger={(trigger) => (
+    <Button {...trigger}>Open Drawer</Button>
+  )}
   title="Menu"
 >
   <nav className={styles.nav}>
@@ -87,8 +83,9 @@ export default function DrawerPage() {
           <ComponentPreview
             code={`<Drawer
   description="Choose which items the list shows."
-  isOpen={isOpen}
-  onClose={() => setIsOpen(false)}
+  renderTrigger={(trigger) => (
+    <Button {...trigger}>Open Filters</Button>
+  )}
   side="left"
   title="Filters"
 >
@@ -104,14 +101,10 @@ export default function DrawerPage() {
             <Rich>{m.components.drawer.customContentTitle()}</Rich>
           </Heading>
           <ComponentPreview
-            code={`const [isOpen, setIsOpen] = useState(false);
-
-<Button onClick={() => setIsOpen(true)}>
-  Open Navigation Drawer
-</Button>
-<Drawer
-  isOpen={isOpen}
-  onClose={() => setIsOpen(false)}
+            code={`<Drawer
+  renderTrigger={(trigger) => (
+    <Button {...trigger}>Open Navigation Drawer</Button>
+  )}
   title="Navigation"
 >
   <nav className={styles.nav}>
