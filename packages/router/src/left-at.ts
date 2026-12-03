@@ -56,3 +56,8 @@ export const rememberLeftAt = (entry: string): void => {
     // 書けなくても、この文書のあいだは覚えている
   }
 };
+
+export const forgetLeftAt = (): void => {
+  positions.clear();
+  sessionStorage.removeItem(STORAGE_KEY);
+};
