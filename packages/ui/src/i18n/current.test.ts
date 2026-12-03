@@ -1,31 +1,23 @@
-import { localeSetSlot, uiMessagesSlot } from '@k8ordo/contracts';
 import { defineLocales } from '@k8ordo/i18n';
+import { resetLocaleRegistry } from '@k8ordo/i18n/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
+import { resetMessageRegistry } from '../testing';
 import { getLocale, getMessages, registerMessages } from './current';
 import { en } from './en';
 import { ja } from './ja';
 
-// @k8ordo/i18n の集合も ui の辞書も globalThis に登録されるので、テストごとに
-// 空へ戻し、終わったら元に戻す。
-const messagesSlot = uiMessagesSlot<unknown>();
+// @k8ordo/i18n の集合も ui の辞書も globalThis に登録されるので、テストの
+// 前後でどちらも消す
+const reset = (): void => {
+  resetLocaleRegistry();
+  resetMessageRegistry();
+};
+beforeEach(reset);
+afterEach(reset);
 
 const tokyo = { timeZone: 'Asia/Tokyo', dir: 'ltr' } as const;
 const utc = { timeZone: 'UTC', dir: 'ltr' } as const;
-
-let saved: {
-  locales: ReturnType<typeof localeSetSlot.get>;
-  messages: ReturnType<typeof messagesSlot.get>;
-};
-beforeEach(() => {
-  saved = { locales: localeSetSlot.get(), messages: messagesSlot.get() };
-  localeSetSlot.set(undefined);
-  messagesSlot.set(undefined);
-});
-afterEach(() => {
-  localeSetSlot.set(saved.locales);
-  messagesSlot.set(saved.messages);
-});
 
 describe('getMessages', () => {
   it('speaks English where the application has defined no locale set', () => {
@@ -65,5 +57,12 @@ describe('getMessages', () => {
     expect(() => {
       registerMessages('en_US', en);
     }).toThrow(/^registerMessages: "en_US" is not a BCP 47 language tag$/u);
+  });
+
+  it('goes back to the built-in text once the registered dictionaries are reset', () => {
+    registerMessages('en', { ...en, close: 'Dismiss' });
+    expect(getMessages().close).toBe('Dismiss');
+    resetMessageRegistry();
+    expect(getMessages()).toBe(en);
   });
 });
