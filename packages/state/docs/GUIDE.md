@@ -1,11 +1,12 @@
 # @k8ordo/state
 
 Declare state by where it lives. A definition names a place — the URL, the
-history entry, localStorage, sessionStorage, a cookie, memory — and one zod
-schema per boundary place (URL, entry, Web Storage, cookie) derives
-everything else: the server-side read, canonical link building, salvage of
-stale data, and a client subscription with exact per-key change detection.
-Memory never crosses a boundary, so it is a typed box with no schema.
+history entry, localStorage, sessionStorage, a cookie, memory — and each
+boundary place (URL, entry, Web Storage, cookie) declares its fields once,
+with the `field` builders; that declaration derives everything else: the
+server-side read, canonical link building, salvage of stale data, and a
+client subscription with exact per-key change detection. Memory never
+crosses a boundary, so it is a typed box with no fields.
 
 Like every k8ordo package it assumes React 19 and Server Components, uses only
 what has reached Baseline newly available, and ships no polyfills or legacy
@@ -43,54 +44,59 @@ import {
   defineMemoryState,
   definePageState,
   defineSessionState,
+  field,
 } from '@k8ordo/state';
-import * as z from 'zod/mini';
 
 // Page state: colocate with the feature that owns it.
 export const listState = definePageState('product-list', {
-  url: z.object({
-    q: z._default(z.string(), ''),
-    page: z._default(z.coerce.number().check(z.int(), z.gte(1)), 1),
-    inStock: z._default(z.stringbool(), false),
-  }),
-  entry: z.object({
-    expanded: z._default(z.array(z.string()), []),
-  }),
+  url: {
+    q: field.string(),
+    page: field.integer({ min: 1, default: 1 }),
+    inStock: field.boolean(),
+    tags: field.list(field.enum(['sale', 'new'])),
+  },
+  entry: {
+    expanded: field.list(field.string()),
+  },
 });
 
 // App state: lives in a shared module.
-export const prefs = defineLocalState(
-  'prefs',
-  z.object({ view: z._default(z.enum(['grid', 'table']), 'grid') }),
-);
+export const prefs = defineLocalState('prefs', {
+  fields: { view: field.enum(['grid', 'table'], { default: 'grid' }) },
+});
 
 // This tab's visit: kept through a reload, gone with the tab.
-export const notices = defineSessionState(
-  'notices',
-  z.object({ dismissed: z._default(z.array(z.string()), []) }),
-);
+export const notices = defineSessionState('notices', {
+  fields: { dismissed: field.list(field.string()) },
+});
 
 // A preference the server renders: every request carries it.
-export const density = defineCookieState(
-  'density',
-  z.object({
-    density: z._default(z.enum(['comfortable', 'compact']), 'comfortable'),
-  }),
-);
+export const density = defineCookieState('density', {
+  fields: {
+    density: field.enum(['comfortable', 'compact'], { default: 'comfortable' }),
+  },
+});
 
-// A typed shared box. No schema: these values never cross a boundary,
+// A typed shared box. No fields: these values never cross a boundary,
 // so there is nothing to re-validate — the typed update is the only writer.
 // Treat the values as immutable: replace fields through update(); a nested
 // reference mutated in place bypasses change detection.
-export const debugPanel = defineMemoryState('debug-panel', { open: false });
+export const debugPanel = defineMemoryState('debug-panel', {
+  initial: { open: false },
+});
 ```
 
-Schemas appear exactly where data comes back across a boundary — URL strings
-a user can edit, Web Storage or cookie JSON an older schema wrote, entry
-state a session restore revived — and every such field must tolerate absence:
-`.default()` (`z._default()` in mini) or `.optional()`. Definitions throw at
-module load naming the fields that do not. The first argument is the state's
-identity: the Web Storage key (`k8ordo-state:<key>` in localStorage or
+Fields appear exactly where data comes back across a boundary — URL strings
+a user can edit, Web Storage or cookie JSON older code wrote, entry state a
+session restore revived — and every field tolerates absence: an absent value
+reads as the field's default, the `default` it declares or else its kind's
+empty value — `''` for text, `false` for a boolean, `[]` for a list — and
+`undefined` for a kind that has none, which its type then includes. A
+definition exposes what it was given: a page state's `url`, `entry` and
+`hash`, a local, session or cookie state's `fields`, so a prop that carries
+the values is typed `ValuesOf<typeof listState.url>`.
+
+The first argument is the state's identity: the Web Storage key (`k8ordo-state:<key>` in localStorage or
 sessionStorage, exposed as the definition's `storageKey`), the cookie name (`k8ordo-state.<key>`, exposed as
 `cookieName` — a cookie name is an HTTP token, so a cookie key is refused at
 module load when it holds anything but letters, digits and ``!#$%&'*+-.^_`|~``),
@@ -101,45 +107,59 @@ and cookie state, one stored row). Different kinds never collide: a local and
 a session definition under the same key are two places. The module system
 cannot enforce this, so treat the key like a global name.
 
-**A boundary schema must read back what it writes.** `update()` runs the
-merged values through the schema before anything is written, and a field that
-fails there lands on its default instead of the value you wrote. A url value
-is written into a query string and read again — the road a visitor's URL
-takes — so a url field must read back its own query-string spelling. A boolean
-is written in its schema's own spelling — `"true"`, or the first of a
-`z.stringbool()`'s `truthy` — which is what lets `z.stringbool()` turn it back
-into `true`; an array's booleans are each written in the item schema's. Two
-spellings that cannot are refused at module load rather than at the first
-click:
+**Each builder declares one kind of value.**
 
-| written                                                                   | use instead      |
-| ------------------------------------------------------------------------- | ---------------- |
-| `z.boolean()` / `z.coerce.boolean()` in `url`, or as a `url` array's item | `z.stringbool()` |
-| a `url` array that is `.optional()` or defaults to anything but `[]`      | `.default([])`   |
+| builder                                                         | reads as                                                                         | options                                        |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `field.string()`, `field.email()`, `field.url()`, `field.tel()` | `string`                                                                         | `default`, `minLength`, `maxLength`, `pattern` |
+| `field.number()`, `field.integer()`                             | `number`                                                                         | `default`, `min`, `max`, `step`                |
+| `field.boolean()`                                               | `boolean`                                                                        | `default`                                      |
+| `field.enum(values)`                                            | one of `values`                                                                  | `default`                                      |
+| `field.date()`, `field.time()`, `field.datetime()`              | the string `YYYY-MM-DD`, `HH:MM`, `YYYY-MM-DDTHH:MM` (a time's seconds optional) | `default`, `min`, `max`                        |
+| `field.list(item)`                                              | an array of the item's values                                                    | `default`, `min`, `max` (a count of items)     |
+| `field.object(fields)`                                          | an object of its fields' values                                                  | —                                              |
 
-A URL carries strings, and `"false"` is not `false` to a boolean schema; an
-absent param and an empty list are the same URL, so an array whose default is
-not `[]` — non-empty, or `undefined` from `.optional()` — could never write
-`[]`. The same rule holds for values a URL cannot spell at all: a `z.date()`
-url field is refused the moment something writes one, naming the field.
+A value is read the way an `<input>` of its kind reads it: a number only in
+HTML's valid floating-point spelling — `0x10`, `' 2'` and `Infinity` are
+refused — a boolean only as `true` or `false`, an email address by HTML's
+own pattern, a URL by `URL.canParse`, and a `pattern` against the whole
+value with the `v` flag. A date stays its string, never a `Date`, so JSON
+keeps it as it is. An option the kind does not take is a type error, and a
+declaration that contradicts itself — `min` above `max`, a `default` its own
+constraints refuse — throws as `field.<kind>: …` where it is built. A field
+says what one value is and nothing more: there is no transform, no union, no
+`null`, and no check across two fields.
 
-Entry, local, session and cookie values are handed back to the schema as the
-typed values they are, so there the schema must accept its own output: a
-`z.stringbool()` or a type-changing transform never survives a write — use
-`z.boolean()` and plain types. `update()` does not round-trip the JSON that
-Web Storage and the cookie hold, so keep those fields to what JSON
-represents: a `z.date()` shows its `Date` after the write and falls back to
-its default on the next load.
+**A declaration reads back what it writes.** `update()` reads the merged
+values through the fields before anything is written: a value its field
+refuses — `update({ page: 0 })` on `min: 1` — lands on its default, exactly
+as `?page=0` would, and any value a field accepted reads back unchanged, in
+the URL as in JSON or a history entry. A url value is written in the one
+spelling it is read in, a list as repeated params (`?tags=sale&tags=new`).
+
+**A place holds what it can spell.** A url field is one of the kinds above
+that a string spells, or a list of one. An object has no URL spelling, and a
+list with a `default` could never write `[]` — an absent param and an empty
+list are the same URL — so both are refused when the definition is made,
+naming the field:
+
+```
+definePageState: url field "tags" is a list with a default — an absent param and an empty list are the same URL, so its default is always []
+```
+
+`hash` is one field of a kind a string spells, never a list or an object.
+Entry, local, session and cookie values keep their shape, so they hold every
+kind, a `field.object()` and a list with a `default` included.
 
 ## The fragment — one value
 
-A fragment is one string, so `hash` takes one schema for one value, not an
+A fragment is one string, so `hash` takes one field for one value, not an
 object of fields, and that value is the field `hash` of the state:
 
 ```tsx
 export const deckState = definePageState('deck', {
-  url: z.object({ mode: z._default(z.enum(['view', 'present']), 'view') }),
-  hash: z._default(z.coerce.number().check(z.int(), z.gte(1)), 1),
+  url: { mode: field.enum(['view', 'present'], { default: 'view' }) },
+  hash: field.integer({ min: 1, default: 1 }),
 });
 
 const [{ hash, mode }, update] = useAppState(deckState);
@@ -149,15 +169,15 @@ deckState.href(href('/slides/:slug', { slug: 'intro' }), { hash: 4 });
 // '/slides/intro#4'
 ```
 
-It follows the url slot's rules: the schema must tolerate absence, a boolean
-is `z.stringbool()`, the default is written as no fragment at all, `replace`
-is the default and `{ history: 'push' }` adds an entry, and a run of writes is
-thinned out. The value is percent-encoded on the way out, so any string is one
-value. What differs:
+It follows the url slot's rules: one field of a kind a string spells, the
+default is written as no fragment at all, `replace` is the default and
+`{ history: 'push' }` adds an entry, and a run of writes is thinned out. The
+value is percent-encoded on the way out, so any string is one value. What
+differs:
 
-- **A fragment the schema rejects is not this state's.** The browser gives a
+- **A fragment the field refuses is not this state's.** The browser gives a
   fragment a meaning of its own — the element with that id — so `#main`
-  under the schema above reads as the default, `1`, and stays in the URL:
+  under the field above reads as the default, `1`, and stays in the URL:
   writing the default changes nothing, and a write to `url` or `entry` keeps
   it. A visitor following an in-page link moves the value back to its
   default the same way. Only a value other than the default replaces it.
@@ -176,28 +196,27 @@ value. What differs:
 ## When a stored shape changes
 
 A localStorage row or a cookie outlives the code that wrote it. On its own, a
-row an older schema wrote salvages field by field: every field the schema
-still accepts keeps its value and the rest land on their defaults — right for
+row written before the fields changed salvages field by field: every field
+the declaration still accepts keeps its value and the rest land on their defaults — right for
 an added field or a tightened constraint, wrong for a renamed field or a
 changed meaning, which reset without a word. For those, give
-`defineLocalState` or `defineCookieState` a version and a migration:
+`defineLocalState` or `defineCookieState` a `version` and a `migrate` beside
+its `fields` — the two together, since one without the other is refused
+(`defineLocalState: "prefs" has a version but no migrate`):
 
 ```ts
-export const prefs = defineLocalState(
-  'prefs',
-  z.object({
-    view: z._default(z.enum(['grid', 'table']), 'grid'),
-    pageSize: z._default(z.number(), 20),
-  }),
-  {
-    version: 1,
-    // Rows from before the version stored { layout: 'list' | 'cards' }.
-    migrate: (old) => ({
-      view: old['layout'] === 'list' ? 'table' : 'grid',
-      pageSize: old['pageSize'],
-    }),
+export const prefs = defineLocalState('prefs', {
+  fields: {
+    view: field.enum(['grid', 'table'], { default: 'grid' }),
+    pageSize: field.integer({ min: 1, default: 20 }),
   },
-);
+  version: 1,
+  // Rows from before the version stored { layout: 'list' | 'cards' }.
+  migrate: (old) => ({
+    view: old['layout'] === 'list' ? 'table' : 'grid',
+    pageSize: old['pageSize'],
+  }),
+});
 ```
 
 - **A versioned row is `[version, values]`.** A row with no version — written
@@ -207,9 +226,9 @@ export const prefs = defineLocalState(
   `migrate`'s second argument, `fromVersion`.
 - **Older rows are migrated, then read, then written back.** A row older than
   `version` goes through `migrate(old, fromVersion)` and then through the
-  schema, field by field like any read: `migrate` returns the schema's keys
+  fields, field by field like any read: `migrate` returns the fields' keys
   (another key is a type error) with whatever values it has — hand old
-  values over as they are, and the schema rejects what does not fit. The
+  values over as they are, and the fields refuse what does not fit. The
   browser store writes the result back in the current version. The server's
   `parseCookies` migrates too but never writes (a page cannot answer with
   `Set-Cookie`); the browser writes back after hydration, and both read the
@@ -227,21 +246,12 @@ export const prefs = defineLocalState(
   server's `cookie()` throws instead of returning a value to write.
 - **Adopting a version changes the row's shape.** A tab still running code
   from before reads `[version, values]` as nothing stored until it reloads.
-- **`inlineRead()` hands out only the current version.** Neither the schema
+- **`inlineRead()` hands out only the current version.** Neither the fields
   nor `migrate` can run before a module loads, so a row of any other version
   evaluates to `null` until a store has migrated it.
 - **Without the option, nothing changes:** a row is the bare values object,
   salvaged field by field. `defineSessionState` takes no version — its rows
   go with the tab, and salvage covers the rare one kept open across a deploy.
-
-## zod, or zod/mini
-
-Parsing runs on zod's shared core, so a schema written with either entry
-works. Unlike `@k8ordo/form` — where the schema stays on the server — the
-client here parses and serializes with the schema itself, so the schema module
-ships to the browser. Reach for `zod/mini` (a typical definition module
-bundles to about a third of classic `zod`'s gzipped size) unless the app
-already pays for classic `zod` elsewhere.
 
 ## The shape of it
 
@@ -255,8 +265,8 @@ server    listState.parseUrl(searchParams)     client    useAppState(def, ['q', 
           RSC, Server Action
 ```
 
-A definition is pure data — schemas (or a memory state's initial values) and
-pure functions. No store lives inside it, so a Server Component imports it
+A definition is pure data — declarations (or a memory state's initial values)
+and pure functions. No store lives inside it, so a Server Component imports it
 without creating server-side mutable state. The live store exists only in
 the browser, created lazily by the first `useAppState`, keyed by the
 definition's string key (which is what lets state survive HMR re-evaluation
@@ -272,7 +282,8 @@ example Next.js:
 ```tsx
 export default async function Page({ searchParams }: PageProps<'/products'>) {
   const url = listState.parseUrl(await searchParams);
-  //    ^ { q: string; page: number; inStock: boolean } — typed, defaults applied
+  //    ^ { q: string; page: number; inStock: boolean; tags: ('sale' | 'new')[] }
+  //      typed, defaults applied
 
   const products = await fetchProducts(url);
   return (
@@ -289,7 +300,8 @@ export default async function Page({ searchParams }: PageProps<'/products'>) {
 
 **In `@k8ordo/framework`'s server mode a page says what of the search it
 reads.** A page
-exports the url schema it reads, and receives that slot, parsed, as `search`:
+exports the url declaration it reads, and receives that slot, parsed, as
+`search`:
 
 ```tsx
 // src/routes/products/page.tsx
@@ -300,14 +312,14 @@ import { listState } from '../../state';
 export const search = listState.url;
 
 export default async function ProductsPage({ search }: PageProps<'/products'>) {
-  //                                          ^ { q: string; page: number }
+  //                                          ^ { q: string; page: number; … }
   const products = await fetchProducts(search);
   return <ProductList products={products} />;
 }
 ```
 
 The framework reads it the way `parseUrl` does — defaults applied, a
-rejected field salvaged — and, because the page is rendered for the search it
+refused field salvaged — and, because the page is rendered for the search it
 was given, a navigation that moves the search loads that page again: a GET
 form, a link, or a url `update()`. That load is a state change otherwise — no
 scroll, no focus reset, nothing remounts — and `update().finished` settles
@@ -325,9 +337,10 @@ Static mode refuses the export: a file is the same whatever the search
 holds. Building links is unaffected — `href` is pure and runs anywhere,
 including in a Server Component.
 
-`urlReader(schema)` is that reading on its own — a url schema in,
-`(input) => values` out, the codec built once — for code handed the schema
-without its definition; the framework's generated table calls it.
+`urlReader(fields)` is that reading on its own — a url declaration in,
+`(input) => values` out, the codec built once — for code handed the
+declaration without its definition; the framework's generated table calls
+it.
 
 `href` is pure: unspecified fields mean their default, and default values are
 omitted from the query, so every link is canonical and as short as it can be.
@@ -367,13 +380,13 @@ export default function Layout({ request, children }: LayoutProps<'/'>) {
 // src/components/shell.tsx
 'use client';
 import { useAppState } from '@k8ordo/state';
-import type { OutputOf } from '@k8ordo/state';
+import type { ValuesOf } from '@k8ordo/state';
 import type { ReactNode } from 'react';
 
 import { density } from '../state';
 
 type ShellProps = {
-  initialCookie: OutputOf<typeof density.schema>;
+  initialCookie: ValuesOf<typeof density.fields>;
   children: ReactNode;
 };
 
@@ -389,7 +402,7 @@ export function Shell({ initialCookie, children }: ShellProps) {
   returns a cookie's percent-decoded value — `request.cookies` in a page,
   and in server mode `cookies()` in a guard, a route.ts or a Server Action
   too — and salvages field by field like every other read: absent, corrupt
-  or rejected values land on their defaults. Next.js's `cookies()` gets a
+  or refused values land on their defaults. Next.js's `cookies()` gets a
   `{ name, value }` object, so hand it over as
   `density.parseCookies({ get: (name) => store.get(name)?.value })`, where
   `store` is `await cookies()`.
@@ -420,7 +433,7 @@ export function Shell({ initialCookie, children }: ShellProps) {
 script on the page reads and rewrites it, and a visitor can edit it as freely
 as a URL. Keep sessions, tokens and anything else that must not leak or be
 forged out of it — and on the server, treat what `parseCookies` returns as
-input, which is why it passes the schema before you see it.
+input, which is why it is read through the fields before you see it.
 
 **Cookies the server writes are a different tool.** A page is a render and
 never writes the response; in server mode the framework's
@@ -446,9 +459,9 @@ export async function compact() {
 - **It writes what `update()` would.** `patch` goes over the values the
   request's cookie holds — `current` is read the way `parseCookies` reads
   it — so a field the patch leaves out keeps what the visitor saved, and the
-  result passes the schema. A field the definition does not declare throws,
-  as it does in `update()`. To go back to every default, delete the cookie:
-  `cookies().delete(density.cookieName)`.
+  result is read as the fields declare. A field the definition does not
+  declare throws, as it does in `update()`. To go back to every default,
+  delete the cookie: `cookies().delete(density.cookieName)`.
 - **The options are the browser store's attributes.** `Path=/`,
   `SameSite=Lax`, a `Max-Age` of 400 days, and `httpOnly: false`: an
   `HttpOnly` cookie is one the browser store can no longer see. Open tabs
@@ -509,8 +522,9 @@ export function Filters({ initialUrl }: FiltersProps) {
 
 The hook is the same for every kind. State is the flat merge of a page
 definition's two slots — moving a field between `url` and `entry` changes the
-definition and nothing at the call sites. The field's spelling follows its
-slot, though: `z.stringbool()` in `url` is `z.boolean()` in `entry`.
+definition and nothing at the call sites. A field is declared the same in
+either slot, as long as a URL can hold it: an object, or a list with a
+`default`, stays in `entry`.
 
 ## Updates
 
@@ -544,18 +558,18 @@ same handler, say — rejects the handle with an `AbortError`; unawaited calls
 never surface it. Updates with no navigation behind them return the same
 shape: entry-only, local, session and no-change page handles settle once the
 batch is flushed, cookie handles once the Cookie Store API has written it,
-memory handles on the spot. A local, session or cookie write that fails —
-the browser refuses it (a full quota, blocked site data, a cookie over 4 KB),
-or the schema throws on the values it was about to write — rejects the handle
-with that error while the rendered value stays.
+memory handles on the spot. A local, session or cookie write the browser
+refuses — a full quota, blocked site data, a cookie over 4 KB — rejects the
+handle with that error while the rendered value stays.
 
-- **Patches are validated on the spot.** The merged state goes through the
-  schema inside `update()` itself, url fields by the road a URL arrival
-  takes: `update({ page: 0 })` on a `min(1)` field lands on the default
-  exactly as `?page=0` would, and the echo never shows a value the schema
-  rejects. A value the URL cannot carry is refused there and then, before
+- **Patches are validated on the spot.** The merged state is read through
+  the fields inside `update()` itself, url fields by the road a URL arrival
+  takes: `update({ page: 0 })` on a `min: 1` field lands on the default
+  exactly as `?page=0` would, and the echo never shows a value a field
+  refuses. A value the URL cannot carry is refused there and then, before
   anything is written — the call throws rather than rejecting a handle nobody
-  awaits.
+  awaits:
+  `update: url field "page" holds a string, which field.integer() cannot write to a URL`.
 - **Routing is by what changed.** One patch may span both faces of a page
   state: a batch that changes a url field travels, with any entry changes, in
   a single `navigation.navigate()`, atomically. A batch that changes entry
@@ -599,7 +613,7 @@ with that error while the rendered value stays.
 
 ## Subscription granularity
 
-The definition fixes the key set — its schemas' keys, or a memory state's
+The definition fixes the key set — its declared fields, or a memory state's
 initial values — so change detection is exact, per key:
 
 ```tsx
@@ -768,7 +782,7 @@ key is safe to emit.
 <script>{`const s = ${themeState.inlineRead()}; if (s && s.mode === 'dark') document.documentElement.classList.add('dark');`}</script>
 ```
 
-The schema does not run there — no module has loaded yet — so what comes back
+The fields are not read there — no module has loaded yet — so what comes back
 is the raw row, not the salvaged state `useAppState` will show. Treat it as
 untrusted: read only the fields you need, each with its own fallback, and let
 the hydrated store be the source of truth from then on. The script changes
@@ -786,13 +800,16 @@ modes.
 ## What it guarantees
 
 **Boundary data is input, not trusted state.** A URL param a user edited, a
-Web Storage row or a cookie an older schema wrote, a restored entry state —
-anything the schema rejects falls back to that field's own default, field by
-field, and a combination an object-level `refine` forbids falls back to the
-defaults as a whole. One broken value does not take the rest down, and
-nothing throws at read time. An array field collects repeated params and is salvaged as one
-field: one rejected element resets the whole array to `[]`. A repeated param
-on a scalar field takes the first value.
+Web Storage row or a cookie older code wrote, a restored entry state —
+anything a field refuses falls back to that field's own default, field by
+field, down into an object's fields. One broken value does not take the rest
+down, and nothing throws at read time. A list collects repeated params and
+keeps the items it accepts: `?tags=sale&tags=old&tags=new` on a list of
+`'sale' | 'new'` reads `['sale', 'new']`, and a stored value that is not an
+array reads as the list's default. A repeated param on a scalar field takes
+the first value. No declaration spans two fields, so a combination of values
+that each pass — a `from` date after its `to` — is read as it is: the
+application corrects a combination it reads.
 
 **Canonical URLs.** Serialization omits every field sitting at its default, so
 the same state always produces the same, shortest URL — links, bookmarks and
@@ -839,22 +856,16 @@ server by construction: those places do not exist there.
 
 ## GET forms with @k8ordo/form
 
-A search or filter form is a GET form, and its constraints and its URL state
-are the same schema:
+A search or filter form is a GET form, and its fields and its URL state are
+the same declaration: `@k8ordo/form` reads a url declaration as a form's
+fields — `defineForm({ fields: listState.url })`, then
+`formFields(searchForm)` on the server — as its guide sets out
+(`node_modules/@k8ordo/form/docs/GUIDE.md`).
 
-```tsx
-import { formFields } from '@k8ordo/form/server';
-
-export default function ListPage() {
-  // one schema, both jobs
-  return <FilterForm fields={formFields(listState.url)} />;
-}
-```
-
-A `z.stringbool()` field derives a checkbox whose `value` is the same spelling
-of `true` that `update()` writes, so a checked box submits `inStock=true` —
-the URL state itself would write. The form submits as GET, which writes the
-URL with or without JavaScript.
+A boolean is read from `true` and `false` only, so a checkbox whose `value`
+is `true` submits `inStock=true` — what `update()` writes — and an unchecked
+one submits nothing, which reads as the default. The form submits as GET,
+which writes the URL with or without JavaScript.
 Where the router hands the page its search, the RSC reads it back with
 `parseUrl` and the whole loop works before JavaScript loads — in
 `@k8ordo/framework`'s server mode, a page that exports `search = listState.url` is that page,

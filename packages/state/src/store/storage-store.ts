@@ -1,6 +1,6 @@
 import type { RowCodec } from '../row/codec';
-import type { StateValues } from '../schema/object';
 import type { LocalState, SessionState } from '../storage-state';
+import type { StateValues } from '../values';
 import { createHandle, createStoreCore, resolvePatch } from './core';
 import type { Handle, Patch, Store, UpdateHandle } from './core';
 import { getOrCreateStore } from './registry';
@@ -141,7 +141,13 @@ const createStorageStore = (
   };
 
   const update = (patch: Patch): UpdateHandle => {
-    const resolved = resolvePatch(patch, core.snapshot(), codec.keys, def.key);
+    const resolved = resolvePatch(
+      'update',
+      patch,
+      core.snapshot(),
+      codec.keys,
+      def.key,
+    );
     if (pending === null) {
       pending = {};
       handle = createHandle();

@@ -8,11 +8,12 @@
 > cookie the browser writes with the Cookie Store API and the server reads
 > from the request, so preferences render without a flash of the default —
 > never a secret, it cannot be `HttpOnly`), `defineMemoryState` (a typed
-> shared box with no schema, resets on reload). One zod schema per boundary
-> place (url, entry, local, session, cookie) derives the server read,
-> canonical links, salvage of stale data, and a client subscription with
-> exact per-key change detection. Links and GET forms write the URL before
-> JavaScript loads under any router (the server renders what they wrote
+> shared box with no fields, resets on reload). Each boundary place (url,
+> entry, local, session, cookie) declares its fields once with the `field`
+> builders, and that declaration derives the server read, canonical links,
+> salvage of stale data, and a client subscription with exact per-key change
+> detection. Links and GET forms write the URL before JavaScript loads under
+> any router (the server renders what they wrote
 > wherever it reads the search); imperative url updates ride a
 > Navigation-API-intercepting router.
 >
@@ -25,8 +26,8 @@ When installed via npm, these docs live under `node_modules/@k8ordo/state/docs/`
 ## Guide
 
 - [Design Guide](GUIDE.md): the places and when each fits, the shared
-  definition module, versions and migrations of stored rows, reading on the
-  server, cookie state the server renders (and how it relates to cookies the
+  definition module, the `field` builders and what each place can hold,
+  versions and migrations of stored rows, reading on the server, cookie state the server renders (and how it relates to cookies the
   server writes), updating on the client,
   batching and update handles, subscription granularity, router
   requirements and turning a page, links on the URL the router built, the
@@ -36,16 +37,35 @@ When installed via npm, these docs live under `node_modules/@k8ordo/state/docs/`
 
 ## Entry point
 
-- `@k8ordo/state` — `definePageState(key, { url?, entry?, hash? })` returns a pure
-  definition usable from server and client (`hash` is one schema for one
-  value, the URL's fragment, read as the field `hash`; a fragment it rejects
-  is an anchor and is left alone): `parseUrl(searchParams)` reads
+- `@k8ordo/state` — `field` builds the declarations every boundary place
+  takes: `field.string()`, `email()`, `url()`, `tel()`, `number()`,
+  `integer()`, `boolean()`, `enum(values)`, `date()`, `time()`,
+  `datetime()`, `list(item)` and `object(fields)`, with `default`,
+  `min`/`max` (numbers, dates and times; on a list, its item count), `step`
+  (numbers) and `minLength`/`maxLength`/`pattern` (text; the pattern
+  matched whole with the `v` flag). An absent value reads as its `default`,
+  else `''` for text, `false` for a boolean, `[]` for a list, and
+  `undefined` for a number, an enum, a date or a time, which its type then
+  includes; a refused value reads the same way, field by field, and a list
+  keeps the items it accepts. A number is read only in HTML's valid
+  floating-point spelling, a boolean only as `true` or `false`, a date as
+  the string `YYYY-MM-DD` (`time` `HH:MM`, `datetime` `YYYY-MM-DDTHH:MM`),
+  never a `Date`; there is no transform, union, `null` or cross-field
+  check. `ValuesOf<typeof listState.url>` is the values' type (`ValueOf`
+  for one field).
+  `definePageState(key, { url?, entry?, hash? })` returns a pure
+  definition usable from server and client, exposing `url`, `entry` and
+  `hash` as declared: a url field is a scalar kind or a list of one (an
+  object, or a list with a `default`, is refused when the definition is
+  made, naming the field), `entry` holds any kind, and `hash` is one scalar
+  field for the URL's fragment, read as the field `hash` (a fragment it
+  refuses is an anchor and is left alone). `parseUrl(searchParams)` reads
   the url slot typed with defaults applied and invalid values salvaged
   (wherever the router hands a page its search — in `@k8ordo/framework`'s
   server mode a page that exports `search = listState.url` receives the slot parsed as
   `search` and is loaded again when the search moves; any other framework
   page never sees the search, and the url slot is read in the browser);
-  `urlReader(schema)` is that reading for a url schema alone, the codec
+  `urlReader(fields)` is that reading for a url declaration alone, the codec
   built once (what the framework's generated table calls);
   `href(url, values?)` puts the state on the URL the router built —
   `@k8ordo/router`'s `href()` (`listState.href(href('/products'), { page: 2 })`),
@@ -61,14 +81,15 @@ When installed via npm, these docs live under `node_modules/@k8ordo/state/docs/`
   A same-pathname navigation keeps the scroll and the focus (a fragment
   too), so a pager moves focus to the results heading (`tabIndex={-1}`)
   after `update(…).finished`.
-  `defineLocalState(key, schema, versioning?)`,
-  `defineSessionState(key, schema)`,
-  `defineCookieState(key, schema, versioning?)` and
-  `defineMemoryState(key, initial)` declare app-scope state;
-  `versioning` is `{ version, migrate(old, fromVersion) }` (type
-  `Versioning`): rows are then stored as `[version, values]`, a row with no
-  version reads as version 0, an older row goes through `migrate` and then
-  the schema's field-by-field salvage and is written back in the current
+  `defineLocalState(key, { fields, version?, migrate? })`,
+  `defineSessionState(key, { fields })`,
+  `defineCookieState(key, { fields, version?, migrate? })` and
+  `defineMemoryState(key, { initial })` declare app-scope state (a local,
+  session or cookie definition exposes `fields`, and may hold any kind);
+  `version` and `migrate(old, fromVersion)` come together (type
+  `Versioning`; one without the other is refused): rows are then stored as
+  `[version, values]`, a row with no version reads as version 0, an older row goes through `migrate` and then
+  the fields' field-by-field salvage and is written back in the current
   version by the browser store (`parseCookies` migrates but never writes), a
   newer row is salvaged and left alone, and a throwing `migrate` reads as
   nothing stored, is reported (`reportError` in the browser, `console.error`
@@ -92,8 +113,8 @@ When installed via npm, these docs live under `node_modules/@k8ordo/state/docs/`
   (`cookies().set(...density.cookie({ density: 'compact' }, cookies()))`):
   `patch` goes over the values `current` holds, read as `parseCookies` reads
   them, as `update()` lays it over the cookie in the browser, the result
-  passes the schema, the value is the unencoded JSON (`cookies().set`
-  percent-encodes it), the options are `{ path: '/', sameSite: 'lax',
+  is read as the fields declare, the value is the unencoded JSON
+  (`cookies().set` percent-encodes it), the options are `{ path: '/', sameSite: 'lax',
   maxAge: 34560000, httpOnly: false }`, and a cookie whose `migrate` throws
   makes it throw rather than be written over.
   `useAppState(definition, keys?, { initialUrl? } |
@@ -107,9 +128,9 @@ When installed via npm, these docs live under `node_modules/@k8ordo/state/docs/`
   cookie via one
   `cookieStore.set()`; memory applies per call), and returns
   `{ committed, finished }` promise handles (for non-navigating kinds they
-  settle once the write lands, and a write that fails — the browser refuses
-  it (a full or blocked Web Storage area, a cookie over 4 KB) or the schema throws on
-  it — rejects them with its error;
+  settle once the write lands, and a write the browser refuses — a full or
+  blocked Web Storage area, a cookie over 4 KB — rejects them with its
+  error;
   `{ history: 'push' }` exists only on page state and takes effect only when
   a url value changes).
   `@k8ordo/state/testing` is the entry for tests, kept out of the main one:

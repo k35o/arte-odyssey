@@ -1,11 +1,10 @@
 'use client';
 
 import type { Message } from '@k8ordo/i18n';
-import { definePageState, useAppState } from '@k8ordo/state';
+import { definePageState, field, useAppState } from '@k8ordo/state';
 import { Badge, Button, Code } from '@k8ordo/ui';
 import { ChevronIcon } from '@k8ordo/ui/icons';
 import { useId } from 'react';
-import * as z from 'zod/mini';
 
 import { jsLiteral } from '../../../components/js-literal';
 import * as m from '../../../messages';
@@ -31,12 +30,12 @@ const ORDERS = [
 // 絞り込みは URL（共有される面）、開いている注文は履歴エントリ（隠れた面）。
 // クライアントだけが読むので、定義はこのモジュールに置いている
 const ordersState = definePageState('state-entry-demo', {
-  url: z.object({
-    status: z._default(z.enum(STATUSES), 'all'),
-  }),
-  entry: z.object({
-    expanded: z._default(z.array(z.string()), []),
-  }),
+  url: {
+    status: field.enum(STATUSES, { default: 'all' }),
+  },
+  entry: {
+    expanded: field.list(field.string()),
+  },
 });
 
 export function OrdersDemo() {

@@ -5,9 +5,9 @@ import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-react';
-import { z } from 'zod';
 
 import { defineCookieState } from './cookie-state';
+import { field } from './fields';
 import { defineMemoryState } from './memory-state';
 import { definePageState } from './page-state';
 import { defineLocalState, defineSessionState } from './storage-state';
@@ -16,10 +16,10 @@ import { mountPageUrl } from './testing';
 import { useAppState } from './use-app-state';
 
 const listState = definePageState('list', {
-  url: z.object({
-    q: z.string().default(''),
-    page: z.coerce.number().int().min(1).default(1),
-  }),
+  url: {
+    q: field.string(),
+    page: field.integer({ min: 1, default: 1 }),
+  },
 });
 
 let home: string;
@@ -119,8 +119,8 @@ const QueryViewer: FC = () => {
 };
 
 const panelState = definePageState('panel', {
-  url: z.object({ tab: z.enum(['a', 'b']).default('a') }),
-  entry: z.object({ expanded: z.array(z.string()).default([]) }),
+  url: { tab: field.enum(['a', 'b'], { default: 'a' }) },
+  entry: { expanded: field.list(field.string()) },
 });
 
 const Panel: FC = () => {
@@ -160,13 +160,12 @@ const Panel: FC = () => {
   );
 };
 
-const prefs = defineLocalState(
-  'prefs',
-  z.object({
-    view: z.enum(['grid', 'table']).default('grid'),
-    pageSize: z.number().default(20),
-  }),
-);
+const prefs = defineLocalState('prefs', {
+  fields: {
+    view: field.enum(['grid', 'table'], { default: 'grid' }),
+    pageSize: field.number({ default: 20 }),
+  },
+});
 
 const Prefs: FC = () => {
   const [{ view, pageSize }, update] = useAppState(prefs, ['view', 'pageSize']);
@@ -194,7 +193,9 @@ const Prefs: FC = () => {
   );
 };
 
-const debugState = defineMemoryState('debug', { open: false, clicks: 0 });
+const debugState = defineMemoryState('debug', {
+  initial: { open: false, clicks: 0 },
+});
 
 const Debug: FC = () => {
   const [{ open, clicks }, update] = useAppState(debugState);
@@ -371,9 +372,9 @@ it('an update still waiting when the page is left is not written onto the next p
 });
 
 const deckState = definePageState('deck', {
-  url: z.object({ mode: z.enum(['view', 'present']).default('view') }),
-  entry: z.object({ notes: z.boolean().default(false) }),
-  hash: z.coerce.number().int().min(1).default(1),
+  url: { mode: field.enum(['view', 'present'], { default: 'view' }) },
+  entry: { notes: field.boolean() },
+  hash: field.integer({ min: 1, default: 1 }),
 });
 
 let deck: ReturnType<typeof useAppState<typeof deckState>>[1] | undefined;
@@ -536,11 +537,11 @@ it('validates the patch on the spot — the echo never shows a rejected value', 
 });
 
 const filterState = definePageState('filter', {
-  url: z.object({
-    q: z.string().default(''),
-    page: z.coerce.number().int().min(1).default(1),
-    inStock: z.stringbool().default(false),
-  }),
+  url: {
+    q: field.string(),
+    page: field.integer({ min: 1, default: 1 }),
+    inStock: field.boolean(),
+  },
 });
 
 const Filter: FC = () => {
@@ -644,10 +645,10 @@ it('entry state written by an older schema parses to defaults', async () => {
 });
 
 const drawerState = definePageState('drawer', {
-  entry: z.object({
-    open: z.stringbool().default(false),
-    step: z.number().default(0),
-  }),
+  entry: {
+    open: field.boolean(),
+    step: field.number({ default: 0 }),
+  },
 });
 
 const Drawer: FC = () => {
@@ -667,19 +668,17 @@ const Drawer: FC = () => {
   );
 };
 
-it('an entry field that rejects its own output falls back alone on write', async () => {
+it('writes entry values as they are and reads them back the same', async () => {
   const screen = await render(<Drawer />);
 
-  // entry は型付きの値をそのままスキーマに戻すので、stringbool の open は
-  // 書くたびに既定値へ戻る。それが step の書き込みまで道連れにしないこと
   await screen.getByRole('button', { name: 'open drawer' }).click();
 
   await expect
     .element(screen.getByTestId('drawer'))
-    .toHaveTextContent('false:3');
+    .toHaveTextContent('true:3');
   await (lastHandle as UpdateHandle).finished;
   expect(navigation.currentEntry?.getState()).toStrictEqual({
-    drawer: { open: false, step: 3 },
+    drawer: { open: true, step: 3 },
   });
 });
 
@@ -812,46 +811,6 @@ it('failed persistence rejects the handle but keeps the echo', async () => {
   }
 });
 
-// 自分の出力を読み直すと zod の issue ではなく素の例外を投げるスキーマ。
-// '100%25' の echo は '100%' で、書き込みで '100%' を decodeURIComponent に
-// 通すと URIError になる
-const escaped = defineLocalState(
-  'escaped',
-  z.object({
-    text: z
-      .string()
-      .default('')
-      .transform((value) => decodeURIComponent(value)),
-  }),
-);
-
-const Escaped: FC = () => {
-  const [{ text }, update] = useAppState(escaped);
-  return (
-    <>
-      <p data-testid="escaped">{text}</p>
-      <button
-        type="button"
-        onClick={() => {
-          lastHandle = update({ text: '100%25' });
-        }}
-      >
-        escaped
-      </button>
-    </>
-  );
-};
-
-it('a write the schema throws on rejects the handle but keeps the echo', async () => {
-  const screen = await render(<Escaped />);
-
-  await screen.getByRole('button', { name: 'escaped' }).click();
-
-  await expect.element(screen.getByTestId('escaped')).toHaveTextContent('100%');
-  await expect((lastHandle as UpdateHandle).finished).rejects.toThrow(URIError);
-  expect(localStorage.getItem('k8ordo-state:escaped')).toBeNull();
-});
-
 it('leaves params it does not own untouched', async () => {
   const target = new URL(home);
   target.searchParams.set('other', '1');
@@ -867,7 +826,7 @@ it('leaves params it does not own untouched', async () => {
 });
 
 const sinceState = definePageState('since', {
-  url: z.object({ since: z.date().optional() }),
+  url: { since: field.date() },
 });
 
 const Since: FC = () => {
@@ -881,7 +840,7 @@ const Since: FC = () => {
         type="button"
         onClick={() => {
           try {
-            update({ since: new Date(0) });
+            update({ since: new Date(0) as never });
           } catch (error) {
             setRefused(String(error));
           }
@@ -897,19 +856,19 @@ it('refuses a value the URL cannot carry on the spot, writing nothing', async ()
   const screen = await render(<Since />);
   const before = navigations;
 
-  // スキーマは Date を受けるが URL には書けない。fire-and-forget が普通の
-  // 呼び方である以上、ハンドルの reject では誰も気づかない
+  // 型を外れた値は URL に書けない。fire-and-forget が普通の呼び方である
+  // 以上、ハンドルの reject では誰も気づかない
   await screen.getByRole('button', { name: 'set' }).click();
 
   await expect
     .element(screen.getByTestId('refused'))
-    .toMatchTextContent('no URL serialization');
+    .toMatchTextContent('update: url field "since" holds an object');
   await expect.element(screen.getByTestId('since')).toHaveTextContent('none');
   expect(navigations - before).toBe(0);
 });
 
 const flagState = definePageState('flag', {
-  url: z.object({ open: z.stringbool().default(true) }),
+  url: { open: field.boolean({ default: true }) },
 });
 
 const Flag: FC = () => {
@@ -944,13 +903,14 @@ it('a boolean written by update comes back as the boolean it wrote', async () =>
   );
 });
 
-const densityState = defineCookieState(
-  'density',
-  z.object({
-    density: z.enum(['comfortable', 'compact']).default('comfortable'),
-    fontSize: z.number().default(16),
-  }),
-);
+const densityState = defineCookieState('density', {
+  fields: {
+    density: field.enum(['comfortable', 'compact'], {
+      default: 'comfortable',
+    }),
+    fontSize: field.number({ default: 16 }),
+  },
+});
 
 type DensityValues = { density: 'comfortable' | 'compact'; fontSize: number };
 
@@ -1166,10 +1126,9 @@ it('without the request, the server renders the defaults and hydration takes the
   app.unmount();
 });
 
-const noteState = defineCookieState(
-  'note',
-  z.object({ text: z.string().default('') }),
-);
+const noteState = defineCookieState('note', {
+  fields: { text: field.string() },
+});
 
 // RFC 6265 の cookie-octet に入らない文字（空白・`"`・`,`・`;`・`\`・非 ASCII）
 // と、エンコード済みに見える `%7B` をひととおり含む
@@ -1325,10 +1284,9 @@ it("a batch written while an earlier one is in flight keeps the earlier batch's 
   }
 });
 
-const counterState = defineCookieState(
-  'counter',
-  z.object({ big: z.bigint().optional(), clicks: z.number().default(0) }),
-);
+const counterState = defineCookieState('counter', {
+  fields: { clicks: field.number({ default: 0 }) },
+});
 
 let refusedHandle: UpdateHandle | undefined;
 
@@ -1340,9 +1298,9 @@ const Counter: FC = () => {
       <button
         type="button"
         onClick={() => {
-          refusedHandle = update({ big: 1n });
+          refusedHandle = update({ clicks: clicks + 5 });
           queueMicrotask(() => {
-            lastHandle = update({ big: undefined, clicks: clicks + 1 });
+            lastHandle = update({ clicks: clicks + 1 });
           });
         }}
       >
@@ -1352,17 +1310,24 @@ const Counter: FC = () => {
   );
 };
 
-it('a write that cannot be encoded fails alone and the next one still lands', async () => {
-  const screen = await render(<Counter />);
+it('a refused write fails alone and the next one still lands', async () => {
+  const set = vi
+    .spyOn(CookieStore.prototype, 'set')
+    .mockRejectedValueOnce(new TypeError('refused'));
+  try {
+    const screen = await render(<Counter />);
 
-  // bigint は JSON にできないので 1 つ目のバッチは書けない。それが後ろに
-  // つないだ 2 つ目のバッチまで止めないこと
-  await screen.getByRole('button', { name: 'count' }).click();
+    // 1 つ目のバッチの書き込みが拒まれても、後ろにつないだ 2 つ目のバッチは
+    // 止まらない
+    await screen.getByRole('button', { name: 'count' }).click();
 
-  await expect((refusedHandle as UpdateHandle).finished).rejects.toThrow(
-    TypeError,
-  );
-  await (lastHandle as UpdateHandle).finished;
+    await expect((refusedHandle as UpdateHandle).finished).rejects.toThrow(
+      'refused',
+    );
+    await (lastHandle as UpdateHandle).finished;
+  } finally {
+    set.mockRestore();
+  }
   const cookie = (await cookieStore.get(
     counterState.cookieName,
   )) as CookieListItem;
@@ -1372,13 +1337,12 @@ it('a write that cannot be encoded fails alone and the next one still lands', as
 });
 
 // local の prefs と同じキー。置き場所が違えば別の状態であることを確かめる
-const tabPrefs = defineSessionState(
-  'prefs',
-  z.object({
-    view: z.enum(['grid', 'table']).default('grid'),
-    pageSize: z.number().default(20),
-  }),
-);
+const tabPrefs = defineSessionState('prefs', {
+  fields: {
+    view: field.enum(['grid', 'table'], { default: 'grid' }),
+    pageSize: field.number({ default: 20 }),
+  },
+});
 
 const TabPrefs: FC = () => {
   const [{ view }, update] = useAppState(tabPrefs, ['view']);
@@ -1464,10 +1428,10 @@ it("another frame's sessionStorage write flows in through the storage event", as
 });
 
 // v1 は { layout: 'list' | 'cards' } を書いていた。v2 で view に改名した
-const versionedSchema = z.object({
-  view: z.enum(['grid', 'table']).default('grid'),
-  pageSize: z.number().default(20),
-});
+const versionedFields = {
+  view: field.enum(['grid', 'table'], { default: 'grid' }),
+  pageSize: field.number({ default: 20 }),
+};
 
 const versioning = {
   version: 2,
@@ -1476,17 +1440,15 @@ const versioning = {
   }),
 };
 
-const versionedLocal = defineLocalState(
-  'versioned',
-  versionedSchema,
-  versioning,
-);
+const versionedLocal = defineLocalState('versioned', {
+  fields: versionedFields,
+  ...versioning,
+});
 
-const versionedCookie = defineCookieState(
-  'versioned',
-  versionedSchema,
-  versioning,
-);
+const versionedCookie = defineCookieState('versioned', {
+  fields: versionedFields,
+  ...versioning,
+});
 
 const VersionedLocal: FC = () => {
   const [{ view }, update] = useAppState(versionedLocal);
@@ -1561,7 +1523,8 @@ it('a versioned local state writes its version with every update', async () => {
 
 it('a local row a failing migrate cannot turn stays as it was, and the error is reported', async () => {
   const thrown = new Error('unexpected shape');
-  const failing = defineLocalState('failing', versionedSchema, {
+  const failing = defineLocalState('failing', {
+    fields: versionedFields,
     version: 2,
     migrate: () => {
       throw thrown;
@@ -1592,7 +1555,8 @@ it('a local row a failing migrate cannot turn stays as it was, and the error is 
 
 it('a local row a failing migrate cannot turn survives an update, whose value stays in memory through a storage event', async () => {
   const thrown = new Error('unexpected shape');
-  const failing = defineLocalState('failing-update', versionedSchema, {
+  const failing = defineLocalState('failing-update', {
+    fields: versionedFields,
     version: 2,
     migrate: () => {
       throw thrown;
@@ -1642,7 +1606,8 @@ it('a local row a failing migrate cannot turn survives an update, whose value st
 });
 
 it('a different row a failing migrate cannot turn is reported again after the first was reported', async () => {
-  const failing = defineLocalState('failing-another', versionedSchema, {
+  const failing = defineLocalState('failing-another', {
+    fields: versionedFields,
     version: 2,
     migrate: (old) => {
       throw new Error(`unexpected layout ${String(old.layout)}`);
@@ -1957,7 +1922,8 @@ it('a migrated row that cannot be read again is left for the next load', async (
 
 it('a cookie a failing migrate cannot turn stays as it was, and the error is reported', async () => {
   const thrown = new Error('unexpected shape');
-  const failing = defineCookieState('failing', versionedSchema, {
+  const failing = defineCookieState('failing', {
+    fields: versionedFields,
     version: 2,
     migrate: () => {
       throw thrown;
@@ -1994,7 +1960,8 @@ it('a cookie a failing migrate cannot turn stays as it was, and the error is rep
 
 it('a cookie a failing migrate cannot turn survives an update, whose value stays in memory through a change event', async () => {
   const thrown = new Error('unexpected shape');
-  const failing = defineCookieState('failing-update', versionedSchema, {
+  const failing = defineCookieState('failing-update', {
+    fields: versionedFields,
     version: 2,
     migrate: () => {
       throw thrown;

@@ -1,6 +1,6 @@
-import { createRowCodec } from './row/codec';
-import type { Versioning } from './row/codec';
-import type { StateSchema } from './schema/object';
+import type { StoredFields } from './fields';
+import { createRowCodec, versioningOf } from './row/codec';
+import type { Versioning, VersionedOptions } from './row/codec';
 import { setKind } from './store/kind';
 import { storageInitialSnapshot, storageStoreOf } from './store/storage-store';
 
@@ -8,13 +8,13 @@ type StorageArea = 'localStorage' | 'sessionStorage';
 
 type StorageState<
   Kind extends 'local' | 'session',
-  Schema extends StateSchema,
+  Fields extends StoredFields,
 > = {
   kind: Kind;
   /** Identity of this state: the storage key and the store registry slot. */
   key: string;
-  /** The schema as passed. */
-  schema: Schema;
+  /** The fields as declared. */
+  fields: Fields;
   /** The Web Storage key the values are written under: `k8ordo-state:<key>`. */
   storageKey: string;
   /**
@@ -22,7 +22,7 @@ type StorageState<
    * browser to the stored object — or `null` when nothing is stored, the JSON
    * is corrupt, the value is not an object, storage cannot be read, or (for a
    * versioned local state) the row was written by another version. Neither
-   * the schema nor `migrate` runs there: treat the result as untrusted and
+   * the fields nor `migrate` run there: treat the result as untrusted and
    * read only the fields you need, each with its own fallback.
    */
   inlineRead: () => string;
@@ -33,18 +33,16 @@ type StorageState<
  * across tabs, never page-bound — which is why it is its own definition kind
  * instead of a slot on a page state.
  */
-export type LocalState<Schema extends StateSchema = StateSchema> = StorageState<
-  'local',
-  Schema
->;
+export type LocalState<Fields extends StoredFields = StoredFields> =
+  StorageState<'local', Fields>;
 
 /**
  * App-scope state that lives in sessionStorage: kept through reloads of the
  * tab and gone when the tab closes, shared with no other tab — built the way
  * local state is, over the other Web Storage area.
  */
-export type SessionState<Schema extends StateSchema = StateSchema> =
-  StorageState<'session', Schema>;
+export type SessionState<Fields extends StoredFields = StoredFields> =
+  StorageState<'session', Fields>;
 
 // Namespaced so an app's own Web Storage use can never collide with a state
 // key; also what makes the rows recognizable in devtools.
@@ -61,7 +59,7 @@ const literalOf = (text: string): string =>
 // A self-invoking function, so the expression stays usable in any position
 // (`const s = …;`, an argument, a ternary) without leaking a binding. Only
 // an object survives: `JSON.parse` happily returns `5` or `null`, and a
-// scalar where the schema promised an object would be read as fields. A
+// scalar where the fields promised an object would be read as fields. A
 // versioned row is `[version, values]`, and only this version's values are
 // handed out — migrate cannot run before any module has loaded.
 const isObjectExpression = (value: string): string =>
@@ -80,20 +78,21 @@ const inlineReadOf = (
 
 const defineStorageState = <
   Kind extends 'local' | 'session',
-  Schema extends StateSchema,
+  Fields extends StoredFields,
 >(
+  api: string,
   kind: Kind,
   area: StorageArea,
   key: string,
-  schema: Schema,
-  versioning: Versioning<Schema> | undefined,
-): StorageState<Kind, Schema> => {
+  fields: Fields,
+  versioning: Versioning | undefined,
+): StorageState<Kind, Fields> => {
   const storageKey = `${STORAGE_KEY_PREFIX}${key}`;
-  const codec = createRowCodec(schema, kind, key, versioning);
-  const def: StorageState<Kind, Schema> = {
+  const codec = createRowCodec(api, kind, key, fields, versioning);
+  const def: StorageState<Kind, Fields> = {
     kind,
     key,
-    schema,
+    fields,
     storageKey,
     inlineRead: () => inlineReadOf(area, storageKey, codec.version),
   };
@@ -104,15 +103,28 @@ const defineStorageState = <
   return def;
 };
 
-export const defineLocalState = <Schema extends StateSchema>(
+export const defineLocalState = <const Fields extends StoredFields>(
   key: string,
-  schema: Schema,
-  versioning?: Versioning<Schema>,
-): LocalState<Schema> =>
-  defineStorageState('local', 'localStorage', key, schema, versioning);
+  options: VersionedOptions<Fields>,
+): LocalState<Fields> =>
+  defineStorageState(
+    'defineLocalState',
+    'local',
+    'localStorage',
+    key,
+    options.fields,
+    versioningOf('defineLocalState', key, options),
+  );
 
-export const defineSessionState = <Schema extends StateSchema>(
+export const defineSessionState = <const Fields extends StoredFields>(
   key: string,
-  schema: Schema,
-): SessionState<Schema> =>
-  defineStorageState('session', 'sessionStorage', key, schema, undefined);
+  options: { readonly fields: Fields },
+): SessionState<Fields> =>
+  defineStorageState(
+    'defineSessionState',
+    'session',
+    'sessionStorage',
+    key,
+    options.fields,
+    undefined,
+  );

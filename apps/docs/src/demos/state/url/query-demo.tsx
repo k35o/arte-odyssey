@@ -1,9 +1,8 @@
 'use client';
 
-import { definePageState } from '@k8ordo/state';
+import { definePageState, field } from '@k8ordo/state';
 import { Code, FormControl, TextField } from '@k8ordo/ui';
 import { useState } from 'react';
-import * as z from 'zod/mini';
 
 import { jsLiteral } from '../../../components/js-literal';
 import * as m from '../../../messages';
@@ -15,12 +14,12 @@ const t = m.stateUrl;
 // ページに載せる catalogState と同じ形。parseUrl と href は純粋なので、
 // ストアは作らず、このページの URL にも触れない
 const catalogState = definePageState('state-url-demo', {
-  url: z.object({
-    q: z._default(z.string(), ''),
-    page: z._default(z.coerce.number().check(z.int(), z.gte(1)), 1),
-    inStock: z._default(z.stringbool(), false),
-    tags: z._default(z.array(z.enum(['sale', 'new'])), []),
-  }),
+  url: {
+    q: field.string(),
+    page: field.integer({ min: 1, default: 1 }),
+    inStock: field.boolean(),
+    tags: field.list(field.enum(['sale', 'new'])),
+  },
 });
 
 export function QueryDemo() {

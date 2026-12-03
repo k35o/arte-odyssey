@@ -1,7 +1,7 @@
 'use client';
 
 import { useAppState } from '@k8ordo/state';
-import type { OutputOf } from '@k8ordo/state';
+import type { ValuesOf } from '@k8ordo/state';
 import { Button } from '@k8ordo/ui';
 
 import {
@@ -11,7 +11,7 @@ import {
 import { densityState } from '../state';
 
 type Props = {
-  initialCookie: OutputOf<typeof densityState.schema>;
+  initialCookie: ValuesOf<typeof densityState.fields>;
 };
 
 export function DensityToggle({ initialCookie }: Props) {

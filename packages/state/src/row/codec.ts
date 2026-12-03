@@ -1,16 +1,15 @@
-import type { input } from 'zod/v4/core';
-
 import { createStoredCodec } from '../entry/codec';
 import type { StoredCodec } from '../entry/codec';
-import { isRecord } from '../schema/object';
-import type { StateSchema, StateValues } from '../schema/object';
+import type { StoredFields } from '../fields';
+import { isRecord } from '../values';
+import type { StateValues } from '../values';
 
 /**
- * How a local or cookie state reads rows an older version of its schema
+ * How a local or cookie state reads rows an older version of its fields
  * wrote. Without it, such a row salvages field by field and every field the
- * schema no longer accepts lands on its default.
+ * declaration no longer accepts lands on its default.
  */
-export type Versioning<Schema extends StateSchema = StateSchema> = {
+export type Versioning<Fields extends StoredFields = StoredFields> = {
   /**
    * The version rows are written with now: a positive integer, raised when the
    * stored shape changes in a way salvage cannot carry across.
@@ -19,9 +18,9 @@ export type Versioning<Schema extends StateSchema = StateSchema> = {
   /**
    * Turns the values a row of an older version held into this version's.
    * `fromVersion` is the version the row was written with — `0` for a row
-   * written before the definition declared a version. The result passes the
-   * schema field by field like any read, so its keys are the schema's but its
-   * values may be anything: map what you can, hand old values over as they
+   * written before the definition declared a version. The result is read
+   * field by field like any row, so its keys are the fields' but its values
+   * may be anything: map what you can, hand old values over as they
    * are, and leave the rest out. A throw reads as nothing stored and is
    * reported — `reportError` in the browser, `console.error` from
    * `parseCookies` — and the row stays as it was, through an `update()` too,
@@ -30,7 +29,35 @@ export type Versioning<Schema extends StateSchema = StateSchema> = {
   migrate: (
     old: Readonly<Record<string, unknown>>,
     fromVersion: number,
-  ) => { readonly [Key in keyof input<Schema>]?: unknown };
+  ) => { readonly [Key in keyof Fields]?: unknown };
+};
+
+/**
+ * What a local or cookie state is defined by: its fields, and — once the
+ * stored shape has changed in a way salvage cannot carry — the version rows
+ * are written with and how an older row is read.
+ */
+export type VersionedOptions<Fields extends StoredFields> = {
+  readonly fields: Fields;
+} & (
+  | { readonly version?: undefined; readonly migrate?: undefined }
+  | Versioning<Fields>
+);
+
+export const versioningOf = (
+  api: string,
+  key: string,
+  options: { readonly version?: number; readonly migrate?: unknown },
+): Versioning | undefined => {
+  const { version, migrate } = options;
+  if (version === undefined && migrate === undefined) return undefined;
+  if (typeof migrate !== 'function') {
+    throw new TypeError(`${api}: "${key}" has a version but no migrate`);
+  }
+  if (version === undefined) {
+    throw new TypeError(`${api}: "${key}" has a migrate but no version`);
+  }
+  return { version, migrate: migrate as Versioning['migrate'] };
 };
 
 /**
@@ -68,12 +95,13 @@ const envelopeOf = (
 };
 
 export const createRowCodec = (
-  schema: StateSchema,
-  slot: string,
+  api: string,
+  place: 'local' | 'session' | 'cookie',
   key: string,
+  fields: StoredFields,
   versioning: Versioning | undefined,
 ): RowCodec => {
-  const stored = createStoredCodec(schema, slot);
+  const stored = createStoredCodec(api, place, fields);
   if (versioning === undefined) {
     return {
       ...stored,
@@ -90,7 +118,7 @@ export const createRowCodec = (
   const { version, migrate } = versioning;
   if (!Number.isSafeInteger(version) || version < 1) {
     throw new TypeError(
-      `"${key}" version must be a positive integer, got ${String(version)}`,
+      `${api}: "${key}" version must be a positive integer, got ${String(version)}`,
     );
   }
 

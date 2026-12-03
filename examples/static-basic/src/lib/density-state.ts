@@ -1,9 +1,9 @@
-import { defineLocalState } from '@k8ordo/state';
-import * as z from 'zod/mini';
+import { defineLocalState, field } from '@k8ordo/state';
 
-export const densityState = defineLocalState(
-  'density',
-  z.object({
-    density: z._default(z.enum(['comfortable', 'compact']), 'comfortable'),
-  }),
-);
+export const densityState = defineLocalState('density', {
+  fields: {
+    density: field.enum(['comfortable', 'compact'], {
+      default: 'comfortable',
+    }),
+  },
+});

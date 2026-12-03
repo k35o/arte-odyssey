@@ -1,9 +1,11 @@
 import type { CookieState } from '../cookie-state';
 import type { RowCodec, RowRead } from '../row/codec';
-import type { StateValues } from '../schema/object';
+import type { StateValues } from '../values';
 import { createHandle, createStoreCore, resolvePatch } from './core';
 import type { Handle, Patch, Store, UpdateHandle } from './core';
 import { getOrCreateStore } from './registry';
+
+type Cookie = Pick<CookieState, 'key' | 'cookieName'>;
 
 export const COOKIE_ATTRIBUTES = {
   path: '/',
@@ -46,7 +48,7 @@ const decoded = (raw: string | undefined): string | undefined => {
   }
 };
 
-const createCookieStore = (def: CookieState, codec: RowCodec): Store => {
+const createCookieStore = (def: Cookie, codec: RowCodec): Store => {
   const { cookieName } = def;
 
   const readRow = (): RowRead & { text: string | undefined } => {
@@ -169,7 +171,13 @@ const createCookieStore = (def: CookieState, codec: RowCodec): Store => {
   if (first.failed) reportFailed(first.text, first.error);
 
   const update = (patch: Patch): UpdateHandle => {
-    const resolved = resolvePatch(patch, core.snapshot(), codec.keys, def.key);
+    const resolved = resolvePatch(
+      'update',
+      patch,
+      core.snapshot(),
+      codec.keys,
+      def.key,
+    );
     if (pending === null) {
       pending = {};
       handle = createHandle();
@@ -195,7 +203,7 @@ const createCookieStore = (def: CookieState, codec: RowCodec): Store => {
   };
 };
 
-export const cookieStoreOf = (def: CookieState, codec: RowCodec): Store =>
+export const cookieStoreOf = (def: Cookie, codec: RowCodec): Store =>
   getOrCreateStore('cookie', def.key, () => createCookieStore(def, codec));
 
 /**

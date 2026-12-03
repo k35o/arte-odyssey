@@ -1,42 +1,48 @@
-import type { $ZodType, output } from 'zod/v4/core';
+import type { ValueOf, ValuesOf } from '@k8ordo/field';
 
 import { createStoredCodec } from './entry/codec';
 import type { StoredCodec } from './entry/codec';
+import type { HashField, StoredFields, UrlFields } from './fields';
 import { createHashCodec } from './hash/codec';
 import type { HashCodec } from './hash/codec';
-import type { StateSchema } from './schema/object';
 import { setKind } from './store/kind';
 import { pageInitialSnapshot, pageStoreOf } from './store/page-store';
 import { createUrlCodec } from './url/codec';
 import type { UrlCodec, UrlInput } from './url/codec';
 
-export type OutputOf<Schema> = Schema extends StateSchema
-  ? output<Schema>
-  : // oxlint-disable-next-line typescript/no-generated-empty-object-type -- スキーマの無い側は交差で消え、Record<string, unknown> を受ける実装にも渡せるキーの無い型が要る。object では後者が通らない
+/**
+ * The values a slot's fields read as. Not distributed: on the wide
+ * `PageState` (what `useAppState` takes) a union of declarations would open
+ * into a union of values, and `href`'s `values` would then refuse every
+ * concrete definition.
+ */
+export type SlotOf<Fields> = [Fields] extends [StoredFields]
+  ? ValuesOf<Fields>
+  : // oxlint-disable-next-line typescript/no-generated-empty-object-type -- 宣言の無い側は交差で消え、Record<string, unknown> を受ける実装にも渡せるキーの無い型が要る。object では後者が通らない
     Record<never, never>;
 
 /** The one field the hash slot adds to the flat state. */
-export type HashOf<Hash> = Hash extends $ZodType
-  ? { hash: output<Hash> }
-  : // oxlint-disable-next-line typescript/no-generated-empty-object-type -- OutputOf と同じく、スキーマの無い側は交差で消える
+export type HashOf<Hash> = [Hash] extends [HashField]
+  ? { hash: ValueOf<Hash> }
+  : // oxlint-disable-next-line typescript/no-generated-empty-object-type -- SlotOf と同じく、宣言の無い側は交差で消える
     Record<never, never>;
 
 export type PageState<
-  Url extends StateSchema | undefined = StateSchema | undefined,
-  Entry extends StateSchema | undefined = StateSchema | undefined,
-  Hash extends $ZodType | undefined = $ZodType | undefined,
+  Url extends UrlFields | undefined = UrlFields | undefined,
+  Entry extends StoredFields | undefined = StoredFields | undefined,
+  Hash extends HashField | undefined = HashField | undefined,
 > = {
   kind: 'page';
   /** Identity of this state: store registry slot, entry-state namespace. */
   key: string;
-  /** The url schema as passed — feed it to `@k8ordo/form` for GET forms. */
+  /** The url fields as declared — a GET form's fields: `defineForm({ fields: listState.url })`. */
   url: Url;
-  /** The entry schema as passed. */
+  /** The entry fields as declared. */
   entry: Entry;
-  /** The hash schema as passed. */
+  /** The hash field as declared. */
   hash: Hash;
   /** Reads the url slot on the server. Absent params get their defaults. */
-  parseUrl: (input: UrlInput) => OutputOf<Url>;
+  parseUrl: (input: UrlInput) => SlotOf<Url>;
   /**
    * Puts this state on a URL: the destination as the router built it —
    * `@k8ordo/router`'s `href()`, a Next.js `Route` — or `''` for the page
@@ -53,21 +59,18 @@ export type PageState<
    */
   href: <U extends string>(
     url: U,
-    values?: Readonly<Partial<OutputOf<Url> & HashOf<Hash>>>,
+    values?: Readonly<Partial<SlotOf<Url> & HashOf<Hash>>>,
   ) =>
     | U
     | `${U}?${string}`
-    | (Hash extends $ZodType ? `${U}#${string}` : never);
+    | (Hash extends HashField ? `${U}#${string}` : never);
 };
 
-type SharedKeys<Url, Entry> = Extract<
-  keyof OutputOf<Url>,
-  keyof OutputOf<Entry>
-> &
+type SharedKeys<Url, Entry> = Extract<keyof SlotOf<Url>, keyof SlotOf<Entry>> &
   string;
 
 type NamedHash<Url, Entry> = Extract<
-  keyof OutputOf<Url> | keyof OutputOf<Entry>,
+  keyof SlotOf<Url> | keyof SlotOf<Entry>,
   'hash'
 >;
 
@@ -105,9 +108,9 @@ const keyOf = (pair: string): string =>
   new URLSearchParams(pair).keys().next().value ?? '';
 
 export function definePageState<
-  Url extends StateSchema | undefined = undefined,
-  Entry extends StateSchema | undefined = undefined,
-  Hash extends $ZodType | undefined = undefined,
+  const Url extends UrlFields | undefined = undefined,
+  const Entry extends StoredFields | undefined = undefined,
+  const Hash extends HashField | undefined = undefined,
 >(
   key: string,
   config: { url?: Url; entry?: Entry; hash?: Hash } & DisjointGuard<
@@ -118,16 +121,20 @@ export function definePageState<
 ): PageState<Url, Entry, Hash>;
 export function definePageState(
   key: string,
-  config: { url?: StateSchema; entry?: StateSchema; hash?: $ZodType },
+  config: { url?: UrlFields; entry?: StoredFields; hash?: HashField },
 ): PageState {
-  const url = config.url === undefined ? null : createUrlCodec(config.url);
+  const api = 'definePageState';
+  const url = config.url === undefined ? null : createUrlCodec(api, config.url);
   const entry =
     config.entry === undefined
       ? null
-      : createStoredCodec(config.entry, 'entry');
-  const hash = config.hash === undefined ? null : createHashCodec(config.hash);
+      : createStoredCodec(api, 'entry', config.entry);
+  const hash =
+    config.hash === undefined ? null : createHashCodec(api, config.hash);
   if (url === null && entry === null && hash === null) {
-    throw new TypeError(`"${key}" declares neither url, entry nor hash`);
+    throw new TypeError(
+      `${api}: "${key}" declares neither url, entry nor hash`,
+    );
   }
   if (
     hash !== null &&
@@ -135,7 +142,7 @@ export function definePageState(
       entry?.keys.includes('hash') === true)
   ) {
     throw new TypeError(
-      `"${key}" declares hash beside a url or entry field named hash — the hash value takes that name in the state`,
+      `${api}: "${key}" declares hash beside a url or entry field named hash — the hash value takes that name in the state`,
     );
   }
   const shared =
@@ -144,7 +151,7 @@ export function definePageState(
       : url.keys.filter((field) => entry.keys.includes(field));
   if (shared.length > 0) {
     throw new TypeError(
-      `"${key}" declares in both url and entry: ${shared.join(', ')}`,
+      `${api}: "${key}" declares in both url and entry: ${shared.join(', ')}`,
     );
   }
 
@@ -169,7 +176,7 @@ export function definePageState(
       const kept = (queryAt === -1 ? '' : beforeHash.slice(queryAt + 1))
         .split('&')
         .filter((pair) => pair !== '' && !ownKeys.has(keyOf(pair)));
-      const own = url === null ? '' : url.search(values);
+      const own = url === null ? '' : url.search(values, 'href');
       const query = [...kept, ...(own === '' ? [] : [own])].join('&');
       // 型付きルートの検査が読む U のリテラルを残すための近似。U が自分の
       // パラメーターやフラグメントを持てば、値はそこが書き換わる
@@ -179,7 +186,7 @@ export function definePageState(
           ? located
           : (`${located}${destination.slice(hashAt)}` as U);
       }
-      const fragment = hash.fragment(values.hash);
+      const fragment = hash.fragment(values.hash, 'href');
       return fragment === '' ? located : `${located}#${fragment}`;
     },
   };
@@ -204,16 +211,16 @@ export function definePageState(
 }
 
 /**
- * Reads the url slot a schema describes out of a URL's search, the way
- * `parseUrl` reads it for the definition the schema came from — defaults
- * applied, repeated params gathered, a rejected field salvaged to its
- * default. For code handed the schema alone: `@k8ordo/framework` reads the
- * search of a page that exports `search = listState.url` through it. The
- * codec is built once, when this is called.
+ * Reads the url slot a declaration describes out of a URL's search, the way
+ * `parseUrl` reads it for the definition the declaration came from —
+ * defaults applied, repeated params gathered, a refused field salvaged to
+ * its default. For code handed the declaration alone: `@k8ordo/framework`
+ * reads the search of a page that exports `search = listState.url` through
+ * it. The codec is built once, when this is called.
  */
-export const urlReader = <Url extends StateSchema>(
-  schema: Url,
-): ((input: UrlInput) => output<Url>) => {
-  const codec = createUrlCodec(schema);
-  return (input) => codec.parse(input) as output<Url>;
+export const urlReader = <const Url extends UrlFields>(
+  fields: Url,
+): ((input: UrlInput) => ValuesOf<Url>) => {
+  const codec = createUrlCodec('urlReader', fields);
+  return (input) => codec.parse(input) as ValuesOf<Url>;
 };

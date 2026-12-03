@@ -11,7 +11,7 @@ type Product = { id: number; name: string };
 // URL の search が効く。GET のフォームで search が変わっても、ルーターは
 // ページを取り直さず、ここだけが描き直される
 export function ProductList({ products }: { products: readonly Product[] }) {
-  const [{ q = '' }] = useAppState(listState, ['q']);
+  const [{ q }] = useAppState(listState, ['q']);
   return (
     <>
       <form action={href('/products')} data-testid="filter">

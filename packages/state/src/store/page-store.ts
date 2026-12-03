@@ -1,8 +1,8 @@
 import { normalizePathname } from '@k8ordo/contracts';
 
 import type { PageInternals, PageState } from '../page-state';
-import { isRecord, sameValue } from '../schema/object';
-import type { StateValues } from '../schema/object';
+import { isRecord, sameValue } from '../values';
+import type { StateValues } from '../values';
 import {
   createHandle,
   createStoreCore,
@@ -90,7 +90,7 @@ const createPageStore = (def: PageState, page: PageInternals): Store => {
         takeBatch();
         dropped.fail(
           new DOMException(
-            'The page was left before the update was written',
+            'update: the page was left before the update was written',
             'AbortError',
           ),
         );
@@ -123,9 +123,11 @@ const createPageStore = (def: PageState, page: PageInternals): Store => {
    * states), and a navigate that dropped it would wipe the neighbours.
    */
   const canonical = (values: StateValues): StateValues => ({
-    ...(page.url === null ? {} : page.url.salvage(values)),
+    ...(page.url === null ? {} : page.url.salvage(values, 'update')),
     ...(page.entry === null ? {} : page.entry.salvage(values)),
-    ...(page.hash === null ? {} : { hash: page.hash.salvage(values.hash) }),
+    ...(page.hash === null
+      ? {}
+      : { hash: page.hash.salvage(values.hash, 'update') }),
   });
 
   const carryState = (stored: unknown, target: StateValues): unknown => {
@@ -208,7 +210,7 @@ const createPageStore = (def: PageState, page: PageInternals): Store => {
       if (page.url !== null) {
         for (const key of page.url.keys) url.searchParams.delete(key);
         for (const [key, value] of new URLSearchParams(
-          page.url.search(target),
+          page.url.search(target, 'update'),
         )) {
           url.searchParams.append(key, value);
         }
@@ -216,7 +218,7 @@ const createPageStore = (def: PageState, page: PageInternals): Store => {
       // A fragment the schema rejects reads as the default, so writing the
       // default over it changes nothing and never gets here: an anchor stays.
       if (page.hash !== null && hashChanged) {
-        url.hash = page.hash.fragment(target.hash);
+        url.hash = page.hash.fragment(target.hash, 'update');
       }
       lastUrlWrite = performance.now();
       current.adopt(
@@ -241,7 +243,13 @@ const createPageStore = (def: PageState, page: PageInternals): Store => {
     // written, they would land on the next page's URL, which never showed
     // them, and load it again.
     if (tree !== null && tree !== at) return settledHandle();
-    const resolved = resolvePatch(patch, core.snapshot(), page.keys, def.key);
+    const resolved = resolvePatch(
+      'update',
+      patch,
+      core.snapshot(),
+      page.keys,
+      def.key,
+    );
     // The echo is synchronous AND canonical: the merged state goes through
     // the schema right here, by the same road a URL arrival takes, so the
     // next render never shows a value the schema rejects — update({page: 0})

@@ -1,4 +1,4 @@
-import type { StateValues } from '../schema/object';
+import type { StateValues } from '../values';
 import type { Store } from './core';
 
 /** What `useAppState` needs of a definition beyond its public shape. */
@@ -36,7 +36,7 @@ export const kindOf = (def: {
   const found = kinds.get(def);
   if (found === undefined) {
     throw new TypeError(
-      `"${def.key}" was not created by ${DEFINERS[def.kind]} of this module instance`,
+      `useAppState: "${def.key}" was not created by ${DEFINERS[def.kind]} of this module instance`,
     );
   }
   return found;

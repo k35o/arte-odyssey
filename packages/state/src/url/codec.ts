@@ -1,19 +1,9 @@
-import {
-  $ZodArray,
-  $ZodCatch,
-  $ZodDefault,
-  $ZodNonOptional,
-  $ZodNullable,
-  $ZodOptional,
-  $ZodPipe,
-  $ZodPrefault,
-  $ZodReadonly,
-  safeEncode,
-} from 'zod/v4/core';
-import type { $ZodType } from 'zod/v4/core';
+import { fallbackOf, read, write } from '@k8ordo/field';
 
-import { analyzeSchema, parseWithSalvage, sameValue } from '../schema/object';
-import type { StateSchema, StateValues } from '../schema/object';
+import { refuseUnheld } from '../fields';
+import type { UrlFields } from '../fields';
+import { describeValue } from '../values';
+import type { StateValues } from '../values';
 
 /** `URLSearchParams`, or the object shape frameworks hand to a page. */
 export type UrlInput =
@@ -24,30 +14,8 @@ export type UrlCodec = {
   keys: readonly string[];
   defaults: Readonly<StateValues>;
   parse: (input: UrlInput) => StateValues;
-  search: (values: Readonly<Partial<StateValues>>) => string;
-  /** Runs already-typed values through the schema, salvage included. */
-  salvage: (values: Readonly<StateValues>) => StateValues;
-};
-
-/**
- * Peels wrappers (`default`, `optional`, `catch`, …) and pipes down to the
- * type that decides how many values a param carries. Only the input side of a
- * pipe matters here — that is the side the URL string enters through.
- */
-const baseOf = (schema: $ZodType): $ZodType => {
-  if (
-    schema instanceof $ZodOptional ||
-    schema instanceof $ZodNullable ||
-    schema instanceof $ZodDefault ||
-    schema instanceof $ZodPrefault ||
-    schema instanceof $ZodNonOptional ||
-    schema instanceof $ZodCatch ||
-    schema instanceof $ZodReadonly
-  ) {
-    return baseOf(schema._zod.def.innerType);
-  }
-  if (schema instanceof $ZodPipe) return baseOf(schema._zod.def.in);
-  return schema;
+  search: (values: Readonly<Partial<StateValues>>, caller: string) => string;
+  salvage: (values: Readonly<StateValues>, caller: string) => StateValues;
 };
 
 const readAll = (input: UrlInput, key: string): readonly string[] => {
@@ -57,112 +25,49 @@ const readAll = (input: UrlInput, key: string): readonly string[] => {
   return typeof value === 'string' ? [value] : value;
 };
 
-/**
- * 真偽値は、フィールド（配列なら要素）のスキーマ自身が encode した綴りで書く。`String(true)` の
- * `"true"` は `z.stringbool({ truthy: ['yes'] })` が読み返せず、既定値に落ちる。
- */
-const spellBoolean = (schema: $ZodType, value: boolean): string => {
-  try {
-    const encoded = safeEncode(schema, value);
-    if (encoded.success && typeof encoded.data === 'string') {
-      return encoded.data;
-    }
-  } catch {
-    // 一方向の `.transform()` は逆向きに走らせられず、zod は issue ではなく
-    // 例外で知らせる。綴りを持たないスキーマとして String() に任せる
+export const createUrlCodec = (api: string, fields: UrlFields): UrlCodec => {
+  const entries = Object.entries(fields);
+  for (const [key, declared] of entries) {
+    refuseUnheld(api, 'url', key, declared);
   }
-  return String(value);
-};
-
-export const serializeValue = (
-  schema: $ZodType,
-  key: string,
-  value: unknown,
-): string => {
-  if (typeof value === 'string') return value;
-  if (typeof value === 'boolean') return spellBoolean(schema, value);
-  if (typeof value === 'number' || typeof value === 'bigint') {
-    return String(value);
-  }
-  throw new TypeError(
-    `url field "${key}" holds a value of type ${typeof value}, which has no URL serialization`,
-  );
-};
-
-export const refuseBoolean = (schema: $ZodType, name: string): void => {
-  if (baseOf(schema)._zod.def.type === 'boolean') {
-    throw new TypeError(
-      `url boolean fields must use z.stringbool() — a URL carries strings, and "false" is not false to z.boolean() or z.coerce.boolean(): ${name}`,
-    );
-  }
-};
-
-export const createUrlCodec = (schema: StateSchema): UrlCodec => {
-  const info = analyzeSchema(schema, 'url');
-  const { keys, defaults } = info;
-  const items = new Map<string, $ZodType>();
-  for (const key of keys) {
-    const base = baseOf(info.shape[key] as $ZodType);
-    // A URL can only say "absent": an empty list and a missing param are the
-    // same string, so a non-empty default would silently take the place of
-    // every [] the app writes. A boolean has the mirror problem — every
-    // string is truthy to coerce, and "false" comes back as true — so the
-    // string-shaped `z.stringbool()` is the only spelling that round-trips,
-    // as a field or as an array's item. Both are guaranteed surprises, so
-    // both fail at define time.
-    if (base instanceof $ZodArray) {
-      if (!sameValue(defaults[key], [])) {
-        throw new TypeError(
-          `url array fields must default to [] — an absent param and an empty list are the same URL: ${key}`,
-        );
-      }
-      const item = base._zod.def.element;
-      refuseBoolean(item, `${key}[]`);
-      items.set(key, item);
-    } else {
-      refuseBoolean(info.shape[key] as $ZodType, key);
-    }
-  }
+  const keys = entries.map(([key]) => key);
+  const defaults: StateValues = {};
+  for (const [key, declared] of entries) defaults[key] = fallbackOf(declared);
 
   const parse = (input: UrlInput): StateValues => {
-    const raw: StateValues = {};
-    for (const key of keys) {
-      const got = readAll(input, key);
-      if (got.length === 0) continue;
-      raw[key] = items.has(key) ? got : got[0];
+    const values: StateValues = {};
+    for (const [key, declared] of entries) {
+      values[key] = read(declared, readAll(input, key)).value;
     }
-    return parseWithSalvage(info, raw);
+    return values;
   };
 
-  const search = (values: Readonly<Partial<StateValues>>): string => {
+  const search = (
+    values: Readonly<Partial<StateValues>>,
+    caller: string,
+  ): string => {
     const params = new URLSearchParams();
-    for (const key of keys) {
-      const value = key in values ? values[key] : defaults[key];
-      if (value === undefined || sameValue(defaults[key], value)) continue;
-      const field = info.shape[key] as $ZodType;
-      if (Array.isArray(value)) {
-        const item = items.get(key) ?? field;
-        for (const each of value) {
-          params.append(key, serializeValue(item, key, each));
-        }
-      } else {
-        params.append(key, serializeValue(field, key, value));
+    for (const [key, declared] of entries) {
+      if (!(key in values)) continue;
+      const spelled = write(declared, values[key]);
+      if (spelled === null) {
+        throw new TypeError(
+          `${caller}: url field "${key}" holds ${describeValue(values[key])}, which field.${declared['~kind']}() cannot write to a URL`,
+        );
       }
+      for (const each of spelled) params.append(key, each);
     }
     return params.toString();
   };
 
-  /**
-   * The values as they will come back: written to a query string and read
-   * again. Going through the URL rather than handing the typed values
-   * straight to the schema is what makes a one-way spelling work — the
-   * `string → boolean` of `z.stringbool()` never sees a boolean, exactly as
-   * on arrival — and it is the only reading under which `update()` and a
-   * visitor's URL are the same path. A value with no URL spelling throws
-   * here, which is the earliest anyone can be told.
-   */
-  const salvage = (values: Readonly<StateValues>): StateValues =>
-    parse(new URLSearchParams(search(values)));
-
-  return { keys, defaults, parse, search, salvage };
+  return {
+    keys,
+    defaults,
+    parse,
+    search,
+    // 書いて読み直した値が正規形。型の付いた値をそのまま読むと、URL に
+    // 載らない違い（-0 と 0、範囲の外の数）がエコーに残る
+    salvage: (values, caller) =>
+      parse(new URLSearchParams(search(values, caller))),
+  };
 };

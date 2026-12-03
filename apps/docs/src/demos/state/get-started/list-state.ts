@@ -1,11 +1,9 @@
-import { definePageState } from '@k8ordo/state';
-import * as z from 'zod/mini';
+import { definePageState, field } from '@k8ordo/state';
 
-// ページに載せる定義と同じ形。ページのコードは zod で書いているが、サイトは
-// zod/mini で書く（どちらで書いても同じ URL を読み書きする）
+// ページに載せる定義と同じ形
 export const listState = definePageState('state-get-started-demo', {
-  url: z.object({
-    inStock: z._default(z.stringbool(), false),
-    page: z._default(z.coerce.number().check(z.int(), z.gte(1)), 1),
-  }),
+  url: {
+    inStock: field.boolean(),
+    page: field.integer({ min: 1, default: 1 }),
+  },
 });

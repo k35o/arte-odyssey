@@ -1,7 +1,7 @@
 {
   "name": "@k8ordo/state",
   "version": "4.0.0",
-  "description": "Declare state by where it lives — URL search params, history-entry state, localStorage, sessionStorage, a cookie, or memory. One zod schema per boundary place and a typed box for memory, over the Navigation API.",
+  "description": "Declare state by where it lives — URL search params, history-entry state, localStorage, sessionStorage, a cookie, or memory. Each place declares its fields once, read back typed over the Navigation API.",
   "keywords": [
     "cookie",
     "localstorage",
@@ -11,8 +11,7 @@
     "server-components",
     "sessionstorage",
     "state",
-    "url-state",
-    "zod"
+    "url-state"
   ],
   "homepage": "https://ordo.k8o.me",
   "bugs": {
@@ -56,6 +55,7 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
     "@k8ordo/contracts": "workspace:^",
+    "@k8ordo/field": "workspace:^",
     "@k8ordo/router": "workspace:^",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
@@ -70,15 +70,13 @@
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:",
-    "vitest-browser-react": "catalog:",
-    "zod": "catalog:"
+    "vitest-browser-react": "catalog:"
   },
   "peerDependencies": {
     "@k8ordo/router": "workspace:^",
     "@types/react": ">=19.3.0",
     "react": ">=19.3.0",
-    "typescript": ">=7.0.0",
-    "zod": "^4.6.6"
+    "typescript": ">=7.0.0"
   },
   "peerDependenciesMeta": {
     "@k8ordo/router": {

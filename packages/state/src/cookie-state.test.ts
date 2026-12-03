@@ -1,21 +1,27 @@
+import { field as formField } from '@k8ordo/field';
 import { describe, expect, it } from 'vite-plus/test';
-import { z } from 'zod';
 
 import { defineCookieState } from './cookie-state';
+import { field } from './fields';
 
-const density = defineCookieState(
-  'density',
-  z.object({
-    density: z.enum(['comfortable', 'compact']).default('comfortable'),
-    fontSize: z.number().int().min(12).default(16),
-  }),
-);
+const density = defineCookieState('density', {
+  fields: {
+    density: field.enum(['comfortable', 'compact'], {
+      default: 'comfortable',
+    }),
+    fontSize: field.integer({ min: 12, default: 16 }),
+  },
+});
 
 describe('defineCookieState', () => {
-  it('applies the absence rule to cookie fields too', () => {
+  it('refuses a field a state never holds, naming it', () => {
     expect(() =>
-      defineCookieState('strict-cookie', z.object({ view: z.string() })),
-    ).toThrow(/cookie fields.*view/u);
+      defineCookieState('strict-cookie', {
+        fields: { view: formField.string({ required: true }) },
+      }),
+    ).toThrow(
+      /^defineCookieState: cookie field "view" is required — a state reads an absent value as its default$/u,
+    );
   });
 
   it('exposes the cookie name the store writes under', () => {
@@ -25,8 +31,8 @@ describe('defineCookieState', () => {
   it('refuses a key that cannot name a cookie', () => {
     for (const key of ['a b', 'a;b', 'a=b', 'a:b', 'ä']) {
       expect(() =>
-        defineCookieState(key, z.object({ n: z.number().default(0) })),
-      ).toThrow(/cannot name a cookie/u);
+        defineCookieState(key, { fields: { n: field.number({ default: 0 }) } }),
+      ).toThrow(/^defineCookieState: ".*" cannot name a cookie/u);
     }
   });
 });
