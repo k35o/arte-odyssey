@@ -1,6 +1,11 @@
-import { normalizePathname, notFound, usePathname } from '@k8ordo/router';
+import {
+  normalizePathname,
+  notFound,
+  TreePathname,
+  usePathname,
+} from '@k8ordo/router';
 import { Component, Suspense, use, useLayoutEffect } from 'react';
-import type { Context, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import {
   afterEach,
   beforeEach,
@@ -1103,14 +1108,9 @@ describe('a shell', () => {
   });
 });
 
-// @k8ordo/state はこの名前の context で、ページの状態を画面の木に結ぶ
-const treePathnameContext = (): Context<string | null> =>
-  (globalThis as Record<symbol, Context<string | null>>)[
-    Symbol.for('@k8ordo/router/tree-pathname')
-  ] as Context<string | null>;
-
+// @k8ordo/state はこの context で、ページの状態を画面の木に結ぶ
 function TreeProbe({ id }: { id: string }): ReactNode {
-  return <span data-testid={id}>{use(treePathnameContext())}</span>;
+  return <span data-testid={id}>{use(TreePathname)}</span>;
 }
 
 const textOf = (id: string): string | null | undefined =>

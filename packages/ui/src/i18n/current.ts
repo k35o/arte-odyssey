@@ -1,3 +1,4 @@
+import { uiMessagesSlot } from '@k8ordo/contracts';
 import { currentLocale } from '@k8ordo/i18n';
 import type { RegisteredLocale } from '@k8ordo/i18n';
 
@@ -10,14 +11,14 @@ const BUILT_IN: Readonly<Record<string, Messages>> = { ja, en };
 // RSC と SSR は 1 つのプロセスの別のモジュールグラフなので、登録は
 // @k8ordo/i18n の集合と同じく globalThis に置く。片方のグラフで登録した
 // 辞書を、もう片方の描画も読める。
-const REGISTRY_KEY = Symbol.for('@k8ordo/ui/messages');
-
-type Global = { [REGISTRY_KEY]?: Map<string, Messages> };
+const REGISTRY = uiMessagesSlot<Messages>();
 
 const registry = (): Map<string, Messages> => {
-  const global = globalThis as Global;
-  global[REGISTRY_KEY] ??= new Map();
-  return global[REGISTRY_KEY];
+  const existing = REGISTRY.get();
+  if (existing !== undefined) return existing;
+  const created = new Map<string, Messages>();
+  REGISTRY.set(created);
+  return created;
 };
 
 /**

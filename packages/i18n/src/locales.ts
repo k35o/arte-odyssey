@@ -1,6 +1,12 @@
+import {
+  browserPathname,
+  inBrowser,
+  localeSetSlot,
+  localeStorage,
+} from '@k8ordo/contracts';
+import type { LocaleStorage } from '@k8ordo/contracts';
+
 import { parseAcceptLanguage } from './accept-language';
-import { browserPathname, inBrowser, localeStorage, register } from './current';
-import type { LocaleStorage } from './current';
 import { intlFormats } from './format';
 import type { IntlFormats } from './format';
 
@@ -342,7 +348,7 @@ export const defineLocales = <
 
   // message() は集合を引数に取らない（取ると宣言がバンドラに副作用と映る）
   // ので、既定値と membership はここで登録して、そちらから読ませる。
-  register({ default: fallback, is });
+  localeSetSlot.set({ default: fallback, is });
 
   return {
     all: list,

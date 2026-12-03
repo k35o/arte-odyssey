@@ -1,0 +1,69 @@
+# Agent guide — packages/contracts
+
+`@k8ordo/contracts` — what the `@k8ordo/*` packages agree on when they are
+combined, written once. **Private**: it is never published. Every member
+that keeps or reads one of these bundles it at pack time
+(`deps.alwaysBundle` in its `vite.config.ts`); under `unbundle` the files
+land in the member's `dist/contracts/dist/`, beside the modules that import
+them. `@k8ordo/framework-engine` bundles it too, and `@k8ordo/framework`
+copies the engine's `dist/contracts/` beside its `dist/runtime/`, which
+imports it relatively. Nothing outside this repository can resolve the
+name. The shared discipline (React 19 / RSC assumed, Baseline newly
+available only) is in the repository root's [`CLAUDE.md`](../../CLAUDE.md).
+
+## Commands
+
+```bash
+pnpm test          # unit (node)
+pnpm build         # vp pack (each member bundles the result)
+pnpm typecheck
+pnpm check         # check:write to auto-fix
+```
+
+## The invariants
+
+- **Every copy agrees, because each one is bundled.** A member carries its
+  own copy of this package, and the RSC and SSR environments are two module
+  graphs in one process, so a value two copies must share lives on
+  `globalThis` under a registry symbol. `globals.ts` is the one list of
+  those names (`Slot`), and `tree-pathname.ts` keeps the one React context
+  there. A `Symbol.for('@k8ordo/…')` anywhere outside this package is a
+  second spelling of a promise.
+- **Only what two packages agree on, or a name on `globalThis`.** A
+  promise between members: the context a tree's pathname is provided under
+  (`TreePathname`: the router and the framework provide it, state reads
+  it), how a pathname is compared (`normalizePathname`: the router, state
+  and the framework), which navigations the router intercepts
+  (`routerIntercepts`: the router, and state's `mountPageUrl`, which stands
+  in for it in a test), the brand on `notFound()` (two copies of the
+  router), and how the current locale is read (`currentLocale`,
+  `browserPathname`: i18n, the framework's hydration, and the components'
+  built-in wording). Plus every name the family keeps on `globalThis`, even
+  one only its owner reads (`uiMessagesSlot`, `envSourcesSlot`), so the
+  list is whole. Anything else stays in its package.
+- **No type from a member.** This package is bundled into each member, so
+  it imports none of them; where a slot holds a member's own type, the
+  slot is a function the owner calls with it (`uiMessagesSlot<Messages>()`).
+- **A change here is a change to every member that bundles it, in one
+  release.** Every published member shares one version (the `versioning.fixed`
+  group), so two copies that disagree are never installed side by side.
+
+## Layout
+
+```
+src/
+  globals.ts        Slot, and every name the family keeps on globalThis
+  locale.ts         where the current locale is kept, and how it is read
+  tree-pathname.ts  TreePathname, the pathname each tree was applied for ('use client')
+  pathname.ts       normalizePathname
+  navigation.ts     routerIntercepts, NavigationFacts
+  not-found.ts      NOT_FOUND_BRAND
+  index.ts
+```
+
+## Conventions
+
+- `type`, not `interface`; comments explain why the straightforward version
+  was not used.
+- Tests state a guarantee in their name, English; comments and commits are
+  Japanese except this file.

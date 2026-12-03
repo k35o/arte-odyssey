@@ -721,6 +721,27 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
 
+  packages/contracts:
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: '@voidzero-dev/vite-plus-core@8.3.8001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2)'
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.8.0(@arethetypeswrong/core@0.18.5)(@opentelemetry/api@1.10.0)(@types/node@26.6.10)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(typescript@7.0.2)
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.10)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.3.8001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2))
+
   packages/form:
     devDependencies:
       '@arethetypeswrong/cli':
@@ -860,6 +881,9 @@ importers:
         specifier: 0.0.8
         version: 0.0.8
     devDependencies:
+      '@k8ordo/contracts':
+        specifier: workspace:^
+        version: link:../contracts
       '@k8ordo/router':
         specifier: workspace:^
         version: link:../router
@@ -902,6 +926,9 @@ importers:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'
         version: 0.18.5
+      '@k8ordo/contracts':
+        specifier: workspace:^
+        version: link:../contracts
       '@vitest/browser-playwright':
         specifier: 5.1.2
         version: 5.1.2(@voidzero-dev/vite-plus-core@8.3.8001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2))(playwright@1.65.1)(vitest@5.1.2)
@@ -926,6 +953,9 @@ importers:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'
         version: 0.18.5
+      '@k8ordo/contracts':
+        specifier: workspace:^
+        version: link:../contracts
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.2
@@ -971,6 +1001,9 @@ importers:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'
         version: 0.18.5
+      '@k8ordo/contracts':
+        specifier: workspace:^
+        version: link:../contracts
       '@k8ordo/router':
         specifier: workspace:^
         version: link:../router
@@ -1041,6 +1074,9 @@ importers:
       '@better-css-modules/vite':
         specifier: 'catalog:'
         version: 0.5.0(@voidzero-dev/vite-plus-core@8.3.8001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2))
+      '@k8ordo/contracts':
+        specifier: workspace:^
+        version: link:../contracts
       '@k8ordo/form':
         specifier: workspace:^
         version: link:../form
