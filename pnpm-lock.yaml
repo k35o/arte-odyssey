@@ -823,9 +823,15 @@ importers:
       '@k8ordo/framework-engine':
         specifier: workspace:^
         version: link:../framework-engine
+      '@k8ordo/i18n':
+        specifier: workspace:^
+        version: link:../i18n
       '@k8ordo/router':
         specifier: workspace:^
         version: link:../router
+      '@k8ordo/state':
+        specifier: workspace:^
+        version: link:../state
       '@types/compressible':
         specifier: 2.0.3
         version: 2.0.3
