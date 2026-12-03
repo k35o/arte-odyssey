@@ -1,7 +1,8 @@
 'use client';
 
-import { useColorScheme } from '@k8ordo/color-scheme';
+import { colorSchemeState, useColorScheme } from '@k8ordo/color-scheme';
 import type { ColorSchemePreference } from '@k8ordo/color-scheme';
+import { useAppState } from '@k8ordo/state';
 import { Button, Code } from '@k8ordo/ui';
 
 import * as m from '../../messages';
@@ -18,7 +19,8 @@ const CHOICES: ReadonlyArray<{
 ];
 
 export function SchemeDemo() {
-  const { scheme, preference, setPreference } = useColorScheme();
+  const scheme = useColorScheme();
+  const [{ preference = 'system' }, update] = useAppState(colorSchemeState);
 
   return (
     <div className={styles.root}>
@@ -29,7 +31,10 @@ export function SchemeDemo() {
             color={preference === choice.value ? 'primary' : 'base'}
             key={choice.value}
             onClick={() => {
-              setPreference(choice.value);
+              update({
+                preference:
+                  choice.value === 'system' ? undefined : choice.value,
+              });
             }}
             variant={preference === choice.value ? 'solid' : 'outline'}
           >

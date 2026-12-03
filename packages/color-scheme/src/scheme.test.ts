@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import {
   colorSchemeScriptHash,
   colorSchemeState,
+  defineColorScheme,
   resolve,
   scriptFor,
 } from './scheme';
@@ -18,24 +19,55 @@ describe('resolve', () => {
   });
 });
 
+describe('defineColorScheme', () => {
+  it('defaults to following the system, as plain data a client component takes as a prop', () => {
+    const scheme = defineColorScheme();
+    expect(scheme).toStrictEqual({
+      kind: 'color-scheme',
+      defaultPreference: 'system',
+    });
+    expect(Object.isFrozen(scheme)).toBe(true);
+    expect(structuredClone(scheme)).toStrictEqual(scheme);
+  });
+
+  it('refuses a default that is no preference, and theme colours that are not both given', () => {
+    expect(() =>
+      // @ts-expect-error not a preference
+      defineColorScheme({ defaultPreference: 'auto' }),
+    ).toThrow(
+      /^defineColorScheme: defaultPreference is 'light', 'dark' or 'system', not "auto"$/u,
+    );
+    expect(() =>
+      // @ts-expect-error both colours are needed
+      defineColorScheme({ themeColor: { light: '#fff' } }),
+    ).toThrow(/^defineColorScheme: themeColor needs a colour for both/u);
+  });
+});
+
 describe('scriptFor', () => {
   it('reads the same row the provider writes, and carries the default', () => {
-    expect(scriptFor()).toContain(colorSchemeState.storageKey);
-    expect(scriptFor({ defaultPreference: 'dark' })).toContain('"dark"');
+    expect(scriptFor(defineColorScheme())).toContain(
+      colorSchemeState.storageKey,
+    );
+    expect(
+      scriptFor(defineColorScheme({ defaultPreference: 'dark' })),
+    ).toContain('"dark"');
     expect(colorSchemeState.storageKey).toBe('k8ordo-state:color-scheme');
   });
 });
 
 describe('colorSchemeScriptHash', () => {
   it('depends on the theme colours, not on the order they are given in', async () => {
-    const lightFirst = await colorSchemeScriptHash({
-      themeColor: { light: '#fafafa', dark: '#18181b' },
-    });
-    const darkFirst = await colorSchemeScriptHash({
-      themeColor: { dark: '#18181b', light: '#fafafa' },
-    });
+    const lightFirst = await colorSchemeScriptHash(
+      defineColorScheme({ themeColor: { light: '#fafafa', dark: '#18181b' } }),
+    );
+    const darkFirst = await colorSchemeScriptHash(
+      defineColorScheme({ themeColor: { dark: '#18181b', light: '#fafafa' } }),
+    );
 
     expect(darkFirst).toBe(lightFirst);
-    expect(lightFirst).not.toBe(await colorSchemeScriptHash());
+    expect(lightFirst).not.toBe(
+      await colorSchemeScriptHash(defineColorScheme()),
+    );
   });
 });

@@ -59,15 +59,13 @@
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:",
-    "vitest-browser-react": "catalog:",
-    "zod": "catalog:"
+    "vitest-browser-react": "catalog:"
   },
   "peerDependencies": {
     "@k8ordo/state": "workspace:^",
     "@types/react": ">=19.3.0",
     "react": ">=19.3.0",
-    "typescript": ">=7.0.0",
-    "zod": "^4.6.6"
+    "typescript": ">=7.0.0"
   },
   "peerDependenciesMeta": {
     "@types/react": {

@@ -1,6 +1,7 @@
 import { ColorSchemeScript } from '@k8ordo/color-scheme';
 import type { ReactNode } from 'react';
 
+import { colorScheme } from '../color-scheme';
 import { Providers } from '../components/providers';
 import { SiteHeader } from '../components/site-header';
 import { locales } from '../i18n';
@@ -17,7 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <head>
-        <ColorSchemeScript />
+        <ColorSchemeScript scheme={colorScheme} />
       </head>
       <body className="bg-bg-base text-fg-base">
         <Providers>

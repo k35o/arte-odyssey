@@ -3,6 +3,7 @@ import { href } from '@k8ordo/framework';
 import { nonce } from '@k8ordo/framework/server';
 import type { ReactNode } from 'react';
 
+import { colorScheme } from '../color-scheme';
 import { SchemeToggle } from '../components/scheme';
 import { Where } from '../components/where';
 import { locales } from '../i18n';
@@ -21,10 +22,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <meta charSet="utf-8" />
         {/* 描く前に <html> へクラスを付けるインラインスクリプトを、この応答の
             nonce で署名する */}
-        <ColorSchemeScript nonce={nonce()} />
+        <ColorSchemeScript nonce={nonce()} scheme={colorScheme} />
       </head>
       <body>
-        <ColorSchemeProvider>
+        <ColorSchemeProvider scheme={colorScheme}>
           <nav>
             {/* Navigation API の下では素の <a> がそのままクライアント遷移 */}
             <a href={href('/')}>home</a>{' '}

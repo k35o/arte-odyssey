@@ -2,6 +2,7 @@ import { colorSchemeScriptHash } from '@k8ordo/color-scheme';
 import { framework, scriptHash } from '@k8ordo/framework/vite';
 import { defineConfig } from 'vite';
 
+import { colorScheme } from './src/color-scheme';
 import { densityScript } from './src/lib/density-script';
 
 export default defineConfig({
@@ -19,7 +20,7 @@ export default defineConfig({
       csp: {
         'script-src': [
           "'self'",
-          await colorSchemeScriptHash(),
+          await colorSchemeScriptHash(colorScheme),
           await scriptHash(densityScript),
         ],
         'style-src': ["'self'"],

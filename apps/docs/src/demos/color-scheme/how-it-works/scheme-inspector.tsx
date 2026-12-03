@@ -50,8 +50,8 @@ const INPUT_LABELS = [
 ] as const;
 
 const RESULT_LABELS = [
-  'useColorScheme().preference',
-  'useColorScheme().scheme',
+  'useAppState(colorSchemeState)[0].preference',
+  'useColorScheme()',
   "document.documentElement.classList.contains('dark')",
 ] as const;
 
@@ -111,8 +111,9 @@ function LivePanel() {
   const systemDark = useSyncExternalStore(subscribeSystem, readSystemDark);
   const rootDark = useSyncExternalStore(subscribeRootClass, readRootDark);
   const row = useSyncExternalStore(subscribeRow, readRow);
-  const [stored] = useAppState(colorSchemeState);
-  const { preference, scheme, setPreference } = useColorScheme();
+  const [stored, update] = useAppState(colorSchemeState);
+  const scheme = useColorScheme();
+  const preference = stored.preference ?? 'system';
 
   return (
     <>
@@ -128,7 +129,7 @@ function LivePanel() {
         <Button
           color="base"
           onClick={() => {
-            setPreference('system');
+            update({ preference: undefined });
           }}
           size="sm"
           variant="outline"

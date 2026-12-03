@@ -2,6 +2,7 @@ import { ColorSchemeProvider, ColorSchemeScript } from '@k8ordo/color-scheme';
 import { href, matchPath } from '@k8ordo/framework';
 import type { LayoutProps } from '@k8ordo/framework';
 
+import { colorScheme } from '../color-scheme';
 import { DensityToggle } from '../components/density';
 import { DensityScript } from '../components/density-script';
 import { SchemeToggle } from '../components/scheme';
@@ -25,11 +26,11 @@ export default function RootLayout({ children, pathname }: LayoutProps<'/'>) {
       <head>
         <meta charSet="utf-8" />
         {/* どちらのインラインスクリプトも、ハッシュを vite.config.ts の csp で許す */}
-        <ColorSchemeScript />
+        <ColorSchemeScript scheme={colorScheme} />
         <DensityScript />
       </head>
       <body className={styles.body}>
-        <ColorSchemeProvider>
+        <ColorSchemeProvider scheme={colorScheme}>
           <nav>
             {/* Navigation API の下では素の <a> がそのままクライアント遷移 */}
             <a

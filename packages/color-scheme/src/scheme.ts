@@ -3,17 +3,19 @@ import { defineLocalState, field } from '@k8ordo/state';
 export type ColorScheme = 'light' | 'dark';
 
 /**
- * A scheme, or `'system'`. As a visitor's preference, `'system'` is nothing
- * chosen, so the provider's default applies; as that default, it follows the
- * system.
+ * A scheme, or `'system'`, which follows the system: what a definition's
+ * `defaultPreference` takes. The visitor's stored preference is a scheme or
+ * nothing, and nothing applies the default.
  */
 export type ColorSchemePreference = ColorScheme | 'system';
 
 /**
- * Where the preference lives: localStorage, under
- * `k8ordo-state:color-scheme`. An absent `preference` is "nothing chosen",
- * so a visitor who never chose is never pinned to what the system said on
- * their first visit.
+ * Where the visitor's preference lives: localStorage, under
+ * `k8ordo-state:color-scheme`. Read and change it as any state:
+ * `const [{ preference }, update] = useAppState(colorSchemeState)`, then
+ * `update({ preference: 'dark' })`, or `update({ preference: undefined })`
+ * for nothing chosen — so a visitor who never chose is never pinned to what
+ * the system said on their first visit.
  */
 export const colorSchemeState = defineLocalState('color-scheme', {
   fields: { preference: field.enum(['light', 'dark']) },
@@ -39,8 +41,8 @@ export const THEME_COLOR_ATTRIBUTE = 'data-color-scheme';
 
 /**
  * The scheme the system has no say in: what the visitor chose, else the
- * default the provider was told to start from — `undefined` while that
- * default is `system`, the default's default, and the visitor never chose.
+ * definition's default — `undefined` while that default is `system`, the
+ * default's default, and the visitor never chose.
  */
 export const pinnedScheme = (
   preference: ColorScheme | undefined,
@@ -73,16 +75,18 @@ export const themeColorMedia = (
 };
 
 /**
- * What the inline script carries — the props `ColorSchemeScript` takes, its
- * nonce aside — and so what its hash depends on.
+ * An application's colour scheme, as `defineColorScheme` returns it. Plain
+ * data: `ColorSchemeScript` and `ColorSchemeProvider` are client
+ * components, and the root layout hands both the same definition as a prop.
  */
-export type ColorSchemeScriptOptions = {
+export type ColorSchemeDefinition = {
+  readonly kind: 'color-scheme';
   /**
-   * The `defaultPreference` the provider is given. The script applies it
-   * before the first paint to a visitor who has chosen nothing, so the two
-   * have to say the same.
+   * What applies while the visitor has chosen nothing. `'system'` follows
+   * `prefers-color-scheme`; a scheme starts every visitor there until they
+   * choose.
    */
-  readonly defaultPreference?: ColorSchemePreference;
+  readonly defaultPreference: ColorSchemePreference;
   /**
    * The colour the browser paints its own UI in — the address bar, the
    * status bar — for each scheme; the page's background, usually. The
@@ -92,16 +96,60 @@ export type ColorSchemeScriptOptions = {
   readonly themeColor?: { readonly light: string; readonly dark: string };
 };
 
+const PREFERENCES: ReadonlySet<unknown> = new Set(['light', 'dark', 'system']);
+
+/**
+ * Defines the application's colour scheme once, in a module the root layout
+ * (and a CSP config) imports: `ColorSchemeScript`, `ColorSchemeProvider`
+ * and `colorSchemeScriptHash` all take this one definition, so the script
+ * that paints first and the provider that decides afterwards cannot say
+ * different things. A definition per call is fine where the default has to
+ * vary, as in a Storybook decorator.
+ */
+export const defineColorScheme = (
+  options: {
+    readonly defaultPreference?: ColorSchemePreference;
+    readonly themeColor?: { readonly light: string; readonly dark: string };
+  } = {},
+): ColorSchemeDefinition => {
+  const { defaultPreference = 'system', themeColor } = options;
+  if (!PREFERENCES.has(defaultPreference)) {
+    throw new TypeError(
+      `defineColorScheme: defaultPreference is 'light', 'dark' or 'system', not ${JSON.stringify(defaultPreference)}`,
+    );
+  }
+  if (
+    themeColor !== undefined &&
+    !(
+      typeof themeColor.light === 'string' &&
+      themeColor.light !== '' &&
+      typeof themeColor.dark === 'string' &&
+      themeColor.dark !== ''
+    )
+  ) {
+    throw new TypeError(
+      'defineColorScheme: themeColor needs a colour for both light and dark',
+    );
+  }
+  return Object.freeze({
+    kind: 'color-scheme',
+    defaultPreference,
+    ...(themeColor === undefined
+      ? {}
+      : { themeColor: { light: themeColor.light, dark: themeColor.dark } }),
+  });
+};
+
 /**
  * The inline script `ColorSchemeScript` renders: the rule above, run before
- * the first paint. The schema does not run there, so the stored value is
+ * the first paint. The state's fields do not run there, so the stored value is
  * checked by hand and anything else reads as nothing chosen — the same
  * salvage the store applies.
  */
 export const scriptFor = ({
-  defaultPreference = 'system',
+  defaultPreference,
   themeColor,
-}: ColorSchemeScriptOptions = {}): string => {
+}: ColorSchemeDefinition): string => {
   const scheme = `const s=${colorSchemeState.inlineRead()};const v=s&&s.preference;const p=v==="dark"||v==="light"?v:${JSON.stringify(defaultPreference)};if(p==="dark"||(p!=="light"&&matchMedia(${JSON.stringify(DARK_QUERY)}).matches))document.documentElement.classList.add(${JSON.stringify(DARK_CLASS)})`;
   if (themeColor === undefined) return `(()=>{${scheme}})()`;
   // React は <meta> をスタイルシートの後ろに書き、スクリプトはその前で動くので、
@@ -120,15 +168,15 @@ export const scriptFor = ({
 /**
  * The inline script's hash as a CSP source, `'sha256-…'`, for a policy that
  * allows it by what it is rather than by a nonce — the static mode's `csp`
- * option, or a header that names no nonce. Give it what `ColorSchemeScript`
- * is given, its nonce aside: the script carries it.
+ * option, or a header that names no nonce. Give it the definition
+ * `ColorSchemeScript` is given: the script carries it.
  */
 export const colorSchemeScriptHash = async (
-  options: ColorSchemeScriptOptions = {},
+  scheme: ColorSchemeDefinition,
 ): Promise<string> => {
   const digest = await crypto.subtle.digest(
     'SHA-256',
-    new TextEncoder().encode(scriptFor(options)),
+    new TextEncoder().encode(scriptFor(scheme)),
   );
   return `'sha256-${btoa(String.fromCodePoint(...new Uint8Array(digest)))}'`;
 };

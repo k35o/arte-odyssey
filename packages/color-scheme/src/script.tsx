@@ -9,9 +9,11 @@
 import type { ReactNode } from 'react';
 
 import { scriptFor } from './scheme';
-import type { ColorSchemeScriptOptions } from './scheme';
+import type { ColorSchemeDefinition } from './scheme';
 
-export type ColorSchemeScriptProps = ColorSchemeScriptOptions & {
+export type ColorSchemeScriptProps = {
+  /** The definition `ColorSchemeProvider` is given too. */
+  readonly scheme: ColorSchemeDefinition;
   /**
    * The nonce the page's `Content-Security-Policy` lets inline scripts run
    * with — under `@k8ordo/framework`'s server mode, `nonce()` from
@@ -29,8 +31,8 @@ export type ColorSchemeScriptProps = ColorSchemeScriptOptions & {
  * the browser may paint the page in the meantime.
  */
 export function ColorSchemeScript({
+  scheme,
   nonce,
-  ...options
 }: ColorSchemeScriptProps): ReactNode {
-  return <script nonce={nonce}>{scriptFor(options)}</script>;
+  return <script nonce={nonce}>{scriptFor(scheme)}</script>;
 }

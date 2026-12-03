@@ -1,13 +1,16 @@
 # Agent guide — packages/color-scheme
 
 `@k8ordo/color-scheme` — the colour-scheme axis, owned: what the visitor
-asked for (`light`, `dark`, or nothing, which follows the provider's
+asked for (`light`, `dark`, or nothing, which follows the definition's
 default — the system unless told otherwise), where it is kept
 (localStorage, through `@k8ordo/state`), what it resolves to, and the one
 class `@k8ordo/ui` reads on `<html>` — and, given the application's
-colours, the theme-color `<meta>` the browser paints its own UI from. A
-script in `<head>` writes both before the first paint, one provider decides
-and writes them after; a hook reads. The shared discipline (React 19 / RSC
+colours, the theme-color `<meta>` the browser paints its own UI from. The
+application defines its scheme once with `defineColorScheme`; a script in
+`<head>` given that definition writes both before the first paint, one
+provider given the same definition decides and writes them after; a hook
+reads the scheme on screen, and the preference is read and changed as the
+`@k8ordo/state` local state it is. The shared discipline (React 19 / RSC
 assumed, Baseline newly available only, no polyfills) and how a new package
 joins are in the repository root's [`CLAUDE.md`](../../CLAUDE.md).
 
@@ -17,7 +20,7 @@ inside the npm package.
 ## Commands
 
 ```bash
-pnpm test          # unit (resolve, the script; node) + browser (provider + hook, hydration, ColorSchemeScript, the script on a document; chromium, firefox, webkit)
+pnpm test          # unit (resolve, defineColorScheme, the script, the hash; node) + browser (provider + hook, hydration, ColorSchemeScript, the script on a document; chromium, firefox, webkit)
 pnpm build         # vp pack
 pnpm typecheck
 pnpm check         # check:write to auto-fix
@@ -28,20 +31,34 @@ pnpm check         # check:write to auto-fix
 - **One place decides and writes after hydration.** `ColorSchemeProvider`
   holds the store subscription and the system query, resolves the scheme,
   and toggles the class from an effect; it renders nothing but its
-  children. `useColorScheme` is `use(Context)` and nothing else — a
-  consumer never touches the document.
+  children. `useColorScheme` is `use(Context)` and nothing else: it returns
+  the scheme on screen, and a consumer never touches the document. The
+  preference has no setter here — it is `colorSchemeState`'s, changed with
+  the `update` of `useAppState(colorSchemeState)`, and the provider
+  subscribes to that same store, so a write anywhere re-resolves here.
+- **One definition, plain data, handed to every reader.**
+  `defineColorScheme` checks its options where it is called (an unknown
+  `defaultPreference`, or `themeColor` without both colours, throws) and
+  returns a frozen `{ kind: 'color-scheme', defaultPreference, themeColor? }`
+  that `ColorSchemeScript`, `ColorSchemeProvider` and
+  `colorSchemeScriptHash` all take. Plain data because the two components
+  are client components the root layout — a Server Component — renders, so
+  the definition crosses into the client as a prop; the unit test holds it
+  to what `structuredClone` keeps. Nothing else carries a default, so the
+  script and the provider cannot be told different ones.
 - **Absent means "nothing chosen".** The stored row has a `preference` only
-  while the visitor chose one; `'system'` is spelled by removing it. What
-  applies then is the provider's `defaultPreference` — `'system'` unless
-  told otherwise — so a visitor who never chose is never pinned to what the
+  while the visitor chose one; `'system'` is spelled
+  `update({ preference: undefined })`, which writes `{}`. What applies then
+  is the definition's `defaultPreference` — `'system'` unless told
+  otherwise — so a visitor who never chose is never pinned to what the
   system said on their first visit.
 - **One rule, two readers.** `resolve(preference, defaultPreference,
   systemDark)` is the rule, `pinnedScheme` its first half and
   `themeColorMedia` what the theme-color `<meta>` make of it; the provider
-  reads them after hydration and `scriptFor({ defaultPreference,
-  themeColor })` restates them in the inline script for the first paint.
-  The script cannot run the schema, so it checks the value by hand and
-  reads anything else as nothing chosen — keep the two in step.
+  reads them after hydration and `scriptFor(definition)` restates them in
+  the inline script for the first paint. The script cannot run the fields,
+  so it checks the value by hand and reads anything else as nothing chosen
+  — keep the two in step.
 - **The theme-color `<meta>` are the script's, and only their `media`
   moves.** React writes every `<meta>` it renders after the stylesheets,
   where the script — moved ahead of them — cannot reach, so the script
@@ -49,9 +66,9 @@ pnpm check         # check:write to auto-fix
   rendering them. Each sits under its own `prefers-color-scheme` while
   nothing is pinned, so the browser follows the system without us; once a
   scheme is pinned it is `all` and the other `not all`. The provider finds
-  them by the mark and rewrites `media` alone, which is why it takes no
-  colours: they are given once, to the script. No script, no `<meta>` —
-  the provider never creates them.
+  them by the mark and rewrites `media` alone: of the definition it reads
+  `defaultPreference`, never the colours, which only the script writes. No
+  script, no `<meta>` — the provider never creates them.
 - **The script goes in `<head>`, ahead of every stylesheet.** A script
   after a stylesheet waits for it to load, and the browser may paint in
   between — light, for a dark visitor (measured on k8o.me in Chromium: 12
@@ -61,16 +78,15 @@ pnpm check         # check:write to auto-fix
   the stylesheets it hoists ahead of the head's own children, and
   `@k8ordo/framework` moves the head's inline scripts back in front of them
   (`packages/framework-engine`'s `head-scripts.ts`). It cannot read the
-  provider, which sits in `<body>`, so both take `defaultPreference` and the
-  application gives them the same value. Hydration finds the node in place
-  and does not run it again.
+  provider, which sits in `<body>`, so both take the one definition.
+  Hydration finds the node in place and does not run it again.
 - **The script's text is in the HTML, never in the payload.**
   `ColorSchemeScript` holds no state and is still `'use client'`: as a
   Server Component the `<script>` it rendered, text and all, went into the
   Flight payload — every page's `.rsc` and the copy inlined in its HTML —
   where a navigation never runs it (measured on k8o.me: +839 bytes on each
   of 306 payloads). As a client component the payload carries its props
-  alone, and the server render and hydration each compute the same text
+  alone — the definition and the nonce — and the server render and hydration each compute the same text
   with `scriptFor`, which is why `scriptFor` has to stay deterministic: a
   text that differs between the two is a hydration mismatch, and React
   replaces the node. `examples/static-basic`'s `build.test.ts` holds the
@@ -83,7 +99,7 @@ pnpm check         # check:write to auto-fix
   Do not add a cookie or a header to guess earlier.
 - **The script is allowed by nonce or by hash, never by being special.**
   `nonce` goes on the script as given; `colorSchemeScriptHash` takes the
-  script's props bar `nonce` and hashes `scriptFor` of them, which is
+  definition the script is given and hashes `scriptFor` of it, which is
   exactly what React writes between the tags (the colours in a fixed order,
   so the order of `themeColor`'s keys never changes the hash) — the browser
   test renders `ColorSchemeScript` on the server into a document under a
@@ -101,7 +117,7 @@ pnpm check         # check:write to auto-fix
 ```
 src/
   scheme.ts       colorSchemeState, pinnedScheme, resolve, themeColorMedia,
-                  scriptFor, colorSchemeScriptHash
+                  defineColorScheme, scriptFor, colorSchemeScriptHash
   script.tsx      ColorSchemeScript ('use client': only its props reach the payload)
   provider.tsx    ColorSchemeProvider + useColorScheme ('use client')
   index.ts
