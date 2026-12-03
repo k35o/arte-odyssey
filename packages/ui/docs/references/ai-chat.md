@@ -341,7 +341,7 @@ Props (Source.Item):
 
 ## Reasoning
 
-A collapsible view of the model's reasoning. While streaming, the label reads 「思考中…」.
+A collapsible view of the model's reasoning, drawn as a `<details>`, so it opens before hydration and without JavaScript. While streaming, the label reads 「思考中…」.
 
 ```tsx
 import { Reasoning } from '@k8ordo/ui/ai';
@@ -408,7 +408,7 @@ Props (Suggestion.Item):
 
 ## ToolInvocation
 
-A collapsible view of a tool call. The icon switches between spinner, success, error, and denied according to `state` (approval responded and input streaming count as in-progress and show the spinner).
+A collapsible view of a tool call, drawn as a `<details>` like `Reasoning`. The icon switches between spinner, success, error, and denied according to `state` (approval responded and input streaming count as in-progress and show the spinner).
 
 ```tsx
 import { ToolInvocation } from '@k8ordo/ui/ai';

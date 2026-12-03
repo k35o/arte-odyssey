@@ -185,6 +185,10 @@ const setPendingPathname = (value: string | null): void => {
   for (const listener of pendingListeners) listener();
 };
 
+export const forgetPendingPathname = (): void => {
+  setPendingPathname(null);
+};
+
 const subscribePending = (onChange: () => void): (() => void) => {
   pendingListeners.add(onChange);
   return () => {

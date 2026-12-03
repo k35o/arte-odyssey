@@ -655,6 +655,21 @@ const interceptEverything = (event: NavigateEvent) => {
 `match` is a pure function and needs no browser: a table's shape, its params
 and its precedence can all be asserted directly.
 
+The router keeps two things for the document between navigations: the
+position each history entry was left at (copied into `sessionStorage`, so a
+reload keeps it) and the pathname a page change is loading, which a
+`<Router>` unmounted before that page arrived leaves behind for the next
+test's `usePendingPathname()`. `resetRouter()` from `@k8ordo/router/testing`,
+an entry of its own, forgets both; unmount what was rendered first.
+
+```ts
+import { resetRouter } from '@k8ordo/router/testing';
+
+afterEach(() => {
+  resetRouter();
+});
+```
+
 ## Under the framework
 
 `@k8ordo/framework` renders pages on the server, so the

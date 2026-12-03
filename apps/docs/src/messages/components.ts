@@ -759,8 +759,8 @@ export const form = {
 
 export const accordion = {
   description: message({
-    ja: '開閉できる節です。見出しを押すと本文が開きます。`Accordion.Button`は`level`の見出しの中にボタンを描きます。',
-    en: 'A collapsible section. Pressing its heading opens the body. `Accordion.Button` draws its button inside a heading of the given `level`.',
+    ja: '開閉できる節です。見出しを押すと本文が開きます。`<details>`で描くので、JavaScriptが動く前にも開きます。`Accordion.Button`は`<summary>`の中に`level`の見出しを描きます。',
+    en: 'A collapsible section. Pressing its heading opens the body. It is drawn as a `<details>`, so it opens before JavaScript runs. `Accordion.Button` draws a heading of the given `level` inside the `<summary>`.',
   }),
   defaultOpenTitle: message({
     ja: '既定で開く',
