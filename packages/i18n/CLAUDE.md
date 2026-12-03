@@ -142,6 +142,7 @@ src/
   register.ts         Register (the one interface) and RegisteredLocale
   format.ts           the set's Intl members (dateTimeFormat, …), cached
   accept-language.ts  parseAcceptLanguage(): header → preference list
+  testing.ts          resetLocaleRegistry() (./testing): the set and the storage forgotten
   index.ts
 ```
 

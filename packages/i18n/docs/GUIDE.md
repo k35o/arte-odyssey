@@ -756,3 +756,18 @@ import './src/i18n';
 // .storybook/preview.tsx
 import '../src/i18n';
 ```
+
+The set and the server's storage of the locale live on `globalThis`, so
+they outlast a test. `resetLocaleRegistry()` from `@k8ordo/i18n/testing`, an
+entry of its own, forgets both: what runs next reads as an application that
+defines no set — a message throws, `currentLocale()` is `null` — until a test
+defines one again, and a locale a `paramsSchema` entered is gone with the
+storage.
+
+```ts
+import { resetLocaleRegistry } from '@k8ordo/i18n/testing';
+
+afterEach(() => {
+  resetLocaleRegistry();
+});
+```

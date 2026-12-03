@@ -2,6 +2,7 @@
   display: flex;
   width: 100%;
   cursor: pointer;
+  list-style-type: none;
   align-items: center;
   justify-content: space-between;
   border-radius: var(--radius-md);
@@ -16,6 +17,10 @@
   @container style(--writing: vertical) {
     height: 100%;
   }
+}
+
+.root::-webkit-details-marker {
+  display: none;
 }
 
 @media (hover: hover) {
@@ -36,7 +41,7 @@
   }
 }
 
-.open {
+[open] > .root > .chevron {
   rotate: 180deg;
 
   @container style(--writing: vertical) {
