@@ -48,7 +48,8 @@ export default defineConfig({
       // `server-only` / `client-only` は値を持たない印で、副作用 import で
       // あることそのものが意味 (RSC の実行境界を宣言する)。
       // `virtual:k8ordo/locales` も、アプリの locale の集合を評価させて登録
-      // させるためだけに読む。
+      // させるためだけに読む。フレームワークの外のアプリ（examples/nextjs）は
+      // 同じことを自分の `i18n.ts` を読んで行う。
       'import/no-unassigned-import': [
         'error',
         {
@@ -57,6 +58,7 @@ export default defineConfig({
             'client-only',
             '**/*.css',
             'virtual:k8ordo/locales',
+            '**/i18n',
           ],
         },
       ],
@@ -69,8 +71,8 @@ export default defineConfig({
       tailwindcss: {
         entryPoint: [
           {
-            files: '**/examples/ui-nextjs/**',
-            use: cssEntry('./examples/ui-nextjs/src/app/globals.css'),
+            files: '**/examples/nextjs/**',
+            use: cssEntry('./examples/nextjs/src/app/globals.css'),
           },
           {
             files: '**',
