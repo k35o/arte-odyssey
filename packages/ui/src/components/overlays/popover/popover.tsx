@@ -25,6 +25,7 @@ import { getContentAnchorStyle } from './anchor-positioning';
 import { pushEscapeLayer } from './escape-stack';
 import {
   PopoverProvider,
+  popoverIdOf,
   usePopoverContent,
   usePopoverContext,
   usePopoverTrigger,
@@ -120,7 +121,7 @@ export const Content: FC<{
 }> = ({ renderItem, animation = 'scale', anchoredClassName }) => {
   const { isOpen, trapFocus, placement, flipDisabled, itemProps } =
     usePopoverContent();
-  const { triggerRef, onClose } = usePopoverContext();
+  const { rootId, triggerRef, onClose } = usePopoverContext();
 
   // content は popover で top-layer に出すため、trigger 側の writing-mode を
   // 継承しない。中の部品は親の --writing を style クエリで読むので、縦書きなら
@@ -186,6 +187,7 @@ export const Content: FC<{
         writingClass,
         anchoredClassName,
       )}
+      id={popoverIdOf(rootId)}
       onBlur={handleFocusOut}
       popover="manual"
       ref={contentWrapperRef}

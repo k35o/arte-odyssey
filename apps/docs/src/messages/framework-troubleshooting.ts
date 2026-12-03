@@ -676,13 +676,13 @@ export const functionsFix = message({
 });
 
 export const routeHookTitle = message({
-  ja: '`useRoute must render inside a matched <Router>`',
-  en: '`useRoute must render inside a matched <Router>`',
+  ja: '`useRoute: no matched <Router> above it`',
+  en: '`useRoute: no matched <Router> above it`',
 });
 
 export const routeHookCause = message({
-  ja: '`@k8ordo/router`から`useRoute()`か`useParams()`をimportしています。このフレームワークではブラウザがルート表を持たないので、2つのフックには読むルートがありません。',
-  en: '`useRoute()` or `useParams()` is imported from `@k8ordo/router`. Under this framework the browser holds no route table, so the two hooks have no route to read.',
+  ja: '`@k8ordo/router`から`useRoute()`か`useParams()`をimportしています。このフレームワークではブラウザがルート表を持たないので、2つのフックには読むルートがありません。`useParams()`のエラーは`useParams:`で始まります。',
+  en: '`useRoute()` or `useParams()` is imported from `@k8ordo/router`. Under this framework the browser holds no route table, so the two hooks have no route to read. From `useParams()` the error starts with `useParams:`.',
 });
 
 export const routeHookFix = message({

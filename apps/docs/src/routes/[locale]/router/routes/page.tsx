@@ -79,31 +79,34 @@ type Refused = { label: Message; error: string };
 const REFUSED: readonly Refused[] = [
   {
     label: t.refusedNoSlash,
-    error: 'route pattern "products" must start with "/"',
+    error: 'defineRoutes: route pattern "products" must start with "/"',
   },
   {
     label: t.refusedParentheses,
     error:
-      'route group "/(admin)/new" must be "/(name)" and nothing else — a regular expression is not part of the grammar',
+      'defineRoutes: route group "/(admin)/new" must be "/(name)" and nothing else — a regular expression is not part of the grammar',
   },
   {
     label: t.refusedGroupLeaf,
-    error: 'route group "/(oops)" must have children',
+    error: 'defineRoutes: route group "/(oops)" must have children',
   },
-  { label: t.refusedTwice, error: 'route pattern "/x" is declared twice' },
+  {
+    label: t.refusedTwice,
+    error: 'defineRoutes: route pattern "/x" is declared twice',
+  },
   {
     label: t.refusedGrammar,
     error:
-      'route pattern "/:id?" has the segment ":id?", which is not part of the grammar — a segment is a literal holding none of : * ? + { } ( ) \\, a ":name", or — last — a ":name+" or a "*"',
+      'defineRoutes: route pattern "/:id?" has the segment ":id?", which is not part of the grammar — a segment is a literal holding none of : * ? + { } ( ) \\, a ":name", or — last — a ":name+" or a "*"',
   },
   {
     label: t.refusedPosition,
     error:
-      'route pattern "/files/:path+/edit" puts ":path+" before the end — a rest param must be the last segment',
+      'defineRoutes: route pattern "/files/:path+/edit" puts ":path+" before the end — a rest param must be the last segment',
   },
   {
     label: t.refusedEmpty,
-    error: 'route pattern "/a/" has an empty segment — …',
+    error: 'defineRoutes: route pattern "/a/" has an empty segment — …',
   },
 ];
 

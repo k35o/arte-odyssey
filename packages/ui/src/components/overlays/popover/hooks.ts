@@ -3,6 +3,7 @@
 import { useMemo, useRef } from 'react';
 import type {
   KeyboardEvent,
+  MouseEvent,
   KeyboardEventHandler,
   MouseEventHandler,
   RefCallback,
@@ -31,9 +32,12 @@ type PopoverContext = {
   setTriggerRef: (node: HTMLElement | null) => void;
 };
 
+// Tooltip とメニューの部品もこの context を読むが、どれも自分の context を先に
+// 読む。Root の外に置かれて最初にここで拒まれる公開の部品は、Popover の部品と
+// DropdownMenu の Trigger・IconTrigger だけなので、その 2 つを名指す
 export const [PopoverProvider, usePopoverContext] =
   createSafeContext<PopoverContext>(
-    'usePopoverContext must be used within a Popover.Root',
+    'Popover, DropdownMenu: no <Popover.Root> or <DropdownMenu.Root> above it',
   );
 
 export const useOpenContext = () => {
@@ -119,8 +123,16 @@ export const usePopoverContent = () => {
   );
 };
 
+export const popoverIdOf = (rootId: string): string => `${rootId}_popover`;
+
 export type PopoverTriggerProps = {
   ref: RefCallback<HTMLElement>;
+  /**
+   * The popover the trigger opens with the browser's own `popovertarget`, so it
+   * opens and closes before JavaScript runs. Absent on a list box, whose
+   * options cannot be chosen without JavaScript.
+   */
+  popoverTarget?: string;
   onClick: MouseEventHandler<HTMLElement>;
   onKeyDown: KeyboardEventHandler<HTMLElement>;
   'aria-haspopup': 'dialog' | 'menu' | 'listbox';
@@ -133,10 +145,17 @@ export const usePopoverTrigger = (): PopoverTriggerProps => {
   const popover = usePopoverContext();
   return useMemo(() => {
     const listId = popover.isOpen ? `${popover.rootId}_list` : undefined;
+    // スクリプトが動いた後は、ブラウザの popovertarget で開け閉めさせず state で
+    // 開け閉めする。両方が動くと、開いたそばから閉じる
+    const toggleInsteadOfBrowser = (event: MouseEvent) => {
+      event.preventDefault();
+      popover.toggleOpen();
+    };
     switch (popover.role) {
       case 'dialog':
         return {
-          onClick: popover.toggleOpen,
+          popoverTarget: popoverIdOf(popover.rootId),
+          onClick: toggleInsteadOfBrowser,
           onKeyDown: (e: KeyboardEvent) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
@@ -150,7 +169,8 @@ export const usePopoverTrigger = (): PopoverTriggerProps => {
         };
       case 'menu':
         return {
-          onClick: popover.toggleOpen,
+          popoverTarget: popoverIdOf(popover.rootId),
+          onClick: toggleInsteadOfBrowser,
           onKeyDown: (e: KeyboardEvent) => {
             if (e.key === 'Enter') {
               e.preventDefault();

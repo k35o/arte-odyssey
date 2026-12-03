@@ -71,7 +71,7 @@ const CalendarBody: FC<Props> = ({
   max: maxProp,
 }) => {
   // 「今日」は閲覧者のタイムゾーンでしか決まらないので、サーバーでは描かない
-  use(browser('Calendar は閲覧者のタイムゾーンで今日を決める'));
+  use(browser("Calendar: decides today in the visitor's time zone"));
   const messages = getMessages();
   const labelId = useId();
   const gridRef = useRef<HTMLTableElement>(null);

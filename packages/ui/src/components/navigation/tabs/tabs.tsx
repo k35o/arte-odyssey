@@ -37,7 +37,7 @@ const toAnchorName = (rootId: string): string =>
   `--ao-tab-${rootId.replaceAll(/[^a-zA-Z0-9_-]/gu, '')}`;
 
 const [TabsProvider, useTabsState] = createSafeContext<TabsContext>(
-  'useTabsState must be used within a TabsProvider',
+  'Tabs: no <Tabs.Root> above it',
 );
 
 type RootProps = PropsWithChildren<
@@ -85,7 +85,7 @@ export const Root: FC<RootProps> = ({
 const [TabsListProvider, useTabsListState] = createSafeContext<{
   tabsRef: RefObject<Map<string, HTMLDivElement>>;
   writingMode: WritingMode;
-}>('useTabListState must be used within a TabListProvider');
+}>('Tabs: no <Tabs.List> above it');
 
 export const List: FC<
   PropsWithChildren<{

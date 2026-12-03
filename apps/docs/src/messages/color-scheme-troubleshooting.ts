@@ -96,8 +96,8 @@ export const iconFix = message({
 });
 
 export const outsideTitle = message({
-  ja: '`useColorScheme needs <ColorSchemeProvider> above it`',
-  en: '`useColorScheme needs <ColorSchemeProvider> above it`',
+  ja: '`useColorScheme: no <ColorSchemeProvider> above it`',
+  en: '`useColorScheme: no <ColorSchemeProvider> above it`',
 });
 
 export const outsideCause = message({

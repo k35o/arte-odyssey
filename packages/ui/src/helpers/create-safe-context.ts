@@ -40,12 +40,12 @@ if (import.meta.vitest) {
       const { createElement } = await import('react');
       const { renderToString } = await import('react-dom/server');
       const [, useValue] = createSafeContext<string>(
-        'useValue must be used within a Provider',
+        'Value: no <Value.Root> above it',
       );
       const Consumer = () => createElement('span', null, useValue());
 
       expect(() => renderToString(createElement(Consumer))).toThrow(
-        'useValue must be used within a Provider',
+        'Value: no <Value.Root> above it',
       );
     });
   });

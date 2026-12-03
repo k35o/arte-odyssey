@@ -22,8 +22,8 @@ export const defineRoutesReturns = message({
 
 export const defineRoutesCaveats = [
   message({
-    ja: '表は呼んだ時点で検査します。`/`で始まらないキーや同じパターンの重複など、書き方の誤りは`TypeError`になります。エラー文は`route pattern "/x" is declared twice`のような形です。',
-    en: 'The table is checked when this is called. A mistake in it, such as a key not starting with `/` or a pattern declared twice, is a `TypeError`. The message reads like `route pattern "/x" is declared twice`.',
+    ja: '表は呼んだ時点で検査します。`/`で始まらないキーや同じパターンの重複など、書き方の誤りは`TypeError`になります。エラー文は`defineRoutes: route pattern "/x" is declared twice`のような形です。',
+    en: 'The table is checked when this is called. A mistake in it, such as a key not starting with `/` or a pattern declared twice, is a `TypeError`. The message reads like `defineRoutes: route pattern "/x" is declared twice`.',
   }),
   message({
     ja: '照合は書いた順に行い、最初に合ったパターンを選びます。`/*`は最後に書きます。',
@@ -63,8 +63,8 @@ export const outletSummary = message({
 
 export const outletCaveats = [
   message({
-    ja: '`<Router>`の外で描画すると、`Outlet must render inside <Router>`というエラーになります。`@k8ordo/framework`では、レイアウトは`children`を描画します。',
-    en: 'Rendered outside `<Router>`, it throws `Outlet must render inside <Router>`. Under `@k8ordo/framework`, a layout renders `children` instead.',
+    ja: '`<Router>`の外で描画すると、`Outlet: no <Router> above it`で始まるエラーになります。`@k8ordo/framework`では、レイアウトは`children`を描画します。',
+    en: 'Rendered outside `<Router>`, it throws an error starting with `Outlet: no <Router> above it`. Under `@k8ordo/framework`, a layout renders `children` instead.',
   }),
 ] as const;
 
@@ -98,8 +98,8 @@ export const hrefCaveats = [
     en: 'To change pages from code, hand the URL it returns to `navigation.navigate()`. It is the same URL a link points at, and the router handles it the same way.',
   }),
   message({
-    ja: '実行時には、`/*`を含むパターンは`is a wildcard`を含む`TypeError`になります。値の無いparamは`needs a value for`、URLで表せない値は`has no URL spelling`を含む`TypeError`になります。',
-    en: 'At run time, a pattern with `/*` throws a `TypeError` containing `is a wildcard`. A param without a value throws one containing `needs a value for`, and a value that cannot be spelled in a URL one containing `has no URL spelling`.',
+    ja: '実行時には、`/*`を含むパターンは`is a wildcard`を含む`TypeError`になります。値の無いparamは`needs a value for`、URLで表せない値は`has no URL spelling`を含む`TypeError`になります。どれも`href:`で始まります。',
+    en: 'At run time, a pattern with `/*` throws a `TypeError` containing `is a wildcard`. A param without a value throws one containing `needs a value for`, and a value that cannot be spelled in a URL one containing `has no URL spelling`. Each starts with `href:`.',
   }),
 ] as const;
 
@@ -149,8 +149,8 @@ export const pathnameHookCaveats = [
     en: 'It changes as soon as the URL does, without waiting for the new page to be on screen.',
   }),
   message({
-    ja: 'サーバーの描画では、`@k8ordo/framework`のページの中でだけ使えます。ハイドレーションでは、`<Router>`の中でも使えます。外で呼ぶと`usePathname needs <Router> above it`で始まるエラーになります。',
-    en: 'In a server render, it works only in a page `@k8ordo/framework` renders. During hydration, it also works under `<Router>`. Elsewhere it throws an error starting with `usePathname needs <Router> above it`.',
+    ja: 'サーバーの描画では、`@k8ordo/framework`のページの中でだけ使えます。ハイドレーションでは、`<Router>`の中でも使えます。外で呼ぶと`usePathname: no <Router> above it`で始まるエラーになります。',
+    en: 'In a server render, it works only in a page `@k8ordo/framework` renders. During hydration, it also works under `<Router>`. Elsewhere it throws an error starting with `usePathname: no <Router> above it`.',
   }),
   message({
     ja: '`<BrowserPathname>`の下では、サーバーの描画でパスを返さずにブラウザを待ちます。',
@@ -241,8 +241,8 @@ export const paramsHookReturns = message({
 
 export const paramsHookCaveats = [
   message({
-    ja: '別のパターンのページの中で描画すると、`useParams("/a") rendered under "/b"`の形のエラーになります。',
-    en: 'Rendered under another pattern, it throws an error of the form `useParams("/a") rendered under "/b"`.',
+    ja: '別のパターンのページの中で描画すると、`useParams: asked for the params of "/a" under a page of "/b"`の形のエラーになります。',
+    en: 'Rendered under another pattern, it throws an error of the form `useParams: asked for the params of "/a" under a page of "/b"`.',
   }),
   message({
     ja: '`<Router>`の下でだけ使えます。`@k8ordo/framework`のページでは使えません。',
@@ -262,8 +262,8 @@ export const routeHookReturns = message({
 
 export const routeHookCaveats = [
   message({
-    ja: '`<Router>`の外や、合ったページが無いところでは`useRoute must render inside a matched <Router>`というエラーになります。',
-    en: 'Outside `<Router>`, or where no page matched, it throws `useRoute must render inside a matched <Router>`.',
+    ja: '`<Router>`の外や、合ったページが無いところでは`useRoute: no matched <Router> above it`で始まるエラーになります。',
+    en: 'Outside `<Router>`, or where no page matched, it throws an error starting with `useRoute: no matched <Router> above it`.',
   }),
 ] as const;
 

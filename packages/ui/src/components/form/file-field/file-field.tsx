@@ -54,7 +54,7 @@ type FileFieldContext = {
 
 const [FileFieldProvider, useFileFieldContext] =
   createSafeContext<FileFieldContext>(
-    'useFileFieldContext must be used within a FileField.Root',
+    'FileField: no <FileField.Root> above it',
   );
 
 const toAccepted = (files: readonly File[]): AcceptedFile[] =>

@@ -95,9 +95,12 @@ export const DatePicker: FC<Props> = ({
       >
         <Popover.Trigger
           renderItem={(props) => (
+            // カレンダーは開いてから描くので、スクリプトが動く前に開くと空になる。
+            // 動く前は入力欄自身の日付の選択に任せる
             <button
               {...props}
               aria-label={messages.datePickerOpen}
+              popoverTarget={undefined}
               className={clsx(
                 styles.trigger,
                 focusRing.ringNoBorder,
