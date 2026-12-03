@@ -900,9 +900,9 @@ import { mountPageUrl } from '@k8ordo/state/testing';
 beforeEach(() => mountPageUrl({ search: 'q=css', hash: '3' }));
 ```
 
-It intercepts as `@k8ordo/router` does — a move to a fragment within the
-document is left to the browser, and neither the viewport nor the focus is
-moved — and adds `search` to the params the page already has, in the spelling
+It intercepts what `@k8ordo/router` does — a reload, a form posted without
+JavaScript, a download and a move to a fragment within the document are left
+to the browser, and neither the viewport nor the focus is moved — and adds `search` to the params the page already has, in the spelling
 given (a test runner and Storybook keep params of their own there). The
 function it returns is the cleanup: it calls `resetStateRegistry()`, which
 also drops a thinned write still waiting, then puts back the URL and the
