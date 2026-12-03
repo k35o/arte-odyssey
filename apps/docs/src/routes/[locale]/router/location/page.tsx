@@ -51,7 +51,8 @@ export function ProductPage() {
   return <h1>Product {id}</h1>;
 }`;
 
-const PARAMS_ERROR = 'useParams("/products/:id") rendered under "/products"';
+const PARAMS_ERROR =
+  'useParams: asked for the params of "/products/:id" under a page of "/products"';
 
 const ROUTE = 'const { pattern, params } = useRoute();';
 

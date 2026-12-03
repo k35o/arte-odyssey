@@ -652,7 +652,7 @@ describe('Toast の描画', () => {
 
   it('ToastProvider の外では、useToast のエラーになる', () => {
     expect(() => renderToStaticMarkup(renderers.Toast(toast))).toThrow(
-      'useToast must be used within a ToastProvider',
+      'useToast: no <ToastProvider> above it',
     );
   });
 });

@@ -2,6 +2,8 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vite-plus/test';
 
+import { usePathname } from './location';
+import { Outlet } from './outlet';
 import { useParams, useRoute } from './router';
 
 // @k8ordo/framework は <Router> を置かないので、そこで import されたフックは
@@ -11,13 +13,29 @@ describe('outside a <Router>', () => {
   it.each([
     ['useRoute', () => useRoute()],
     ['useParams', () => useParams('/posts/:id')],
-  ])('%s says how a framework page reads its params instead', (_, hook) => {
+  ])('%s says how a framework page reads its params instead', (name, hook) => {
     const Reader = () => {
       hook();
       return null;
     };
     expect(() => renderToString(createElement(Reader))).toThrow(
-      'useRoute must render inside a matched <Router> — under @k8ordo/framework a page receives params as a prop, and useMatch reads them below it',
+      `${name}: no matched <Router> above it — under @k8ordo/framework a page receives params as a prop, and useMatch reads them below it`,
+    );
+  });
+
+  it('Outlet says a framework layout renders children instead', () => {
+    expect(() => renderToString(createElement(Outlet))).toThrow(
+      'Outlet: no <Router> above it — under @k8ordo/framework a layout renders children instead',
+    );
+  });
+
+  it('usePathname names both places it reads the pathname from', () => {
+    const Reader = () => {
+      usePathname();
+      return null;
+    };
+    expect(() => renderToString(createElement(Reader))).toThrow(
+      'usePathname: no <Router> above it, and no page rendered by @k8ordo/framework around it',
     );
   });
 });

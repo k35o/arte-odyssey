@@ -46,7 +46,7 @@ const parts = (value: IsoDate): [number, number, number] => {
   const date = toUtcDate(value);
   if (date === null) {
     throw new RangeError(
-      `@k8ordo/ui: not a YYYY-MM-DD calendar date: ${JSON.stringify(value)}`,
+      `Calendar: ${JSON.stringify(value)} is not a YYYY-MM-DD calendar date`,
     );
   }
   return [date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()];
@@ -179,7 +179,7 @@ if (import.meta.vitest) {
     it('実在しない日付は英語の RangeError にする', () => {
       expect(() => addDays('2023-02-30', 1)).toThrow(
         new RangeError(
-          '@k8ordo/ui: not a YYYY-MM-DD calendar date: "2023-02-30"',
+          'Calendar: "2023-02-30" is not a YYYY-MM-DD calendar date',
         ),
       );
     });

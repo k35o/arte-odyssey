@@ -35,7 +35,7 @@ export type ToastStore = {
 };
 
 export const [ToastStoreContext, useToastStore] = createSafeContext<ToastStore>(
-  'useToast must be used within a ToastProvider',
+  'useToast: no <ToastProvider> above it',
 );
 
 export const useToast = (): ToastStore => useToastStore();

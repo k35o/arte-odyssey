@@ -62,6 +62,16 @@ beforeEach(() => {
 });
 
 describe('useColorScheme', () => {
+  it('names the provider it needs and where it goes when there is none above it', () => {
+    const Reader = () => {
+      useColorScheme();
+      return null;
+    };
+    expect(() => renderToString(<Reader />)).toThrow(
+      'useColorScheme: no <ColorSchemeProvider> above it — put one in the root layout, inside <body>',
+    );
+  });
+
   it('still renders when the browser refuses localStorage, and a choice holds until the next load', async () => {
     // サイトのデータを止めたブラウザは、localStorage を読むだけで投げる
     const spy = vi

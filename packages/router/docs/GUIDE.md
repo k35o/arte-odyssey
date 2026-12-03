@@ -148,15 +148,15 @@ groups. URLPattern reads much more (`:id?`, `:path*`, `{…}`, a param inside
 a segment), and the types would read those differently from the matching,
 so every other spelling is refused:
 
-| written                                                                               | error                                                                                                                   |
-| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| a segment outside the grammar (`/:id?`, `/files/:path*`, `/foo-:bar`, `/files/*.pdf`) | `route pattern "/:id?" has the segment ":id?", which is not part of the grammar — …`, followed by what a segment may be |
-| a rest param or a wildcard before the end of the full pattern                         | `route pattern "/files/:path+/edit" puts ":path+" before the end — a rest param must be the last segment`               |
-| an empty segment (`/a//b`, `/a/`)                                                     | `route pattern "/a/" has an empty segment — …`                                                                          |
-| the same full pattern twice, wherever the copies nest                                 | `route pattern "/x" is declared twice`                                                                                  |
-| a group with no children (it would redeclare the index)                               | `route group "/(oops)" must have children`                                                                              |
-| a key not starting with `/`                                                           | `route pattern "x" must start with "/"`                                                                                 |
-| parentheses that are not exactly a group (`/(admin)/new`)                             | `route group "/(admin)/new" must be "/(name)" and nothing else — a regular expression is not part of the grammar`       |
+| written                                                                               | error                                                                                                                                 |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| a segment outside the grammar (`/:id?`, `/files/:path*`, `/foo-:bar`, `/files/*.pdf`) | `defineRoutes: route pattern "/:id?" has the segment ":id?", which is not part of the grammar — …`, followed by what a segment may be |
+| a rest param or a wildcard before the end of the full pattern                         | `defineRoutes: route pattern "/files/:path+/edit" puts ":path+" before the end — a rest param must be the last segment`               |
+| an empty segment (`/a//b`, `/a/`)                                                     | `defineRoutes: route pattern "/a/" has an empty segment — …`                                                                          |
+| the same full pattern twice, wherever the copies nest                                 | `defineRoutes: route pattern "/x" is declared twice`                                                                                  |
+| a group with no children (it would redeclare the index)                               | `defineRoutes: route group "/(oops)" must have children`                                                                              |
+| a key not starting with `/`                                                           | `defineRoutes: route pattern "x" must start with "/"`                                                                                 |
+| parentheses that are not exactly a group (`/(admin)/new`)                             | `defineRoutes: route group "/(admin)/new" must be "/(name)" and nothing else — a regular expression is not part of the grammar`       |
 
 The position is read on the full pattern, not on the key:
 `'/files/:path+': { children: { '/edit': FileEditor } }` is refused as

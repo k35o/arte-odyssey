@@ -10,10 +10,10 @@ const OpenContext = createContext(false);
 
 type ToggleOpen = () => void;
 const [ToggleOpenContext, useToggleOpen] = createSafeContext<ToggleOpen>(
-  'useToggleOpen must be used within AccordionProvider',
+  'Accordion: no <Accordion.Item> above it',
 );
 const [ItemIdContext, useItemId] = createSafeContext<string>(
-  'useItemId must be used within AccordionProvider',
+  'Accordion: no <Accordion.Item> above it',
 );
 
 export { useItemId, useToggleOpen };
