@@ -1,124 +1,119 @@
 # @k8ordo/form
 
-One zod schema produces the HTML constraint attributes, the messages, and the
-server-side validation. The DOM holds the values; React state holds only what
-the DOM cannot express.
+A form's fields are declared once, and the HTML constraint attributes, the
+words for each refusal, and the server's reading of a submission all come from
+that declaration. The DOM holds the values; React state holds only what the
+DOM cannot express.
 
 Like every k8ordo package it assumes React 19 and Server Components, uses only
 what has reached Baseline newly available, and ships no polyfills or legacy
 fallbacks.
 
-## zod, or zod/mini
-
-The conversion is taken from zod's shared core, so a schema written with either
-entry works. `zod/mini` is the same validator with a much smaller surface —
-bundled for the browser, the `talkSchema` below comes to about a quarter of the
-size — so if the schema module is also imported somewhere on the client, that
-is the one to reach for.
-
-Nothing in this package notices which one you chose. Note that under this
-design the schema is imported only by server code — the Server Component that
-derives the fields, and the Server Action that parses the submission — so zod
-does not reach the browser either way. Reach for `zod/mini` when something on
-the client imports the schema module anyway.
-
 ## The shape of it
 
 ```
-server    formFields(schema)  →  { fields: { title: { input, messages, secret }, … },
-                                   arrays, rules, dropped }   plain data
-            ↓ props (zod does not cross)
+server    formFields(talkForm)  →  { fields: { title: { input, messages, secret }, … },
+                                     arrays, rules }   plain data
+            ↓ props
 client    useForm(fields, state)  →  attributes to spread, message to show
             ↓ submit
-server    parseForm(schema, formData)  →  typed data, or per-field errors
+server    parseForm(talkForm, formData)  →  typed data, or per-field errors
 ```
 
-`formFields` runs on the server, in the render of the Server Component that
-hands its result to the form. Its result is JSON, so it crosses the RSC
-boundary as props and zod never enters the client bundle. The messages are
-read when it runs — zod's, and a rule's
-[function message](#a-message-that-follows-the-request) — so a call in the
-render words them for the request being answered (its locale, say, with
-`@k8ordo/i18n`). Do not hoist it to module scope: that runs once, before any
-request, and every visitor would get the messages of whichever locale was
-current then. Deriving is a walk over the schema, cheap enough to repeat on
-every render.
+`talkForm` is one `defineForm({ fields, rules })`, and both server calls take
+only that definition. `formFields` runs on the server, in the render of the
+Server Component that hands its result to the form. Its result is JSON, so it
+crosses the RSC boundary as props. The words are read when it runs — the
+built-in ones in the current locale ([Words](#words)), and a field's or a
+rule's [function message](#a-message-that-follows-the-request) — so a call in
+the render words them for the request being answered. Do not hoist it to
+module scope: that runs once, before any request, and every visitor would get
+the words of whichever locale was current then. Deriving is a walk over the
+declaration, cheap enough to repeat on every render.
 
 ## Writing a form
 
 ```ts
-// src/lib/schema.ts
-export const talkSchema = z.object({
-  title: z.string().min(1).max(120),
-  eventUrl: z.url(),
-  blogId: z.coerce.number().int().positive(),
+// src/lib/talk-form.ts
+import { defineForm, field } from '@k8ordo/form';
+
+export const talkForm = defineForm({
+  fields: {
+    title: field.string({ required: true, maxLength: 120 }),
+    eventUrl: field.url({ required: true }),
+    attendees: field.integer({ required: true, min: 1 }),
+  },
 });
 ```
 
-Type conversion stays in the schema. `parseForm` handles what only it can —
-an unchecked checkbox arrives as a missing key, a repeated name arrives as
-several entries, everything is a string — and `z.coerce` handles `'42'` → `42`.
-That way the schema keeps describing what it actually validates.
+`field` builds each declaration, and `defineForm` takes them together with the
+form's [rules](#checks-html-has-no-attribute-for). A declaration is plain,
+frozen data, and a builder refuses one that contradicts itself where it is
+written: an option its kind does not take, `min` above `max`, an enum with no
+values or a repeated one, a `pattern` the `v` flag rejects, a `default` the
+field's own constraints refuse — each as `field.<kind>: …`.
 
-Because every submitted value is a string, a plain `z.number()` could not accept
-any submission at all; `formFields` refuses it instead of deriving a form that
-always fails. An empty numeric control is not 0 either — it submits nothing, so
-`z.coerce.number()` is required and `z.coerce.number().optional()` is not. That
-makes an untouched field a type error, which is where its wording comes from:
+Each kind derives the control that submits what it reads:
 
-```ts
-z.coerce.number('数値を入力してください');
-```
+| Field                                                | `input`                                                                                                  |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `field.string()`                                     | no `type`: a plain text input, the browser's default                                                     |
+| `field.email()` / `field.url()` / `field.tel()`      | `type="email"` / `type="url"` / `type="tel"`                                                             |
+| `field.password()`                                   | `type="password"`, never echoed ([below](#what-it-guarantees))                                           |
+| `field.number()` / `field.integer()`                 | `type="number"` with `min` and `max`; `step` as declared, else `1` for an integer and `any` for a number |
+| `field.boolean()`                                    | `type="checkbox"` with `value="true"` ([Checkboxes](#checkboxes))                                        |
+| `field.enum([…])`                                    | no `type`: spread it onto a `<select>`, not a radio ([Radio groups](#radio-groups))                      |
+| `field.date()` / `field.time()` / `field.datetime()` | `type="date"` / `type="time"` / `type="datetime-local"`, with `min` and `max`                            |
+| `field.file()`                                       | `type="file"`, with `accept` ([Files](#files))                                                           |
+| `field.list(field.enum([…]))`                        | no `type`: one checkbox per option ([Checkbox groups](#checkbox-groups))                                 |
+| `field.list(…)` of anything else                     | repeated rows, `items[0].name` ([Nested objects and repeated rows](#nested-objects-and-repeated-rows))   |
+| `field.object({…})`                                  | a control per field, named `address.city`                                                                |
 
-Depending on the zod version, that wording also replaces the default message of
-every other check on the field that has none of its own (4.5.4 does this, 4.4.3
-does not), so give `.int()` or `.min()` theirs.
+The text kinds carry `minLength`, `maxLength` and `pattern` as declared, and
+`required: true` puts `required` on every control but a checkbox group's.
 
-Each leaf derives the control that submits what it validates:
+`parseForm` hands back the values typed from the declaration:
 
-| Schema                                           | `input`                                                                                                |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `z.string()`                                     | no `type`: a plain text input, the browser's default                                                   |
-| `z.email()` / `z.url()`                          | `type="email"` / `type="url"`                                                                          |
-| `z.iso.date()` / `z.iso.time()`                  | `type="date"` / `type="time"`                                                                          |
-| `z.iso.datetime({ local: true })`                | `type="datetime-local"`                                                                                |
-| `z.coerce.number()`                              | `type="number"`; `step` from `.multipleOf()`, else `1` after `.int()` and `any` otherwise              |
-| `z.boolean()`, `z.literal(true)`                 | `type="checkbox"`                                                                                      |
-| `z.stringbool()`                                 | `type="checkbox"` with a `value` ([Checkboxes that submit a string](#checkboxes-that-submit-a-string)) |
-| `z.file()`                                       | `type="file"`                                                                                          |
-| a password ([below](#what-it-guarantees))        | `type="password"`                                                                                      |
-| `z.enum([…])`                                    | no `type`: spread it onto a `<select>`, not a radio ([Radio groups](#radio-groups))                    |
-| `z.array(z.enum([…]))`                           | no `type`: one checkbox per option ([Checkbox groups](#checkbox-groups))                               |
-| anything else (`z.uuid()`, `z.coerce.date()`, …) | no `type`                                                                                              |
+| Field                                                   | Value                                                                 |
+| ------------------------------------------------------- | --------------------------------------------------------------------- |
+| `string`, `email`, `url`, `tel`, `password`             | a `string`, `''` when left empty; `required` refuses `''`             |
+| `number`, `integer`, `enum`, `date`, `time`, `datetime` | the value, or `undefined` when left empty — never with `required`     |
+| `boolean`                                               | `true` when checked, `false` when not; `required` refuses `false`     |
+| `file`                                                  | a `File`, or `undefined` when none was chosen — never with `required` |
+| `list`                                                  | an array: the checked options, or one item per row                    |
+| `object`                                                | an object of its fields' values                                       |
 
-`form.field()` types each `input` by the control its schema derives, so a
-spread reaches a component that takes only what that control has:
+Dates and times stay the strings their controls submit: `'YYYY-MM-DD'`,
+`'HH:MM'`, and `'YYYY-MM-DDTHH:MM'`. An empty numeric control is not 0 — it
+reads as nothing entered. A `default` on a number, a choice, a date or a time
+is what that control reads as when it is left empty —
+`field.integer({ default: 1 })` reads a blank as `1`, and its type has no
+`undefined` — not a value the control is rendered with.
 
-| Schema                                                                      | `input` type          |
-| --------------------------------------------------------------------------- | --------------------- |
-| `z.coerce.number()`                                                         | `NumberInput`         |
-| `z.boolean()`                                                               | `CheckboxInput`       |
-| `z.stringbool()`                                                            | `StringCheckboxInput` |
-| `z.file()`                                                                  | `FileInput`           |
-| `z.array(z.enum([…]))`                                                      | `CheckboxGroupInput`  |
-| a string, `z.enum([…])`, and anything behind `.nullable()`, a union, a pipe | `FieldInput`          |
+`form.field()` types each `input` by the control its kind derives, so a spread
+reaches a component that takes only what that control has:
 
-`NumberInput` has numeric `min` and `max` and always a `step`; `FileInput` has
-no `defaultValue`, since no browser lets a value be put back into a file
-control. `.optional()`, `.default()` and the other wrappers keep the leaf's
-control and its type; `.nullable()` does not — it turns the leaf into a union,
-which derives a bare text input — so it falls to `FieldInput`, the type that
-covers every control.
+| Field                                              | `input` type         |
+| -------------------------------------------------- | -------------------- |
+| `number`, `integer`                                | `NumberInput`        |
+| `boolean`                                          | `CheckboxInput`      |
+| `file`                                             | `FileInput`          |
+| `list` of `enum`                                   | `CheckboxGroupInput` |
+| the text kinds, `enum`, `date`, `time`, `datetime` | `FieldInput`         |
+
+`NumberInput` has numeric `min` and `max` and always a `step`;
+`CheckboxInput` always has `value: 'true'`; `FileInput` has no
+`defaultValue`, since no browser lets a value be put back into a file
+control.
 
 ```tsx
 // src/routes/talks/new/page.tsx — Server Component
 export default function Page() {
-  return <TalkForm action={createTalk} fields={formFields(talkSchema)} />;
+  return <TalkForm action={createTalk} fields={formFields(talkForm)} />;
 }
 ```
 
-`useForm` takes the whole result — fields, arrays, rules, and the `dropped`
-report travel together.
+`useForm` takes the whole result — fields, arrays and rules travel together.
 
 ```tsx
 // src/components/talk-form.tsx
@@ -126,11 +121,11 @@ report travel together.
 
 import type { FormFields, FormState } from '@k8ordo/form';
 
-import type { talkSchema } from '../lib/schema';
+import type { talkForm } from '../lib/talk-form';
 
 type TalkFormProps = {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
-  fields: FormFields<typeof talkSchema>;
+  fields: FormFields<typeof talkForm>;
 };
 
 export const TalkForm = ({ action, fields }: TalkFormProps) => {
@@ -147,13 +142,13 @@ export const TalkForm = ({ action, fields }: TalkFormProps) => {
 };
 ```
 
-`FormFields<typeof talkSchema>` is the type `formFields(talkSchema)` returns,
-so the prop is typed from the schema itself: the paths `form.field()` accepts
-and the type of each field's `input` follow it. The import is type-only, so
-zod stays out of the client bundle. A `defineForm` definition is named the
-same way — `FormFields<typeof signup>` — and `UseFormReturn<typeof
-talkSchema>` names what `useForm` returns, for a hook that takes the whole
-form. A component that draws one field takes that field's `FieldView`:
+`FormFields<typeof talkForm>` is the type `formFields(talkForm)` returns, so
+the prop is typed from the declaration itself: the paths `form.field()`
+accepts and the type of each field's `input` follow it. The import is
+type-only — the client works from what `formFields` derived, never from the
+definition. `UseFormReturn<typeof talkForm>` names what `useForm` returns, for
+a hook that takes the whole form. A component that draws one field takes that
+field's `FieldView`:
 
 ```tsx
 const TitleInput = ({ field }: { field: FieldView }) => (
@@ -164,9 +159,10 @@ const TitleInput = ({ field }: { field: FieldView }) => (
 ```
 
 Code generic over the form — a wrapper that owns the `<form>` element, say —
-takes the schema as a type parameter: `<Source extends ObjectSchema |
-FormDefinition>`, then `FormFields<Source>` and `UseFormReturn<Source>`. Both
-constraint types are exported from either entry.
+takes the definition as a type parameter: `<Definition extends
+FormDefinition>`, then `FormFields<Definition>` and
+`UseFormReturn<Definition>`. `FormDefinition` is exported from
+`@k8ordo/form`.
 
 `form.props` attaches to the `<form>` and nowhere else. There is no per-field
 registration to forget. Its `onSubmit` checks the form
@@ -180,7 +176,9 @@ which server errors were still current, the rows that were added, and
 
 A form with no action behind it — a GET filter, say — calls `useForm(fields)`
 and leaves the state out. It is still checked on submit, so a filter that
-breaks its schema never reaches the URL.
+breaks its declaration never reaches the URL. A filter over a page state's URL
+takes that state's declaration as its fields
+([A filter over a page state's URL](#a-filter-over-a-page-states-url)).
 
 ```ts
 // src/lib/actions.ts
@@ -190,7 +188,7 @@ import { href } from '@k8ordo/framework';
 import { redirect } from '@k8ordo/framework/server';
 
 export async function createTalk(_prev: FormState, formData: FormData) {
-  const parsed = parseForm(talkSchema, formData);
+  const parsed = parseForm(talkForm, formData);
   if (!parsed.success) return parsed.state;
 
   await insertTalk(parsed.data); // typed
@@ -200,9 +198,9 @@ export async function createTalk(_prev: FormState, formData: FormData) {
 
 When a new state arrives, focus moves to the first failure on the page, so the
 failure is announced where it happened. That is the first failed field in
-document order — not the first key of `state.errors`, which follows the schema
-— or a message no field owns, when it comes before every failed field: the
-form-level message below, or an array's own
+document order — not the first key of `state.errors`, which follows the
+declaration — or a message no field owns, when it comes before every failed
+field: the form-level message below, or an array's own
 ([Nested objects and repeated rows](#nested-objects-and-repeated-rows)). A
 server error stays on its field until the person edits that field, and a
 message the browser raises takes precedence over it. Responses are told apart
@@ -210,15 +208,17 @@ by their content plus `state.token`, which `parseForm` sets on every parse — a
 state built by hand needs a fresh `token` too, or a second identical failure
 reads as the same response, and focus does not move.
 
-An issue with no path — a `.refine()` on the whole schema that names no
-`path` — lands in `state.formError`, not on a field. No control can take focus
-for it, so `form.formError` hands over the message and the props for the
-element that shows it — an `id` and `tabIndex={-1}`, which lets the script
-focus it without adding it to the Tab order. Without them the message is drawn
-but never focused, and a screen reader says nothing about it. Put it above the
-fields, the way an error summary is placed: it then takes focus even when
-fields failed too, the person hears what went wrong with the submission as a
-whole first, and Tab moves on through the fields.
+`state.formError` is a failure no field owns. The declaration has no check on
+the submission as a whole, so `parseForm` never sets it; a Server Action does,
+for what only it can find out
+([Telling the person it worked](#telling-the-person-it-worked)). No control can
+take focus for it, so `form.formError` hands over the message and the props
+for the element that shows it — an `id` and `tabIndex={-1}`, which lets the
+script focus it without adding it to the Tab order. Without them the message
+is drawn but never focused, and a screen reader says nothing about it. Put it
+above the fields, the way an error summary is placed: it then takes focus even
+when fields failed too, the person hears what went wrong with the submission
+as a whole first, and Tab moves on through the fields.
 
 ```tsx
 <form {...form.props} action={formAction}>
@@ -249,7 +249,7 @@ export async function sendContact(
   _prev: ContactState,
   formData: FormData,
 ): Promise<ContactState> {
-  const parsed = parseForm(contactSchema, formData);
+  const parsed = parseForm(contactForm, formData);
   if (!parsed.success) return parsed.state;
 
   const delivered = await deliver(parsed.data);
@@ -272,8 +272,8 @@ const form = useForm(fields, state);
 
 The message is part of the page the action's result renders, so it shows
 without JavaScript too, and React's reset after the action empties the
-fields. A failure found after the schema passed — the mail server is down,
-the slot was taken — goes back as `{ ...parsed.state, formError }`: the
+fields. A failure found after the declaration passed — the mail server is
+down, the slot was taken — goes back as `{ ...parsed.state, formError }`: the
 submitted values and the `token` stay, so the fields keep what was typed and
 focus moves to the form-level message. With `@k8ordo/ui`, an inline
 `<Alert message="…" tone="success" />` draws the success the same way.
@@ -298,83 +298,74 @@ const [state, formAction] = useActionState(
 
 ## What it guarantees
 
-**The wording cannot drift.** Client messages are obtained by running the
-schema against a probe value, so the text shown next to the input is the text
-zod itself produces. A custom `min(1, '…')` reaches both sides.
+**The wording cannot drift.** A refusal's words are chosen in one place — the
+field's own `messages`, else the built-in words in the current locale
+([Words](#words)) — and `formFields` and `parseForm` both choose them there,
+so the message the server returns for a field is the one the browser's check
+showed for it.
 
-**`required` means the same thing on both sides.** JSON Schema's `required`
-means "the key is present", but a form always submits something for every
-control. What that is depends on the control: `''` for a text field, `false` for
-an unchecked checkbox, and nothing at all for a number, a `z.coerce.bigint()`, a
-file, a choice, or an unchecked `z.stringbool()` box — an empty numeric field is
-not 0 (nor 0n), an unfilled file
-input is not the zero-byte file the browser sends, and neither a radio group
-with nothing selected nor a `<select>` left on a `value=""` placeholder has
-chosen anything. The attribute is emitted only when the schema rejects that
-empty submission, and `parseForm` hands the schema exactly what the derivation
-probed, so the two sides always agree: a plain `z.boolean()` checkbox is not
-required, while `z.literal(true, '…')` — a consent box — is, and shows zod's own
-wording; `z.enum([…])` is required, while `z.enum([…]).optional()` can be left
-on its placeholder.
+**The server reads what the browser checks.** `parseForm` lays the FormData
+out by the declaration and checks each value the way the browser's constraint
+validation checks the control it derived: a number only in HTML's
+floating-point spelling (`0x10` and `Infinity` are `badInput`), a whole number
+for an `integer` and a multiple of `step` counted from `min`, an email address
+by HTML's own pattern, a URL by `URL.canParse`, a `pattern` against the whole
+value with the `v` flag, a length in UTF-16 code units, a date or a time by
+its input type's format and its `min` and `max`, an enum by its values. Each
+refusal is named by the `ValidityState` flag the browser sets for the same
+mistake, so a submission that skipped the browser's checks — sent with
+`formNoValidate`, or forged — gets the same verdict, in the same words.
 
-**Checks the client skips are reported.** What HTML cannot express — a
-`refine` on the schema as a whole, cross-field rules, an exclusive bound on a
-float, a regex whose flags or anchoring the `pattern` attribute would silently
-reinterpret, several regexes on one string (the attribute holds one), a regex on
-a control that ignores `pattern` such as `type="date"`, a `.mime()` that
-`accept` only suggests to the file picker, a `z.iso.datetime()` no
-`datetime-local` control can ever satisfy, the count of a checkbox group inside
-repeated rows, a leaf whose constraints could not be read at all because a `.transform()` or a
-`z.custom()` left nothing to read — are returned in `dropped`. They still run
-on the server; you are told they do not run on the client. Outside production
-`formFields` also logs the list once per schema with `console.warn`, so it is
-seen without anyone remembering to read it. One kind is not reported yet: a
-`refine` on a single field, a nested object, or a row (see
-[What it does not do yet](#what-it-does-not-do-yet)).
+**`required` means the same thing on both sides.** A form submits something
+different for each kind of control left alone: `''` for a text field, an
+empty string for a number, a date or a `<select>` on a `value=""`
+placeholder, an unnamed zero-byte File for an unfilled file input, and
+nothing at all for an unchecked checkbox, a radio group with nothing selected
+or a checkbox group with nothing checked. `parseForm` reads them as the
+browser does: empty text is a value, and everything else is nothing entered —
+not 0, not an upload, not a choice. `required` refuses exactly that, on both
+sides, and on a `boolean` — a consent box — it refuses a box left unchecked.
 
-**The control follows the format, whatever is stacked on it.** `z.email()`
-derives `type="email"` and `z.iso.date()` `type="date"`, and a check added on
-top — `.regex()`, `.startsWith()`, `.lowercase()` — does not turn either into a
-text input. The check itself becomes the `pattern` when it is the only regex
-the browser would have to run (`z.url().lowercase()`), and is listed in
-`dropped` otherwise (`z.email().regex(…)`, whose format already carries one).
+**A shape no control can submit fails where it is defined.** `defineForm`
+throws with the field's name instead of deriving a form that would silently
+misparse what the person typed:
 
-**A schema this package cannot express fails at derive time.** `z.record`,
-tuples, a repeat nested inside a repeat, nullable objects, keys containing
-`.` or brackets — `formFields` throws with the reason, instead of deriving a
-form that would silently misparse what the person typed. So does a leaf no
-control could ever satisfy, because every value arrives as a string:
-`z.number()` (use `z.coerce.number()`), `z.literal(1)`, `z.date()`,
-`z.bigint()`. So does a checkbox that could never submit `false`:
-`z.stringbool().default(true)`, since an unchecked box submits nothing and the
-default reads nothing as `true`. A form that can never validate, or that
-silently discards what the person did, is a mistake to report, not a check to
-drop. A schema that coerces reads strings and is kept, so
-`z.coerce.date()` and `z.coerce.bigint()` derive as text inputs.
+```
+defineForm: field "grid" is a list of lists, which no form can submit
+defineForm: field "tags" is a list inside a repeated row, which no form can submit
+defineForm: field "a.b" has a name with . [ or ], which a control name cannot carry
+```
 
-**A missing name is loud.** If the schema has a field that never arrived in the
-FormData, `parseForm` throws instead of reporting it as a validation failure.
+A checkbox group inside a row is not a list inside a row in this sense: its
+boxes share one name, so it is a field of the row.
+
+**A missing name is loud.** If the declaration has a field that never arrived
+in the FormData, `parseForm` throws instead of reporting it as a validation
+failure:
+
+```
+parseForm: the submission has no entry for these fields: title. Render each one, with the name from its input.
+```
+
 Forgetting to spread `input` is a wiring mistake, not something the person
 filling in the form did. The exceptions are the controls that submit no entry
-at all when left alone — a state the person can reach: a radio group with
-nothing selected reaches the schema as no value, the same as a `<select>` on
-its placeholder (a validation error unless the enum accepts `undefined`), an
-unchecked checkbox as `false` (or, under `z.stringbool()`, as no value), and a
-checkbox group with nothing checked as `[]`. A forgotten spread on one of those is not caught either.
+at all when left alone — a state the person can reach: an unchecked checkbox
+reads as `false`, a radio group with nothing selected as no choice (refused
+only by `required`), and a checkbox group with nothing checked as `[]`. A
+forgotten spread on one of those is not caught either.
 
 **A failing submission stops in the browser, with JavaScript or without.**
 `noValidate` is applied from JavaScript on mount, never rendered into the
 markup, so with scripts disabled or not yet loaded the browser's own checks
-stay on. Once the hook is live it runs the same check on every submit, in
-zod's wording: every field, the ones nobody touched included, and the
+stay on. Once the hook is live it runs the same check on every submit, in the
+declaration's words: every field, the ones nobody touched included, and the
 cross-field [rules](#checks-html-has-no-attribute-for). A failure stops the submission, shows each failed field's message, and
 moves focus to the first failed field on the page. When that field is one the
-hook has no message for — a control outside the schema, say a `required`
+hook has no message for — a control outside the declaration, say a `required`
 consent box the server never reads — the browser reports it with its own
 bubble (`reportValidity()`), as it would without the hook. A submit button marked
 `formNoValidate` skips the check, as it skips the browser's. The server stays
-the arbiter: what passes still goes to it, and the checks in `dropped` run
-there alone.
+the arbiter: what passes still goes to it, and `parseForm` reads it again.
 
 **A retry keeps what was submitted.** `parseForm` returns the submitted
 values, and they render as the controls' defaults, which is also what React's
@@ -383,17 +374,9 @@ exception, although React applies a select's `defaultValue` only when it
 mounts: `useForm` writes each response's echo into the options'
 `defaultSelected` itself, so the select needs no `key` to remount it.
 
-**Secrets are never echoed.** Fields marked as passwords are left out of
-those values automatically, and typed as `password` in the markup:
-
-```ts
-z.string().min(8).meta({ input: 'password' }); // zod
-z.string().check(z.minLength(8), z.meta({ input: 'password' })); // zod/mini
-globalRegistry.add(password, { input: 'password' }); // zod or zod/mini
-```
-
-`.meta()` is shorthand for the registry, and `zod/mini` has no such method —
-pass `z.meta()` to `.check()` there. The registry route works with either.
+**Secrets are never echoed.** A `field.password()` is typed `password` in the
+markup, marked `secret` in what `formFields` derives, and left out of the
+submitted values `parseForm` echoes in `state.values`, as a file is.
 
 **`isDirty` costs one boolean.** `form.isDirty` compares each control — text,
 checkbox, `<select>`, a `HiddenValue` — with the value it was rendered with,
@@ -405,18 +388,87 @@ restores. A `HiddenValue` is not among those: its value is the caller's
 state, which React writes straight back, so a form holding an edited one
 stays dirty until that state is reset too.
 
-## Nested objects and repeated rows
+## Words
 
-A nested field is addressed by its dotted path, which is also the `name` the
-browser submits.
+Every way a value can be refused has words: `valueMissing`, `typeMismatch`,
+`badInput`, `tooShort`, `tooLong`, `patternMismatch`, `rangeUnderflow`,
+`rangeOverflow` and `stepMismatch`, named after the browser's `ValidityState`
+flags, and `tooFew` and `tooMany` for a list's count. `formFields` words the
+ones a field's declaration can meet — `tooLong` only with a `maxLength`,
+`rangeUnderflow` only with a `min` — and `parseForm` words the one it reports.
 
-```tsx
-const email = form.field('user.email'); // name="user.email"
+The built-in words come in English and Japanese and name the bound they
+refuse (`Use 5 characters or fewer.`, `5文字以内で入力してください`). They are
+read in the current locale: `@k8ordo/i18n`'s, when the application defines
+its locales with it, and `en` when it does not. `@k8ordo/form` reads that
+locale without importing `@k8ordo/i18n`, so it is not a dependency. A regional
+tag with no words of its own reads its language's (`en-US` reads `en`).
+
+A field replaces any of them with `messages`, a string or a function:
+
+```ts
+message: field.string({
+  required: true,
+  maxLength: 255,
+  messages: {
+    valueMissing: 'お問い合わせの内容を入力してください',
+    tooLong: '255文字を超えています',
+  },
+}),
 ```
 
-A repeated group is reached through `array()`. React state holds only the
-identity of each row — the values stay in the DOM, so adding or removing a row
-never copies anything into React.
+A list words its count the same way (`messages: { tooFew: '…' }`). A function
+is called where the words are reported — by `formFields` as it derives, by
+`parseForm` as it reads — so it can follow the request
+([A message that follows the request](#a-message-that-follows-the-request)).
+
+Another locale, or a built-in one with some words replaced, is registered with
+`registerMessages(locale, dictionary)` from `@k8ordo/form/i18n`. A dictionary
+(`Messages`, from the same entry) has a function per flag, called with the
+declaration that refused the value, for the bound it names
+(`field.maxLength`, `field.min`); `en` and `ja` are exported there to start
+from:
+
+```ts
+// src/lib/locales.ts
+import { en, registerMessages } from '@k8ordo/form/i18n';
+
+registerMessages('en', { ...en, valueMissing: () => 'Required.' });
+```
+
+Call it in a module both the server and the browser import — next to
+`@k8ordo/i18n`'s `defineLocales` when the application has one. A registered
+dictionary wins over a built-in one, and the last registration for a locale
+wins. A tag that is not BCP 47 is refused
+(`registerMessages: "not a tag" is not a BCP 47 language tag`), and a locale
+with no words, registered or built in, fails the first time a word is needed:
+
+```
+formFields: no words for "fr" — register them with registerMessages("fr", …) from '@k8ordo/form/i18n'
+```
+
+## Nested objects and repeated rows
+
+A `field.object()` nests its fields, and a nested field is addressed by its
+dotted path, which is also the `name` the browser submits.
+
+```tsx
+const city = form.field('address.city'); // name="address.city"
+```
+
+A list of anything but an enum is a repeated group, reached through
+`array()`. React state holds only the identity of each row — the values stay
+in the DOM, so adding or removing a row never copies anything into React.
+
+```ts
+items: field.list(
+  field.object({
+    name: field.string({ required: true }),
+    quantity: field.integer({ required: true, min: 1 }),
+  }),
+  { min: 1, max: 10 },
+),
+```
 
 ```tsx
 const items = form.array('items');
@@ -442,19 +494,20 @@ const items = form.array('items');
 }
 ```
 
-`canAdd` and `canRemove` come from the schema's `.min()` / `.max()`, so the
-buttons disappear at exactly the bounds the server enforces. For an array of
-scalars (`z.array(z.string())`) the item has a single unnamed field:
-`row.field()`.
+`canAdd` and `canRemove` come from the list's `min` and `max`, so the buttons
+disappear at exactly the bounds the server enforces. For a list of a single
+kind (`field.list(field.url())`) the item has a single unnamed field:
+`row.field()`, named `links[0]`.
 
-`items.error` is the server's message about the array itself — too few or too
-many rows for its `.min()` / `.max()` — which no row's field carries, so no
-control can take focus for it. Like `form.formError`, it comes with the props
-for the element that shows it: `items.errorProps`, an `id` and
-`tabIndex={-1}`. Without them a submit that failed only on the array moves
-focus nowhere, and a screen reader says nothing about it. Put it above the
-rows: it then takes focus even when a row failed too, and Tab moves on into
-the rows. Below them, the first failed row takes focus instead.
+`items.error` is the server's message about the list itself — too few or too
+many rows for its `min` and `max`, worded as its `tooFew` and `tooMany` —
+which no row's field carries, so no control can take focus for it. Like
+`form.formError`, it comes with the props for the element that shows it:
+`items.errorProps`, an `id` and `tabIndex={-1}`. Without them a submit that
+failed only on the list moves focus nowhere, and a screen reader says nothing
+about it. Put it above the rows: it then takes focus even when a row failed
+too, and Tab moves on into the rows. Below them, the first failed row takes
+focus instead.
 
 ```tsx
 <form {...form.props} action={formAction}>
@@ -469,13 +522,12 @@ the rows. Below them, the first failed row takes focus instead.
 
 `parseForm` reports how many rows arrived in `state.rows`, so a retry without
 JavaScript rebuilds the same number of rows. Row counts are read from the
-submitted names but never trusted beyond the schema's `.max()` (or a hard
+submitted names but never trusted beyond the list's `max` (or a hard
 ceiling), so a forged index cannot make the server allocate.
 
-A nested object behind `.optional()` / `.default()` keeps its fields — the
-wrapper is peeled the same way on both sides. A repeat nested inside a repeat
-has no unambiguous name; the types let it through, but `formFields` and
-`parseForm` throw on it.
+A row holds objects and checkbox groups, but not a list of rows: a list inside
+a row, or a list of lists, has no unambiguous name. The types let it through,
+and `defineForm` throws on it ([What it guarantees](#what-it-guarantees)).
 
 ## Radio groups
 
@@ -498,38 +550,54 @@ const plan = form.field('plan');
 />;
 ```
 
-## Checkboxes that submit a string
+## Checkboxes
 
-`z.boolean()` reads a checkbox as checked or not, whatever it submits.
-`z.stringbool()` reads what it submits: its `value` when checked, and nothing
-when not. `input.value` is the schema's own spelling of `true` — `"true"`, or
-the first of `truthy` when one is given — so the box submits a string the
-schema reads back, never the browser's default `on`.
+A `field.boolean()` derives a checkbox whose `value` is `true`, so a checked
+box submits `true` — the same string `@k8ordo/state` writes into a URL for
+`true` — and an unchecked one submits nothing, which reads as `false`.
+`required: true` makes it a box that must be checked, such as a consent box.
 
-That is the shape a boolean takes in a GET filter form derived from an
-`@k8ordo/state` url schema, where a boolean has to be `z.stringbool()`: the
-box submits the same string `update()` writes for `true`, so the URL the form
-lands on and the one state writes agree. An unchecked box submits nothing,
-which reaches the schema as `undefined`: `.default(false)` or `.optional()`
-accepts it, and a bare `z.stringbool()` makes the box `required`.
-`.default(true)` is refused at derive time — nothing would read as `true`, so
-unchecking the box could never submit `false`.
+A hand-written box keeps the spread `value`. The browser's default, `on`, is
+not a boolean, and `parseForm` refuses it as `typeMismatch`. `CheckboxInput`
+always carries that `value`, and a box inside repeated rows is typed the same
+way by `row.field(key)`.
 
-Only these fields carry `value` in their type. `field()` reads which ones they
-are from the schema's type, and types `input` by the control each field
-derives ([the table above](#writing-a-form)): `StringCheckboxInput` is the one
-input type with a `value`, so every other field spreads onto a component that
-takes `value` only when it is controlled. A box inside repeated rows is typed
-the same way by `row.field(key)`.
+## A filter over a page state's URL
+
+A GET form that writes a page state's URL takes that state's url declaration
+as its fields. A declaration is the same data whichever package built it, so
+the form reads the state's:
+
+```ts
+// src/lib/product-list.ts
+import { defineForm } from '@k8ordo/form';
+import { definePageState, field } from '@k8ordo/state';
+
+export const listState = definePageState('product-list', {
+  url: {
+    q: field.string(),
+    page: field.integer({ min: 1, default: 1 }),
+    inStock: field.boolean(),
+    tags: field.list(field.enum(['sale', 'new'])),
+  },
+});
+
+export const listForm = defineForm({ fields: listState.url });
+```
+
+`formFields(listForm)` derives the controls, and `useForm(fields)` wires them
+with no state. The form submits the names and spellings the state reads back:
+a text param as typed, a checked box as `true`, a checkbox group as a repeated
+param, and a blank number as an empty param, which reads as its `default`. A
+state declares no `messages`, so the form speaks the built-in words.
 
 ## Checkbox groups
 
-An array of enums is a fixed option set the person picks several of — one
+A list of an enum is a fixed option set the person picks several of — one
 name shared by every box, not repeated rows. It derives as a single field:
 
 ```tsx
-const prefs = z.object({ tags: z.array(z.enum(['a', 'b', 'c'])).min(2) });
-
+// tags: field.list(field.enum(['a', 'b', 'c']), { min: 2 })
 const tags = form.field('tags');
 
 {
@@ -546,18 +614,15 @@ const tags = form.field('tags');
 ```
 
 `parseForm` reads every checked box under the shared name — none checked is
-`[]`, never a wiring error. The `.min(2)` cannot become an HTML attribute (on
-a group, `required` would mean "check every box"), so `formFields` derives
-the array's `.min()` and `.max()` as [rules](#checks-html-has-no-attribute-for)
-the browser runs on the group, worded by zod — read on every call, so the
-wording follows the locale like the rest of zod's. A bound zod gives no
-message for (a `.refine()` with `abort` ahead of it, say) is listed in
-`dropped` instead, and a `.max()` no selection can exceed derives no rule.
-`tags.required` is `true`
-while `.min()` asks for at least one box, for the label's required marker;
-`tags.input` carries no `required`. Inside repeated rows a group has no
-fixed name for a rule to target, so its count runs on the server only and is
-listed in `dropped`.
+`[]`, never a wiring error. The `min` cannot become an HTML attribute (on a
+group, `required` would mean "check every box"), so `formFields` derives the
+list's `min` and `max` as `minChecked` and `maxChecked`
+[rules](#checks-html-has-no-attribute-for) the browser runs on the group,
+worded as the list's `tooFew` and `tooMany`; `parseForm` checks the same count
+and reports it in the same words. `tags.required` is `true` while `min` asks
+for at least one box, for the label's required marker; `tags.input` carries
+no `required`. Inside repeated rows a group has no fixed name for a rule to
+target, so its count runs on the server only.
 
 After a submission `tags.input.defaultValue` holds what was checked as an
 array — `['a']` for one box, `[]` for none — typed `string[]`
@@ -571,51 +636,49 @@ too.
 
 ## Files
 
-`z.file()` derives `type="file"`, and `.mime([…])` becomes `accept`. `accept`
-only decides what the file picker offers first — the person can still pick any
-file, and the browser never checks the type — so the check runs on the server
-and is listed in `dropped`. An unfilled file input still submits — an unnamed,
-zero-byte File, which `z.file()` would otherwise accept as a real upload — so it
-reaches the schema as nothing entered and `required` keeps meaning what it says.
+`field.file()` derives `type="file"`, with its `accept` on the control.
+`accept` only decides what the file picker offers first — the person can still
+pick any file — and neither the browser nor `parseForm` checks the type, so
+check the `File` in the Server Action when it matters. An unfilled file input
+still submits — an unnamed, zero-byte File — so it reads as nothing chosen,
+and `required` keeps meaning what it says.
 
-Size bounds (`.min()` / `.max()` on a file) are byte counts, and no HTML
-attribute carries them: they run on the server and are reported in `dropped`.
 A file is never echoed into `state.values`, because no browser lets a value be
 put back into a file control.
 
 ## Paths are checked at compile time
 
-`formFields` derives the set of valid paths from the schema type, so a typo in
-`form.field()` or `form.array()` is a build error rather than something you
-find by clicking. Rules are typed against the same paths.
+`formFields` derives the set of valid paths from the declaration's type, so a
+typo in `form.field()` or `form.array()` is a build error rather than
+something you find by clicking. Rules are typed against the same paths.
 
 ```tsx
-form.field('titel'); // error: not a field in the schema
-form.field('items'); // error: an array of objects, reached through array()
-form.array('user'); // error: an object, not an array
+form.field('titel'); // error: not a field of the form
+form.field('items'); // error: a list of rows, reached through array()
+form.array('address'); // error: an object, not a list
 form.array('tags'); // error: a checkbox group is a field
 row.field('nmae'); // error: not a field of the row
-defineForm(schema, [sameAs('confrim', 'password', '…')]); // error: typo
+defineForm({ fields, rules: [sameAs('confrim', 'password', '…')] }); // error: typo
 ```
 
 A row's `row.field(key)` takes the path within one item and types its `input`
-by that key, the way `form.field()` does by path: in a row of a string and a
-number, `row.field('name').input` is a `FieldInput` and
-`row.field('quantity').input` a `NumberInput`. The row of an array of scalars
-is a single field under `''`, so its key is left out: `row.field()`.
+by that key, the way `form.field()` does by path: in a row of a string and an
+integer, `row.field('name').input` is a `FieldInput` and
+`row.field('quantity').input` a `NumberInput`. The row of a list of a single
+kind is a single field under `''`, so its key is left out: `row.field()`.
 
-A component that draws a whole row takes its `RowView`, named by the schema
-(or the `defineForm` definition) and the array's path, the way `FormFields`
-is named by the schema. The keys `row.field()` accepts follow from those two,
-so `RowView` without them is a type error. `ArrayView` and `DerivedArray`
-are named the same way.
+A component that draws a whole row takes its `RowView`, named by the form's
+definition and the list's path, the way `FormFields` is named by the
+definition. The keys `row.field()` accepts follow from those two, so
+`RowView` without them is a type error. `ArrayView` and `DerivedArray` are
+named the same way.
 
 ```tsx
 import type { RowView } from '@k8ordo/form';
 
-import type { orderSchema } from '../lib/schema';
+import type { orderForm } from '../lib/order-form';
 
-const ItemRow = ({ row }: { row: RowView<typeof orderSchema, 'items'> }) => (
+const ItemRow = ({ row }: { row: RowView<typeof orderForm, 'items'> }) => (
   <input {...row.field('quantity').input} />
 );
 
@@ -626,67 +689,75 @@ const ItemRow = ({ row }: { row: RowView<typeof orderSchema, 'items'> }) => (
 
 ## Checks HTML has no attribute for
 
-Password confirmation, "required only when rejected" — neither maps to a
-constraint attribute, and a `.refine()` cannot cross to
-the client because it is a function. Declare them next to the schema instead:
+Password confirmation, "required only when" — neither maps to a constraint
+attribute, and a function cannot cross to the client. Declare them as the
+form's `rules`, next to its fields:
 
 ```ts
-export const signup = defineForm(
-  z.object({
-    password: z.string().min(8),
-    confirm: z.string(),
-  }),
-  [sameAs('confirm', 'password', 'パスワードが一致しません')],
-);
+export const signup = defineForm({
+  fields: {
+    password: field.password({ required: true, minLength: 8 }),
+    confirm: field.password({ required: true }),
+  },
+  rules: [sameAs('confirm', 'password', 'パスワードが一致しません')],
+});
 ```
 
-Pass the definition where you passed the schema — `formFields(signup)` and
-`parseForm(signup, formData)`. The rules are plain data, so they travel with
-the fields, and **both sides run the same evaluator**: the browser against the
-live form, the server against the submission. There is no second
-implementation to drift from the first.
+`formFields(signup)` and `parseForm(signup, formData)` read them with the
+fields. The rules are plain data, so they travel with the fields, and **both
+sides run the same evaluator**: the browser against the live form, the server
+against the submission. There is no second implementation to drift from the
+first.
 
 On the client a breach is applied with `setCustomValidity`, so it is
 indistinguishable from a built-in check — `:user-invalid` matches and the
-message arrives through the same path as every other one. When several rules
-break the same field, both sides show the one declared first.
+message arrives through the same path as every other one. A broken rule's
+message wins over the field's own refusal, and when several rules break the
+same field, the one declared first wins — on both sides.
 
 Available: `sameAs(field, other, message)` and
 `requiredWhen(field, when, equals, message)` —
 `requiredWhen('reason', 'status', 'rejected', '…')` requires `reason` while
 `status` is `'rejected'`. How many boxes of a checkbox group may be checked
-is not a rule to declare: it is the array's `.min()` / `.max()`, which
+is not a rule to declare: it is the list's `min` and `max`, which
 `formFields` turns into rules of its own, after the declared ones
-([Checkbox groups](#checkbox-groups)). Anything else stays a `.refine()` and runs on the
-server only. A `refine` on the schema as a whole is listed in `dropped`; one on
-a single field, a nested object, or a row is not yet.
+([Checkbox groups](#checkbox-groups)). Anything else is code in the Server
+Action, once `parseForm` has succeeded: return
+`{ ...parsed.state, errors: { slug: '…' } }` to put a message on a field, or
+`formError` for the submission as a whole. The submitted values and the fresh
+`token` stay, so focus moves to the message.
 
 ### A message that follows the request
 
-`message` takes a function as well as a string, the way zod takes
-`{ error: () => … }`: it is called when the rule is reported, not where the
-rule is declared. `formFields` calls it as it derives the fields — the client
-cannot run a function sent from the server, so the rules cross already
-worded — and `parseForm` calls it when the rule breaks. A definition at module
-scope therefore reports in whichever locale is current in the request that
-reads it:
+`message` takes a function as well as a string, as a field's `messages` do: it
+is called when the rule is reported, not where the rule is declared.
+`formFields` calls it as it derives the fields — the client cannot run a
+function sent from the server, so the rules cross already worded — and
+`parseForm` calls it when the rule breaks. A definition at module scope
+therefore reports in whichever locale is current in the request that reads
+it:
 
 ```ts
 // src/lib/signup-form.ts
 import { companyRequired, mismatch } from '../messages/signup'; // @k8ordo/i18n
 
-export const signup = defineForm(schema, [
-  sameAs('confirm', 'password', mismatch),
-  requiredWhen('company', 'plan', 'business', companyRequired),
-]);
+export const signup = defineForm({
+  fields: {
+    password: field.password({ required: true, minLength: 8 }),
+    confirm: field.password({ required: true }),
+    plan: field.enum(['personal', 'business'], { required: true }),
+    company: field.string(),
+  },
+  rules: [
+    sameAs('confirm', 'password', mismatch),
+    requiredWhen('company', 'plan', 'business', companyRequired),
+  ],
+});
 ```
 
 The definition stays at module scope; `formFields(signup)` is called in the
-render, as everywhere, so the rules come out worded for that request. zod's
-own wording, for a check written without a message, follows the request once
-its configuration reads the locale; `@k8ordo/i18n`'s guide
-(`node_modules/@k8ordo/i18n/docs/GUIDE.md`, the `@k8ordo/form` item of
-"Alongside the rest of k8ordo") shows the module that does it.
+render, as everywhere, so the rules come out worded for that request. The
+built-in words follow the request on their own ([Words](#words)).
 
 ## Asking the server about one field
 
@@ -780,22 +851,13 @@ request — which is the correct behaviour, not a broken one.
 
 ## What it does not do yet
 
-- Several files in one control. `z.array(z.file())` derives repeated
+- Several files in one control. `field.list(field.file())` derives repeated
   single-file rows rather than one `multiple` input, and `parseForm` reads one
   file per name.
-- Constraints that sit behind a `.transform()`, or a `.pipe()` whose output
-  JSON Schema cannot describe. The schema no longer says what the control
-  submits, so the field derives as a bare text input and is listed in
-  `dropped`; every check still runs on the server.
-- A `z.custom()` that rejects the strings a text control submits. Nothing about
-  it is readable, so it cannot be refused at derive time the way `z.date()` is
-  — it derives as a text input, is listed in `dropped`, and fails on the server.
-- Reporting a `.refine()` / `.superRefine()` on a single field, on a nested
-  object, or on a row. Of `.refine()` / `.superRefine()` checks, `dropped`
-  counts only the ones on the schema as a whole; the others run on the server
-  without a word on the client.
+- Checking a file's type or size. `accept` is a hint to the file picker, and
+  no option bounds the size; check the `File` in the Server Action.
 - Rules on fields inside repeated rows. Rule field names are typed against the
-  schema's field paths, and a row's fields are not among them.
+  form's field paths, and a row's fields are not among them.
 - Input masking. Rewriting `el.value` on input works with the DOM as the source
   of truth, but managing the caret is a separate problem from wiring a form.
 
@@ -820,26 +882,26 @@ const title = form.field('title');
 
 Nothing in `input` has to be taken out first. `formFields` writes only
 attributes the native element takes — no `type` for a plain text input, `min`
-and `max` as numbers — so `TextField` renders the date and time types as well
-as the text ones, `PasswordInput` keeps its show/hide toggle under a spread
-`type`, a plain string spreads onto `Textarea` as it is, and `NumberField` and
-`Slider` take `step="any"` and the echoed `defaultValue`, which is a string
-whichever field it belongs to.
+and `max` as numbers on a number — so `TextField` renders the date and time
+types as well as the text ones, `PasswordInput` keeps its show/hide toggle
+under a spread `type`, a plain string spreads onto `Textarea` as it is, and
+`NumberField` and `Slider` take `step="any"` and the echoed `defaultValue`,
+which is a string whichever field it belongs to.
 Uncontrolled fields keep their value in the DOM, so a reset — React's after
 each action included — restores the echo, `isDirty` reads them, and a value a
 component changes in code — a stepper, a chosen option, a removed file —
 arrives as an `input` event, the way typing does.
 
-| Schema                                             | Component                                       | What to pass besides `{...props} {...input}`                                       |
-| -------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `z.string()`                                       | `TextField`, `Textarea`                         | —                                                                                  |
-| `z.email()`, `z.url()`, `z.iso.*()`                | `TextField`                                     | —                                                                                  |
-| a password                                         | `PasswordInput`                                 | —                                                                                  |
-| `z.coerce.number()`                                | `NumberField`, `Slider`                         | —                                                                                  |
-| `z.enum([…])`                                      | `Select`, `Radio`, `RadioCard`                  | `options`; `labelAs="group"` on `FormControl` for radios                           |
-| `z.boolean()`, `z.literal(true)`, `z.stringbool()` | `Checkbox`, `Switch`                            | `label` and `errorText`; no `FormControl`, so no `{...props}`                      |
-| `z.array(z.enum([…]))`                             | `CheckboxGroup`, `CheckboxCard`, `Autocomplete` | `options`; `labelAs="group"` on `FormControl` for boxes                            |
-| `z.file()`                                         | `FileField.Root`                                | a `FileField.Trigger` and `FileField.ItemList`; `labelAs="group"` on `FormControl` |
+| Field                                                                  | Component                                       | What to pass besides `{...props} {...input}`                                       |
+| ---------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `field.string()`                                                       | `TextField`, `Textarea`                         | —                                                                                  |
+| `field.email()`, `field.url()`, `field.tel()`, the date and time kinds | `TextField`                                     | —                                                                                  |
+| `field.password()`                                                     | `PasswordInput`                                 | —                                                                                  |
+| `field.number()`, `field.integer()`                                    | `NumberField`, `Slider`                         | —                                                                                  |
+| `field.enum([…])`                                                      | `Select`, `Radio`, `RadioCard`                  | `options`; `labelAs="group"` on `FormControl` for radios                           |
+| `field.boolean()`                                                      | `Checkbox`, `Switch`                            | `label` and `errorText`; no `FormControl`, so no `{...props}`                      |
+| `field.list(field.enum([…]))`                                          | `CheckboxGroup`, `CheckboxCard`, `Autocomplete` | `options`; `labelAs="group"` on `FormControl` for boxes                            |
+| `field.file()`                                                         | `FileField.Root`                                | a `FileField.Trigger` and `FileField.ItemList`; `labelAs="group"` on `FormControl` |
 
 **A group takes its name from `FormControl`.** `Radio`, `RadioCard`,
 `CheckboxGroup` and `CheckboxCard` are a group each, so `labelAs="group"`
@@ -868,14 +930,14 @@ const agree = form.field('agree');
 <Checkbox {...agree.input} errorText={agree.error} label="規約に同意する" />;
 ```
 
-The spread `value` of a `z.stringbool()` box lands on `Checkbox`'s and
-`Switch`'s `value`, the string a checked box submits, so the box submits the
-schema's own `true` ([Checkboxes that submit a string](#checkboxes-that-submit-a-string)).
+The spread `value` lands on `Checkbox`'s and `Switch`'s `value`, the string a
+checked box submits, so the box submits `true`
+([Checkboxes](#checkboxes)).
 
 **A `Select` needs a `placeholder` for `required` to mean anything.** A
 `<select>` without an empty option always has a choice selected; `placeholder`
 puts one first, with the value `''`, which `parseForm` reads as no choice — a
-required enum reports it as missing, an optional one parses to `undefined`.
+required enum reports it as missing, an optional one reads as `undefined`.
 
 **A checkbox group echoes as an array.** `input.defaultValue` is what was
 checked, so the group components take the spread with nothing added:
@@ -902,17 +964,16 @@ failure goes on to the text input.
 can format and step the value, and the browser does not check `min` and `max`
 on a text input. `NumberField` clamps the value into range instead, when the
 field is left and when Enter is pressed in it, so a form submitted with Enter
-sends the clamped value and no range message is ever shown. `.int()` and
-`.multipleOf()` set the precision the field rounds to; a plain
-`z.coerce.number()` derives `step="any"`, which is not rounded. Without
-JavaScript nothing checks the range before the server does, and the server
-answers with zod's message; a `TextField` given the derived `type="number"`
-keeps the browser's own check, and its wording.
+sends the clamped value and no range message is ever shown. An `integer` and
+a declared `step` set the precision the field rounds to; a `number` with no
+`step` derives `step="any"`, which is not rounded. Without JavaScript nothing
+checks the range before the server does, and the server answers with the
+field's `rangeUnderflow` or `rangeOverflow` words; a `TextField` given the
+derived `type="number"` keeps the browser's own check.
 
-**A `Textarea` has no `pattern`.** A regex on a field drawn as a `Textarea`
-reaches the markup, but a `<textarea>` ignores it: the check runs on the server
-only, and `dropped` cannot list it, since the derivation does not know which
-element renders the field.
+**A `Textarea` has no `pattern`.** A `pattern` on a field drawn as a
+`Textarea` reaches the markup, but a `<textarea>` ignores it: the check runs
+on the server only.
 
 **`FileField`** submits what `FileField.ItemList` shows: removing a file there
 removes it from the input, and a reset empties the list with it.

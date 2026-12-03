@@ -5,7 +5,7 @@ import { Counter } from '../components/counter';
 import { GuestbookForm } from '../components/guestbook-form';
 import { compact } from '../lib/compact';
 import { listEntries } from '../lib/guestbook';
-import { guestbookSchema } from '../lib/guestbook-schema';
+import { guestbookForm } from '../lib/guestbook-definition';
 import { leave } from '../lib/leave';
 import { prefsState } from '../lib/prefs-state';
 
@@ -23,7 +23,7 @@ export default async function HomePage({ request }: PageProps<'/'>) {
         {`visitor:${request.cookies.get('visitor') ?? '-'} language:${request.headers.get('accept-language') ?? '-'}`}
       </p>
       <Counter />
-      <GuestbookForm fields={formFields(guestbookSchema)} />
+      <GuestbookForm fields={formFields(guestbookForm)} />
       <form action={leave} data-testid="leave-form">
         <button type="submit">leave</button>
       </form>

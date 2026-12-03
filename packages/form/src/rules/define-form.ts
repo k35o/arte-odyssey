@@ -1,27 +1,37 @@
+import type { Field } from '@k8ordo/field';
+
+import { declaredOf } from '../declared';
 import type { FieldPathsOf } from '../paths';
-import type { ObjectSchema } from '../schema/object-schema';
 import type { Rule } from './rules';
 
+export type FormFieldsDeclaration = Readonly<Record<string, Field>>;
+
 /**
- * A schema plus the checks HTML cannot express. Declaring them together is
- * what keeps the client and the server working from one source: `formFields`
- * serializes the rules for the browser, `parseForm` runs them on submit.
- *
- * The rules are typed against the schema's own paths, so
- * `sameAs('confrim', …)` is a compile error, not a rule that never fires.
+ * A form: its fields, and the checks HTML has no attribute for. `formFields`
+ * derives the page's controls from it and `parseForm` reads a submission
+ * with it, so both sides work from one declaration. The rules are typed
+ * against the fields' own paths, so `sameAs('confrim', …)` is a compile
+ * error, not a rule that never fires.
  */
-export type FormDefinition<Schema extends ObjectSchema = ObjectSchema> = {
-  schema: Schema;
-  rules: Array<Rule<FieldPathsOf<Schema>>>;
+export type FormDefinition<
+  Fields extends FormFieldsDeclaration = FormFieldsDeclaration,
+> = {
+  readonly fields: Fields;
+  readonly rules: ReadonlyArray<Rule<FieldPathsOf<Fields>>>;
 };
 
-export const defineForm = <Schema extends ObjectSchema>(
-  schema: Schema,
-  rules: Array<Rule<FieldPathsOf<Schema>>> = [],
-): FormDefinition<Schema> => ({ schema, rules });
-
-/** Accept either a bare schema or a definition, so rules stay optional. */
-export const asDefinition = <Schema extends ObjectSchema>(
-  input: FormDefinition<Schema> | Schema,
-): FormDefinition<Schema> =>
-  'schema' in input ? input : { schema: input, rules: [] };
+/**
+ * Defines a form from its fields — `field` from `@k8ordo/form`, or a page
+ * state's url declaration for a GET form (`defineForm({ fields:
+ * listState.url })`) — and its rules. A shape no control can submit is
+ * refused here, by name.
+ */
+export const defineForm = <
+  const Fields extends FormFieldsDeclaration,
+>(definition: {
+  readonly fields: Fields;
+  readonly rules?: ReadonlyArray<Rule<FieldPathsOf<Fields>>>;
+}): FormDefinition<Fields> => {
+  declaredOf('defineForm', definition.fields);
+  return { fields: definition.fields, rules: definition.rules ?? [] };
+};

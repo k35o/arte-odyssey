@@ -1,0 +1,83 @@
+import type { FieldData, ListData, ObjectData } from '@k8ordo/field';
+
+export type Control = {
+  readonly field: Exclude<FieldData, ObjectData>;
+  readonly group: boolean;
+};
+
+export type Rows = {
+  readonly path: string;
+  readonly list: ListData;
+  readonly item: ReadonlyMap<string, Control>;
+};
+
+export type Declared = {
+  readonly controls: ReadonlyMap<string, Control>;
+  readonly rows: ReadonlyMap<string, Rows>;
+};
+
+const isGroup = (list: ListData): boolean => list.item['~kind'] === 'enum';
+
+const join = (prefix: string, key: string): string =>
+  prefix === '' ? key : key === '' ? prefix : `${prefix}.${key}`;
+
+export const declaredOf = (
+  api: string,
+  fields: Readonly<Record<string, FieldData>>,
+): Declared => {
+  const controls = new Map<string, Control>();
+  const rows = new Map<string, Rows>();
+  const refuse = (name: string, problem: string): never => {
+    throw new TypeError(`${api}: field "${name}" ${problem}`);
+  };
+
+  const visit = (
+    into: Map<string, Control>,
+    prefix: string,
+    entries: Readonly<Record<string, FieldData>>,
+    inRow: boolean,
+  ): void => {
+    for (const [key, field] of Object.entries(entries)) {
+      if (/[.[\]]/u.test(key)) {
+        refuse(
+          join(prefix, key),
+          'has a name with . [ or ], which a control name cannot carry',
+        );
+      }
+      const name = join(prefix, key);
+      if (field['~kind'] === 'boolean' && field.default === true) {
+        refuse(
+          name,
+          'is a boolean that defaults to true — an unchecked box submits nothing, which reads as the default, so false could never be sent',
+        );
+      }
+      if (field['~kind'] === 'object') {
+        visit(into, name, field.fields, inRow);
+      } else if (field['~kind'] === 'list' && isGroup(field)) {
+        into.set(name, { field, group: true });
+      } else if (field['~kind'] === 'list') {
+        if (inRow) {
+          refuse(
+            name,
+            'is a list inside a repeated row, which no form can submit',
+          );
+        }
+        if (field.item['~kind'] === 'list') {
+          refuse(name, 'is a list of lists, which no form can submit');
+        }
+        const item = new Map<string, Control>();
+        if (field.item['~kind'] === 'object') {
+          visit(item, '', field.item.fields, true);
+        } else {
+          item.set('', { field: field.item, group: false });
+        }
+        rows.set(name, { path: name, list: field, item });
+      } else {
+        into.set(name, { field, group: false });
+      }
+    }
+  };
+
+  visit(controls, '', fields, false);
+  return { controls, rows };
+};

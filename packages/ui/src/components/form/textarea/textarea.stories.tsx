@@ -1,7 +1,7 @@
-import { formFields, parseForm } from '@k8ordo/form/server';
+import { defineForm, field } from '@k8ordo/form';
+import { formFields } from '@k8ordo/form/server';
 import { useRef, useState } from 'react';
 import { expect, waitFor } from 'storybook/test';
-import { z } from 'zod';
 
 import { ActionForm, fill } from '../../../../.storybook/action-form';
 import preview from '../../../../.storybook/preview';
@@ -102,9 +102,9 @@ export const EscapeInPopover = meta.story({
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole('button', { name: 'メモ' });
     await userEvent.click(trigger);
-    const field = await canvas.findByRole('textbox', { name: '本文' });
+    const bodyField = await canvas.findByRole('textbox', { name: '本文' });
     await waitFor(() => {
-      expect(field).toHaveFocus();
+      expect(bodyField).toHaveFocus();
     });
 
     await userEvent.keyboard('{Escape}');
@@ -178,19 +178,22 @@ export const AutoResizeWithRef = meta.story({
   },
 });
 
-const introduction = z.object({
-  bio: z
-    .string()
-    .min(1, '自己紹介を入力してください')
-    .regex(/^[^<>]*$/u, '山括弧は使えません'),
+const introduction = defineForm({
+  fields: {
+    bio: field.string({
+      required: true,
+      pattern: '[^<>]*',
+      messages: {
+        valueMissing: '自己紹介を入力してください',
+        patternMismatch: '山括弧は使えません',
+      },
+    }),
+  },
 });
 const introductionFields = formFields(introduction);
 
 const IntroductionForm = () => (
-  <ActionForm
-    fields={introductionFields}
-    serve={(data) => parseForm(introduction, data)}
-  >
+  <ActionForm definition={introduction} fields={introductionFields}>
     {(form) => {
       const bio = form.field('bio');
       return (
@@ -214,7 +217,7 @@ export const WithForm = meta.story({
     // <textarea> に無い type 属性を描かない
     await expect(bio()).not.toHaveAttribute('type');
 
-    // 空のまま離れると zod の文言を出す
+    // 空のまま離れると宣言した文言を出す
     await userEvent.click(bio());
     await userEvent.tab();
     await expect(

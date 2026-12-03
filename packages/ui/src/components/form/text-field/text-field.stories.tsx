@@ -1,7 +1,7 @@
-import { formFields, parseForm } from '@k8ordo/form/server';
+import { defineForm, field } from '@k8ordo/form';
+import { formFields } from '@k8ordo/form/server';
 import { useRef } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
-import { z } from 'zod';
 
 import {
   ActionForm,
@@ -102,11 +102,11 @@ export const InvalidWhileFocused = meta.story({
     required: false,
   },
   play: async ({ canvas }) => {
-    const field = canvas.getByRole('textbox');
-    field.focus();
+    const textField = canvas.getByRole('textbox');
+    textField.focus();
 
-    await expect(field).toHaveFocus();
-    await expect(getComputedStyle(field).borderColor).toBe(
+    await expect(textField).toHaveFocus();
+    await expect(getComputedStyle(textField).borderColor).toBe(
       tokenColor('--color-border-error'),
     );
   },
@@ -120,7 +120,7 @@ export const Disabled = meta.story({
   },
 });
 
-// @k8ordo/form が z.iso.date() から導く type="date" のように、日付・時刻の入力も描く
+// @k8ordo/form が field.date() から導く type="date" のように、日付・時刻の入力も描く
 export const DateInput = meta.story({
   args: {
     type: 'date',
@@ -164,21 +164,28 @@ export const DateAndTimeAlignDigits = meta.story({
   },
 });
 
-const profile = z.object({
-  title: z.string().min(1, 'タイトルを入力してください'),
-  email: z.email('メールアドレスの形式で入力してください'),
-  birthday: z.iso.date('日付を入力してください'),
-  memo,
+const profile = defineForm({
+  fields: {
+    title: field.string({
+      required: true,
+      messages: { valueMissing: 'タイトルを入力してください' },
+    }),
+    email: field.email({
+      required: true,
+      messages: { typeMismatch: 'メールアドレスの形式で入力してください' },
+    }),
+    birthday: field.date({
+      required: true,
+      messages: { valueMissing: '日付を入力してください' },
+    }),
+    memo,
+  },
 });
 const profileFields = formFields(profile);
 const received = fn();
 
 const ProfileForm = () => (
-  <ActionForm
-    fields={profileFields}
-    onReceive={received}
-    serve={(data) => parseForm(profile, data)}
-  >
+  <ActionForm definition={profile} fields={profileFields} onReceive={received}>
     {(form) => {
       const title = form.field('title');
       const email = form.field('email');
@@ -217,22 +224,22 @@ export const WithForm = meta.story({
   render: () => <ProfileForm />,
   play: async ({ canvas, userEvent }) => {
     // FormControl のラベルの文字は必須の印まで含むので、前方で引く
-    const field = (label: string) =>
+    const input = (label: string) =>
       canvas.getByLabelText(label, { exact: false });
     const submit = () =>
       userEvent.click(canvas.getByRole('button', { name: '送信' }));
 
-    // 導かれた type をそのまま描き、z.iso.date() は日付の入力になる
-    await expect(field('メール')).toHaveAttribute('type', 'email');
-    await expect(field('誕生日')).toHaveAttribute('type', 'date');
+    // 導かれた type をそのまま描き、field.date() は日付の入力になる
+    await expect(input('メール')).toHaveAttribute('type', 'email');
+    await expect(input('誕生日')).toHaveAttribute('type', 'date');
 
-    // 空のまま離れると zod の文言を出し、入力すると消える
-    await userEvent.click(field('タイトル'));
+    // 空のまま離れると宣言した文言を出し、入力すると消える
+    await userEvent.click(input('タイトル'));
     await userEvent.tab();
     await expect(
       await canvas.findByText('タイトルを入力してください'),
     ).toBeVisible();
-    await userEvent.type(field('タイトル'), 'a');
+    await userEvent.type(input('タイトル'), 'a');
     await waitFor(() =>
       expect(
         canvas.queryByText('タイトルを入力してください'),
@@ -242,13 +249,13 @@ export const WithForm = meta.story({
     // reset で描画時の値に戻り、isDirty も下りる
     await expect(await canvas.findByText('変更あり')).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'リセット' }));
-    await expect(field('タイトル')).toHaveValue('');
+    await expect(input('タイトル')).toHaveValue('');
     await expect(await canvas.findByText('変更なし')).toBeVisible();
 
     // すべて満たして送ると値が届く
-    await fill(userEvent, field('タイトル'), '秋の予定');
-    await fill(userEvent, field('メール'), 'me@example.com');
-    await fill(userEvent, field('誕生日'), '2026-09-25');
+    await fill(userEvent, input('タイトル'), '秋の予定');
+    await fill(userEvent, input('メール'), 'me@example.com');
+    await fill(userEvent, input('誕生日'), '2026-09-25');
     await submit();
     await waitFor(() =>
       expect(received).toHaveBeenLastCalledWith({
@@ -260,14 +267,14 @@ export const WithForm = meta.story({
     );
 
     // 送信に失敗したら入力を描き直し、最初に失敗した欄へフォーカスを移す
-    await fill(userEvent, field('タイトル'), '秋の予定');
-    await fill(userEvent, field('メール'), 'me@example.com');
-    await fill(userEvent, field('誕生日'), '2026-09-25');
-    await fill(userEvent, field('メモ'), '却下');
+    await fill(userEvent, input('タイトル'), '秋の予定');
+    await fill(userEvent, input('メール'), 'me@example.com');
+    await fill(userEvent, input('誕生日'), '2026-09-25');
+    await fill(userEvent, input('メモ'), '却下');
     await submit();
     await expect(await canvas.findByText('却下されました')).toBeVisible();
-    await waitFor(() => expect(field('メモ')).toHaveFocus());
-    await expect(field('タイトル')).toHaveValue('秋の予定');
-    await expect(field('誕生日')).toHaveValue('2026-09-25');
+    await waitFor(() => expect(input('メモ')).toHaveFocus());
+    await expect(input('タイトル')).toHaveValue('秋の予定');
+    await expect(input('誕生日')).toHaveValue('2026-09-25');
   },
 });

@@ -1,7 +1,7 @@
-import { formFields, parseForm } from '@k8ordo/form/server';
+import { defineForm, field } from '@k8ordo/form';
+import { formFields } from '@k8ordo/form/server';
 import { useState } from 'react';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
-import { z } from 'zod';
 
 import { ActionForm, fill } from '../../../../.storybook/action-form';
 import preview from '../../../../.storybook/preview';
@@ -254,20 +254,20 @@ export const Invalid = meta.story({
   },
 });
 
-const theme = z.object({
-  accent: z
-    .string()
-    .regex(/^#[0-9a-f]{6}$/u, '色を #rrggbb で入力してください'),
+const theme = defineForm({
+  fields: {
+    accent: field.string({
+      required: true,
+      pattern: '#[0-9a-f]{6}',
+      messages: { patternMismatch: '色を #rrggbb で入力してください' },
+    }),
+  },
 });
 const themeFields = formFields(theme);
 const received = fn();
 
 const ThemeForm = () => (
-  <ActionForm
-    fields={themeFields}
-    onReceive={received}
-    serve={(data) => parseForm(theme, data)}
-  >
+  <ActionForm definition={theme} fields={themeFields} onReceive={received}>
     {(form) => {
       const accent = form.field('accent');
       return (
@@ -293,25 +293,25 @@ const ThemeForm = () => (
 export const WithForm = meta.story({
   render: () => <ThemeForm />,
   play: async ({ canvas, userEvent }) => {
-    const field = () =>
+    const colorInput = () =>
       canvas.getByLabelText<HTMLInputElement>('テーマの色', { exact: false });
     const reset = () =>
       userEvent.click(canvas.getByRole('button', { name: 'リセット' }));
 
     // 導かれた属性を、type を抜かずにそのまま受ける
-    await expect(field()).toHaveAttribute('name', 'accent');
-    await expect(field()).toHaveAttribute('type', 'text');
-    await expect(field()).toHaveAttribute('pattern');
-    await expect(field()).toBeRequired();
+    await expect(colorInput()).toHaveAttribute('name', 'accent');
+    await expect(colorInput()).toHaveAttribute('type', 'text');
+    await expect(colorInput()).toHaveAttribute('pattern');
+    await expect(colorInput()).toBeRequired();
 
     // 見本を押すと値が欄に入り、フォームは変更として受け取る
     await userEvent.click(canvas.getByRole('button', { name: 'オレンジ' }));
-    await expect(field()).toHaveValue('#f97316');
+    await expect(colorInput()).toHaveValue('#f97316');
     await expect(await canvas.findByText('変更あり')).toBeVisible();
 
     // reset で描画時の色に戻り、つまみと見本も追いつく
     await reset();
-    await waitFor(() => expect(field()).toHaveValue('#0d9488'));
+    await waitFor(() => expect(colorInput()).toHaveValue('#0d9488'));
     await expect(await canvas.findByText('変更なし')).toBeVisible();
     await waitFor(() =>
       expect(canvas.getByRole('slider', { name: '色相' })).toHaveValue('175'),
@@ -322,28 +322,28 @@ export const WithForm = meta.story({
 
     // つまみを動かしてもフォームに届く
     slide(canvas.getByRole('slider', { name: '色相' }), 0);
-    await expect(field()).toHaveValue('#960d0d');
+    await expect(colorInput()).toHaveValue('#960d0d');
     await expect(await canvas.findByText('変更あり')).toBeVisible();
 
     // ブラウザの色選びで選んだ色はフォームに届き、送られるのは欄の値だけ
     await reset();
     await expect(await canvas.findByText('変更なし')).toBeVisible();
     pick(canvas.getByLabelText('パレットから選ぶ'), '#2563eb');
-    await expect(field()).toHaveValue('#2563eb');
+    await expect(colorInput()).toHaveValue('#2563eb');
     await expect(await canvas.findByText('変更あり')).toBeVisible();
-    await expect([...new FormData(field().form ?? undefined)]).toStrictEqual([
-      ['accent', '#2563eb'],
-    ]);
+    await expect([
+      ...new FormData(colorInput().form ?? undefined),
+    ]).toStrictEqual([['accent', '#2563eb']]);
 
-    // 色でないまま離れると zod の文言を出す
-    await fill(userEvent, field(), '#12');
+    // 色でないまま離れると宣言した文言を出す
+    await fill(userEvent, colorInput(), '#12');
     await userEvent.tab();
     await expect(
       await canvas.findByText('色を #rrggbb で入力してください'),
     ).toBeVisible();
 
     // 大文字や # なしで打っても、Enter で送る前に #rrggbb にそろえて届く
-    await fill(userEvent, field(), 'F97316{Enter}');
+    await fill(userEvent, colorInput(), 'F97316{Enter}');
     await waitFor(() =>
       expect(received).toHaveBeenLastCalledWith({ accent: '#f97316' }),
     );

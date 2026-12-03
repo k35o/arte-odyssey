@@ -6,8 +6,8 @@ import { DocPage, DocSection } from '../../../../components/doc-page';
 import { LocaleAnchor } from '../../../../components/locale-anchor';
 import { Playground } from '../../../../components/playground';
 import { Rich } from '../../../../components/rich';
+import { orderForm } from '../../../../demos/form/nested/order-definition';
 import { OrderDemo } from '../../../../demos/form/nested/order-demo';
-import { orderSchema } from '../../../../demos/form/nested/order-schema';
 import * as m from '../../../../messages';
 
 const t = m.formNested;
@@ -76,7 +76,7 @@ const SCALAR = `const tags = form.array('tags');
 
 export default function FormNestedPage() {
   // 文言はロケールに従うので、描画のたびに導く
-  const orderFields = formFields(orderSchema);
+  const orderFields = formFields(orderForm);
 
   return (
     <DocPage introduction={t.introduction} path="/:locale/form/nested">

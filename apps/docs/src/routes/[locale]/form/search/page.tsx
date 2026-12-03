@@ -6,7 +6,7 @@ import { DocPage, DocSection } from '../../../../components/doc-page';
 import { LocaleAnchor } from '../../../../components/locale-anchor';
 import { Playground } from '../../../../components/playground';
 import { Rich } from '../../../../components/rich';
-import { searchSchema } from '../../../../demos/form/demo-state';
+import { searchForm } from '../../../../demos/form/demo-state';
 import { FormDemo } from '../../../../demos/form/form-demo';
 import * as m from '../../../../messages';
 
@@ -102,7 +102,7 @@ export default function FormSearchPage() {
         steps={t.demoSteps}
         title={t.demoTitle}
       >
-        <FormDemo fields={formFields(searchSchema)} />
+        <FormDemo fields={formFields(searchForm)} />
       </Playground>
 
       <DocSection id="boolean" title={t.booleanTitle}>

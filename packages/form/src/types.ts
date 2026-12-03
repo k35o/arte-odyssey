@@ -1,25 +1,20 @@
+import type { Flag } from '@k8ordo/field';
+
 import type { ArrayInputsOf, FieldInputsOf } from './paths';
 import type { FormDefinition } from './rules/define-form';
 import type { DerivedRule } from './rules/rules';
-import type { ObjectSchema } from './schema/object-schema';
-
-/** ValidityState flags a derived field can report a message for. */
-export type ValidityFlag =
-  | 'badInput'
-  | 'patternMismatch'
-  | 'rangeOverflow'
-  | 'rangeUnderflow'
-  | 'stepMismatch'
-  | 'tooLong'
-  | 'tooShort'
-  | 'typeMismatch'
-  | 'valueMissing';
 
 /**
- * Attributes spread onto the input element itself, for a field whose control
- * the schema's type does not settle: a string (`type` is `email`, `date`,
- * `password` and the like, and absent for plain text), an enum, and anything
- * read through a union, a pipe or a literal.
+ * A refusal a derived field carries words for: a `ValidityState` flag, or
+ * `tooFew` / `tooMany` for a list's count — a checkbox group's or its rows'.
+ */
+export type ValidityFlag = Flag;
+
+/**
+ * Attributes spread onto the input element itself, for a field whose
+ * control the declaration does not settle: text (`type` is `email`,
+ * `url`, `tel`, `password`, `date`, `time` or `datetime-local`, and
+ * absent for plain text) and an enum, which a select or radios render.
  */
 export type FieldInput = {
   name: string;
@@ -28,59 +23,53 @@ export type FieldInput = {
   minLength?: number;
   maxLength?: number;
   pattern?: string;
-  /** Comma-separated mime types for a file control, from `.mime()`. */
-  accept?: string;
-  min?: number;
-  max?: number;
+  /** A number's bound, or a date's or a time's as the input type spells it. */
+  min?: number | string;
+  max?: number | string;
   step?: number | 'any';
   defaultValue?: string;
   defaultChecked?: boolean;
 };
 
-/** The input of a `z.coerce.number()` field. */
+/** The input of a `number` or `integer` field. */
 export type NumberInput = {
   name: string;
   type: 'number';
   required?: boolean;
   min?: number;
   max?: number;
-  /** From `.multipleOf()`; `1` after `.int()`, `'any'` otherwise. */
+  /** The declared `step`; `1` for an integer, `'any'` otherwise. */
   step: number | 'any';
   /** The submitted text, echoed after a failed submission. */
   defaultValue?: string;
 };
 
-/** The input of a checkbox read as checked or not (`z.boolean()`). */
+/**
+ * The input of a `boolean` field: a checkbox that submits `true` when
+ * checked — the spelling a URL holds too — and nothing when it is not.
+ */
 export type CheckboxInput = {
   name: string;
   type: 'checkbox';
+  value: 'true';
   required?: boolean;
   defaultChecked?: boolean;
 };
 
 /**
- * The input of a checkbox whose schema reads the submitted string
- * (`z.stringbool()`): it also carries what a checked box submits.
- */
-export type StringCheckboxInput = CheckboxInput & {
-  /** The schema's own spelling of `true`. */
-  value: string;
-};
-
-/**
- * The input of a `z.file()` field. It has no `defaultValue`: no browser lets
+ * The input of a `file` field. It has no `defaultValue`: no browser lets
  * a value be put back into a file control.
  */
 export type FileInput = {
   name: string;
   type: 'file';
   required?: boolean;
-  /** Comma-separated mime types, from `.mime()`. */
+  /** Comma-separated mime types, the declared `accept`. */
   accept?: string;
 };
 
 /**
- * The input of a checkbox group (`z.array(z.enum([…]))`): the name every box
+ * The input of a checkbox group (a `list` of an `enum`): the name every box
  * shares, and after a submission the options that were checked.
  */
 export type CheckboxGroupInput = {
@@ -94,33 +83,32 @@ export type AnyFieldInput = Omit<FieldInput, 'defaultValue'> & {
 };
 
 /**
- * One field as derived from the schema. Serializable on purpose: it crosses the
- * RSC boundary as props, which is what keeps zod out of the client bundle.
+ * One field as derived from its declaration. Serializable on purpose: it
+ * crosses the RSC boundary as props.
  */
 export type DerivedField<Input = FieldInput> = {
   input: Input;
-  /** Message per ValidityState flag, taken from zod itself. */
+  /** Words per refusal: the field's own `messages`, else the built-in ones in the current locale. */
   messages: Partial<Record<ValidityFlag, string>>;
   /** True when the input must not be echoed back after a failed submit. */
   secret: boolean;
   /**
    * Present on a checkbox group — one name shared by every box — with the
-   * bounds its array schema declared.
+   * bounds its list declared.
    */
   group?: { minItems?: number; maxItems?: number };
 };
 
 /**
- * A repeatable group as `formFields` derives it, named by the schema (or
- * `defineForm` definition) and the array's path:
- * `DerivedArray<typeof orderSchema, 'items'>`. The item is described once;
- * the row index is filled into the name when a row renders, because rows do
- * not exist until then.
+ * A repeatable group as `formFields` derives it, named by the form and the
+ * list's path: `DerivedArray<typeof orderForm, 'items'>`. The item is
+ * described once; the row index is filled into the name when a row renders,
+ * because rows do not exist until then.
  */
 export type DerivedArray<
-  Source extends ObjectSchema | FormDefinition,
-  Path extends ArrayPathOf<Source>,
-> = DerivedArrayBy<ItemInputsOf<Source, Path>>;
+  Definition extends FormDefinition,
+  Path extends ArrayPathOf<Definition>,
+> = DerivedArrayBy<ItemInputsOf<Definition, Path>>;
 
 export type DerivedArrayBy<ItemInputs> = {
   path: string;
@@ -139,35 +127,25 @@ export type AnyDerivedArray = Omit<
   item: Record<string, DerivedField<AnyFieldInput>>;
 };
 
-/** What a constraint-carrying check lost on its way to HTML. */
-export type DroppedCheck = {
-  field: string;
-  reason: string;
-};
-
-export type SchemaOf<Source extends ObjectSchema | FormDefinition> =
-  Source extends FormDefinition<infer Schema> ? Schema : Source;
-
-export type ArrayPathOf<Source extends ObjectSchema | FormDefinition> =
-  keyof ArrayInputsOf<SchemaOf<Source>> & string;
+export type ArrayPathOf<Definition extends FormDefinition> =
+  keyof ArrayInputsOf<Definition['fields']> & string;
 
 export type ItemInputsOf<
-  Source extends ObjectSchema | FormDefinition,
-  Path extends ArrayPathOf<Source>,
-> = ArrayInputsOf<SchemaOf<Source>>[Path];
+  Definition extends FormDefinition,
+  Path extends ArrayPathOf<Definition>,
+> = ArrayInputsOf<Definition['fields']>[Path];
 
 /**
- * What `formFields` derives from a schema or a `defineForm` definition, typed
- * from that schema: `FormFields<typeof talkSchema>` is what `formFields`
- * returns for it. The import is type-only, so zod stays out of the bundle.
+ * What `formFields` derives from a form, typed from its fields:
+ * `FormFields<typeof talkForm>` is what `formFields(talkForm)` returns.
  */
-export type FormFields<Source extends ObjectSchema | FormDefinition> = FieldsBy<
-  FieldInputsOf<SchemaOf<Source>>,
-  ArrayInputsOf<SchemaOf<Source>>
+export type FormFields<Definition extends FormDefinition> = FieldsBy<
+  FieldInputsOf<Definition['fields']>,
+  ArrayInputsOf<Definition['fields']>
 >;
 
 /**
- * `FormFields` spelled out by what it holds rather than by the schema, so
+ * `FormFields` spelled out by what it holds rather than by the form, so
  * `useForm` can infer it from the structure of any value of that shape.
  */
 export type FieldsBy<Inputs, Arrays> = {
@@ -178,11 +156,6 @@ export type FieldsBy<Inputs, Arrays> = {
    * sides. A function message has already been called.
    */
   rules: DerivedRule[];
-  /**
-   * Checks that HTML cannot express, returned instead of silently discarded.
-   * Not every such check is listed yet; the guide names the gaps.
-   */
-  dropped: DroppedCheck[];
 };
 
 /**

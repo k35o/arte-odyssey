@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { ObjectSchema } from './schema/object-schema';
+import type { FormDefinition } from './rules/define-form';
 import type { UseFormReturn } from './use-form';
 
 /**
@@ -23,7 +23,7 @@ export type AsyncCheck = {
 
 export const useAsyncCheck = (
   check: (value: string) => Promise<string | undefined>,
-  revalidate: UseFormReturn<ObjectSchema>['revalidate'],
+  revalidate: UseFormReturn<FormDefinition>['revalidate'],
 ): AsyncCheck => {
   const control = useRef<HTMLInputElement | null>(null);
   const latest = useRef(0);

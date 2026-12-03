@@ -1,7 +1,7 @@
-import { formFields, parseForm } from '@k8ordo/form/server';
+import { defineForm, field } from '@k8ordo/form';
+import { formFields } from '@k8ordo/form/server';
 import { useState } from 'react';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
-import { z } from 'zod';
 
 import { ActionForm } from '../../../../.storybook/action-form';
 import {
@@ -172,17 +172,16 @@ export const Invalid = meta.story({
   },
 });
 
-const priceRange = z.object({
-  priceMin: z.coerce.number().int().min(0).max(100),
-  priceMax: z.coerce.number().int().min(0).max(100),
+const priceRange = defineForm({
+  fields: {
+    priceMin: field.integer({ required: true, min: 0, max: 100 }),
+    priceMax: field.integer({ required: true, min: 0, max: 100 }),
+  },
 });
 const priceRangeFields = formFields(priceRange);
 
 const PriceRangeForm = () => (
-  <ActionForm
-    fields={priceRangeFields}
-    serve={(data) => parseForm(priceRange, data)}
-  >
+  <ActionForm definition={priceRange} fields={priceRangeFields}>
     {(form) => {
       const priceMin = form.field('priceMin');
       const priceMax = form.field('priceMax');

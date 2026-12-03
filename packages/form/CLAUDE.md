@@ -1,9 +1,10 @@
 # Agent guide — packages/form
 
-`@k8ordo/form` — one zod schema drives the HTML constraint attributes, the
-messages, and the server-side validation. The shared discipline (React 19 / RSC
-assumed, Baseline newly available only, no polyfills) and how a new package
-joins are in the repository root's [`CLAUDE.md`](../../CLAUDE.md).
+`@k8ordo/form` — one definition, `defineForm({ fields, rules })` with its
+fields built by `field`, drives the HTML constraint attributes, the words for
+each refusal, and the server's reading of a submission. The shared discipline
+(React 19 / RSC assumed, Baseline newly available only, no polyfills) and how
+a new package joins are in the repository root's [`CLAUDE.md`](../../CLAUDE.md).
 
 User-facing documentation is in [`docs/GUIDE.md`](docs/GUIDE.md), shipped inside
 the npm package.
@@ -11,7 +12,7 @@ the npm package.
 ## Commands
 
 ```bash
-pnpm test          # unit tests (derive, parse, rules, walk, paths, zod/mini) and useForm in Chromium, Firefox and WebKit (Playwright)
+pnpm test          # unit tests (derive, parse, rules, paths, a state's url declaration as a form) and useForm in Chromium, Firefox and WebKit (Playwright)
 pnpm build         # vp pack
 pnpm typecheck
 pnpm check         # check:write to auto-fix
@@ -37,65 +38,70 @@ re-renders on every keystroke is not.
 
 ```
 src/
+  fields.ts           field: @k8ordo/field's builders, typed as a form's (FormBuilders)
+  declared.ts         a definition's fields → controls and rows by name, and the shapes refused
   derive/
-    attributes.ts     JSON Schema leaf → input attributes, + what was dropped
-    messages.ts       probe the schema to get zod's own wording per flag
+    input.ts          a declaration → input attributes, and the flags it can be refused for
+    messages.ts       the words per flag: the field's own messages, else the locale's
     form-fields.ts    formFields(): the server-side entry
   parse/
-    parse-form.ts     FormData → structure → safeParse → typed errors
-    paths.ts          `items[1].name` ↔ nested value / zod issue path
+    parse-form.ts     FormData → structure → @k8ordo/field's read → typed errors
+    paths.ts          `items[1].name` ↔ nested value / issue path
   rules/
     rules.ts          sameAs / requiredWhen, a group's derived count, and the one evaluator
-    define-form.ts    defineForm(): a schema plus rules typed against its paths
-  schema/
-    walk.ts           pair the zod tree with its JSON Schema (derive and parse)
-    object-schema.ts  the object type zod and zod/mini share
+    define-form.ts    defineForm(): fields plus rules typed against their paths
+  i18n/
+    en.ts, ja.ts      the built-in words, one function per flag
+    current.ts        the current locale's words, and registerMessages
+    messages.ts       Messages: the dictionary type
+    index.ts          the @k8ordo/form/i18n entry
   use-form.ts         useForm(): the client hook
   async-check.ts      useAsyncCheck(): a per-field check the server answers
   hidden-value.tsx    HiddenValue: a value from a component with no input
-  paths.ts            FieldInputsOf / ArrayInputsOf: paths and input types from the schema type
+  paths.ts            FieldInputsOf / ArrayInputsOf: paths and input types from the declaration's type
   types.ts            the serializable shapes that cross to the client
-  index.ts            client entry
-  server.ts           server entry
+  index.ts            client entry: the hooks, field, defineForm and the rules
+  server.ts           server entry: formFields and parseForm
 ```
 
-## Where zod's public API runs out
+## Declarations come from `@k8ordo/field`
 
-`toJSONSchema` gives the constraints but not the messages, and object-level
-checks (`refine`) vanish from its output without a trace.
+The kinds of value, their builders and their reading are written once, in
+the private `@k8ordo/field`, which `@k8ordo/state` shares. This package owns
+only what is particular to a form: the control a
+kind derives, the words a visitor is shown, and the layout of a FormData.
 
-- **Messages** are recovered by running the field schema against a probe value
-  chosen to fail one specific check, then taking the issue message. The probe
-  is what the parse would hand the schema for an empty control: `''` for text,
-  `false` for a checkbox, `undefined` for a number, a file, a choice, or a
-  checkbox whose schema reads its string. Public API, and it guarantees the
-  client shows the text zod itself would produce. A checkbox group's count is
-  worded the same way, by running the array schema against the group's own
-  options, one box short of `.min()` or one past `.max()`.
-- **A `z.stringbool()` checkbox's `value`** is the schema's own `safeEncode`
-  of `true` — public API, and the same call `@k8ordo/state` spells a url
-  boolean with, so the box submits the string state writes. A schema that
-  cannot be encoded (a one-way `.transform()` throws) names no string, and the
-  box is read as a plain boolean checkbox.
-- **The structure** is read through `zod/v4/core`'s typed surface: the
-  schema classes matched with `instanceof` — wrappers (`$ZodOptional`,
-  `$ZodDefault`, …) peeled to their `innerType` so a wrapped leaf or object
-  pairs with its JSON node, `$ZodObject`'s `shape`, `$ZodArray`'s `element`,
-  `$ZodCheckStringFormat` for the format and regex on the leaf and on each of
-  its checks (which format picks the control once a stacked check has
-  overwritten or erased the JSON `format`, which regex is the format's own,
-  and the flags the JSON `pattern` string has lost) — and `_zod.def`'s
-  `checks` (the object-level count) and `type` (a bigint, which JSON Schema
-  cannot represent, submits a blank the way a number does). zod answers
-  `instanceof` by the traits a schema was built with, so a `zod/mini` schema
-  matches the same classes; `zod-mini.test.ts` holds each of these for it.
-  At the type level, `paths.ts` reads the same `_zod.def` shapes
-  (`innerType`, `element`, `entries` for an enum, and `type`, which picks a
-  leaf's input type) off the schema's type.
-- **A pairing the walk cannot make is a throw, not a skip.** A JSON node with
-  no matching zod node (records, tuples, nullable objects, nested repeats,
-  dotted keys) would parse to silently discarded input, which is the one
-  failure mode this package exists to rule out.
+- **Bundled, never a dependency.** `@k8ordo/field` and `@k8ordo/contracts`
+  are private; `vite.config.ts` bundles both into `dist`
+  (`deps.alwaysBundle`), so they stay `devDependencies`. Every declaration
+  type an inferred definition can name (`Field`, `FieldData`, `TextData`, …)
+  is re-exported from `index.ts`: without that, a consumer's `.d.ts` would
+  point into the bundled copy and could not be written.
+- **A declaration is data, not identity.** `@k8ordo/state` bundles its own
+  copy of `@k8ordo/field`, and a GET form's fields are a state's url
+  declaration (`defineForm({ fields: listState.url })`). Read a declaration
+  by its `~kind`, never by `instanceof` or a reference shared with another
+  package.
+- **The checks live in `read`.** `parseForm` only lays the FormData out —
+  names into nested objects and rows, a checkbox group's entries into an
+  array, a missing name into a throw — and hands the result to `read` as one
+  `field.object(definition.fields)`. `read` checks each value the way the
+  browser's constraint validation checks the control `inputOf` derives, and
+  names a refusal by its `ValidityState` flag. Do not add a check here: one
+  the browser does not run on the derived control refuses what the client let
+  through.
+- **`derive/input.ts` has to agree with `read`.** `inputOf` is the attributes
+  per kind and `flagsOf` the flags a kind can be refused for, which decide
+  the words that cross to the client. A new option or kind in
+  `@k8ordo/field` changes both.
+- **A shape no control can submit is a throw, not a skip.** `declaredOf`
+  refuses a list inside a row, a list of lists, and a key with `.`, `[` or
+  `]`, by the field's name. Such a field would parse to silently discarded
+  input, which is the one failure mode this package exists to rule out.
+- **The locale comes through `@k8ordo/contracts`.** `currentLocale()` is
+  `@k8ordo/i18n`'s current locale, read without importing `@k8ordo/i18n`, so
+  it is not a peer. Registered dictionaries live in `formMessagesSlot` on
+  `globalThis`, because RSC and SSR are two module graphs in one process.
 
 ## Conventions
 
@@ -105,10 +111,11 @@ checks (`refine`) vanish from its output without a trace.
   synthetic `focusout` re-enters the control's own `onBlur` and tells every
   blur listener of a blur that never happened.
 - A throw or a `console.warn` starts with the API it comes from
-  (`formFields: …`, `parseForm: …`, `useForm: …`); the walk is shared by
-  `formFields` and `parseForm`, so `schemaMap` takes the caller's name.
+  (`defineForm: …`, `formFields: …`, `parseForm: …`, `useForm: …`);
+  `declaredOf` and the words are shared by `defineForm`, `formFields` and
+  `parseForm`, so each takes the caller's name.
 - Comments explain why the straightforward version was not used — not what the
   code does.
-- Tests state a guarantee in their name ("marks a field required only when the
-  schema rejects an empty string"), not the function they call.
+- Tests state a guarantee in their name ("refuses a shape no control can
+  submit, naming the field"), not the function they call.
 - Anything shipped in `docs/` is English; comments and commits are Japanese.

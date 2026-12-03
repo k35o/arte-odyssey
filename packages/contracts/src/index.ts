@@ -1,5 +1,6 @@
 export {
   envSourcesSlot,
+  formMessagesSlot,
   hydratingPathnameSlot,
   localeSetSlot,
   localeStorageSlot,

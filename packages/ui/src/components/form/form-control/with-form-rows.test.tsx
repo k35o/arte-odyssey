@@ -1,10 +1,9 @@
-import { useForm } from '@k8ordo/form';
+import { defineForm, field, useForm } from '@k8ordo/form';
 import type { FormState } from '@k8ordo/form';
 import { formFields } from '@k8ordo/form/server';
 import { describe, expect, it } from 'vite-plus/test';
 import { render } from 'vitest-browser-react';
 import { page } from 'vitest/browser';
-import { z } from 'zod';
 
 import { CheckboxCard } from '../checkbox-card';
 import { NumberField } from '../number-field';
@@ -12,16 +11,17 @@ import { TextField } from '../text-field';
 import { FormControl } from './form-control';
 
 const fields = formFields(
-  z.object({
-    talks: z
-      .array(
-        z.object({
-          title: z.string(),
-          minutes: z.coerce.number().int(),
-          topics: z.array(z.enum(['react', 'css'])),
+  defineForm({
+    fields: {
+      talks: field.list(
+        field.object({
+          title: field.string(),
+          minutes: field.integer({ required: true }),
+          topics: field.list(field.enum(['react', 'css'])),
         }),
-      )
-      .min(1),
+        { min: 1 },
+      ),
+    },
   }),
 );
 

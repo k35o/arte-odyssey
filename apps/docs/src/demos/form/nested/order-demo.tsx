@@ -6,13 +6,13 @@ import { Button, Code, FormControl, TextField } from '@k8ordo/ui';
 import { useState } from 'react';
 
 import * as m from '../../../messages';
-import type { orderSchema } from './order-schema';
+import type { orderForm } from './order-definition';
 
 import styles from './order-demo.module.css';
 
 type Props = {
-  /** ページの Server Component が `formFields(orderSchema)` で導いたもの。 */
-  fields: FormFields<typeof orderSchema>;
+  /** ページの Server Component が `formFields(orderForm)` で導いたもの。 */
+  fields: FormFields<typeof orderForm>;
 };
 
 // 静的なサイトで送信先が無いので、送れる値になったところで止め、送られる

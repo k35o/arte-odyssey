@@ -1,17 +1,16 @@
-import { useForm } from '@k8ordo/form';
+import { field, useForm } from '@k8ordo/form';
 import type {
   FieldView,
   FormDefinition,
   FormFields,
   FormState,
-  ObjectSchema,
   UseFormReturn,
+  ValuesOf,
 } from '@k8ordo/form';
-import type { ParseResult } from '@k8ordo/form/server';
+import { parseForm } from '@k8ordo/form/server';
 import { useActionState } from 'react';
 import type { FC, ReactNode } from 'react';
 import type { UserEventObject } from 'storybook/test';
-import { z } from 'zod';
 
 import { Button } from '../src/components/buttons/button';
 import { Form } from '../src/components/form/form';
@@ -20,26 +19,42 @@ import { TextField } from '../src/components/form/text-field';
 import { Stack } from '../src/components/layout/stack';
 
 /**
+ * 送信をサーバーで落とすためだけの欄。ブラウザの検査は通るので、「却下」と
+ * 入れて送ると action まで届き、ActionForm が失敗を state で返す。
+ */
+export const memo = field.string();
+
+const rejectMemo = (state: FormState): FormState => ({
+  ...state,
+  errors: { ...state.errors, memo: '却下されました' },
+});
+
+/**
  * Server Action の代わりに、action の中で parseForm を呼ぶフォーム。失敗の
  * 文言・エコー・最初に失敗した欄へのフォーカスまで本物と同じ道を通り、React
  * の送信後の自動リセットも本物と同じ順序で起きる。送信・リセットのボタンと、
  * isDirty を「変更あり」「変更なし」で出す行を持つ。
  */
-export function ActionForm<Source extends ObjectSchema | FormDefinition>({
+export function ActionForm<Definition extends FormDefinition>({
+  definition,
   fields,
-  serve,
   onReceive,
   children,
 }: {
-  fields: FormFields<Source>;
-  serve: (formData: FormData) => ParseResult<unknown>;
+  definition: Definition;
+  fields: FormFields<Definition>;
   /** サーバーが受け取った値。parseForm が通ったときだけ呼ぶ */
-  onReceive?: (data: unknown) => void;
-  children: (form: UseFormReturn<Source>, state: FormState) => ReactNode;
+  onReceive?: (data: ValuesOf<Definition['fields']>) => void;
+  children: (form: UseFormReturn<Definition>, state: FormState) => ReactNode;
 }) {
   const [state, action] = useActionState(
     (_previous: FormState, formData: FormData): Promise<FormState> => {
-      const parsed = serve(formData);
+      const parsed = parseForm(definition, formData);
+      // 宣言に書いた検査はブラウザも走らせる。サーバーだけが落とす検査は、
+      // 本物の Server Action と同じく parseForm の後ろに書く
+      if (formData.get('memo') === '却下') {
+        return Promise.resolve(rejectMemo(parsed.state));
+      }
       if (parsed.success) {
         onReceive?.(parsed.data);
       }
@@ -63,20 +78,12 @@ export function ActionForm<Source extends ObjectSchema | FormDefinition>({
   );
 }
 
-/**
- * 送信をサーバーで落とすためだけの欄。ブラウザの検査は通るので、「却下」と
- * 入れて送ると action まで届き、失敗が state で返ってくる。
- */
-export const memo = z
-  .string()
-  .refine((value) => value !== '却下', '却下されました');
-
-export const MemoField: FC<{ field: FieldView }> = ({ field }) => (
+export const MemoField: FC<{ field: FieldView }> = ({ field: memoField }) => (
   <FormControl
-    errorText={field.error}
+    errorText={memoField.error}
     label="メモ"
-    renderInput={(props) => <TextField {...props} {...field.input} />}
-    required={field.required}
+    renderInput={(props) => <TextField {...props} {...memoField.input} />}
+    required={memoField.required}
   />
 );
 

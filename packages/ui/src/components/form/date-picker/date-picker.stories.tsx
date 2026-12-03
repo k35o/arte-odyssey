@@ -1,7 +1,7 @@
-import { formFields, parseForm } from '@k8ordo/form/server';
+import { defineForm, field } from '@k8ordo/form';
+import { formFields } from '@k8ordo/form/server';
 import { useState } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
-import { z } from 'zod';
 
 import { ActionForm } from '../../../../.storybook/action-form';
 import { inEnglish } from '../../../../.storybook/locales';
@@ -199,11 +199,18 @@ export const Controlled = meta.story({
   },
 });
 
-const booking = z.object({ checkIn: z.iso.date('日付を入力してください') });
+const booking = defineForm({
+  fields: {
+    checkIn: field.date({
+      required: true,
+      messages: { valueMissing: '日付を入力してください' },
+    }),
+  },
+});
 const bookingFields = formFields(booking);
 
 const BookingForm = () => (
-  <ActionForm fields={bookingFields} serve={(data) => parseForm(booking, data)}>
+  <ActionForm definition={booking} fields={bookingFields}>
     {(form) => {
       const checkIn = form.field('checkIn');
       return (
@@ -228,7 +235,7 @@ export const WithForm = meta.story({
         selector: 'input',
       });
 
-    // z.iso.date() から導いた属性を、そのまま内側の日付入力が受ける
+    // field.date() から導いた属性を、そのまま内側の日付入力が受ける
     await expect(input()).toHaveAttribute('name', 'checkIn');
     await expect(input()).toHaveAttribute('type', 'date');
     await expect(input()).toBeRequired();

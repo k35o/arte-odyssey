@@ -6,7 +6,7 @@ import { DocPage, DocSection } from '../../../../components/doc-page';
 import { LocaleAnchor } from '../../../../components/locale-anchor';
 import { Playground } from '../../../../components/playground';
 import { Rich } from '../../../../components/rich';
-import { signupDefinition } from '../../../../demos/form/errors/signup-definition';
+import { signupForm } from '../../../../demos/form/errors/signup-definition';
 import { SignupDemo } from '../../../../demos/form/errors/signup-demo';
 import * as m from '../../../../messages';
 
@@ -75,7 +75,7 @@ const SERVER = `export async function createTalk(
 
 export default function FormErrorsPage() {
   // 文言はロケールに従うので、描画のたびに導く
-  const signupFields = formFields(signupDefinition);
+  const signupFields = formFields(signupForm);
 
   return (
     <DocPage introduction={t.introduction} path="/:locale/form/errors">

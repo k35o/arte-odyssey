@@ -1,18 +1,22 @@
 import { describe, expect, it, vi } from 'vite-plus/test';
-import { z } from 'zod';
 
 import { formFields } from '../derive/form-fields';
+import { field } from '../fields';
 import { parseForm } from '../parse/parse-form';
 import { defineForm } from './define-form';
 import { breachOf, requiredWhen, sameAs } from './rules';
 
-const signup = defineForm(
-  z.object({
-    password: z.string().min(8, '8文字以上で入力してください'),
-    confirm: z.string(),
-  }),
-  [sameAs('confirm', 'password', 'パスワードが一致しません')],
-);
+const signup = defineForm({
+  fields: {
+    password: field.string({
+      required: true,
+      minLength: 8,
+      messages: { tooShort: '8文字以上で入力してください' },
+    }),
+    confirm: field.string(),
+  },
+  rules: [sameAs('confirm', 'password', 'パスワードが一致しません')],
+});
 
 const formDataOf = (entries: Array<[string, string]>): FormData => {
   const formData = new FormData();
@@ -71,7 +75,7 @@ describe('cross-field rules', () => {
     expect(result.data?.password).toBe('hunter2hunter2');
   });
 
-  it('reports a schema error and a rule breach together', () => {
+  it("reports a field's own refusal and a rule breach together", () => {
     const result = parseForm(
       signup,
       formDataOf([
@@ -87,10 +91,10 @@ describe('cross-field rules', () => {
   });
 
   it('keeps the first broken rule for a field on the server, as the browser does', () => {
-    const layered = defineForm(
-      z.object({ a: z.string(), b: z.string(), c: z.string() }),
-      [sameAs('a', 'b', 'first'), requiredWhen('a', 'c', 'x', 'second')],
-    );
+    const layered = defineForm({
+      fields: { a: field.string(), b: field.string(), c: field.string() },
+      rules: [sameAs('a', 'b', 'first'), requiredWhen('a', 'c', 'x', 'second')],
+    });
 
     const result = parseForm(
       layered,
@@ -104,14 +108,17 @@ describe('cross-field rules', () => {
     expect(result.state.errors).toStrictEqual({ a: 'first' });
   });
 
-  it('runs the count a checkbox group schema allows, in its own wording', () => {
-    const schema = z.object({
-      tags: z
-        .array(z.enum(['a', 'b', 'c']))
-        .min(2, '2つ以上選んでください')
-        .max(2, '2つまでです'),
+  it('runs the count a checkbox group declares, in its own words', () => {
+    const tagsForm = defineForm({
+      fields: {
+        tags: field.list(field.enum(['a', 'b', 'c']), {
+          min: 2,
+          max: 2,
+          messages: { tooFew: '2つ以上選んでください', tooMany: '2つまでです' },
+        }),
+      },
     });
-    const { rules, dropped } = formFields(schema);
+    const { rules } = formFields(tagsForm);
     const one = formDataOf([['tags', 'a']]);
     const two = formDataOf([
       ['tags', 'a'],
@@ -132,7 +139,6 @@ describe('cross-field rules', () => {
       },
       { kind: 'maxChecked', field: 'tags', max: 2, message: '2つまでです' },
     ]);
-    expect(dropped).toStrictEqual([]);
     expect(rules.map((rule) => breachOf(rule, valuesOf(one)))).toStrictEqual([
       '2つ以上選んでください',
       undefined,
@@ -145,21 +151,42 @@ describe('cross-field rules', () => {
       undefined,
       '2つまでです',
     ]);
-    expect(parseForm(schema, one).state.errors?.tags).toBe(
+    expect(parseForm(tagsForm, one).state.errors?.tags).toBe(
       '2つ以上選んでください',
     );
+    expect(parseForm(tagsForm, three).state.errors?.tags).toBe('2つまでです');
+  });
+
+  it('words the count of a checkbox group in the built-in words when it declares none', () => {
+    const { rules } = formFields(
+      defineForm({
+        fields: {
+          tags: field.list(field.enum(['a', 'b', 'c']), { min: 1, max: 2 }),
+        },
+      }),
+    );
+
+    expect(rules.map((rule) => rule.message)).toStrictEqual([
+      'Choose at least 1.',
+      'Choose no more than 2.',
+    ]);
   });
 
   it('words the count of a checkbox group in the locale of each formFields call', () => {
     const texts = { ja: '1つ以上選んでください', en: 'Pick at least one' };
     let locale: keyof typeof texts = 'ja';
-    const schema = z.object({
-      tags: z.array(z.enum(['a', 'b'])).min(1, { error: () => texts[locale] }),
+    const tagsForm = defineForm({
+      fields: {
+        tags: field.list(field.enum(['a', 'b']), {
+          min: 1,
+          messages: { tooFew: () => texts[locale] },
+        }),
+      },
     });
 
-    const ja = formFields(schema).rules[0]?.message;
+    const ja = formFields(tagsForm).rules[0]?.message;
     locale = 'en';
-    const en = formFields(schema).rules[0]?.message;
+    const en = formFields(tagsForm).rules[0]?.message;
 
     expect([ja, en]).toStrictEqual([
       '1つ以上選んでください',
@@ -167,53 +194,24 @@ describe('cross-field rules', () => {
     ]);
   });
 
-  it('derives no upper count for a group that cannot hold more boxes than it allows', () => {
-    const { rules, dropped } = formFields(
-      z.object({
-        exact: z.array(z.enum(['a', 'b'])).max(2),
-        above: z.array(z.enum(['a', 'b'])).max(3),
-      }),
-    );
-
-    expect(rules).toStrictEqual([]);
-    expect(dropped).toStrictEqual([]);
-  });
-
-  it('reports a group count zod gives no message for, instead of losing it', () => {
-    const { rules, dropped } = formFields(
-      z.object({
-        tags: z
-          .array(z.enum(['a', 'b', 'c']))
-          .refine((tags) => tags.length === 2, { abort: true })
-          .min(2)
-          .max(2),
-      }),
-    );
-
-    expect(rules).toStrictEqual([]);
-    expect(dropped).toStrictEqual([
-      {
-        field: 'tags',
-        reason:
-          'zod gives no message for .min(2) when 1 box is checked, so the browser does not check the lower bound',
+  it('still refuses the count of a group inside repeated rows on the server, under the name in its row', () => {
+    const people = defineForm({
+      fields: {
+        people: field.list(
+          field.object({
+            name: field.string(),
+            tags: field.list(field.enum(['a', 'b']), { min: 1 }),
+          }),
+        ),
       },
-      {
-        field: 'tags',
-        reason:
-          'zod gives no message for .max(2) when 3 boxes are checked, so the browser does not check the upper bound',
-      },
-    ]);
-  });
+    });
 
-  it('reports the count of a group inside repeated rows, which no rule can target', () => {
-    const { rules, dropped } = formFields(
-      z.object({
-        people: z.array(z.object({ tags: z.array(z.enum(['a', 'b'])).min(1) })),
-      }),
-    );
+    const result = parseForm(people, formDataOf([['people[0].name', 'k8o']]));
 
-    expect(rules).toStrictEqual([]);
-    expect(dropped.map((entry) => entry.field)).toStrictEqual(['people.tags']);
+    expect(result.success).toBe(false);
+    expect(result.state.errors).toStrictEqual({
+      'people[0].tags': 'Choose at least 1.',
+    });
   });
 
   it('only requires a field while the other field holds the value', () => {
@@ -252,10 +250,10 @@ describe('cross-field rules', () => {
     };
     let locale: keyof typeof texts = 'ja';
     const mismatch = (): string => texts[locale];
-    const localized = defineForm(
-      z.object({ password: z.string(), confirm: z.string() }),
-      [sameAs('confirm', 'password', mismatch)],
-    );
+    const localized = defineForm({
+      fields: { password: field.string(), confirm: field.string() },
+      rules: [sameAs('confirm', 'password', mismatch)],
+    });
     const mismatched = formDataOf([
       ['password', 'hunter2hunter2'],
       ['confirm', 'something-else'],
@@ -273,9 +271,12 @@ describe('cross-field rules', () => {
 
   it('hands the client a function message already called, as plain data', () => {
     const { rules } = formFields(
-      defineForm(z.object({ status: z.string(), reason: z.string() }), [
-        requiredWhen('reason', 'status', 'rejected', () => '理由が必要です'),
-      ]),
+      defineForm({
+        fields: { status: field.string(), reason: field.string() },
+        rules: [
+          requiredWhen('reason', 'status', 'rejected', () => '理由が必要です'),
+        ],
+      }),
     );
 
     expect(rules).toStrictEqual([
@@ -292,10 +293,10 @@ describe('cross-field rules', () => {
 
   it('calls a function message only for a rule the server finds broken', () => {
     const message = vi.fn<() => string>(() => '理由が必要です');
-    const review = defineForm(
-      z.object({ status: z.string(), reason: z.string() }),
-      [requiredWhen('reason', 'status', 'rejected', message)],
-    );
+    const review = defineForm({
+      fields: { status: field.string(), reason: field.string() },
+      rules: [requiredWhen('reason', 'status', 'rejected', message)],
+    });
 
     parseForm(
       review,
@@ -308,8 +309,10 @@ describe('cross-field rules', () => {
     expect(message).not.toHaveBeenCalled();
   });
 
-  it('still accepts a bare schema, with no rules', () => {
-    const { rules } = formFields(z.object({ title: z.string() }));
+  it('derives no rules for a form defined without any', () => {
+    const { rules } = formFields(
+      defineForm({ fields: { title: field.string() } }),
+    );
 
     expect(rules).toStrictEqual([]);
   });

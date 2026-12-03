@@ -6,8 +6,8 @@ import { DocPage, DocSection } from '../../../../components/doc-page';
 import { LocaleAnchor } from '../../../../components/locale-anchor';
 import { Playground } from '../../../../components/playground';
 import { Rich } from '../../../../components/rich';
+import { ratingForm } from '../../../../demos/form/custom-inputs/rating-definition';
 import { RatingDemo } from '../../../../demos/form/custom-inputs/rating-demo';
-import { ratingSchema } from '../../../../demos/form/custom-inputs/rating-schema';
 import * as m from '../../../../messages';
 
 const t = m.formCustomInputs;
@@ -27,7 +27,7 @@ const RESET = `<form
 
 export default function FormCustomInputsPage() {
   // 文言はロケールに従うので、描画のたびに導く
-  const ratingFields = formFields(ratingSchema);
+  const ratingFields = formFields(ratingForm);
 
   return (
     <DocPage introduction={t.introduction} path="/:locale/form/custom-inputs">

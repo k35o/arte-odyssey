@@ -1,8 +1,8 @@
-import { formFields, parseForm } from '@k8ordo/form/server';
+import { defineForm, field } from '@k8ordo/form';
+import { formFields } from '@k8ordo/form/server';
 import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
-import { z } from 'zod';
 
 import {
   ActionForm,
@@ -267,15 +267,17 @@ export const HelpText = meta.story({
   },
 });
 
-const notification = z.object({ notify: z.boolean(), memo });
+const notification = defineForm({
+  fields: { notify: field.boolean(), memo },
+});
 const notificationFields = formFields(notification);
 const received = fn();
 
 const NotificationForm = () => (
   <ActionForm
+    definition={notification}
     fields={notificationFields}
     onReceive={received}
-    serve={(data) => parseForm(notification, data)}
   >
     {(form) => {
       const notify = form.field('notify');
@@ -327,17 +329,15 @@ export const WithForm = meta.story({
   },
 });
 
-const digest = z.object({
-  weekly: z.stringbool({ truthy: ['yes'] }).default(false),
-});
+const digest = defineForm({ fields: { weekly: field.boolean() } });
 const digestFields = formFields(digest);
 const receivedDigest = fn();
 
 const DigestForm = () => (
   <ActionForm
+    definition={digest}
     fields={digestFields}
     onReceive={receivedDigest}
-    serve={(data) => parseForm(digest, data)}
   >
     {(form) => (
       <Switch {...form.field('weekly').input} label="週ごとにまとめる" />
@@ -345,17 +345,26 @@ const DigestForm = () => (
   </ActionForm>
 );
 
-export const WithStringboolForm = meta.story({
+// 必須でない真偽値は、オンにすると input の value の true を送り、オフのまま
+// 送ると false として届く
+export const WithOptionalForm = meta.story({
   render: () => <DigestForm />,
   play: async ({ canvas, userEvent }) => {
-    const switchElement = canvas.getByRole<HTMLInputElement>('switch', {
-      name: '週ごとにまとめる',
-    });
+    const switchElement = () =>
+      canvas.getByRole<HTMLInputElement>('switch', {
+        name: '週ごとにまとめる',
+      });
+    const submit = () =>
+      userEvent.click(canvas.getByRole('button', { name: '送信' }));
 
-    await expect(switchElement).toHaveAttribute('value', 'yes');
+    await expect(switchElement()).toHaveAttribute('value', 'true');
+    await submit();
+    await waitFor(() =>
+      expect(receivedDigest).toHaveBeenLastCalledWith({ weekly: false }),
+    );
 
-    await userEvent.click(switchElement);
-    await userEvent.click(canvas.getByRole('button', { name: '送信' }));
+    await userEvent.click(switchElement());
+    await submit();
     await waitFor(() =>
       expect(receivedDigest).toHaveBeenLastCalledWith({ weekly: true }),
     );

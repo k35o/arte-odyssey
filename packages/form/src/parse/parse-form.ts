@@ -1,13 +1,11 @@
-import { safeParse } from 'zod/v4/core';
-import type { output } from 'zod/v4/core';
+import { field as builders, read } from '@k8ordo/field';
+import type { ValuesOf } from '@k8ordo/field';
 
-import type { ControlKind } from '../derive/attributes';
-import { asDefinition } from '../rules/define-form';
+import { declaredOf } from '../declared';
+import type { Control } from '../declared';
+import { messageFor } from '../derive/messages';
 import type { FormDefinition } from '../rules/define-form';
 import { breachOf } from '../rules/rules';
-import type { ObjectSchema } from '../schema/object-schema';
-import { INDEX, schemaMap } from '../schema/walk';
-import type { ArrayNode } from '../schema/walk';
 import type { FormState } from '../types';
 import { nameOf, setPath } from './paths';
 
@@ -18,60 +16,36 @@ export type ParseResult<Output> =
 /**
  * The submitted names are the only source for row counts, and anyone can POST
  * anything: without a ceiling, one forged `items[99999999].name` key makes the
- * reconstruction allocate an array that long before the schema ever runs.
- * Arrays with a `.max()` are capped there; this bounds the rest.
+ * reconstruction allocate an array that long before anything reads it. Rows
+ * with a `max` are capped there; this bounds the rest.
  */
 const MAX_ROWS = 1000;
 
 let parseSeq = 0;
 
-/** How many rows each array actually received, read from the submitted names. */
-const rowCounts = (
+const rowCount = (
   formData: FormData,
-  arrays: ArrayNode[],
-): Record<string, number> => {
-  const counts: Record<string, number> = {};
-  for (const array of arrays) {
-    const cap = Math.min(array.maxItems ?? MAX_ROWS, MAX_ROWS);
-    let highest = -1;
-    for (const key of formData.keys()) {
-      if (!key.startsWith(`${array.path}[`)) {
-        continue;
-      }
-      const index = Number(
-        key.slice(array.path.length + 1, key.indexOf(']', array.path.length)),
-      );
-      if (Number.isInteger(index) && index > highest) {
-        highest = index;
-      }
-    }
-    counts[array.path] = Math.min(highest + 1, cap);
+  path: string,
+  max: number | undefined,
+): number => {
+  let highest = -1;
+  for (const key of formData.keys()) {
+    if (!key.startsWith(`${path}[`)) continue;
+    const index = Number(
+      key.slice(path.length + 1, key.indexOf(']', path.length)),
+    );
+    if (Number.isInteger(index) && index > highest) highest = index;
   }
-  return counts;
+  return Math.min(highest + 1, Math.min(max ?? MAX_ROWS, MAX_ROWS));
 };
 
-/**
- * Whether the control submitted its own idea of "nothing". A number control
- * sends `''`, a select left on its placeholder sends `''`, and a file control
- * an unnamed empty File — none is a value anyone entered, and handing one to
- * the schema is how a blank field becomes 0 (`z.coerce.number()` reads `''` as
- * 0), an optional choice rejects the blank it allows, or an empty upload passes
- * for a real one. They arrive as `undefined` instead, which is the same thing
- * the derivation probed when it decided whether the field is required.
- */
-const isUntouched = (kind: ControlKind, value: unknown): boolean => {
-  if (kind === 'number' || kind === 'choice') {
-    return value === '';
-  }
-  return (
-    kind === 'file' &&
-    value instanceof File &&
-    value.name === '' &&
-    value.size === 0
-  );
-};
+// 何も選ばないことを送らずに表す欄。チェックの無い checkbox と、どれも
+// 選んでいない radio と checkbox の組は、名前ごと送られない。ほかの欄は空でも
+// 名前を送るので、名前が無ければ HTML と宣言の食い違い
+const mayBeAbsent = ({ field, group }: Control): boolean =>
+  group || field['~kind'] === 'boolean' || field['~kind'] === 'enum';
 
-const describeMissing = (missing: string[]): string => {
+const describeMissing = (missing: readonly string[]): string => {
   const shown = missing.slice(0, 5).join(', ');
   return missing.length > 5
     ? `${shown} … and ${String(missing.length - 5)} more`
@@ -79,155 +53,123 @@ const describeMissing = (missing: string[]): string => {
 };
 
 /**
- * Turn FormData into the shape the schema expects, then validate it.
- *
- * Only the structural part happens here — an unchecked checkbox arrives as a
- * missing key, a repeated name arrives as several entries, names carry their
- * nesting, and everything is a string. Converting `'42'` to `42` stays the
- * schema's job via `z.coerce`, so the schema keeps describing what it
- * actually validates.
+ * Reads a submission the way the form's fields declare it. Only the
+ * structure is laid out here — an unchecked box arrives as no entry, a
+ * repeated name as several, a row's names carry its index — and every
+ * value is read and checked by the declaration, the same reading the
+ * browser's constraint validation does. A refused field is reported under
+ * its name with the words `formFields` showed for it; a broken rule wins
+ * over the field's own refusal, as it does in the browser.
  */
-export const parseForm = <Shape extends ObjectSchema>(
-  input: FormDefinition<Shape> | Shape,
+export const parseForm = <Definition extends FormDefinition>(
+  definition: Definition,
   formData: FormData,
-): ParseResult<output<Shape>> => {
-  const { schema, rules } = asDefinition(input);
-  const map = schemaMap(schema, 'parseForm');
+): ParseResult<ValuesOf<Definition['fields']>> => {
+  const api = 'parseForm';
+  const { controls, rows: repeated } = declaredOf(api, definition.fields);
   const raw: Record<string, unknown> = {};
-  const missing: string[] = [];
   const unechoed = new Set<string>();
   const groups = new Set<string>();
+  const missing: string[] = [];
+  const rows: Record<string, number> = {};
 
-  const rows = rowCounts(formData, map.arrays);
+  const take = (
+    into: Record<string, unknown>,
+    key: string,
+    name: string,
+    control: Control,
+  ): void => {
+    const { field, group } = control;
+    if (field['~kind'] === 'password' || field['~kind'] === 'file') {
+      unechoed.add(name);
+    }
+    const entries = formData.getAll(name);
+    if (group) {
+      groups.add(name);
+      setPath(into, key, entries);
+      return;
+    }
+    if (entries.length === 0 && !mayBeAbsent(control)) missing.push(name);
+    setPath(into, key, entries[0]);
+  };
 
-  for (const array of map.arrays) {
-    setPath(raw, array.path, Array.from({ length: rows[array.path] ?? 0 }));
+  for (const [name, control] of controls) take(raw, name, name, control);
+  for (const [path, { list, item }] of repeated) {
+    const count = rowCount(formData, path, list.max);
+    rows[path] = count;
+    const list_: unknown[] = Array.from({ length: count });
+    for (let index = 0; index < count; index += 1) {
+      const prefix = `${path}[${String(index)}]`;
+      const submitted = [...formData.keys()].some(
+        (key) => key === prefix || key.startsWith(`${prefix}.`),
+      );
+      // 消した行の穴は詰めない。詰めると、後ろの行のエラーが 1 行ずつずれる
+      if (!submitted) continue;
+      const one = item.get('');
+      if (one !== undefined) {
+        const row: Record<string, unknown> = {};
+        take(row, 'value', prefix, one);
+        list_[index] = row.value;
+        continue;
+      }
+      const row: Record<string, unknown> = {};
+      for (const [key, control] of item) {
+        take(row, key, `${prefix}.${key}`, control);
+      }
+      list_[index] = row;
+    }
+    setPath(raw, path, list_);
+  }
+
+  if (missing.length > 0) {
+    throw new Error(
+      `${api}: the submission has no entry for these fields: ${describeMissing(missing)}. Render each one, with the name from its input.`,
+    );
   }
 
   const strings = (name: string): string[] =>
     formData.getAll(name).filter((value) => typeof value === 'string');
 
-  for (const leaf of map.leaves) {
-    const names =
-      leaf.arrayPath === null
-        ? [leaf.name]
-        : Array.from({ length: rows[leaf.arrayPath] ?? 0 }, (_, index) =>
-            leaf.name.replace(INDEX, String(index)),
-          );
-
-    for (const name of names) {
-      if (leaf.json.input === 'password' || leaf.kind === 'file') {
-        unechoed.add(name);
-      }
-
-      if (leaf.group !== undefined) {
-        // A checkbox group: every checked box appends one entry under the
-        // shared name, and none checked means no entry at all.
-        groups.add(name);
-        setPath(raw, name, strings(name));
-        continue;
-      }
-
-      if (leaf.kind === 'checkbox') {
-        setPath(raw, name, formData.has(name));
-        continue;
-      }
-
-      const entries = formData.getAll(name);
-      if (entries.length === 0) {
-        if (leaf.kind === 'choice' || leaf.kind === 'string-checkbox') {
-          // A radio group with nothing selected submits no entry — a state
-          // the person filling in the form can reach, unlike a text control,
-          // which always submits at least ''. Like a select left on its
-          // placeholder, it has chosen nothing; so has an unchecked box whose
-          // schema reads the string a checked one submits.
-          setPath(raw, name, undefined);
-          continue;
-        }
-        // A text field left empty still submits ''. An absent key means no
-        // input carried this name at all — the markup and the schema disagree,
-        // which is a wiring mistake rather than something the person filling it
-        // in did.
-        missing.push(name);
-        continue;
-      }
-      const value = entries.length === 1 ? entries[0] : entries;
-      setPath(raw, name, isUntouched(leaf.kind, value) ? undefined : value);
-    }
-  }
-
-  if (missing.length > 0) {
-    throw new Error(
-      `parseForm: the submission has no entry for these fields of the schema: ${describeMissing(missing)}. ` +
-        'Render each one, with the name from its input.',
-    );
-  }
-
-  const result = safeParse(schema, raw);
-
-  // Evaluated against the submitted values, exactly as the browser evaluates
-  // them against the live form. Same function, same inputs, same verdict —
-  // and the same message when several rules break one field: the first.
   const breaches: Record<string, string> = {};
-  for (const rule of rules) {
-    if (Object.hasOwn(breaches, rule.field)) {
-      continue;
-    }
+  for (const rule of definition.rules) {
+    if (Object.hasOwn(breaches, rule.field)) continue;
     const message = breachOf(rule, strings);
-    if (message !== undefined) {
-      breaches[rule.field] = message;
-    }
+    if (message !== undefined) breaches[rule.field] = message;
   }
 
   const values: Record<string, string | string[]> = {};
-  // A group echoes as an array however many boxes were checked. Collapsing a
-  // single box into a string would make it indistinguishable from a field
-  // with one value, which the client restores onto every box.
-  for (const name of groups) {
-    values[name] = strings(name);
-  }
+  for (const name of groups) values[name] = strings(name);
   for (const [name, value] of formData.entries()) {
     if (typeof value !== 'string' || unechoed.has(name) || groups.has(name)) {
       continue;
     }
     const existing = values[name];
-    if (existing === undefined) {
-      values[name] = value;
-    } else if (typeof existing === 'string') {
-      values[name] = [existing, value];
-    } else {
-      existing.push(value);
-    }
+    if (existing === undefined) values[name] = value;
+    else if (typeof existing === 'string') values[name] = [existing, value];
+    else existing.push(value);
   }
 
-  // Two identical submissions must still read as two: the client resets its
-  // "which server errors has the person already addressed" bookkeeping per
-  // response, and content alone cannot tell consecutive responses apart. The
-  // sequence guards against two parses inside one millisecond.
   parseSeq += 1;
   const token = `${String(Date.now())}.${String(parseSeq)}`;
 
-  if (result.success && Object.keys(breaches).length === 0) {
+  const reading = read(builders.object(definition.fields), raw);
+  if (reading.issues.length === 0 && Object.keys(breaches).length === 0) {
     return {
       success: true,
-      data: result.data,
+      data: reading.value as ValuesOf<Definition['fields']>,
       state: { values, rows, token },
     };
   }
 
   const errors: Record<string, string> = { ...breaches };
-  let formError: string | undefined;
-
-  for (const issue of result.error?.issues ?? []) {
+  for (const issue of reading.issues) {
     const name = nameOf(issue.path);
-    if (name === '') {
-      formError ??= issue.message;
-    } else {
-      // The first issue per field is the one shown; later ones would push the
-      // earlier, usually more fundamental, message out of view.
-      errors[name] ??= issue.message;
-    }
+    const group = name.replace(/\[\d+\]$/u, '');
+    errors[groups.has(group) ? group : name] ??= messageFor(
+      api,
+      issue.field,
+      issue.flag,
+    );
   }
-
-  return { success: false, state: { errors, values, rows, formError, token } };
+  return { success: false, state: { errors, values, rows, token } };
 };

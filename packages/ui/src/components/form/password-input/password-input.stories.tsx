@@ -1,7 +1,7 @@
-import { formFields, parseForm } from '@k8ordo/form/server';
+import { defineForm, field } from '@k8ordo/form';
+import { formFields } from '@k8ordo/form/server';
 import { useRef } from 'react';
 import { expect } from 'storybook/test';
-import { z } from 'zod';
 
 import {
   ActionForm,
@@ -104,17 +104,20 @@ export const ForwardsRef = meta.story({
   },
 });
 
-const login = z.object({
-  password: z
-    .string()
-    .min(8, '8文字以上で入力してください')
-    .meta({ input: 'password' }),
-  memo,
+const login = defineForm({
+  fields: {
+    password: field.password({
+      required: true,
+      minLength: 8,
+      messages: { tooShort: '8文字以上で入力してください' },
+    }),
+    memo,
+  },
 });
 const loginFields = formFields(login);
 
 const LoginForm = () => (
-  <ActionForm fields={loginFields} serve={(data) => parseForm(login, data)}>
+  <ActionForm definition={login} fields={loginFields}>
     {(form) => {
       const password = form.field('password');
       return (

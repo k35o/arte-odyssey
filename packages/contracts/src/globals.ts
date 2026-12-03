@@ -51,6 +51,10 @@ export const hydratingPathnameSlot: Slot<string> = slot(
 export const uiMessagesSlot = <M>(): Slot<Map<string, M>> =>
   slot('@k8ordo/ui/messages');
 
+/** `@k8ordo/form`'s registered dictionaries, by locale. */
+export const formMessagesSlot = <M>(): Slot<Map<string, M>> =>
+  slot('@k8ordo/form/messages');
+
 /**
  * The environment `@k8ordo/framework` hands its handler under `vite dev` and
  * a static build, by application root.
