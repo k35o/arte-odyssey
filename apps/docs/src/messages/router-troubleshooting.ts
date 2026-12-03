@@ -51,8 +51,8 @@ export const orderFix = message({
 });
 
 export const paramsTitle = message({
-  ja: '`useParams(…) rendered under …`',
-  en: '`useParams(…) rendered under …`',
+  ja: '`useParams: asked for the params of … under a page of …`',
+  en: '`useParams: asked for the params of … under a page of …`',
 });
 
 export const paramsCause = message({
@@ -66,13 +66,13 @@ export const paramsFix = message({
 });
 
 export const frameworkTitle = message({
-  ja: '`useRoute must render inside a matched <Router>`',
-  en: '`useRoute must render inside a matched <Router>`',
+  ja: '`useRoute: no matched <Router> above it`',
+  en: '`useRoute: no matched <Router> above it`',
 });
 
 export const frameworkCause = message({
-  ja: '`useRoute`と`useParams`は、`<Router>`の照合の結果を読みます。`<Router>`の外や、`<Router>`の無い`@k8ordo/framework`の下で呼ぶと、このエラーになります。',
-  en: '`useRoute` and `useParams` read the match held by `<Router>`. Called outside `<Router>`, or under `@k8ordo/framework`, which has no `<Router>`, they throw this error.',
+  ja: '`useRoute`と`useParams`は、`<Router>`の照合の結果を読みます。`<Router>`の外や、`<Router>`の無い`@k8ordo/framework`の下で呼ぶと、このエラーになります。`useParams`のエラーは`useParams:`で始まります。',
+  en: '`useRoute` and `useParams` read the match held by `<Router>`. Called outside `<Router>`, or under `@k8ordo/framework`, which has no `<Router>`, they throw this error. From `useParams` it starts with `useParams:`.',
 });
 
 export const frameworkFix = message({
@@ -86,8 +86,8 @@ export const frameworkFixAfter = message({
 });
 
 export const pathnameTitle = message({
-  ja: '`usePathname needs <Router> above it`',
-  en: '`usePathname needs <Router> above it`',
+  ja: '`usePathname: no <Router> above it`',
+  en: '`usePathname: no <Router> above it`',
 });
 
 export const pathnameCause = message({

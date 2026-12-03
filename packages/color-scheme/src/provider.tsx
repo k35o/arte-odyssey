@@ -131,7 +131,7 @@ export function useColorScheme(): UseColorScheme {
   const value = use(ColorSchemeContext);
   if (value === null) {
     throw new Error(
-      'useColorScheme needs <ColorSchemeProvider> above it — put one in the root layout, inside <body>',
+      'useColorScheme: no <ColorSchemeProvider> above it — put one in the root layout, inside <body>',
     );
   }
   return value;

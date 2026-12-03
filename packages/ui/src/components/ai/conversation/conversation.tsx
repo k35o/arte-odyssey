@@ -23,7 +23,7 @@ const [ConversationProvider, useConversationContext] = createSafeContext<{
   setViewport: (el: HTMLDivElement | null) => void;
   updateAtBottom: (next: boolean) => void;
   followContent: () => void;
-}>('Conversation.* must be used within <Conversation.Root>');
+}>('Conversation: no <Conversation.Root> above it');
 
 export const Root: FC<{ children: ReactNode }> = ({ children }) => {
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);

@@ -86,8 +86,8 @@ export const renderEvents = message({
 });
 
 export const renderToast = message({
-  ja: '描いたUIは、アプリの`ToastProvider`の中に置きます。`Toast`は、そのプロバイダの領域にトーストを出します。プロバイダの外で描くと、`useToast must be used within a ToastProvider`のエラーになります。',
-  en: 'Draw the generated UI inside the application’s `ToastProvider`. `Toast` opens its toast in that provider’s region. Drawn outside one, it fails with `useToast must be used within a ToastProvider`.',
+  ja: '描いたUIは、アプリの`ToastProvider`の中に置きます。`Toast`は、そのプロバイダの領域にトーストを出します。プロバイダの外で描くと、`useToast: no <ToastProvider> above it`のエラーになります。',
+  en: 'Draw the generated UI inside the application’s `ToastProvider`. `Toast` opens its toast in that provider’s region. Drawn outside one, it fails with `useToast: no <ToastProvider> above it`.',
 });
 
 export const glueTitle = message({

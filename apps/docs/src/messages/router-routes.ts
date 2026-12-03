@@ -96,8 +96,8 @@ export const wildcardBelow = message({
 });
 
 export const wildcardNotLink = message({
-  ja: '`/*`は照合のためのパターンで、リンク先にはなりません。`href`に渡すと、実行時に`TypeError`になります（`"/*" is a wildcard — it has no href`）。',
-  en: '`/*` is a pattern to match, not one to link to. Passed to `href`, it throws a `TypeError` at runtime (`"/*" is a wildcard — it has no href`).',
+  ja: '`/*`は照合のためのパターンで、リンク先にはなりません。`href`に渡すと、実行時に`TypeError`になります（`href: "/*" is a wildcard, which matches pathnames but names none`）。',
+  en: '`/*` is a pattern to match, not one to link to. Passed to `href`, it throws a `TypeError` at runtime (`href: "/*" is a wildcard, which matches pathnames but names none`).',
 });
 
 export const wildcardDownloadBefore = message({
@@ -166,8 +166,8 @@ export const refusedTitle = message({
 });
 
 export const refusedWhen = message({
-  ja: 'ルート表は、`defineRoutes`を呼んだ時点で検査されます。書き間違いはアプリを起動したときに分かります。エラーはどれも`TypeError`です。',
-  en: 'The route table is checked when `defineRoutes` runs, so a mistake shows up as soon as the app starts. Every error is a `TypeError`.',
+  ja: 'ルート表は、`defineRoutes`を呼んだ時点で検査されます。書き間違いはアプリを起動したときに分かります。エラーはどれも`defineRoutes:`で始まる`TypeError`です。',
+  en: 'The route table is checked when `defineRoutes` runs, so a mistake shows up as soon as the app starts. Every error is a `TypeError` starting with `defineRoutes:`.',
 });
 
 export const refusedNoSlash = message({
