@@ -75,15 +75,22 @@ export const useAsyncCheck = (
         answered.current = issuedFor;
         current.setCustomValidity(message ?? '');
         revalidate(current);
+      } catch (error) {
+        // 失敗した問い合わせはどちらの判定も付けない（送信はサーバーが確かめる）。
+        // 誰も待っていないので、投げられたものは捕まえられなかったエラーと同じく報告する。
+        // `.catch(reportError)` ではなく、この関数の中で呼ぶ。WebKit は報告の出どころを
+        // 呼び出し履歴とエラー自身の位置から決め、どちらも無いと中身を隠して
+        // "Script error." にする。反応ジョブから直に呼ぶと履歴にスクリプトが無く、
+        // 位置を持たないエラー（通信の失敗や、GC で位置を手放したエラー）が隠される。
+        // `(e) => reportError(e)` も、strict mode の末尾呼び出しで矢印関数のフレームが
+        // 消えるので同じことになる
+        reportError(error);
       } finally {
         if (ticket === latest.current) {
           setIsChecking(false);
         }
       }
-      // A check that fails applies no verdict either way — the server checks
-      // the submission — and what it threw is reported as an uncaught error
-      // would be, since nobody awaits this.
-    })().catch(reportError);
+    })();
   }, [check, revalidate]);
 
   const ref = useCallback((node: HTMLInputElement | null) => {

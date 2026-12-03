@@ -1405,7 +1405,11 @@ describe('useForm in a browser', () => {
   });
 
   it('applies no verdict for a check that fails, and reports what it threw', async () => {
-    const failure = new Error('問い合わせに失敗しました');
+    // テストの中で作った Error ではなく、通信の失敗で落とす。WebKit は報告の出どころを
+    // 呼び出し履歴とエラー自身の位置から決め、どちらも無いと中身を隠す。通信の失敗の
+    // エラーは位置を持たない。1 番ポートはどのエンジンも接続を試みずに断る
+    const request = fetch('http://127.0.0.1:1/');
+    const failure: unknown = await request.catch((error: unknown) => error);
     const reported: unknown[] = [];
     // 試験の失敗として数えられないよう、報告を受け取って止める
     const onError = (event: ErrorEvent): void => {
@@ -1415,7 +1419,7 @@ describe('useForm in a browser', () => {
     window.addEventListener('error', onError);
     try {
       const screen = await render(
-        <AsyncSlug check={() => Promise.reject(failure)} />,
+        <AsyncSlug check={() => request.then(() => undefined)} />,
       );
       const slug = screen.getByLabelText('slug');
 
