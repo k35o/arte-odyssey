@@ -1,14 +1,13 @@
 {
   "name": "@k8ordo/form",
   "version": "4.0.0",
-  "description": "Derive HTML constraint attributes and per-field errors from one zod schema. Works without JavaScript.",
+  "description": "Declare a form's fields once: the HTML constraint attributes, the words for each refusal, and the server's reading of a submission come from it. Works without JavaScript.",
   "keywords": [
     "constraint-validation",
     "form",
     "progressive-enhancement",
     "react",
-    "server-actions",
-    "zod"
+    "server-actions"
   ],
   "homepage": "https://ordo.k8o.me",
   "bugs": {
@@ -35,6 +34,10 @@
       "types": "./dist/server.d.mts",
       "default": "./dist/server.mjs"
     },
+    "./i18n": {
+      "types": "./dist/i18n/index.d.mts",
+      "default": "./dist/i18n/index.mjs"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -51,6 +54,8 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
+    "@k8ordo/contracts": "workspace:^",
+    "@k8ordo/field": "workspace:^",
     "@k8ordo/state": "workspace:^",
     "@types/react": "catalog:",
     "@vitejs/plugin-react": "catalog:",
@@ -62,15 +67,13 @@
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:",
-    "vitest-browser-react": "catalog:",
-    "zod": "catalog:"
+    "vitest-browser-react": "catalog:"
   },
   "peerDependencies": {
     "@types/react": ">=19.3.0",
     "react": ">=19.3.0",
     "react-dom": ">=19.3.0",
-    "typescript": ">=7.0.0",
-    "zod": "^4.6.6"
+    "typescript": ">=7.0.0"
   },
   "peerDependenciesMeta": {
     "@types/react": {

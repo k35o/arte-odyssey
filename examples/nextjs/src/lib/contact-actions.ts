@@ -1,9 +1,9 @@
 'use server';
 
+import type { FormState } from '@k8ordo/form';
 import { parseForm } from '@k8ordo/form/server';
-import type { FormState } from '@k8ordo/form/server';
 
-import { contactSchema } from './contact-schema';
+import { contactForm } from './contact-definition';
 
 export type ContactState = FormState & { accepted?: true };
 
@@ -12,7 +12,7 @@ export async function sendContact(
   _previous: ContactState,
   formData: FormData,
 ): Promise<ContactState> {
-  const parsed = parseForm(contactSchema, formData);
+  const parsed = parseForm(contactForm, formData);
   if (!parsed.success) return parsed.state;
   return { accepted: true };
 }

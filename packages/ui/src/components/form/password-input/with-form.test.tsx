@@ -1,19 +1,21 @@
-import { useForm } from '@k8ordo/form';
+import { defineForm, field, useForm } from '@k8ordo/form';
 import { formFields } from '@k8ordo/form/server';
 import { describe, expect, it } from 'vite-plus/test';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
-import { z } from 'zod';
 
 import { FormControl } from '../form-control';
 import { PasswordInput } from './password-input';
 
 const fields = formFields(
-  z.object({
-    password: z
-      .string()
-      .min(8, '8文字以上で入力してください')
-      .meta({ input: 'password' }),
+  defineForm({
+    fields: {
+      password: field.password({
+        required: true,
+        minLength: 8,
+        messages: { tooShort: '8文字以上で入力してください' },
+      }),
+    },
   }),
 );
 
@@ -39,7 +41,7 @@ const LoginForm = () => {
 // minLength の検査（tooShort）は利用者が編集した値にしか掛からず、ストーリーの
 // play の入力はスクリプトからの代入なので、ここだけ本物の入力で打つ
 describe('PasswordInput と formFields', () => {
-  it('短いまま離れると zod の文言を出す', async () => {
+  it('短いまま離れると宣言した文言を出す', async () => {
     await render(<LoginForm />);
 
     await userEvent.fill(

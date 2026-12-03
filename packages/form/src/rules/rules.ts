@@ -5,15 +5,15 @@
  * submission. One declaration, two consumers, no second implementation to
  * drift from the first.
  *
- * `Field` is the set of paths the schema actually has: `defineForm` supplies
+ * `Field` is the set of paths the fields actually have: `defineForm` supplies
  * it, so a typo in a field name fails to compile instead of producing a rule
  * that never fires.
  */
 export type Rule<Field extends string = string> = RuleOf<Field, RuleMessage>;
 
 /**
- * The text a broken rule reports, or a function returning it. Like zod's
- * `{ error: () => … }`, the function is called when the rule is reported —
+ * The text a broken rule reports, or a function returning it. Like a field's
+ * own `messages`, the function is called when the rule is reported —
  * `formFields` calls it as it derives the fields, `parseForm` when a rule
  * breaks — so a message that follows the request (its locale, say) is
  * declared once and read in whichever request reports it.
@@ -23,8 +23,8 @@ export type RuleMessage = string | (() => string);
 /**
  * A rule as it crosses to the client. A function cannot cross the RSC
  * boundary, so `formFields` has already called it. Besides the declared rules,
- * `formFields` adds the count a checkbox group's array schema allows
- * (`.min()` / `.max()`), worded by zod.
+ * `formFields` adds the count a checkbox group's list allows (`min` /
+ * `max`), worded as the list's `tooFew` / `tooMany`.
  */
 export type DerivedRule =
   | RuleOf<string, string>

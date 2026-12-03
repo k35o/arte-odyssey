@@ -1,8 +1,8 @@
-import { formFields, parseForm } from '@k8ordo/form/server';
+import { defineForm, field } from '@k8ordo/form';
+import { formFields } from '@k8ordo/form/server';
 import { useState } from 'react';
 import type { FC } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
-import { z } from 'zod';
 
 import { ActionForm } from '../../../../.storybook/action-form';
 import {
@@ -327,21 +327,22 @@ export const Invalid = meta.story({
   },
 });
 
-const address = z.object({
-  prefecture: z.enum(
-    ['hokkaido', 'tokyo', 'kanagawa', 'aichi', 'kyoto', 'osaka', 'fukuoka'],
-    '都道府県を選んでください',
-  ),
+const address = defineForm({
+  fields: {
+    prefecture: field.enum(
+      ['hokkaido', 'tokyo', 'kanagawa', 'aichi', 'kyoto', 'osaka', 'fukuoka'],
+      {
+        required: true,
+        messages: { valueMissing: '都道府県を選んでください' },
+      },
+    ),
+  },
 });
 const addressFields = formFields(address);
 const received = fn();
 
 const AddressForm = () => (
-  <ActionForm
-    fields={addressFields}
-    onReceive={received}
-    serve={(data) => parseForm(address, data)}
-  >
+  <ActionForm definition={address} fields={addressFields} onReceive={received}>
     {(form) => {
       const prefecture = form.field('prefecture');
       return (
@@ -370,7 +371,7 @@ export const WithForm = meta.story({
     const submit = () =>
       userEvent.click(canvas.getByRole('button', { name: '送信' }));
 
-    // 選ばずに送ると zod の文言を出し、見えている欄へフォーカスを移す
+    // 選ばずに送ると宣言した文言を出し、見えている欄へフォーカスを移す
     await submit();
     await expect(
       await canvas.findByText('都道府県を選んでください'),

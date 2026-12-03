@@ -312,24 +312,14 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
     await context.close();
   });
 
-  it('shows what parseForm refused in a Server Action, when the form posts without JavaScript', async () => {
+  it('reads an address the browser lets through by the same rule on the server, when the form posts without JavaScript', async () => {
     const context = await newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto(`${origin}/contact`);
     await page.getByRole('textbox', { name: '名前' }).fill('k8o');
-    // ブラウザの type="email" は通し、zod の email は拒む
+    // ブラウザの type="email" が通す形は、parseForm も同じ規則で受け付ける
     await page.getByRole('textbox', { name: 'メールアドレス' }).fill('k8o@k8o');
     await page.getByRole('textbox', { name: '本文' }).fill('hello');
-    await page.getByRole('button', { name: '送る' }).click();
-    await expect
-      .poll(() =>
-        page.getByText('メールアドレスの形で入力してください').count(),
-      )
-      .toBe(1);
-
-    await page
-      .getByRole('textbox', { name: 'メールアドレス' })
-      .fill('k8o@example.com');
     await page.getByRole('button', { name: '送る' }).click();
     await expect
       .poll(() => page.getByText('お問い合わせを受け付けました').count())

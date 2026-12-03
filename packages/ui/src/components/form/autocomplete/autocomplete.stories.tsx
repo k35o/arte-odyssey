@@ -1,9 +1,9 @@
-import { formFields, parseForm } from '@k8ordo/form/server';
+import { defineForm, field } from '@k8ordo/form';
+import { formFields } from '@k8ordo/form/server';
 import { clsx } from 'clsx';
 import { useRef, useState } from 'react';
 import type { ComponentProps, FC } from 'react';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
-import { z } from 'zod';
 
 import {
   ActionForm,
@@ -458,11 +458,14 @@ export const VerticalWritingMode = meta.story({
   },
 });
 
-const favorites = z.object({
-  tags: z
-    .array(z.enum(['react', 'vue', 'svelte']))
-    .min(1, '1つ以上選んでください'),
-  memo,
+const favorites = defineForm({
+  fields: {
+    tags: field.list(field.enum(['react', 'vue', 'svelte']), {
+      min: 1,
+      messages: { tooFew: '1つ以上選んでください' },
+    }),
+    memo,
+  },
 });
 const favoritesFields = formFields(favorites);
 const received = fn();
@@ -474,9 +477,9 @@ const TAGS = [
 
 const FavoritesForm = () => (
   <ActionForm
+    definition={favorites}
     fields={favoritesFields}
     onReceive={received}
-    serve={(data) => parseForm(favorites, data)}
   >
     {(form) => {
       const tags = form.field('tags');
@@ -519,7 +522,7 @@ export const WithForm = meta.story({
     await expect(combobox()).toHaveValue('');
     await expect(combobox()).toHaveAttribute('aria-expanded', 'false');
 
-    // 何も選ばずに送ると スキーマの .min(1) の文言を出し、入力欄へフォーカスを移す
+    // 何も選ばずに送ると min: 1 に添えた文言を出し、入力欄へフォーカスを移す
     await fill(userEvent, memoField(), 'よろしく');
     await submit();
     await expect(

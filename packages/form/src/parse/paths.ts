@@ -61,7 +61,7 @@ export const setPath = (
   }
 };
 
-/** Turn a zod issue path into the `name` of the input that produced it. */
+/** Turn an issue's path into the `name` of the input that produced it. */
 export const nameOf = (path: readonly PropertyKey[]): string => {
   let name = '';
   for (const segment of path) {

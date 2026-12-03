@@ -748,12 +748,13 @@ A date or time input (`date`, `time`, `datetime-local`, `month`, `week`) is the
 browser's own `<input>`: the value is the native string (`YYYY-MM-DD` for a
 date, `''` when empty), and the browser checks `min` / `max` / `required`
 itself. Its digits are tabular, so they do not shift sideways as the value
-changes. A field derived from `z.iso.date()` spreads with nothing taken out:
+changes. A `field.date()` field — the `YYYY-MM-DD` string an
+`<input type="date">` submits — spreads with nothing taken out:
 
 ```tsx
 import { FormControl, TextField } from '@k8ordo/ui';
 
-const eventDate = form.field('eventDate'); // z.iso.date()
+const eventDate = form.field('eventDate'); // eventDate: field.date()
 
 <FormControl
   errorText={eventDate.error}
@@ -841,12 +842,13 @@ value in range itself: leaving the field, or pressing Enter in it (not while an
 IME is composing), clamps a value below `min` or above `max` into range, the
 same commit either way. A form submitted with Enter therefore sends the clamped
 value. The field sets no validity message of its own, so whatever reports an
-out-of-range value — the server's schema, when JavaScript has not run — keeps
-its own wording.
+out-of-range value — `@k8ordo/form`'s `parseForm`, when JavaScript has not
+run — keeps its own wording.
 
 `min` and `max` are numbers. An uncontrolled `defaultValue` also takes a
 string, and `step` takes `'any'`: `@k8ordo/form` derives numeric `min` /
-`max`, a `step` of `'any'` unless the schema sets one, and echoes the
+`max`, the `step` the field declares (else `1` for `field.integer()` and
+`'any'` for `field.number()`), and echoes the
 submitted text as a string `defaultValue`. `precision` defaults to the number
 of decimals in `step`; with `step="any"` the value is not rounded.
 
@@ -1070,9 +1072,9 @@ and swatches are all disabled while the field is `disabled`, `readOnly`, or its
 form is pending. Typing reports a color only once it has six digits; on blur and
 on Enter the text is tidied to lowercase `#rrggbb`, and a three-digit `#f80` is
 expanded. Emptying the field reports `''`. Spread `@k8ordo/form`'s `input` onto
-it as is: a `.regex()` in the schema arrives as `pattern` and replaces the
-built-in `#[0-9a-fA-F]{6}`. The panel stays horizontal inside vertical writing
-mode.
+it as is: the `pattern` a `field.string({ pattern })` declares arrives as
+`pattern` and replaces the built-in `#[0-9a-fA-F]{6}`. The panel stays
+horizontal inside vertical writing mode.
 
 ```tsx
 import { ColorPicker, FormControl } from '@k8ordo/ui';
@@ -1162,7 +1164,7 @@ Props:
 
 The label is passed as the `label` prop, not as children. `onChange` is `(checked, event)`.
 
-`value` is the input's native `value`: the string a checked box submits under its `name`. Without it the box submits the browser's default, `on`. It never sets the checked state — that is `checked` / `defaultChecked`. `@k8ordo/form` puts it in the `input` of a `z.stringbool()` field (the schema's spelling of `true`), so spreading that `input` is enough.
+`value` is the input's native `value`: the string a checked box submits under its `name`. Without it the box submits the browser's default, `on`. It never sets the checked state — that is `checked` / `defaultChecked`. `@k8ordo/form` gives every `field.boolean()` an `input` with `value: 'true'`, the spelling a URL holds too, so spreading that `input` is enough.
 
 ```tsx
 import { Checkbox } from '@k8ordo/ui';
@@ -1196,8 +1198,9 @@ input is described by it, after any `aria-describedby` you pass. A non-empty
 `required` draws the built-in `required` wording after the label, the mark
 `FormControl` draws for its fields. It is `aria-hidden`: the input's own
 `required` already tells a screen reader, so the name stays the label alone.
-`@k8ordo/form` sets `required` on a box its schema needs checked
-(`z.literal(true)`), so spreading that `input` draws the mark.
+`@k8ordo/form` sets `required` on a box that must be checked
+(`field.boolean({ required: true })`), so spreading that `input` draws the
+mark.
 
 `indeterminate` shows the mixed state — some of a set selected — and sets the
 input's `indeterminate` property, so it is announced as partly checked.
@@ -1226,7 +1229,7 @@ A group of checkboxes, one per entry in `options`: the multiple-choice counterpa
 
 The group's selection lives in `value` / `onChange`, or in `defaultValue` when uncontrolled: the values of the checked options. That is a different thing from a lone `Checkbox` holding a boolean in `checked` — do not conflate them. `value` and `defaultValue` take a readonly array, and `onChange` receives a new `string[]` of the checked values in option order, so a `useState<string[]>` setter can be passed as it is.
 
-It renders a `fieldset[role="group"]`, so `aria-labelledby` is required: `<FormControl labelAs="group">` draws the element it points at. `required` is written to no element: a `<fieldset>` takes no `required`, on a checkbox it would mean that box must be checked, and `role="group"` does not allow `aria-required`, so do not put it on the group either. The group says it in its name instead: `required` adds the built-in `required` wording, hidden, after the element `aria-labelledby` points at ("Frameworks Required"), while `FormControl`'s visible mark stays out of the name. `FormControl`'s props spread onto the group as they are, so `<FormControl labelAs="group" required>` is all it takes. Check the count with a rule of your own, or with `@k8ordo/form`'s, which a schema's `.min()` derives.
+It renders a `fieldset[role="group"]`, so `aria-labelledby` is required: `<FormControl labelAs="group">` draws the element it points at. `required` is written to no element: a `<fieldset>` takes no `required`, on a checkbox it would mean that box must be checked, and `role="group"` does not allow `aria-required`, so do not put it on the group either. The group says it in its name instead: `required` adds the built-in `required` wording, hidden, after the element `aria-labelledby` points at ("Frameworks Required"), while `FormControl`'s visible mark stays out of the name. `FormControl`'s props spread onto the group as they are, so `<FormControl labelAs="group" required>` is all it takes. Check the count with a rule of your own, or with `@k8ordo/form`'s, which the `min` / `max` of a `field.list(field.enum([...]), { min, max })` derive.
 
 `invalid` — which `FormControl`'s props carry while its `errorText` is not empty — goes to every box as `aria-invalid` and the invalid look, since `role="group"` does not take `aria-invalid` either.
 

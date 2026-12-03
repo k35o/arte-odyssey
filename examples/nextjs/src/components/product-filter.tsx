@@ -8,10 +8,10 @@ import { Button, Checkbox, FormControl, TextField } from '@k8ordo/ui';
 
 import { inStockOnly, keyword, search, searching } from '../messages/products';
 import { productsState } from '../state';
-import type { productsSchema } from '../state';
+import type { productsForm } from '../state';
 
 type Props = {
-  fields: FormFields<typeof productsSchema>;
+  fields: FormFields<typeof productsForm>;
   initialUrl: ValuesOf<typeof productsState.url>;
 };
 

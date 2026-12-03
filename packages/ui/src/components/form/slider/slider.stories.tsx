@@ -1,7 +1,7 @@
-import { formFields, parseForm } from '@k8ordo/form/server';
+import { defineForm, field } from '@k8ordo/form';
+import { formFields } from '@k8ordo/form/server';
 import { useRef } from 'react';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
-import { z } from 'zod';
 
 import {
   ActionForm,
@@ -168,19 +168,17 @@ export const FollowsReset = meta.story({
   },
 });
 
-const sound = z.object({
-  volume: z.coerce.number().min(0).max(100),
-  memo,
+const sound = defineForm({
+  fields: {
+    volume: field.number({ required: true, min: 0, max: 100 }),
+    memo,
+  },
 });
 const soundFields = formFields(sound);
 const received = fn();
 
 const SoundForm = () => (
-  <ActionForm
-    fields={soundFields}
-    onReceive={received}
-    serve={(data) => parseForm(sound, data)}
-  >
+  <ActionForm definition={sound} fields={soundFields} onReceive={received}>
     {(form) => {
       const volume = form.field('volume');
       return (

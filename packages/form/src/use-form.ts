@@ -16,7 +16,6 @@ import type { ArrayInputsOf, FieldInputsOf } from './paths';
 import type { FormDefinition } from './rules/define-form';
 import { breachOf } from './rules/rules';
 import type { DerivedRule } from './rules/rules';
-import type { ObjectSchema } from './schema/object-schema';
 import type {
   AnyDerivedArray,
   AnyFieldInput,
@@ -26,13 +25,12 @@ import type {
   FieldsBy,
   FormState,
   ItemInputsOf,
-  SchemaOf,
   ValidityFlag,
 } from './types';
 
 const INDEX = '{index}';
 
-const FLAGS: ValidityFlag[] = [
+const FLAGS: Array<Exclude<ValidityFlag, 'tooFew' | 'tooMany'>> = [
   'valueMissing',
   'typeMismatch',
   'patternMismatch',
@@ -112,14 +110,13 @@ export type FieldView<Input = FieldInput> = {
 };
 
 /**
- * One repeated row, named by the schema (or `defineForm` definition) and the
- * array's path, for a component that takes a whole row:
- * `{ row: RowView<typeof orderSchema, 'items'> }`.
+ * One repeated row, named by the form and the list's path, for a component
+ * that takes a whole row: `{ row: RowView<typeof orderForm, 'items'> }`.
  */
 export type RowView<
-  Source extends ObjectSchema | FormDefinition,
-  Path extends ArrayPathOf<Source>,
-> = RowViewBy<ItemInputsOf<Source, Path>>;
+  Definition extends FormDefinition,
+  Path extends ArrayPathOf<Definition>,
+> = RowViewBy<ItemInputsOf<Definition, Path>>;
 
 type RowViewBy<ItemInputs> = {
   key: string;
@@ -137,13 +134,13 @@ type RowViewBy<ItemInputs> = {
 };
 
 /**
- * What `form.array()` returns, named by the schema (or `defineForm`
- * definition) and the array's path: `ArrayView<typeof orderSchema, 'items'>`.
+ * What `form.array()` returns, named by the form and the list's path:
+ * `ArrayView<typeof orderForm, 'items'>`.
  */
 export type ArrayView<
-  Source extends ObjectSchema | FormDefinition,
-  Path extends ArrayPathOf<Source>,
-> = ArrayViewBy<ItemInputsOf<Source, Path>>;
+  Definition extends FormDefinition,
+  Path extends ArrayPathOf<Definition>,
+> = ArrayViewBy<ItemInputsOf<Definition, Path>>;
 
 type ArrayViewBy<ItemInputs> = {
   rows: Array<RowViewBy<ItemInputs>>;
@@ -176,14 +173,13 @@ export type FormErrorView = {
 };
 
 /**
- * What `useForm` returns for the fields `formFields` derived from a schema or
- * a `defineForm` definition: `UseFormReturn<typeof talkSchema>`.
+ * What `useForm` returns for the fields `formFields` derived from a form:
+ * `UseFormReturn<typeof talkForm>`.
  */
-export type UseFormReturn<Source extends ObjectSchema | FormDefinition> =
-  UseFormReturnBy<
-    FieldInputsOf<SchemaOf<Source>>,
-    ArrayInputsOf<SchemaOf<Source>>
-  >;
+export type UseFormReturn<Definition extends FormDefinition> = UseFormReturnBy<
+  FieldInputsOf<Definition['fields']>,
+  ArrayInputsOf<Definition['fields']>
+>;
 
 type UseFormReturnBy<Inputs, Arrays> = {
   props: {
@@ -623,7 +619,7 @@ export const useForm = <Inputs, Arrays>(
       const derived = lookup.fields[path];
       if (derived === undefined) {
         throw new Error(
-          `useForm: the schema has no field '${path}'; reach a field inside repeated rows through array()`,
+          `useForm: the form has no field '${path}'; reach a field inside repeated rows through array()`,
         );
       }
       return viewOf(derived, derived.input.name);
@@ -635,7 +631,7 @@ export const useForm = <Inputs, Arrays>(
     (path: string): UntypedArrayView => {
       const derived = lookup.arrays[path];
       if (derived === undefined) {
-        throw new Error(`useForm: the schema has no array '${path}'`);
+        throw new Error(`useForm: the form has no array '${path}'`);
       }
       const keys = rowKeys[path] ?? [];
 
@@ -747,7 +743,7 @@ const arrayErrorId = (base: string, path: string): string =>
  * The first failure in document order: a failed control, or the element
  * showing a failure no control owns — the form-level message or an array's
  * own. `state.errors` cannot say which comes first — its keys follow the
- * order zod reported the issues in, which is the schema's, not the page's.
+ * order the fields are declared in, not the page's.
  */
 const firstFailure = (
   form: HTMLFormElement | null,

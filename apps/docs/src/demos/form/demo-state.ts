@@ -1,26 +1,8 @@
+import { defineForm } from '@k8ordo/form';
 import { definePageState, field } from '@k8ordo/state';
-import * as z from 'zod/mini';
-
-import * as m from '../../messages';
 
 // ディレクティブ無し: Server Component（page.tsx が formFields に渡す）と
 // client component（フォームと読み出し）の両方から import される。
-// state が zod を読まなくなったので、form が宣言を読むまではフォームの
-// スキーマ（searchSchema）を別に置く
-export const searchSchema = z.object({
-  q: z._default(z.string(), ''),
-  min: z._default(
-    z.coerce
-      .number({ error: m.form.demoMinInvalid })
-      .check(
-        z.int({ error: m.form.demoMinInvalid }),
-        z.gte(0, { error: m.form.demoMinInvalid }),
-      ),
-    0,
-  ),
-  inStock: z._default(z.stringbool(), false),
-});
-
 export const demoState = definePageState('form-demo', {
   url: {
     q: field.string(),
@@ -28,3 +10,5 @@ export const demoState = definePageState('form-demo', {
     inStock: field.boolean(),
   },
 });
+
+export const searchForm = defineForm({ fields: demoState.url });

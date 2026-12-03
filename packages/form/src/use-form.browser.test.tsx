@@ -2,10 +2,10 @@ import { useActionState, useEffect, useLayoutEffect, useState } from 'react';
 import type { FC } from 'react';
 import { describe, expect, it, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-react';
-import { z } from 'zod';
 
 import { useAsyncCheck } from './async-check';
 import { formFields } from './derive/form-fields';
+import { field } from './fields';
 import { HiddenValue } from './hidden-value';
 import { parseForm } from './parse/parse-form';
 import { defineForm } from './rules/define-form';
@@ -13,14 +13,21 @@ import { requiredWhen, sameAs } from './rules/rules';
 import type { FormState } from './types';
 import { useForm } from './use-form';
 
-const signup = defineForm(
-  z.object({
-    email: z.email('メールアドレスの形式で入力してください'),
-    password: z.string().min(8, '8文字以上で入力してください'),
-    confirm: z.string(),
-  }),
-  [sameAs('confirm', 'password', 'パスワードが一致しません')],
-);
+const signup = defineForm({
+  fields: {
+    email: field.email({
+      required: true,
+      messages: { typeMismatch: 'メールアドレスの形式で入力してください' },
+    }),
+    password: field.string({
+      required: true,
+      minLength: 8,
+      messages: { tooShort: '8文字以上で入力してください' },
+    }),
+    confirm: field.string(),
+  },
+  rules: [sameAs('confirm', 'password', 'パスワードが一致しません')],
+});
 
 const derived = formFields(signup);
 
@@ -65,12 +72,20 @@ const Signup: FC<{
   );
 };
 
-const listSchema = z.object({
-  items: z
-    .array(z.object({ name: z.string().min(1, '品名は必須です') }))
-    .max(2),
+const listForm = defineForm({
+  fields: {
+    items: field.list(
+      field.object({
+        name: field.string({
+          required: true,
+          messages: { valueMissing: '品名は必須です' },
+        }),
+      }),
+      { max: 2 },
+    ),
+  },
 });
-const listFields = formFields(listSchema);
+const listFields = formFields(listForm);
 
 // 送信の前から行がある状態で始める。行の無い状態から失敗の state を渡すと、
 // 行はフォーカスを移すエフェクトの後に描かれ、フォーカス先の候補に入れない
@@ -115,23 +130,21 @@ const List: FC<{
 
 // サーバーだけが知る理由（在庫）で行を断る。ブラウザの検査は通るので、
 // 送信は action まで届き、失敗が state で返ってくる
-const stockedListSchema = z.object({
-  items: z
-    .array(
-      z.object({
-        name: z
-          .string()
-          .min(1, '品名は必須です')
-          .refine((name) => name !== 'ねじ', '在庫がありません'),
-      }),
-    )
-    .max(2),
-});
+const refuseOutOfStock = (formData: FormData): FormState => {
+  const { state } = parseForm(listForm, formData);
+  const errors = { ...state.errors };
+  for (const [name, value] of formData) {
+    if (value === 'ねじ') {
+      errors[name] = '在庫がありません';
+    }
+  }
+  return { ...state, errors };
+};
 
 const SubmittedList: FC = () => {
   const [state, formAction] = useActionState(
     (_previous: FormState, formData: FormData): Promise<FormState> =>
-      Promise.resolve(parseForm(stockedListSchema, formData).state),
+      Promise.resolve(refuseOutOfStock(formData)),
     {},
   );
 
@@ -178,11 +191,14 @@ const RecordedSignup: FC<{ state: FormState }> = ({ state }) => {
   );
 };
 
-const choiceSchema = z.object({
-  color: z.enum(['red', 'blue']),
-  agree: z.boolean(),
-});
-const choiceFields = formFields(choiceSchema);
+const choiceFields = formFields(
+  defineForm({
+    fields: {
+      color: field.enum(['red', 'blue'], { required: true }),
+      agree: field.boolean(),
+    },
+  }),
+);
 
 const Choice: FC<{ state?: FormState }> = ({ state = NO_STATE }) => {
   const form = useForm(choiceFields, state);
@@ -202,17 +218,26 @@ const Choice: FC<{ state?: FormState }> = ({ state = NO_STATE }) => {
 // title はサーバーだけが断る値で描く。ブラウザの検査は通るので、送信は毎回
 // action まで届いて失敗し、選んだ値は state.values で返る。React は action の
 // 後にフォームを reset するので、select がそのエコーに戻るかが問われる
-const pickSchema = z.object({
-  title: z.string().refine((title) => title !== '予約済み', '使われています'),
-  color: z.enum(['red', 'green', 'blue']),
-  tags: z.array(z.enum(['a', 'b', 'c'])),
+const pickForm = defineForm({
+  fields: {
+    title: field.string(),
+    color: field.enum(['red', 'green', 'blue'], { required: true }),
+    tags: field.list(field.enum(['a', 'b', 'c'])),
+  },
 });
-const pickFields = formFields(pickSchema);
+const pickFields = formFields(pickForm);
+
+const refuseReserved = (formData: FormData): FormState => {
+  const { state } = parseForm(pickForm, formData);
+  return formData.get('title') === '予約済み'
+    ? { ...state, errors: { ...state.errors, title: '使われています' } }
+    : state;
+};
 
 const SubmittedPick: FC<{ lockedTags?: string[] }> = ({ lockedTags }) => {
   const [state, formAction] = useActionState(
     (_previous: FormState, formData: FormData): Promise<FormState> =>
-      Promise.resolve(parseForm(pickSchema, formData).state),
+      Promise.resolve(refuseReserved(formData)),
     {},
   );
   const form = useForm(pickFields, state);
@@ -254,8 +279,10 @@ const submit = () => {
   (document.querySelector('form') as HTMLFormElement).requestSubmit();
 };
 
-const groupSchema = z.object({ tags: z.array(z.enum(['a', 'b'])) });
-const groupFields = formFields(groupSchema);
+const groupForm = defineForm({
+  fields: { tags: field.list(field.enum(['a', 'b'])) },
+});
+const groupFields = formFields(groupForm);
 
 const Group: FC<{ state: FormState }> = ({ state }) => {
   const form = useForm(groupFields, state);
@@ -278,10 +305,14 @@ const Group: FC<{ state: FormState }> = ({ state }) => {
   );
 };
 
-const rowGroupSchema = z.object({
-  people: z.array(z.object({ tags: z.array(z.enum(['a', 'b'])) })),
+const rowGroupForm = defineForm({
+  fields: {
+    people: field.list(
+      field.object({ tags: field.list(field.enum(['a', 'b'])) }),
+    ),
+  },
 });
-const rowGroupFields = formFields(rowGroupSchema);
+const rowGroupFields = formFields(rowGroupForm);
 
 const RowGroup: FC<{ state: FormState }> = ({ state }) => {
   const form = useForm(rowGroupFields, state);
@@ -301,7 +332,7 @@ const UnknownField: FC = () => {
   const form = useForm(groupFields);
   let message = '';
   try {
-    // @ts-expect-error untyped code can still ask for a path the schema lacks
+    // @ts-expect-error untyped code can still ask for a path the form lacks
     form.field('nope');
   } catch (error) {
     message = error instanceof Error ? error.message : '';
@@ -309,8 +340,9 @@ const UnknownField: FC = () => {
   return <p data-testid="unknown-field">{message}</p>;
 };
 
-const asyncSchema = z.object({ slug: z.string() });
-const asyncFields = formFields(asyncSchema);
+const asyncFields = formFields(
+  defineForm({ fields: { slug: field.string() } }),
+);
 
 const checkTaken = (value: string): Promise<string | undefined> =>
   Promise.resolve(value === 'taken' ? '使われています' : undefined);
@@ -343,8 +375,9 @@ const AsyncSlug: FC<{
   );
 };
 
-const editorSchema = z.object({ body: z.string() });
-const editorFields = formFields(editorSchema);
+const editorFields = formFields(
+  defineForm({ fields: { body: field.string() } }),
+);
 
 const Editor: FC = () => {
   const [body, setBody] = useState('初稿');
@@ -411,10 +444,17 @@ const Guarded: FC<{ action: (formData: FormData) => void }> = ({ action }) => {
 };
 
 const newsletterFields = formFields(
-  z.object({ email: z.email('メールアドレスの形式で入力してください') }),
+  defineForm({
+    fields: {
+      email: field.email({
+        required: true,
+        messages: { typeMismatch: 'メールアドレスの形式で入力してください' },
+      }),
+    },
+  }),
 );
 
-// 同意のチェックボックスはスキーマにない。サーバーは読まないが、書いた
+// 同意のチェックボックスはフォームの宣言にない。サーバーは読まないが、書いた
 // required はブラウザの制約として残る
 const Newsletter: FC<{ action: (formData: FormData) => void }> = ({
   action,
@@ -432,9 +472,12 @@ const Newsletter: FC<{ action: (formData: FormData) => void }> = ({
   );
 };
 
-const review = defineForm(
-  z.object({ status: z.enum(['approved', 'rejected']), reason: z.string() }),
-  [
+const review = defineForm({
+  fields: {
+    status: field.enum(['approved', 'rejected'], { required: true }),
+    reason: field.string(),
+  },
+  rules: [
     requiredWhen(
       'reason',
       'status',
@@ -442,7 +485,7 @@ const review = defineForm(
       '却下の理由を入力してください',
     ),
   ],
-);
+});
 const reviewFields = formFields(review);
 
 // 却下が選ばれた状態で描かれ、誰も何も入力しないまま送信される
@@ -465,7 +508,14 @@ const Review: FC<{ action: (formData: FormData) => void }> = ({ action }) => {
 };
 
 const filterFields = formFields(
-  z.object({ min: z.coerce.number('数値を入力してください') }),
+  defineForm({
+    fields: {
+      min: field.number({
+        required: true,
+        messages: { valueMissing: '数値を入力してください' },
+      }),
+    },
+  }),
 );
 
 // action を持たない GET の絞り込みフォーム。送信はブラウザの遷移そのもの
@@ -482,14 +532,19 @@ const Filter: FC = () => {
 };
 
 const topicsFields = formFields(
-  z.object({
-    topics: z.array(z.enum(['a', 'b', 'c'])).min(2, '2つ以上選んでください'),
+  defineForm({
+    fields: {
+      topics: field.list(field.enum(['a', 'b', 'c']), {
+        min: 2,
+        messages: { tooFew: '2つ以上選んでください' },
+      }),
+    },
   }),
 );
 
 const Topics: FC<{ action: (formData: FormData) => void }> = ({ action }) => {
   const form = useForm(topicsFields);
-  const field = form.field('topics');
+  const topics = form.field('topics');
 
   return (
     <form {...form.props} action={action}>
@@ -497,13 +552,13 @@ const Topics: FC<{ action: (formData: FormData) => void }> = ({ action }) => {
         <input
           aria-label={option}
           key={option}
-          name={field.input.name}
+          name={topics.input.name}
           type="checkbox"
           value={option}
         />
       ))}
-      <p data-testid="topics-error">{field.error ?? ''}</p>
-      <p data-testid="topics-required">{String(field.required)}</p>
+      <p data-testid="topics-error">{topics.error ?? ''}</p>
+      <p data-testid="topics-required">{String(topics.required)}</p>
       <button type="submit">send</button>
     </form>
   );
@@ -529,8 +584,9 @@ const watchSubmits = async (
   }
 };
 
-const draftSchema = z.object({ title: z.string(), body: z.string() });
-const draftFields = formFields(draftSchema);
+const draftFields = formFields(
+  defineForm({ fields: { title: field.string(), body: field.string() } }),
+);
 
 const Draft: FC = () => {
   const [body, setBody] = useState('初稿');
@@ -563,7 +619,7 @@ describe('useForm in a browser', () => {
     await expect.element(email).toHaveAttribute('name', 'email');
   });
 
-  it("shows zod's own wording once the browser rejects the value", async () => {
+  it("shows the field's own words once the browser rejects the value", async () => {
     const screen = await render(<Signup />);
 
     await screen.getByLabelText('email').fill('not-an-email');
@@ -572,6 +628,17 @@ describe('useForm in a browser', () => {
     await expect
       .element(screen.getByTestId('email-error'))
       .toHaveTextContent('メールアドレスの形式で入力してください');
+  });
+
+  it('falls back to the built-in words for a refusal the field gives none for', async () => {
+    const screen = await render(<Signup />);
+
+    await screen.getByLabelText('email').click();
+    await screen.getByLabelText('password').click();
+
+    await expect
+      .element(screen.getByTestId('email-error'))
+      .toHaveTextContent('Fill in this field.');
   });
 
   it('does not raise an error mid-word, only refreshes one already shown', async () => {
@@ -719,7 +786,7 @@ describe('useForm in a browser', () => {
       .toHaveTextContent('false');
   });
 
-  it('adds a row, numbers its name, and stops at the schema bound', async () => {
+  it('adds a row, numbers its name, and stops at the declared bound', async () => {
     const screen = await render(<List />);
 
     await screen.getByRole('button', { name: 'add' }).click();
@@ -963,7 +1030,7 @@ describe('useForm in a browser', () => {
       .toHaveTextContent('すでに登録されています');
   });
 
-  it('moves focus to the first failed field on the page, not the first one zod reported', async () => {
+  it('moves focus to the first failed field on the page, not the first one the server reported', async () => {
     const screen = await render(<Signup />);
 
     await screen.rerender(
@@ -1114,7 +1181,7 @@ describe('useForm in a browser', () => {
 
   it('restores a checked box from the echo through defaultChecked', async () => {
     const screen = await render(
-      <Choice state={{ values: { color: 'blue', agree: 'on' } }} />,
+      <Choice state={{ values: { color: 'blue', agree: 'true' } }} />,
     );
 
     await expect.element(screen.getByLabelText('agree')).toBeChecked();
@@ -1131,7 +1198,7 @@ describe('useForm in a browser', () => {
   it('echoes a one-box group as an array on input.defaultValue', async () => {
     const formData = new FormData();
     formData.append('tags', 'a');
-    const { state } = parseForm(groupSchema, formData);
+    const { state } = parseForm(groupForm, formData);
 
     const screen = await render(<Group state={state} />);
 
@@ -1145,7 +1212,7 @@ describe('useForm in a browser', () => {
   it('echoes a checkbox group inside a row on its input as well', async () => {
     const formData = new FormData();
     formData.append('people[0].tags', 'b');
-    const { state } = parseForm(rowGroupSchema, formData);
+    const { state } = parseForm(rowGroupForm, formData);
 
     const screen = await render(<RowGroup state={state} />);
 
@@ -1154,13 +1221,14 @@ describe('useForm in a browser', () => {
       .toHaveTextContent('{"name":"people[0].tags","defaultValue":["b"]}');
   });
 
-  it('names useForm and the path when asked for a field the schema lacks', async () => {
+  it('names useForm and the path when asked for a field the form lacks', async () => {
     const screen = await render(<UnknownField />);
+    const message = screen.getByTestId('unknown-field').element();
 
     await expect
-      .element(screen.getByTestId('unknown-field'))
-      .toHaveTextContent(
-        "useForm: the schema has no field 'nope'; reach a field inside repeated rows through array()",
+      .poll(() => message.textContent)
+      .toMatch(
+        /^useForm: .* no field 'nope'; reach a field inside repeated rows through array\(\)$/u,
       );
   });
 
@@ -1194,10 +1262,10 @@ describe('useForm in a browser', () => {
 
     await expect
       .element(screen.getByTestId('email-error'))
-      .toHaveTextContent('メールアドレスの形式で入力してください');
+      .toHaveTextContent('Fill in this field.');
     await expect
       .element(screen.getByTestId('password-error'))
-      .toHaveTextContent('8文字以上で入力してください');
+      .toHaveTextContent('Fill in this field.');
     expect(action).not.toHaveBeenCalled();
   });
 
@@ -1212,7 +1280,7 @@ describe('useForm in a browser', () => {
     await expect.element(screen.getByLabelText('password')).toHaveFocus();
   });
 
-  it('hands a failing field the schema does not know to the browser to report, since it has no message for it', async () => {
+  it('hands a failing field the form does not declare to the browser to report, since it has no message for it', async () => {
     const action = vi.fn<(formData: FormData) => void>();
     const screen = await render(<Newsletter action={action} />);
     const agree = screen.getByLabelText('agree').element() as HTMLInputElement;
@@ -1246,7 +1314,7 @@ describe('useForm in a browser', () => {
 
     await expect
       .element(screen.getByTestId('email-error'))
-      .toHaveTextContent('メールアドレスの形式で入力してください');
+      .toHaveTextContent('Fill in this field.');
     await expect.element(screen.getByLabelText('email')).toHaveFocus();
     expect(reported).not.toHaveBeenCalled();
   });
@@ -1310,7 +1378,7 @@ describe('useForm in a browser', () => {
     });
   });
 
-  it('marks a group required when its schema needs a box, without requiring any one box', async () => {
+  it('marks a group required when its list needs a box, without requiring any one box', async () => {
     const screen = await render(<Topics action={vi.fn()} />);
 
     await expect
@@ -1319,7 +1387,7 @@ describe('useForm in a browser', () => {
     await expect.element(screen.getByLabelText('a')).not.toBeRequired();
   });
 
-  it('stops a submission on the count a group schema allows and focuses the group', async () => {
+  it('stops a submission on the count a group declares and focuses the group', async () => {
     const action = vi.fn<(formData: FormData) => void>();
     const screen = await render(<Topics action={action} />);
 

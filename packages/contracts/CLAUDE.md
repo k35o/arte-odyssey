@@ -39,7 +39,8 @@ pnpm check         # check:write to auto-fix
   router), and how the current locale is read (`currentLocale`,
   `browserPathname`: i18n, the framework's hydration, and the components'
   built-in wording). Plus every name the family keeps on `globalThis`, even
-  one only its owner reads (`uiMessagesSlot`, `envSourcesSlot`), so the
+  one only its owner reads (`uiMessagesSlot`, `formMessagesSlot`,
+  `envSourcesSlot`), so the
   list is whole. Anything else stays in its package.
 - **No type from a member.** This package is bundled into each member, so
   it imports none of them; where a slot holds a member's own type, the

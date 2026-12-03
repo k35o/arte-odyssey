@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ProductFilter } from '../../components/product-filter';
 import { PRODUCTS } from '../../lib/products';
 import { showAll, showInStock, title } from '../../messages/products';
-import { productsSchema, productsState } from '../../state';
+import { productsForm, productsState } from '../../state';
 
 export default async function ProductsPage({
   searchParams,
@@ -18,7 +18,7 @@ export default async function ProductsPage({
   return (
     <Stack direction="column" gap="lg">
       <Heading level="h1">{title()}</Heading>
-      <ProductFilter fields={formFields(productsSchema)} initialUrl={url} />
+      <ProductFilter fields={formFields(productsForm)} initialUrl={url} />
       <ul data-testid="products">
         {products.map((product) => (
           <li key={product.id}>{product.name}</li>

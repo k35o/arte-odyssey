@@ -1,581 +1,332 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vite-plus/test';
-import { z } from 'zod';
+import { formMessagesSlot, localeSetSlot } from '@k8ordo/contracts';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 
+import { field } from '../fields';
+import { en } from '../i18n/en';
+import { registerMessages } from '../i18n/index';
+import { defineForm } from '../rules/define-form';
+import { sameAs } from '../rules/rules';
 import { formFields } from './form-fields';
 
-// Several cases below derive a schema with a non-empty `dropped` list on
-// purpose; keep their development warning out of the test output.
-const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-
-beforeEach(() => {
-  warn.mockClear();
-});
-
 afterEach(() => {
-  vi.unstubAllEnvs();
+  localeSetSlot.set(undefined);
+  formMessagesSlot().set(undefined);
 });
 
 describe('formFields', () => {
-  it('derives the constraint attributes the browser can enforce', () => {
+  it('derives the attributes HTML spells each kind with', () => {
     const { fields } = formFields(
-      z.object({
-        title: z.string().min(1).max(120),
-        eventUrl: z.url(),
-        eventDate: z.iso.date(),
-        blogId: z.coerce.number().int().positive(),
+      defineForm({
+        fields: {
+          title: field.string({
+            required: true,
+            minLength: 2,
+            maxLength: 120,
+            pattern: '[a-z ]+',
+          }),
+          email: field.email(),
+          site: field.url(),
+          phone: field.tel(),
+          secret: field.password(),
+          price: field.number({ min: 0, max: 99.5 }),
+          count: field.integer({ min: 1 }),
+          step: field.number({ step: 0.5 }),
+          agree: field.boolean(),
+          track: field.enum(['web', 'infra'], { required: true }),
+          day: field.date({ min: '2026-01-01' }),
+          at: field.time({ max: '18:00' }),
+          starts: field.datetime(),
+          slides: field.file({ accept: 'application/pdf' }),
+        },
       }),
     );
 
     expect(fields.title.input).toStrictEqual({
       name: 'title',
       required: true,
-      minLength: 1,
+      minLength: 2,
       maxLength: 120,
+      pattern: '[a-z ]+',
     });
-    expect(fields.eventUrl.input.type).toBe('url');
-    expect(fields.eventDate.input.type).toBe('date');
-    expect(fields.blogId.input).toMatchObject({ type: 'number', step: 1 });
-  });
-
-  it('writes no type where the control is a plain text input, its default', () => {
-    const { fields } = formFields(
-      z.object({
-        plain: z.string(),
-        id: z.uuid(),
-        address: z.ipv4(),
-        either: z.union([z.string(), z.literal(1)]),
-      }),
-    );
-
-    for (const field of Object.values(fields)) {
-      expect(field.input).not.toHaveProperty('type');
-    }
-  });
-
-  it('marks a field required only when the schema rejects an empty string', () => {
-    const { fields } = formFields(
-      z.object({
-        name: z.string().min(1),
-        // Accepts '', so the browser must not block an empty submission that
-        // the server would have allowed through.
-        nickname: z.string(),
-        note: z.string().max(50).optional(),
-      }),
-    );
-
-    expect(fields.name.input.required).toBe(true);
-    expect(fields.nickname.input.required).toBeUndefined();
-    expect(fields.note.input.required).toBeUndefined();
-  });
-
-  it('takes the wording from zod so the client cannot disagree with the server', () => {
-    const schema = z.object({
-      title: z
-        .string()
-        .min(1, 'タイトルを入力してください')
-        .max(5, '5文字まで'),
+    expect(fields.email.input).toStrictEqual({ name: 'email', type: 'email' });
+    expect(fields.site.input).toStrictEqual({ name: 'site', type: 'url' });
+    expect(fields.phone.input).toStrictEqual({ name: 'phone', type: 'tel' });
+    expect(fields.secret.input).toStrictEqual({
+      name: 'secret',
+      type: 'password',
     });
-    const { fields } = formFields(schema);
-
-    expect(fields.title.messages.valueMissing).toBe(
-      'タイトルを入力してください',
-    );
-    expect(fields.title.messages.tooLong).toBe('5文字まで');
-    expect(schema.safeParse({ title: '' }).error?.issues[0]?.message).toBe(
-      fields.title.messages.valueMissing,
-    );
-  });
-
-  it('requires a choice only when the schema rejects nothing chosen', () => {
-    // A radio group left unselected and a select on its placeholder both reach
-    // the schema as undefined, so `.optional()` really does allow a blank.
-    const { fields } = formFields(
-      z.object({
-        plan: z.enum(['free', 'team'], 'プランを選んでください'),
-        optional: z.enum(['free', 'team']).optional(),
-        defaulted: z.enum(['free', 'team']).default('free'),
-      }),
-    );
-
-    expect(fields.plan.input.required).toBe(true);
-    expect(fields.plan.messages.valueMissing).toBe('プランを選んでください');
-    expect(fields.optional.input.required).toBeUndefined();
-    expect(fields.defaulted.input.required).toBeUndefined();
-  });
-
-  it('reports rather than emits a pattern the browser would silently ignore', () => {
-    // zod's default email regex does not compile under the `v` flag browsers
-    // use for the pattern attribute — emitted, it would be dead markup.
-    const { fields, dropped } = formFields(z.object({ email: z.email() }));
-
-    expect(fields.email.input.type).toBe('email');
-    expect(fields.email.input.pattern).toBeUndefined();
-    expect(dropped.some((entry) => entry.field === 'email')).toBe(true);
-  });
-
-  it('emits a pattern only when the browser reads it the way zod does', () => {
-    const { fields, dropped } = formFields(
-      z.object({
-        anchored: z.string().regex(/^[a-z]+$/u),
-        unanchored: z.string().regex(/foo/u),
-        flagged: z.string().regex(/^foo$/iu),
-      }),
-    );
-
-    // Anchored, flag-free, v-compilable: the one shape both sides agree on.
-    expect(fields.anchored.input.pattern).toBe('^[a-z]+$');
-    // zod matches a substring, the pattern attribute matches the whole value.
-    expect(fields.unanchored.input.pattern).toBeUndefined();
-    // HTML pattern has no case-insensitive mode.
-    expect(fields.flagged.input.pattern).toBeUndefined();
-    expect(dropped.map((entry) => entry.field)).toStrictEqual([
-      'unanchored',
-      'flagged',
-    ]);
-  });
-
-  it('reports stacked regexes instead of dropping them in silence', () => {
-    // The pattern attribute holds one expression. Emitting one of several
-    // would pass values the server rejects.
-    const { fields, dropped } = formFields(
-      z.object({
-        stacked: z
-          .string()
-          .regex(/^[a-z]+$/u)
-          .regex(/^.{2,}$/u),
-      }),
-    );
-
-    expect(fields.stacked.input.pattern).toBeUndefined();
-    expect(dropped.map((entry) => entry.field)).toStrictEqual(['stacked']);
-  });
-
-  it('keeps the control a format asks for when a check is stacked on it', () => {
-    // A later check overwrites or erases the JSON Schema `format`, so the
-    // control is read from the format itself; the stacked check is reported.
-    const { fields, dropped } = formFields(
-      z.object({
-        email: z.email().regex(/^[a-z@.]+$/u),
-        prefixed: z.email().startsWith('a'),
-        url: z.url().lowercase(),
-        on: z.iso.date().regex(/^2/u),
-      }),
-    );
-
-    expect(fields.email.input.type).toBe('email');
-    expect(fields.prefixed.input.type).toBe('email');
-    expect(fields.url.input.type).toBe('url');
-    expect(fields.on.input.type).toBe('date');
-    expect([...new Set(dropped.map((entry) => entry.field))]).toStrictEqual([
-      'email',
-      'prefixed',
-      'on',
-    ]);
-  });
-
-  it('carries a single stacked regex onto a format control that honours pattern', () => {
-    const { fields, dropped } = formFields(
-      z.object({ url: z.url().lowercase() }),
-    );
-
-    expect(fields.url.input.pattern).toBe('^[^A-Z]*$');
-    expect(dropped).toStrictEqual([]);
-  });
-
-  it('blames a regex, not the timezone, when one is stacked on a local datetime', () => {
-    const { fields, dropped } = formFields(
-      z.object({ at: z.iso.datetime({ local: true }).regex(/^1/u) }),
-    );
-
-    expect(fields.at.input.type).toBe('datetime-local');
-    expect(dropped).toHaveLength(1);
-    expect(dropped[0]?.reason).toContain('pattern');
-    expect(dropped[0]?.reason).not.toContain('time zone');
-  });
-
-  it('drops a pattern the browser would ignore rather than emitting it', () => {
-    const { fields, dropped } = formFields(z.object({ when: z.iso.date() }));
-
-    expect(fields.when.input.pattern).toBeUndefined();
-    expect(dropped).toStrictEqual([]);
-  });
-
-  it('does not emit the safe-integer bound that .int() carries', () => {
-    const { fields } = formFields(z.object({ n: z.coerce.number().int() }));
-
-    expect(fields.n.input.max).toBeUndefined();
-  });
-
-  it('reports object-level checks instead of silently skipping them', () => {
-    const { dropped } = formFields(
-      z
-        .object({ password: z.string().min(8), confirm: z.string() })
-        .refine((v) => v.password === v.confirm, { path: ['confirm'] }),
-    );
-
-    expect(dropped).toStrictEqual([
-      {
-        field: '(schema)',
-        reason:
-          'an object-level check (.refine() and the like) has no HTML constraint attribute, so the browser does not run it',
-      },
-    ]);
-  });
-
-  it('words the object-level checks it reports by how many there are', () => {
-    const { dropped } = formFields(
-      z
-        .object({ password: z.string(), confirm: z.string() })
-        .refine((v) => v.password === v.confirm)
-        .refine((v) => v.password !== ''),
-    );
-
-    expect(dropped.map((entry) => entry.reason)).toStrictEqual([
-      '2 object-level checks (.refine() and the like) have no HTML constraint attribute, so the browser does not run them',
-    ]);
-  });
-
-  it('leaves a checkbox the server would accept unchecked without required', () => {
-    // parseForm reads an unchecked box as false, and z.boolean() accepts
-    // false — required here would make the browser block a submission the
-    // server allows.
-    const { fields } = formFields(z.object({ subscribed: z.boolean() }));
-
-    expect(fields.subscribed.input.type).toBe('checkbox');
-    expect(fields.subscribed.input.required).toBeUndefined();
-  });
-
-  it('requires a checkbox only when the schema rejects false, with its own wording', () => {
-    const { fields } = formFields(
-      z.object({ agree: z.literal(true, '規約への同意が必要です') }),
-    );
-
-    expect(fields.agree.input.required).toBe(true);
-    expect(fields.agree.messages.valueMissing).toBe('規約への同意が必要です');
-  });
-
-  it('refuses datetime-local for a schema no such control can satisfy', () => {
-    // z.iso.datetime() demands a timezone; datetime-local cannot submit one.
-    const { fields, dropped } = formFields(
-      z.object({
-        strict: z.iso.datetime(),
-        local: z.iso.datetime({ local: true }),
-      }),
-    );
-
-    expect(fields.strict.input).not.toHaveProperty('type');
-    expect(dropped.some((entry) => entry.field === 'strict')).toBe(true);
-    expect(fields.local.input.type).toBe('datetime-local');
-  });
-
-  it('picks the control for an ISO format the JSON Schema does not name', () => {
-    // zod emits `format` only when a standard one matches the values it
-    // accepts, so these two arrive as a bare pattern. Losing the picker that
-    // submits exactly their shape is the degradation this pins down.
-    const { fields } = formFields(
-      z.object({ at: z.iso.time(), on: z.iso.datetime({ local: true }) }),
-    );
-
-    expect(fields.at.input.type).toBe('time');
-    expect(fields.on.input.type).toBe('datetime-local');
-  });
-
-  it('reads the format and the regex flags behind .optional()', () => {
-    // The wrapper hides both from a lookup on the schema itself: the control
-    // fell back to text, and the `i` flag went unseen, so a case-sensitive
-    // pattern reached the browser while the server ignored case.
-    const { fields, dropped } = formFields(
-      z.object({
-        at: z.iso.time().optional(),
-        flagged: z.string().regex(/^foo$/iu).optional(),
-      }),
-    );
-
-    expect(fields.at.input.type).toBe('time');
-    expect(fields.flagged.input.pattern).toBeUndefined();
-    expect(
-      dropped.find((entry) => entry.field === 'flagged')?.reason,
-    ).toContain("'iu'");
-  });
-
-  it('carries multipleOf into step for integers instead of overwriting it', () => {
-    const { fields } = formFields(
-      z.object({
-        n: z.coerce.number().int().multipleOf(5, '5の倍数で入力してください'),
-      }),
-    );
-
-    expect(fields.n.input.step).toBe(5);
-    expect(fields.n.messages.stepMismatch).toBe('5の倍数で入力してください');
-  });
-
-  it('reports the constraints a nullable field cannot carry to the client', () => {
-    const { fields, dropped } = formFields(
-      z.object({ note: z.string().min(3).nullable() }),
-    );
-
-    expect(fields.note.input).not.toHaveProperty('type');
-    expect(fields.note.input.minLength).toBeUndefined();
-    expect(dropped.some((entry) => entry.field === 'note')).toBe(true);
-  });
-
-  it('derives an array of enums as one shared-name checkbox group', () => {
-    const { fields, arrays, rules, dropped } = formFields(
-      z.object({ tags: z.array(z.enum(['a', 'b', 'c'])).min(2) }),
-    );
-
-    // One leaf, no rows: every box submits under the same name.
-    expect(arrays).toStrictEqual({});
-    expect(fields.tags.input).toStrictEqual({ name: 'tags' });
-    expect(fields.tags.group).toStrictEqual({
-      minItems: 2,
-      maxItems: undefined,
+    expect(fields.price.input).toStrictEqual({
+      name: 'price',
+      type: 'number',
+      min: 0,
+      max: 99.5,
+      step: 'any',
     });
-    // "At least two" has no HTML attribute; it crosses as a rule instead.
-    expect(dropped).toStrictEqual([]);
-    expect(rules.map((rule) => rule.kind)).toStrictEqual(['minChecked']);
-  });
-
-  it('refuses a number no control can submit rather than deriving a dead form', () => {
-    // Every value arrives as a string, so z.number() fails on every possible
-    // submission — a form that can never succeed, not a check the client skips.
-    expect(() => formFields(z.object({ n: z.number() }))).toThrow(
-      /z\.coerce\.number\(\)/u,
-    );
-    // The type check aborts before the bound, so the refusal must not depend on
-    // the probe happening to satisfy the constraints.
-    expect(() => formFields(z.object({ n: z.number().min(100) }))).toThrow(
-      /z\.coerce\.number\(\)/u,
-    );
-    // A literal reports invalid_value, not invalid_type, and is just as dead.
-    expect(() => formFields(z.object({ n: z.literal(1) }))).toThrow(
-      /z\.coerce\.number\(\)/u,
-    );
-    // A bound the submission fails is the schema working, not a dead form.
-    expect(() =>
-      formFields(z.object({ n: z.coerce.number().min(100) })),
-    ).not.toThrow();
-  });
-
-  it('requires a numeric field whose schema rejects an untouched control', () => {
-    // z.coerce.number() reads '' as 0, so probing with '' would call a blank
-    // field acceptable and let 0 through as a value nobody typed.
-    const { fields } = formFields(
-      z.object({
-        count: z.coerce.number(),
-        optional: z.coerce.number().optional(),
-        defaulted: z.coerce.number().default(5),
-      }),
-    );
-
-    expect(fields.count.input.required).toBe(true);
-    expect(fields.optional.input.required).toBeUndefined();
-    expect(fields.defaulted.input.required).toBeUndefined();
-  });
-
-  it("takes a required number's wording from the schema's own type error", () => {
-    const { fields } = formFields(
-      z.object({ count: z.coerce.number('数値を入力してください') }),
-    );
-
-    expect(fields.count.messages.valueMissing).toBe('数値を入力してください');
-  });
-
-  it('reports a leaf whose constraints it could not read instead of calling it text', () => {
-    const { fields, dropped } = formFields(
-      z.object({
-        transformed: z
-          .string()
-          .min(3)
-          .transform((value) => value),
-        opaque: z.custom<string>((value) => typeof value === 'string'),
-      }),
-    );
-
-    // A text input still submits something the schema accepts, so the form
-    // works — but nothing about it was derived, and saying so is the point.
-    expect(fields.transformed.input).not.toHaveProperty('type');
-    expect(fields.transformed.input.minLength).toBeUndefined();
-    expect(dropped.map((entry) => entry.field)).toStrictEqual([
-      'transformed',
-      'opaque',
-    ]);
-    expect(dropped[0]?.reason).toContain('the browser checks nothing');
-  });
-
-  it('gives a stringbool checkbox the value its schema writes for true', () => {
-    // @k8ordo/state writes a url boolean the same way, so a GET form and the
-    // state it fills agree on the query string.
-    const { fields } = formFields(
-      z.object({
-        inStock: z.stringbool().default(false),
-        gift: z.stringbool({ truthy: ['yes'], falsy: ['no'] }).optional(),
-      }),
-    );
-
-    expect(fields.inStock.input).toStrictEqual({
-      name: 'inStock',
+    expect(fields.count.input).toStrictEqual({
+      name: 'count',
+      type: 'number',
+      min: 1,
+      step: 1,
+    });
+    expect(fields.step.input).toStrictEqual({
+      name: 'step',
+      type: 'number',
+      step: 0.5,
+    });
+    expect(fields.agree.input).toStrictEqual({
+      name: 'agree',
       type: 'checkbox',
       value: 'true',
     });
-    expect(fields.gift.input.value).toBe('yes');
+    expect(fields.track.input).toStrictEqual({ name: 'track', required: true });
+    expect(fields.day.input).toStrictEqual({
+      name: 'day',
+      type: 'date',
+      min: '2026-01-01',
+    });
+    expect(fields.at.input).toStrictEqual({
+      name: 'at',
+      type: 'time',
+      max: '18:00',
+    });
+    expect(fields.starts.input).toStrictEqual({
+      name: 'starts',
+      type: 'datetime-local',
+    });
+    expect(fields.slides.input).toStrictEqual({
+      name: 'slides',
+      type: 'file',
+      accept: 'application/pdf',
+    });
   });
 
-  it('requires a stringbool checkbox that rejects the nothing an unchecked box submits', () => {
-    const { fields } = formFields(z.object({ agree: z.stringbool() }));
-
-    expect(fields.agree.input.required).toBe(true);
+  it('marks a password secret, so it is never echoed back', () => {
+    const { fields } = formFields(
+      defineForm({
+        fields: { secret: field.password(), note: field.string() },
+      }),
+    );
+    expect(fields.secret.secret).toBe(true);
+    expect(fields.note.secret).toBe(false);
   });
 
-  it('refuses a stringbool checkbox whose unchecked box reads as true', () => {
-    // An unchecked box submits nothing, which the default turns into true:
-    // unchecking it would be discarded.
+  it('words every refusal the browser can report for the field, in English without a locale set', () => {
+    const { fields } = formFields(
+      defineForm({
+        fields: {
+          title: field.string({ required: true, maxLength: 5 }),
+          count: field.integer({ required: true, min: 1, max: 9 }),
+          email: field.email(),
+          day: field.date({ min: '2026-01-01' }),
+        },
+      }),
+    );
+
+    expect(fields.title.messages).toStrictEqual({
+      valueMissing: 'Fill in this field.',
+      tooLong: 'Use 5 characters or fewer.',
+    });
+    expect(fields.count.messages).toStrictEqual({
+      valueMissing: 'Fill in this field.',
+      badInput: 'Enter a number.',
+      stepMismatch: 'Enter a whole number.',
+      rangeUnderflow: 'Enter 1 or more.',
+      rangeOverflow: 'Enter 9 or less.',
+    });
+    expect(fields.email.messages).toStrictEqual({
+      typeMismatch: 'Enter an email address.',
+    });
+    expect(fields.day.messages).toStrictEqual({
+      badInput: 'Enter a date.',
+      rangeUnderflow: 'Choose 2026-01-01 or later.',
+    });
+  });
+
+  it('puts a field’s own words ahead of the built-in ones, calling a function where it derives', () => {
+    let calls = 0;
+    const { fields } = formFields(
+      defineForm({
+        fields: {
+          message: field.string({
+            required: true,
+            maxLength: 255,
+            messages: {
+              tooLong: '255文字を超えています',
+              valueMissing: () => {
+                calls += 1;
+                return 'お問い合わせの内容を入力してください';
+              },
+            },
+          }),
+        },
+      }),
+    );
+    expect(fields.message.messages).toStrictEqual({
+      valueMissing: 'お問い合わせの内容を入力してください',
+      tooLong: '255文字を超えています',
+    });
+    expect(calls).toBe(1);
+  });
+
+  it('words a refusal in the current locale of @k8ordo/i18n', () => {
+    localeSetSlot.set({ default: 'ja', is: (value) => value === 'ja' });
+    const { fields } = formFields(
+      defineForm({ fields: { title: field.string({ required: true }) } }),
+    );
+    expect(fields.title.messages).toStrictEqual({
+      valueMissing: '入力してください',
+    });
+  });
+
+  it('reads a registered dictionary ahead of the built-in one', () => {
+    registerMessages('en', { ...en, valueMissing: () => 'Required.' });
+    const { fields } = formFields(
+      defineForm({ fields: { title: field.string({ required: true }) } }),
+    );
+    expect(fields.title.messages).toStrictEqual({ valueMissing: 'Required.' });
+  });
+
+  it('refuses a locale with no words, naming where to register them', () => {
+    localeSetSlot.set({ default: 'fr', is: (value) => value === 'fr' });
     expect(() =>
-      formFields(z.object({ open: z.stringbool().default(true) })),
-    ).toThrow(/false/u);
-  });
-
-  it('refuses a checkbox whose schema reads neither a boolean nor a string it can write', () => {
-    // A one-way transform reads 'on', but cannot say which string a checked
-    // box should submit, and turns away the boolean a plain checkbox parses to.
+      formFields(defineForm({ fields: { title: field.string() } })),
+    ).not.toThrow();
     expect(() =>
       formFields(
-        z.object({
-          agree: z
-            .string()
-            .transform((value) => value === 'on')
-            .pipe(z.boolean()),
-        }),
+        defineForm({ fields: { title: field.string({ required: true }) } }),
       ),
-    ).toThrow(/z\.stringbool\(\)/u);
+    ).toThrow(
+      /^formFields: no words for "fr" — register them with registerMessages\("fr", …\) from '@k8ordo\/form\/i18n'$/u,
+    );
   });
 
-  it('requires a bigint field whose schema rejects a blank', () => {
-    // BigInt('') is 0n; probing with '' would call a blank acceptable.
+  it('refuses a dictionary under a tag that is not BCP 47', () => {
+    expect(() => {
+      registerMessages('not a tag', en);
+    }).toThrow(/^registerMessages: "not a tag" is not a BCP 47 language tag$/u);
+  });
+
+  it('names nested fields with their path', () => {
     const { fields } = formFields(
-      z.object({
-        id: z.coerce.bigint('整数を入力してください'),
-        optional: z.coerce.bigint().optional(),
+      defineForm({
+        fields: {
+          address: field.object({
+            city: field.string({ required: true }),
+            zip: field.object({ code: field.string() }),
+          }),
+        },
       }),
     );
-
-    expect(fields.id.input.required).toBe(true);
-    expect(fields.id.messages.valueMissing).toBe('整数を入力してください');
-    expect(fields.optional.input.required).toBeUndefined();
+    expect(Object.keys(fields)).toStrictEqual([
+      'address.city',
+      'address.zip.code',
+    ]);
+    expect(fields['address.city'].input.name).toBe('address.city');
   });
 
-  it('refuses a leaf no text control can satisfy, naming the coercing schema only where zod has one', () => {
-    expect(() => formFields(z.object({ when: z.date() }))).toThrow(
-      /accepts no string.*; use z\.coerce\.date\(\) instead of z\.date\(\)$/u,
-    );
-    expect(() => formFields(z.object({ big: z.bigint().optional() }))).toThrow(
-      /accepts no string.*; use z\.coerce\.bigint\(\) instead of z\.bigint\(\)$/u,
-    );
-    // A nullable number is as unsatisfiable as a bare one, and reaches the
-    // refusal as an anyOf node rather than through the numeric branch.
-    expect(() => formFields(z.object({ n: z.number().nullable() }))).toThrow(
-      /^formFields: 'n': this schema accepts no string, so nothing a form submits can satisfy it$/u,
-    );
-  });
-
-  it('keeps a leaf that reads some strings and not others', () => {
-    // A schema that coerces turns away nonsense and accepts a real value, so
-    // one rejected probe cannot stand for "no string will ever do".
-    const { fields } = formFields(
-      z.object({
-        nullableNumber: z.coerce.number().nullable(),
-        when: z.coerce.date(),
-        big: z.coerce.bigint(),
+  it('derives a list of an enum as a checkbox group, its count as rules', () => {
+    const { fields, rules } = formFields(
+      defineForm({
+        fields: {
+          tags: field.list(field.enum(['a', 'b', 'c']), {
+            min: 1,
+            max: 2,
+            messages: { tooMany: 'Two at most.' },
+          }),
+        },
       }),
     );
-
-    expect(fields.nullableNumber.input).not.toHaveProperty('type');
-    expect(fields.when.input).not.toHaveProperty('type');
-    expect(fields.big.input).not.toHaveProperty('type');
+    expect(fields.tags.input).toStrictEqual({ name: 'tags' });
+    expect(fields.tags.group).toStrictEqual({ minItems: 1, maxItems: 2 });
+    expect(rules).toStrictEqual([
+      {
+        kind: 'minChecked',
+        field: 'tags',
+        min: 1,
+        message: 'Choose at least 1.',
+      },
+      { kind: 'maxChecked', field: 'tags', max: 2, message: 'Two at most.' },
+    ]);
   });
 
-  it('derives a file control, its accepted types, and what HTML cannot carry', () => {
-    const { fields, dropped } = formFields(
-      z.object({
-        avatar: z.file().mime(['image/png', 'image/jpeg']),
-        attachment: z.file().max(1024),
-        optional: z.file().optional(),
+  it('derives any other list as repeated rows, the index left for the row to fill', () => {
+    const { arrays } = formFields(
+      defineForm({
+        fields: {
+          speakers: field.list(
+            field.object({ name: field.string({ required: true }) }),
+            { min: 1, max: 3 },
+          ),
+          links: field.list(field.url()),
+        },
       }),
     );
-
-    expect(fields.avatar.input).toMatchObject({
-      type: 'file',
+    expect(arrays.speakers.minItems).toBe(1);
+    expect(arrays.speakers.maxItems).toBe(3);
+    expect(arrays.speakers.item.name.input).toStrictEqual({
+      name: 'speakers[{index}].name',
       required: true,
-      accept: 'image/png,image/jpeg',
     });
-    // An unfilled file input submits an empty File, which z.file() accepts;
-    // required has to come from the same "nothing was entered" the parse sends.
-    expect(fields.optional.input.required).toBeUndefined();
-    // A byte bound is not minlength, and no attribute carries it.
-    expect(fields.attachment.input).not.toHaveProperty('minLength');
-    expect(fields.attachment.input).not.toHaveProperty('maxLength');
-    expect(
-      dropped.find((entry) => entry.field === 'attachment')?.reason,
-    ).toContain('size of a file');
+    const [link] = Object.values(arrays.links.item);
+    expect(link?.input).toStrictEqual({
+      name: 'links[{index}]',
+      type: 'url',
+    });
   });
 
-  it('reports that accept only suggests the types the server enforces', () => {
-    // The picker can still be switched to any file, and constraint validation
-    // never reads a file's type.
-    const { fields, dropped } = formFields(
-      z.object({ avatar: z.file().mime(['image/png']) }),
+  it('hands the rules over with their messages already worded', () => {
+    const { rules } = formFields(
+      defineForm({
+        fields: { password: field.password(), confirm: field.password() },
+        rules: [sameAs('confirm', 'password', () => 'Passwords differ.')],
+      }),
     );
-
-    expect(fields.avatar.input.accept).toBe('image/png');
-    expect(dropped.map((entry) => entry.field)).toStrictEqual(['avatar']);
-    expect(dropped[0]?.reason).toContain('accept');
-  });
-
-  it('marks a password field secret and types it', () => {
-    const { fields } = formFields(
-      z.object({ password: z.string().min(8).meta({ input: 'password' }) }),
-    );
-
-    expect(fields.password.input.type).toBe('password');
-    expect(fields.password.secret).toBe(true);
+    expect(rules).toStrictEqual([
+      {
+        kind: 'sameAs',
+        field: 'confirm',
+        other: 'password',
+        message: 'Passwords differ.',
+      },
+    ]);
   });
 });
 
-describe('the dropped report outside production', () => {
-  it('warns once per schema, naming every dropped field and its reason', () => {
-    const schema = z
-      .object({ email: z.email(), password: z.string(), confirm: z.string() })
-      .refine((v) => v.password === v.confirm, { path: ['confirm'] });
-
-    const first = formFields(schema);
-    formFields(schema);
-
-    expect(warn).toHaveBeenCalledTimes(1);
-    const message = String(warn.mock.calls[0]?.[0]);
-    expect(message).toMatch(/^formFields: /u);
-    for (const entry of first.dropped) {
-      expect(message).toContain(entry.field);
-      expect(message).toContain(entry.reason);
-    }
-    expect(message).toContain('server');
+describe('defineForm', () => {
+  it('refuses a shape no control can submit, naming the field', () => {
+    expect(() =>
+      defineForm({
+        fields: {
+          rows: field.list(field.object({ tags: field.list(field.string()) })),
+        },
+      }),
+    ).toThrow(
+      /^defineForm: field "tags" is a list inside a repeated row, which no form can submit$/u,
+    );
+    expect(() =>
+      defineForm({ fields: { grid: field.list(field.list(field.string())) } }),
+    ).toThrow(/^defineForm: field "grid" is a list of lists/u);
+    expect(() => defineForm({ fields: { 'a.b': field.string() } })).toThrow(
+      /^defineForm: field "a\.b" has a name with \. \[ or \]/u,
+    );
   });
 
-  it('stays silent when nothing was dropped', () => {
-    formFields(z.object({ title: z.string().min(1).max(10) }));
-    expect(warn).not.toHaveBeenCalled();
+  it('types the rules against the fields’ own paths', () => {
+    defineForm({
+      fields: { password: field.password(), confirm: field.password() },
+      // @ts-expect-error there is no field named confrim
+      rules: [sameAs('confrim', 'password', 'x')],
+    });
+    expect(defineForm).toBeInstanceOf(Function);
   });
+});
 
-  it('stays silent in production', () => {
-    vi.stubEnv('NODE_ENV', 'production');
-    const { dropped } = formFields(z.object({ email: z.email() }));
-    expect(dropped).not.toHaveLength(0);
-    expect(warn).not.toHaveBeenCalled();
+describe('defineForm and a boolean', () => {
+  it('refuses a boolean that defaults to true, which an unchecked box could never turn false', () => {
+    expect(() =>
+      defineForm({ fields: { open: field.boolean({ default: true }) } }),
+    ).toThrow(
+      /^defineForm: field "open" is a boolean that defaults to true — an unchecked box submits nothing/u,
+    );
   });
 });

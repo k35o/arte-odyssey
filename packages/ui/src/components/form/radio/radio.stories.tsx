@@ -1,8 +1,8 @@
-import { formFields, parseForm } from '@k8ordo/form/server';
+import { defineForm, field } from '@k8ordo/form';
+import { formFields } from '@k8ordo/form/server';
 import { useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fn, waitFor, within } from 'storybook/test';
-import { z } from 'zod';
 
 import {
   ActionForm,
@@ -213,9 +213,14 @@ export const Invalid = meta.story({
   },
 });
 
-const planChoice = z.object({
-  plan: z.enum(['free', 'pro'], 'プランを選んでください'),
-  memo,
+const planChoice = defineForm({
+  fields: {
+    plan: field.enum(['free', 'pro'], {
+      required: true,
+      messages: { valueMissing: 'プランを選んでください' },
+    }),
+    memo,
+  },
 });
 const planChoiceFields = formFields(planChoice);
 const PLANS = [
@@ -224,10 +229,7 @@ const PLANS = [
 ];
 
 const PlanForm = () => (
-  <ActionForm
-    fields={planChoiceFields}
-    serve={(data) => parseForm(planChoice, data)}
-  >
+  <ActionForm definition={planChoice} fields={planChoiceFields}>
     {(form) => {
       const plan = form.field('plan');
       return (
@@ -269,7 +271,7 @@ export const WithForm = meta.story({
     await expect(radio('プロ')).not.toBeChecked();
     await expect(await canvas.findByText('変更なし')).toBeVisible();
 
-    // 選ばずに送ると zod の文言を出し、最初のラジオへフォーカスを移す
+    // 選ばずに送ると宣言した文言を出し、最初のラジオへフォーカスを移す
     await fill(userEvent, memoField(), 'よろしく');
     await submit();
     await expect(

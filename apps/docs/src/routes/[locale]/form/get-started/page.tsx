@@ -7,8 +7,8 @@ import { PackageInstall } from '../../../../components/install';
 import { LocaleAnchor } from '../../../../components/locale-anchor';
 import { Playground } from '../../../../components/playground';
 import { Rich } from '../../../../components/rich';
+import { talkForm } from '../../../../demos/form/get-started/talk-definition';
 import { TalkDemo } from '../../../../demos/form/get-started/talk-demo';
-import { talkSchema } from '../../../../demos/form/get-started/talk-schema';
 import * as m from '../../../../messages';
 
 const t = m.formGetStarted;
@@ -93,7 +93,7 @@ export function TalkForm({ action, fields }: Props) {
 
 export default function FormGetStartedPage() {
   // 文言はロケールに従うので、描画のたびに導く（モジュールスコープでは導かない）
-  const talkFields = formFields(talkSchema);
+  const talkFields = formFields(talkForm);
 
   return (
     <DocPage introduction={t.introduction} path="/:locale/form/get-started">

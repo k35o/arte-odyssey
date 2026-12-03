@@ -3,7 +3,7 @@ import { formFields } from '@k8ordo/form/server';
 import { CodeBlock } from '../../../components/code-block';
 import { LandingClaim, LandingHero } from '../../../components/landing';
 import { Playground } from '../../../components/playground';
-import { searchSchema } from '../../../demos/form/demo-state';
+import { searchForm } from '../../../demos/form/demo-state';
 import { FormDemo } from '../../../demos/form/form-demo';
 import * as m from '../../../messages';
 
@@ -70,7 +70,7 @@ export default function FormPage() {
           steps={m.form.demoSteps}
           title={m.form.demoTitle}
         >
-          <FormDemo fields={formFields(searchSchema)} />
+          <FormDemo fields={formFields(searchForm)} />
         </Playground>
       </LandingClaim>
       <LandingClaim

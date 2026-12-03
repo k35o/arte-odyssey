@@ -1,5 +1,5 @@
 /**
- * `YYYY-MM-DD`（`<input type="date">` の value と `z.iso.date()` の形）のまま
+ * `YYYY-MM-DD`（`<input type="date">` の value と `@k8ordo/form` の `field.date()` の値の形）のまま
  * 暦日を扱う。
  *
  * 暦日はタイムゾーンを持たないので、計算は UTC の Date で行い、書式にも

@@ -1,13 +1,9 @@
 /**
- * Dotted paths derived from a zod object type, so `field('titel')` fails to
- * compile rather than at runtime. Arrays of objects are reached through
- * `array()`, so they are excluded from the field paths and listed separately —
- * except an array of enums, which is a checkbox group: one shared name, so it
+ * Dotted paths derived from a form's fields, so `field('titel')` fails to
+ * compile rather than at run time. Repeated rows are reached through
+ * `array()`, so they are left out of the field paths and listed apart —
+ * except a list of an enum, which is a checkbox group: one shared name, so it
  * is a field.
- *
- * Wrappers (`.optional()`, `.nullable()`, `.default()`, …) are peeled the same
- * way the runtime walk peels them, so the two advertise the same paths — except
- * where the walk refuses the schema outright, as it does a nullable object.
  */
 
 import type {
@@ -16,143 +12,78 @@ import type {
   FieldInput,
   FileInput,
   NumberInput,
-  StringCheckboxInput,
 } from './types';
 
 type Join<Prefix extends string, Key extends string> = Prefix extends ''
   ? Key
   : `${Prefix}.${Key}`;
 
-/**
- * Wrappers keep their inner schema on the shared core definition; following it
- * here mirrors what the runtime walk does with `_zod.def.innerType`.
- */
-type Unwrap<Schema> = Schema extends {
-  _zod: { def: { innerType: infer Inner } };
-}
-  ? Unwrap<Inner>
-  : Schema;
+// 広い宣言（Record<string, Field>）では object の fields も広く、展開すると
+// 終わらない。名前が決まらないので、どの欄の input でもありうる型で打ち切る
+type AnyInput =
+  | FieldInput
+  | NumberInput
+  | CheckboxInput
+  | FileInput
+  | CheckboxGroupInput;
 
-/**
- * `zod/mini` arrays carry the element only on the shared core definition, so
- * this is the one shape that matches both entries. Objects expose `shape`
- * publicly on both and are matched there.
- */
-type ArrayElement<Schema> = Schema extends {
-  _zod: { def: { element: infer Element } };
-}
-  ? Element
-  : never;
-
-type IsArray<Schema> = [ArrayElement<Schema>] extends [never] ? false : true;
-
-/** Enums carry `entries` on the core definition, in both zod entries. */
-type IsEnum<Schema> =
-  Unwrap<Schema> extends {
-    _zod: { def: { entries: infer _Entries } };
-  }
-    ? true
-    : false;
-
-/**
- * Each field path paired with the type of its `input`. One walk yields both,
- * so the paths `field()` accepts and the inputs it returns cannot disagree.
- */
-type FieldEntriesOf<Schema, Prefix extends string = ''> =
-  Unwrap<Schema> extends infer Bare
-    ? IsArray<Bare> extends true
-      ? IsEnum<ArrayElement<Bare>> extends true
-        ? [Prefix, CheckboxGroupInput]
-        : never
-      : Bare extends { shape: infer Shape }
-        ? {
-            [Key in keyof Shape & string]: FieldEntriesOf<
-              Shape[Key],
-              Join<Prefix, Key>
-            >;
-          }[keyof Shape & string]
-        : [Prefix, LeafInputOf<Schema>]
-    : never;
-
-export type FieldPathsOf<Schema> = FieldEntriesOf<Schema>[0];
-
-export type FieldInputsOf<Schema> = {
-  [Entry in FieldEntriesOf<Schema> as Entry[0]]: Entry[1];
-};
-
-/**
- * No recursion into an array's element: a repeat inside a repeat has no
- * unambiguous name, and the runtime walk refuses it too.
- */
-type ArrayEntriesOf<Schema, Prefix extends string = ''> =
-  Unwrap<Schema> extends infer Bare
-    ? IsArray<Bare> extends true
-      ? IsEnum<ArrayElement<Bare>> extends true
-        ? never
-        : Prefix extends ''
-          ? never
-          : [Prefix, FieldInputsOf<ArrayElement<Bare>>]
-      : Bare extends { shape: infer Shape }
-        ? {
-            [Key in keyof Shape & string]: ArrayEntriesOf<
-              Shape[Key],
-              Join<Prefix, Key>
-            >;
-          }[keyof Shape & string]
-        : never
-    : never;
-
-export type ArrayInputsOf<Schema> = {
-  [Entry in ArrayEntriesOf<Schema> as Entry[0]]: Entry[1];
-};
-
-/**
- * The one control whose `input` carries a `value` is a checkbox whose schema
- * reads the submitted string (`z.stringbool()`). The runtime walk finds it by
- * encoding `true`, which takes a codec; the type sees the same codec as a
- * string on its way in and a boolean on its way out. The string is read off
- * the codec's inner schema because `zod/mini` leaves the codec's own input
- * `unknown`.
- */
-type EncodesTrueAsString<Schema> = Schema extends {
-  _zod: {
-    output: infer Output;
-    def: { in: { _zod: { output: infer In } }; reverseTransform: unknown };
-  };
-}
-  ? [In] extends [string]
-    ? [Output] extends [boolean]
-      ? true
-      : false
-    : false
-  : false;
-
-/**
- * `Unwrap` without `.nullable()`, which turns a leaf's JSON node into a union
- * and so the control into a bare text input — the leaf no longer derives the
- * control its own type names.
- */
-type UnwrapLeaf<Schema> = Schema extends {
-  _zod: { def: { type: 'nullable' } };
-}
-  ? Schema
-  : Schema extends { _zod: { def: { innerType: infer Inner } } }
-    ? UnwrapLeaf<Inner>
-    : Schema;
-
-type InputOfType<Type> = [Type] extends ['number']
+type InputOf<F> = F extends { readonly '~kind': 'number' | 'integer' }
   ? NumberInput
-  : [Type] extends ['boolean']
+  : F extends { readonly '~kind': 'boolean' }
     ? CheckboxInput
-    : [Type] extends ['file']
+    : F extends { readonly '~kind': 'file' }
       ? FileInput
       : FieldInput;
 
-type LeafInputOf<Schema> =
-  UnwrapLeaf<Schema> extends infer Leaf
-    ? EncodesTrueAsString<Leaf> extends true
-      ? StringCheckboxInput
-      : Leaf extends { _zod: { def: { type: infer Type } } }
-        ? InputOfType<Type>
-        : FieldInput
+type EntryOf<F, Path extends string> = F extends {
+  readonly '~kind': 'object';
+  readonly fields: infer Inner;
+}
+  ? string extends keyof Inner
+    ? [`${Path}.${string}`, AnyInput]
+    : EntriesOf<Inner, Path>
+  : F extends { readonly '~kind': 'list'; readonly item: infer Item }
+    ? Item extends { readonly '~kind': 'enum' }
+      ? [Path, CheckboxGroupInput]
+      : never
+    : [Path, InputOf<F>];
+
+type EntriesOf<Fields, Prefix extends string> = {
+  [Key in keyof Fields & string]: EntryOf<Fields[Key], Join<Prefix, Key>>;
+}[keyof Fields & string];
+
+/** Each control's path paired with the type of its `input`. */
+export type FieldInputsOf<Fields> = string extends keyof Fields
+  ? Record<string, AnyInput>
+  : { [Entry in EntriesOf<Fields, ''> as Entry[0]]: Entry[1] };
+
+export type FieldPathsOf<Fields> = keyof FieldInputsOf<Fields> & string;
+
+type RowsOf<Item> = Item extends {
+  readonly '~kind': 'object';
+  readonly fields: infer Inner;
+}
+  ? FieldInputsOf<Inner>
+  : { '': InputOf<Item> };
+
+type ArrayEntryOf<F, Path extends string> = F extends {
+  readonly '~kind': 'object';
+  readonly fields: infer Inner;
+}
+  ? string extends keyof Inner
+    ? never
+    : ArrayEntriesOf<Inner, Path>
+  : F extends { readonly '~kind': 'list'; readonly item: infer Item }
+    ? Item extends { readonly '~kind': 'enum' }
+      ? never
+      : [Path, RowsOf<Item>]
     : never;
+
+type ArrayEntriesOf<Fields, Prefix extends string> = {
+  [Key in keyof Fields & string]: ArrayEntryOf<Fields[Key], Join<Prefix, Key>>;
+}[keyof Fields & string];
+
+/** Each repeated row's path paired with its controls' inputs, keyed within the row. */
+export type ArrayInputsOf<Fields> = string extends keyof Fields
+  ? Record<string, Record<string, AnyInput>>
+  : { [Entry in ArrayEntriesOf<Fields, ''> as Entry[0]]: Entry[1] };

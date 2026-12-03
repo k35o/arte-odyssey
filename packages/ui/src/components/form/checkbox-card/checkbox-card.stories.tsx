@@ -1,8 +1,8 @@
-import { formFields, parseForm } from '@k8ordo/form/server';
+import { defineForm, field } from '@k8ordo/form';
+import { formFields } from '@k8ordo/form/server';
 import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
-import { z } from 'zod';
 
 import {
   ActionForm,
@@ -250,11 +250,14 @@ export const CheckMarkFollowsReset = meta.story({
   },
 });
 
-const favorites = z.object({
-  tags: z
-    .array(z.enum(['react', 'vue', 'svelte']))
-    .min(1, '1つ以上選んでください'),
-  memo,
+const favorites = defineForm({
+  fields: {
+    tags: field.list(field.enum(['react', 'vue', 'svelte']), {
+      min: 1,
+      messages: { tooFew: '1つ以上選んでください' },
+    }),
+    memo,
+  },
 });
 const favoritesFields = formFields(favorites);
 const received = fn();
@@ -266,9 +269,9 @@ const TAGS = [
 
 const FavoritesForm = () => (
   <ActionForm
+    definition={favorites}
     fields={favoritesFields}
     onReceive={received}
-    serve={(data) => parseForm(favorites, data)}
   >
     {(form) => {
       const tags = form.field('tags');
@@ -304,7 +307,7 @@ export const WithForm = meta.story({
     ).not.toHaveAttribute('required');
     await expect(card('React')).not.toBeRequired();
 
-    // 1 つもチェックせずに送ると スキーマの .min(1) の文言を出し、最初のカードへフォーカスを移す
+    // 1 つもチェックせずに送ると min: 1 に添えた文言を出し、最初のカードへフォーカスを移す
     await fill(userEvent, memoField(), 'よろしく');
     await submit();
     await expect(

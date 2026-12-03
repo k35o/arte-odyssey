@@ -1,143 +1,34 @@
-import { safeParse } from 'zod/v4/core';
-import type { $ZodType } from 'zod/v4/core';
+import type { FieldData, Flag } from '@k8ordo/field';
 
-import type { AnyFieldInput, ValidityFlag } from '../types';
-
-/**
- * A value chosen to make one specific check fail, paired with the zod issue
- * code that check reports. Probing is what keeps the wording honest: the
- * message the client shows is the one zod itself would have produced, so a
- * custom `min(1, '...')` cannot drift from what the server says.
- */
-type Probe = {
-  flag: ValidityFlag;
-  value: unknown;
-  codes: string[];
-};
-
-const repeat = (length: number): string => 'a'.repeat(Math.max(length, 0));
-
-const probesFor = (
-  input: AnyFieldInput,
-  required: boolean,
-  emptySubmission: unknown,
-): Probe[] => {
-  const probes: Probe[] = [];
-
-  if (required) {
-    // The probe is exactly what the parse would hand the schema for an
-    // untouched control — `emptySubmissionOf` decides it once for all three
-    // readers. Probing anything else reports a type error the user can never
-    // actually trigger, and misses a custom message on `.min(1, '...')` or
-    // `.literal(true, '...')`.
-    probes.push({
-      flag: 'valueMissing',
-      value: emptySubmission,
-      codes: ['too_small', 'invalid_value', 'invalid_format', 'invalid_type'],
-    });
-  }
-
-  if (input.minLength !== undefined) {
-    probes.push({
-      flag: 'tooShort',
-      value: repeat(input.minLength - 1),
-      codes: ['too_small'],
-    });
-  }
-  if (input.maxLength !== undefined) {
-    probes.push({
-      flag: 'tooLong',
-      value: repeat(input.maxLength + 1),
-      codes: ['too_big'],
-    });
-  }
-
-  if (input.type === 'email' || input.type === 'url' || input.type === 'date') {
-    probes.push({
-      flag: 'typeMismatch',
-      value: 'k8ordo-probe',
-      codes: ['invalid_format'],
-    });
-  } else if (input.pattern !== undefined) {
-    probes.push({
-      flag: 'patternMismatch',
-      value: 'k8ordo-probe',
-      codes: ['invalid_format'],
-    });
-  }
-
-  if (input.type === 'number') {
-    probes.push({
-      flag: 'badInput',
-      value: 'k8ordo-probe',
-      codes: ['invalid_type'],
-    });
-    if (typeof input.min === 'number') {
-      probes.push({
-        flag: 'rangeUnderflow',
-        value: input.min - 1,
-        codes: ['too_small'],
-      });
-    }
-    if (typeof input.max === 'number') {
-      probes.push({
-        flag: 'rangeOverflow',
-        value: input.max + 1,
-        codes: ['too_big'],
-      });
-    }
-    if (typeof input.step === 'number') {
-      // The probe must fail the step check and nothing before it: a failed
-      // `.int()` aborts zod's later checks, so for an integer step the probe
-      // stays an integer, just off the grid. Step 1 can only be missed by a
-      // non-integer.
-      probes.push({
-        flag: 'stepMismatch',
-        value:
-          input.step === 1
-            ? 0.5
-            : Number.isInteger(input.step)
-              ? input.step + 1
-              : input.step / 2,
-        codes: ['not_multiple_of', 'invalid_type'],
-      });
-    }
-  }
-
-  return probes;
-};
+import type { Control } from '../declared';
+import { getMessages } from '../i18n/current';
+import { flagsOf } from './input';
 
 /**
- * Run each probe through the field's own schema and keep the message zod
- * returns. A probe that unexpectedly passes simply yields no message for that
- * flag — the browser's own wording is never used, since it is locale-dependent
- * and cannot be controlled.
+ * The words for one refusal: the field's own `messages`, else the built-in
+ * words in the current locale. A function is called here, so a message that
+ * follows the request is worded in whichever request reports it.
  */
-export const messagesFor = (
-  schema: $ZodType,
-  input: AnyFieldInput,
-  required: boolean,
-  emptySubmission: unknown,
-): Partial<Record<ValidityFlag, string>> => {
-  const messages: Partial<Record<ValidityFlag, string>> = {};
-
-  for (const probe of probesFor(input, required, emptySubmission)) {
-    const result = safeParse(schema, probe.value);
-    if (result.success) {
-      continue;
-    }
-    // A probe can trip several checks at once (2.5 is both a non-integer and
-    // off the multiple-of grid); the codes are listed most-specific first.
-    const issue =
-      probe.codes
-        .map((code) =>
-          result.error.issues.find((candidate) => candidate.code === code),
-        )
-        .find((found) => found !== undefined) ?? result.error.issues[0];
-    if (issue !== undefined) {
-      messages[probe.flag] = issue.message;
-    }
-  }
-
-  return messages;
+export const messageFor = (
+  api: string,
+  field: FieldData,
+  flag: Flag,
+): string => {
+  const own =
+    'messages' in field && field.messages !== undefined
+      ? field.messages[flag]
+      : undefined;
+  if (own !== undefined) return typeof own === 'function' ? own() : own;
+  return getMessages(api)[flag](field);
 };
+
+export const messagesOf = (
+  api: string,
+  control: Control,
+): Partial<Record<Flag, string>> =>
+  Object.fromEntries(
+    flagsOf(control).map((flag) => [
+      flag,
+      messageFor(api, control.field, flag),
+    ]),
+  );

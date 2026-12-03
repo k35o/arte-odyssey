@@ -6,7 +6,7 @@ import { DocPage, DocSection } from '../../../../components/doc-page';
 import { LocaleAnchor } from '../../../../components/locale-anchor';
 import { Playground } from '../../../../components/playground';
 import { Rich } from '../../../../components/rich';
-import { reviewDefinition } from '../../../../demos/form/rules/review-definition';
+import { reviewForm } from '../../../../demos/form/rules/review-definition';
 import { ReviewDemo } from '../../../../demos/form/rules/review-demo';
 import * as m from '../../../../messages';
 
@@ -45,7 +45,7 @@ const REFINE = `z.object({
 
 export default function FormRulesPage() {
   // 文言はロケールに従うので、描画のたびに導く
-  const reviewFields = formFields(reviewDefinition);
+  const reviewFields = formFields(reviewForm);
 
   return (
     <DocPage introduction={t.introduction} path="/:locale/form/rules">

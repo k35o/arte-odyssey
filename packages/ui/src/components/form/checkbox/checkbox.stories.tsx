@@ -1,8 +1,8 @@
-import { formFields, parseForm } from '@k8ordo/form/server';
+import { defineForm, field } from '@k8ordo/form';
+import { formFields } from '@k8ordo/form/server';
 import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
-import { z } from 'zod';
 
 import { ActionForm } from '../../../../.storybook/action-form';
 import {
@@ -329,16 +329,19 @@ export const LabelHidden = meta.story({
   },
 });
 
-const consent = z.object({ agree: z.literal(true, '同意してください') });
+const consent = defineForm({
+  fields: {
+    agree: field.boolean({
+      required: true,
+      messages: { valueMissing: '同意してください' },
+    }),
+  },
+});
 const consentFields = formFields(consent);
 const received = fn();
 
 const ConsentForm = () => (
-  <ActionForm
-    fields={consentFields}
-    onReceive={received}
-    serve={(data) => parseForm(consent, data)}
-  >
+  <ActionForm definition={consent} fields={consentFields} onReceive={received}>
     {(form) => {
       const agree = form.field('agree');
       return (
@@ -361,7 +364,7 @@ export const WithForm = meta.story({
 
     await expect(canvas.getByText('必須')).toBeVisible();
 
-    // チェックせずに送ると zod の文言を出し、チェックボックスへフォーカスを移す
+    // チェックせずに送ると宣言した文言を出し、チェックボックスへフォーカスを移す
     await submit();
     await expect(await canvas.findByText('同意してください')).toBeVisible();
     await waitFor(() => expect(canvas.getByRole('checkbox')).toHaveFocus());
@@ -389,17 +392,15 @@ export const WithForm = meta.story({
   },
 });
 
-const stockFilter = z.object({
-  inStock: z.stringbool({ truthy: ['yes'] }).default(false),
-});
+const stockFilter = defineForm({ fields: { inStock: field.boolean() } });
 const stockFilterFields = formFields(stockFilter);
 const receivedFilter = fn();
 
 const StockFilterForm = () => (
   <ActionForm
+    definition={stockFilter}
     fields={stockFilterFields}
     onReceive={receivedFilter}
-    serve={(data) => parseForm(stockFilter, data)}
   >
     {(form) => (
       <Checkbox {...form.field('inStock').input} label="在庫ありのみ" />
@@ -407,18 +408,25 @@ const StockFilterForm = () => (
   </ActionForm>
 );
 
-export const WithStringboolForm = meta.story({
+// 必須でない真偽値は、チェックすると input の value の true を送り、外したまま
+// 送ると false として届く
+export const WithOptionalForm = meta.story({
   render: () => <StockFilterForm />,
   play: async ({ canvas, userEvent }) => {
-    const checkbox = canvas.getByRole<HTMLInputElement>('checkbox', {
-      name: '在庫ありのみ',
-    });
+    const checkbox = () =>
+      canvas.getByRole<HTMLInputElement>('checkbox', { name: '在庫ありのみ' });
+    const submit = () =>
+      userEvent.click(canvas.getByRole('button', { name: '送信' }));
 
-    await expect(submittedValue(checkbox)).toBeNull();
-    await userEvent.click(checkbox);
-    await expect(submittedValue(checkbox)).toBe('yes');
+    await expect(submittedValue(checkbox())).toBeNull();
+    await submit();
+    await waitFor(() =>
+      expect(receivedFilter).toHaveBeenLastCalledWith({ inStock: false }),
+    );
 
-    await userEvent.click(canvas.getByRole('button', { name: '送信' }));
+    await userEvent.click(checkbox());
+    await expect(submittedValue(checkbox())).toBe('true');
+    await submit();
     await waitFor(() =>
       expect(receivedFilter).toHaveBeenLastCalledWith({ inStock: true }),
     );

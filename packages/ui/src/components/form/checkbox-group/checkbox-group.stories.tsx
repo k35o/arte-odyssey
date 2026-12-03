@@ -1,7 +1,7 @@
-import { formFields, parseForm } from '@k8ordo/form/server';
+import { defineForm, field } from '@k8ordo/form';
+import { formFields } from '@k8ordo/form/server';
 import { useRef, useState } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
-import { z } from 'zod';
 
 import { CheckboxGroup } from '.';
 import {
@@ -214,20 +214,23 @@ export const ForwardsRef = meta.story({
   },
 });
 
-const favorites = z.object({
-  tags: z
-    .array(z.enum(['react', 'vue', 'svelte']))
-    .min(1, '1つ以上選んでください'),
-  memo,
+const favorites = defineForm({
+  fields: {
+    tags: field.list(field.enum(['react', 'vue', 'svelte']), {
+      min: 1,
+      messages: { tooFew: '1つ以上選んでください' },
+    }),
+    memo,
+  },
 });
 const favoritesFields = formFields(favorites);
 const received = fn();
 
 const FavoritesForm = () => (
   <ActionForm
+    definition={favorites}
     fields={favoritesFields}
     onReceive={received}
-    serve={(data) => parseForm(favorites, data)}
   >
     {(form) => {
       const tags = form.field('tags');
@@ -257,7 +260,7 @@ export const WithForm = meta.story({
     const submit = () =>
       userEvent.click(canvas.getByRole('button', { name: '送信' }));
 
-    // 1 つもチェックせずに離れると スキーマの .min(1) の文言を出す
+    // 1 つもチェックせずに離れると min: 1 に添えた文言を出す
     await userEvent.click(canvas.getByText('React'));
     await userEvent.click(canvas.getByText('React'));
     await userEvent.tab();

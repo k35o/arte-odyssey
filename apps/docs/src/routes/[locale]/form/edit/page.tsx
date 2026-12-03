@@ -6,7 +6,7 @@ import { DocPage, DocSection } from '../../../../components/doc-page';
 import { Playground } from '../../../../components/playground';
 import { Rich } from '../../../../components/rich';
 import { EditDemo } from '../../../../demos/form/edit/edit-demo';
-import { talkSchema } from '../../../../demos/form/edit/talk-schema';
+import { talkForm } from '../../../../demos/form/edit/talk-definition';
 import * as m from '../../../../messages';
 
 const t = m.formEdit;
@@ -32,7 +32,7 @@ const RESET = `<button type="reset">Revert</button>`;
 
 export default function FormEditPage() {
   // 文言はロケールに従うので、描画のたびに導く
-  const talkFields = formFields(talkSchema);
+  const talkFields = formFields(talkForm);
 
   return (
     <DocPage introduction={t.introduction} path="/:locale/form/edit">

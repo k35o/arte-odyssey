@@ -235,9 +235,9 @@ describe('the built request handler', () => {
     expect(response.status).toBe(403);
   });
 
-  it('re-renders a guestbook form posted without JavaScript with the message zod produced', async () => {
+  it('re-renders a guestbook form posted without JavaScript with the form’s built-in words for the refusal', async () => {
     // useActionState のフォームも hidden input で action と前回の state を運ぶ。
-    // 空の name はスキーマ (minLength(1)) が拒み、per-field の文言がページに出る
+    // 空の name は定義 (required) が拒み、per-field の文言がページに出る
     const html = await (await handler(new Request(`${ORIGIN}/`))).text();
     const body = formDataOf(html, 'guestbook-form');
     expect([...body.keys()].some((key) => key.startsWith('$ACTION'))).toBe(
@@ -254,7 +254,7 @@ describe('the built request handler', () => {
     expect(response.status).toBe(200);
     const page = await response.text();
     expect(page).toContain('data-testid="error"');
-    expect(page).toContain('Too small: expected string to have');
+    expect(page).toContain('Fill in this field.');
     expect(entriesOf(page)).not.toContain('<li>');
   });
 

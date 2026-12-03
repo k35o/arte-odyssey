@@ -1,8 +1,8 @@
-import { formFields, parseForm } from '@k8ordo/form/server';
+import { defineForm, field } from '@k8ordo/form';
+import { formFields } from '@k8ordo/form/server';
 import { clsx } from 'clsx';
 import { useRef } from 'react';
 import { expect, fireEvent, waitFor } from 'storybook/test';
-import { z } from 'zod';
 
 import {
   ActionForm,
@@ -228,9 +228,14 @@ export const ForwardsRef = meta.story({
   },
 });
 
-const planChoice = z.object({
-  plan: z.enum(['free', 'pro'], 'プランを選んでください'),
-  memo,
+const planChoice = defineForm({
+  fields: {
+    plan: field.enum(['free', 'pro'], {
+      required: true,
+      messages: { valueMissing: 'プランを選んでください' },
+    }),
+    memo,
+  },
 });
 const planChoiceFields = formFields(planChoice);
 const PLANS = [
@@ -239,10 +244,7 @@ const PLANS = [
 ];
 
 const PlanForm = () => (
-  <ActionForm
-    fields={planChoiceFields}
-    serve={(data) => parseForm(planChoice, data)}
-  >
+  <ActionForm definition={planChoice} fields={planChoiceFields}>
     {(form) => {
       const plan = form.field('plan');
       return (
@@ -273,7 +275,7 @@ export const WithForm = meta.story({
   play: async ({ canvas, userEvent }) => {
     const plan = () => canvas.getByLabelText('プラン', { exact: false });
 
-    // 選ばずに離れると、プレースホルダーのままとして zod の文言を出す
+    // 選ばずに離れると、プレースホルダーのままとして宣言した文言を出す
     await userEvent.click(plan());
     await userEvent.tab();
     await expect(

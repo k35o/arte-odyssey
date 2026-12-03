@@ -8,13 +8,13 @@ import { Button, Checkbox, Code, FormControl, TextField } from '@k8ordo/ui';
 import { jsLiteral } from '../../components/js-literal';
 import * as m from '../../messages';
 import { demoState } from './demo-state';
-import type { searchSchema } from './demo-state';
+import type { searchForm } from './demo-state';
 
 import styles from './form-demo.module.css';
 
 type Props = {
-  /** `formFields(searchSchema)` の結果。Server Component で導かれ、props で渡る。 */
-  fields: FormFields<typeof searchSchema>;
+  /** `formFields(searchForm)` の結果。Server Component で導かれ、props で渡る。 */
+  fields: FormFields<typeof searchForm>;
 };
 
 export function FormDemo({ fields }: Props) {

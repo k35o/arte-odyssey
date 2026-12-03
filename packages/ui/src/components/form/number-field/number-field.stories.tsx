@@ -1,8 +1,8 @@
-import { formFields, parseForm } from '@k8ordo/form/server';
+import { defineForm, field } from '@k8ordo/form';
+import { formFields } from '@k8ordo/form/server';
 import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
-import { z } from 'zod';
 
 import {
   ActionForm,
@@ -654,24 +654,35 @@ export const AnnouncesSteppedValueToTheForm = meta.story({
   },
 });
 
-const order = z.object({
-  count: z.coerce
-    .number('数値を入力してください')
-    .int('整数で入力してください')
-    .min(1, '1以上で入力してください')
-    .max(10, '10以下で入力してください'),
-  ratio: z.coerce.number('数値を入力してください'),
-  memo,
+const order = defineForm({
+  fields: {
+    count: field.integer({
+      required: true,
+      min: 1,
+      max: 10,
+      messages: {
+        valueMissing: '数値を入力してください',
+        badInput: '数値を入力してください',
+        stepMismatch: '整数で入力してください',
+        rangeUnderflow: '1以上で入力してください',
+        rangeOverflow: '10以下で入力してください',
+      },
+    }),
+    ratio: field.number({
+      required: true,
+      messages: {
+        valueMissing: '数値を入力してください',
+        badInput: '数値を入力してください',
+      },
+    }),
+    memo,
+  },
 });
 const orderFields = formFields(order);
 const received = fn();
 
 const OrderForm = () => (
-  <ActionForm
-    fields={orderFields}
-    onReceive={received}
-    serve={(data) => parseForm(order, data)}
-  >
+  <ActionForm definition={order} fields={orderFields} onReceive={received}>
     {(form) => {
       const count = form.field('count');
       const ratio = form.field('ratio');
@@ -700,49 +711,49 @@ const OrderForm = () => (
 export const WithForm = meta.story({
   render: () => <OrderForm />,
   play: async ({ canvas, userEvent }) => {
-    const field = (label: string) =>
+    const input = (label: string) =>
       canvas.getByLabelText<HTMLInputElement>(label, { exact: false });
     const submit = () =>
       userEvent.click(canvas.getByRole('button', { name: '送信' }));
 
-    await fill(userEvent, field('個数'), '15');
-    await expect(field('個数')).toBeValid();
+    await fill(userEvent, input('個数'), '15');
+    await expect(input('個数')).toBeValid();
 
-    await userEvent.clear(field('個数'));
+    await userEvent.clear(input('個数'));
     await userEvent.tab();
     await expect(
       await canvas.findByText('数値を入力してください'),
     ).toBeVisible();
-    await userEvent.type(field('個数'), '0');
+    await userEvent.type(input('個数'), '0');
     await waitFor(() =>
-      expect(field('個数')).toHaveAttribute('aria-invalid', 'false'),
+      expect(input('個数')).toHaveAttribute('aria-invalid', 'false'),
     );
-    await expect(field('個数')).not.toHaveAccessibleDescription();
+    await expect(input('個数')).not.toHaveAccessibleDescription();
 
     // 矢印キーで変えた値を form が知り、reset で描画時の値に戻って isDirty も下りる
     await userEvent.click(canvas.getByRole('button', { name: 'リセット' }));
     await expect(await canvas.findByText('変更なし')).toBeVisible();
-    await userEvent.click(field('個数'));
+    await userEvent.click(input('個数'));
     await userEvent.keyboard('{ArrowUp}');
-    await expect(field('個数')).toHaveValue('1');
+    await expect(input('個数')).toHaveValue('1');
     await expect(await canvas.findByText('変更あり')).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'リセット' }));
-    await expect(field('個数')).toHaveValue('');
+    await expect(input('個数')).toHaveValue('');
     await expect(await canvas.findByText('変更なし')).toBeVisible();
 
     // 送信に失敗したら、文字列で返る値を描き直す
-    await fill(userEvent, field('個数'), '3');
-    await fill(userEvent, field('比率'), '0.25');
-    await fill(userEvent, field('メモ'), '却下');
+    await fill(userEvent, input('個数'), '3');
+    await fill(userEvent, input('比率'), '0.25');
+    await fill(userEvent, input('メモ'), '却下');
     await submit();
     await expect(await canvas.findByText('却下されました')).toBeVisible();
-    await expect(field('個数')).toHaveValue('3');
-    await expect(field('比率')).toHaveValue('0.25');
+    await expect(input('個数')).toHaveValue('3');
+    await expect(input('比率')).toHaveValue('0.25');
 
     // step="any" の欄は小数を丸めずに送る
-    await fill(userEvent, field('比率'), '1.5');
-    await fill(userEvent, field('メモ'), 'よろしく');
-    await fill(userEvent, field('個数'), '20');
+    await fill(userEvent, input('比率'), '1.5');
+    await fill(userEvent, input('メモ'), 'よろしく');
+    await fill(userEvent, input('個数'), '20');
     await userEvent.keyboard('{Enter}');
     await waitFor(() =>
       expect(received).toHaveBeenLastCalledWith({

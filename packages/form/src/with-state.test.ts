@@ -1,9 +1,9 @@
 import { definePageState, field } from '@k8ordo/state';
 import { describe, expect, it } from 'vite-plus/test';
-import * as z from 'zod/mini';
 
 import { formFields } from './derive/form-fields';
 import { parseForm } from './parse/parse-form';
+import { defineForm } from './rules/define-form';
 
 const listState = definePageState('product-list', {
   url: {
@@ -16,13 +16,7 @@ const listState = definePageState('product-list', {
   },
 });
 
-// state の宣言と同じ値を読むスキーマ。form が state の宣言を読めるまでの間、
-// GET フォームはこれで描いて読む
-const listSchema = z.object({
-  q: z._default(z.string(), ''),
-  page: z._default(z.coerce.number().check(z.int(), z.gte(1)), 1),
-  inStock: z._default(z.stringbool(), false),
-});
+const searchForm = defineForm({ fields: listState.url });
 
 /** What a GET form puts in the URL: every entry, as a query string. */
 const submitted = (query: string): FormData => {
@@ -33,17 +27,33 @@ const submitted = (query: string): FormData => {
   return formData;
 };
 
-describe('a GET form beside a @k8ordo/state url declaration', () => {
+describe('a GET form over a @k8ordo/state url declaration', () => {
+  it('derives a form from the url declaration, a boolean included', () => {
+    const { fields } = formFields(searchForm);
+
+    expect(fields.inStock.input).toStrictEqual({
+      name: 'inStock',
+      type: 'checkbox',
+      value: 'true',
+    });
+    expect(fields.page.input).toStrictEqual({
+      name: 'page',
+      type: 'number',
+      min: 1,
+      step: 1,
+    });
+  });
+
   it('submits a checked box as the string state writes for true', () => {
     expect(listState.href('', { inStock: true })).toBe(
-      `?inStock=${formFields(listSchema).fields.inStock.input.value}`,
+      `?inStock=${formFields(searchForm).fields.inStock.input.value}`,
     );
   });
 
   it('reads a submission the way state reads the URL the form wrote', () => {
     // 数値欄は空のまま送ると `page=` になる。どちらも未入力として既定値に落とす
     for (const query of ['q=shoes&page=&inStock=true', 'q=&page=2']) {
-      expect(parseForm(listSchema, submitted(query)).data).toStrictEqual(
+      expect(parseForm(searchForm, submitted(query)).data).toStrictEqual(
         listState.parseUrl(new URLSearchParams(query)),
       );
     }

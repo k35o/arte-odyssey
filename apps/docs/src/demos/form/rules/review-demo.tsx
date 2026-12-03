@@ -12,13 +12,13 @@ import {
 import { useState } from 'react';
 
 import * as m from '../../../messages';
-import type { reviewDefinition } from './review-definition';
+import type { reviewForm } from './review-definition';
 
 import styles from './review-demo.module.css';
 
 type Props = {
-  /** ページの Server Component が `formFields(reviewDefinition)` で導いたもの。 */
-  fields: FormFields<typeof reviewDefinition>;
+  /** ページの Server Component が `formFields(reviewForm)` で導いたもの。 */
+  fields: FormFields<typeof reviewForm>;
 };
 
 // 静的なサイトで送信先が無いので、送れる値になったところで止めて知らせる

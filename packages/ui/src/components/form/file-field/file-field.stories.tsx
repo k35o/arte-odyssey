@@ -1,8 +1,8 @@
-import { formFields, parseForm } from '@k8ordo/form/server';
+import { defineForm, field } from '@k8ordo/form';
+import { formFields } from '@k8ordo/form/server';
 import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fireEvent, fn, mocked, waitFor } from 'storybook/test';
-import { z } from 'zod';
 
 import { FileField } from '.';
 import { ActionForm } from '../../../../.storybook/action-form';
@@ -652,16 +652,19 @@ export const TabSkipsTheHiddenInput = meta.story({
   },
 });
 
-const report = z.object({ attachment: z.file('ファイルを選んでください') });
+const report = defineForm({
+  fields: {
+    attachment: field.file({
+      required: true,
+      messages: { valueMissing: 'ファイルを選んでください' },
+    }),
+  },
+});
 const reportFields = formFields(report);
 const received = fn();
 
 const ReportForm = () => (
-  <ActionForm
-    fields={reportFields}
-    onReceive={received}
-    serve={(data) => parseForm(report, data)}
-  >
+  <ActionForm definition={report} fields={reportFields} onReceive={received}>
     {(form) => {
       const attachment = form.field('attachment');
       return (
@@ -694,7 +697,7 @@ export const WithForm = meta.story({
     const submit = () =>
       userEvent.click(canvas.getByRole('button', { name: '送信' }));
 
-    // z.file() から導いた属性をそのまま広げて受ける
+    // field.file() から導いた属性をそのまま広げて受ける
     await expect(input).toHaveAttribute('name', 'attachment');
     await expect(input).toBeRequired();
 

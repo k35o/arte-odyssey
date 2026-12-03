@@ -5,8 +5,8 @@ import { CodeBlock } from '../../../../components/code-block';
 import { DocPage, DocSection } from '../../../../components/doc-page';
 import { Playground } from '../../../../components/playground';
 import { Rich } from '../../../../components/rich';
+import { entryForm } from '../../../../demos/form/multi-step/entry-definition';
 import { EntryDemo } from '../../../../demos/form/multi-step/entry-demo';
-import { entrySchema } from '../../../../demos/form/multi-step/entry-schema';
 import * as m from '../../../../messages';
 
 const t = m.formMultiStep;
@@ -51,7 +51,7 @@ if (state !== shownState) {
 
 export default function FormMultiStepPage() {
   // 文言はロケールに従うので、描画のたびに導く
-  const entryFields = formFields(entrySchema);
+  const entryFields = formFields(entryForm);
 
   return (
     <DocPage introduction={t.introduction} path="/:locale/form/multi-step">

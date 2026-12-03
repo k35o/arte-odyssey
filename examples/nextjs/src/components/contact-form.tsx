@@ -6,13 +6,13 @@ import { Alert, Button, FormControl, TextField, Textarea } from '@k8ordo/ui';
 import { useActionState } from 'react';
 
 import { sendContact } from '../lib/contact-actions';
-import type { contactSchema } from '../lib/contact-schema';
+import type { contactForm } from '../lib/contact-definition';
 import { body, email, name, send, sent } from '../messages/contact';
 
 export function ContactForm({
   fields,
 }: {
-  fields: FormFields<typeof contactSchema>;
+  fields: FormFields<typeof contactForm>;
 }) {
   const [state, formAction] = useActionState(sendContact, {});
   const form = useForm(fields, state);
