@@ -11,9 +11,10 @@ type MenuContext = ListNavigation & {
   closeRoot: () => void;
 };
 
+// ContextMenu は DropdownMenu の Content・Item・SubMenu をそのまま使う
 export const [MenuContextProvider, useMenuContext] =
   createSafeContext<MenuContext>(
-    'useMenuContext must be used within a DropdownMenu.Root',
+    'DropdownMenu, ContextMenu: no <DropdownMenu.Root> or <ContextMenu.Root> above it',
   );
 
 export const useMenuContent = () => {

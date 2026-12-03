@@ -39,7 +39,7 @@ type PanelsContext = {
 };
 
 const [PanelsProvider, usePanels] = createSafeContext<PanelsContext>(
-  'usePanels must be used within a ResizablePanels.Root',
+  'ResizablePanels: no <ResizablePanels.Root> above it',
 );
 
 const clamp = (value: number, min: number, max: number) =>
