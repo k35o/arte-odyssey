@@ -78,6 +78,16 @@ export function Router({ routes }: { routes: Routes }): ReactNode {
   );
 }
 
+const useRouterMatch = (api: 'useRoute' | 'useParams'): Match => {
+  const current = use(RouterContext)?.match ?? null;
+  if (current === null) {
+    throw new Error(
+      `${api}: no matched <Router> above it — under @k8ordo/framework a page receives params as a prop, and useMatch reads them below it`,
+    );
+  }
+  return current;
+};
+
 /**
  * The winning pattern and its params, untyped — `useParams` narrows. It reads
  * the match `<Router>` provides, so under `@k8ordo/framework`, which mounts
@@ -85,12 +95,7 @@ export function Router({ routes }: { routes: Routes }): ReactNode {
  * reads them with `useMatch`.
  */
 export function useRoute(): Pick<Match, 'pattern' | 'params'> {
-  const current = use(RouterContext)?.match ?? null;
-  if (current === null) {
-    throw new Error(
-      'useRoute must render inside a matched <Router> — under @k8ordo/framework a page receives params as a prop, and useMatch reads them below it',
-    );
-  }
+  const current = useRouterMatch('useRoute');
   return { pattern: current.pattern, params: current.params };
 }
 
@@ -106,9 +111,11 @@ export function useRoute(): Pick<Match, 'pattern' | 'params'> {
 export function useParams<P extends RegisteredPattern>(
   pattern: P,
 ): ParamsOf<P> {
-  const { pattern: current, params } = useRoute();
+  const { pattern: current, params } = useRouterMatch('useParams');
   if (current !== pattern) {
-    throw new Error(`useParams("${pattern}") rendered under "${current}"`);
+    throw new Error(
+      `useParams: asked for the params of "${pattern}" under a page of "${current}"`,
+    );
   }
   return params as ParamsOf<P>;
 }

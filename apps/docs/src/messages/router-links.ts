@@ -31,14 +31,14 @@ export const see = message({
 });
 
 export const hrefErrors = message({
-  ja: '型エラーを無視して呼ぶと、次の3つの場合に実行時に`TypeError`になります。',
-  en: 'If a call gets past the type checks, it throws a `TypeError` at run time in three cases:',
+  ja: '型エラーを無視して呼ぶと、次の3つの場合に実行時に`href:`で始まる`TypeError`になります。',
+  en: 'If a call gets past the type checks, it throws a `TypeError` starting with `href:` at run time in three cases:',
 });
 
 export const hrefErrorList = [
   message({
-    ja: '`/*`を含むパターン：`is a wildcard — it has no href`',
-    en: 'A pattern containing `/*`: `is a wildcard — it has no href`',
+    ja: '`/*`を含むパターン：`is a wildcard, which matches pathnames but names none`',
+    en: 'A pattern containing `/*`: `is a wildcard, which matches pathnames but names none`',
   }),
   message({
     ja: '値の無いparam：`needs a value for ":id"`',

@@ -186,7 +186,9 @@ export function defineRoutes<R extends RoutesRecord>(record: R): Routes<R> {
   ): void => {
     for (const [key, node] of Object.entries(current)) {
       if (!key.startsWith('/')) {
-        throw new TypeError(`route pattern "${key}" must start with "/"`);
+        throw new TypeError(
+          `defineRoutes: route pattern "${key}" must start with "/"`,
+        );
       }
       if (key.includes('(') && !isGroupKey(key)) {
         // URLPattern reads `(…)` as a regex group, so a key like
@@ -194,13 +196,15 @@ export function defineRoutes<R extends RoutesRecord>(record: R): Routes<R> {
         // nameless param. The grammar has exactly one meaning for
         // parentheses, and this is not it.
         throw new TypeError(
-          `route group "${key}" must be "/(name)" and nothing else — a regular expression is not part of the grammar`,
+          `defineRoutes: route group "${key}" must be "/(name)" and nothing else — a regular expression is not part of the grammar`,
         );
       }
       if (isGroupKey(key) && !isBranch(node)) {
         // A group contributes no segment, so a leaf under one would silently
         // become a second declaration of the parent's own index.
-        throw new TypeError(`route group "${key}" must have children`);
+        throw new TypeError(
+          `defineRoutes: route group "${key}" must have children`,
+        );
       }
       const pattern = joinPattern(prefix, key);
       if (isBranch(node)) {
@@ -217,9 +221,13 @@ export function defineRoutes<R extends RoutesRecord>(record: R): Routes<R> {
         walk(node.children, pattern === '/' ? '' : pattern, below);
       } else {
         const problem = grammarProblem(pattern);
-        if (problem !== null) throw new TypeError(problem);
+        if (problem !== null) {
+          throw new TypeError(`defineRoutes: ${problem}`);
+        }
         if (seen.has(pattern)) {
-          throw new TypeError(`route pattern "${pattern}" is declared twice`);
+          throw new TypeError(
+            `defineRoutes: route pattern "${pattern}" is declared twice`,
+          );
         }
         seen.add(pattern);
         entries.push({

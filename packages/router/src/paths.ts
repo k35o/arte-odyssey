@@ -190,25 +190,25 @@ const restSegments = (
 ): string => {
   if (!Array.isArray(value)) {
     throw new TypeError(
-      `"${pattern}" takes an array of segments for ":${name}+"`,
+      `href: "${pattern}" takes an array of segments for ":${name}+"`,
     );
   }
   if (value.length === 0) {
     throw new TypeError(
-      `"${pattern}" needs at least one segment for ":${name}+"`,
+      `href: "${pattern}" needs at least one segment for ":${name}+"`,
     );
   }
   return value
     .map((segment: unknown) => {
       if (!isParamValue(segment)) {
         throw new TypeError(
-          `"${pattern}" got a segment for ":${name}+" that has no URL spelling`,
+          `href: "${pattern}" got a segment for ":${name}+" that has no URL spelling`,
         );
       }
       // An empty segment would spell `//`, which the pattern does not match.
       if (segment === '') {
         throw new TypeError(
-          `"${pattern}" got an empty segment for ":${name}+"`,
+          `href: "${pattern}" got an empty segment for ":${name}+"`,
         );
       }
       return encodeURIComponent(String(segment));
@@ -221,7 +221,9 @@ export const buildHref = (
   params: Readonly<Record<string, unknown>> | undefined,
 ): string => {
   if (pattern.includes('*')) {
-    throw new TypeError(`"${pattern}" is a wildcard — it has no href`);
+    throw new TypeError(
+      `href: "${pattern}" is a wildcard, which matches pathnames but names none`,
+    );
   }
   return pattern
     .split('/')
@@ -231,7 +233,9 @@ export const buildHref = (
       const name = rest ?? segment.slice(1);
       const value = params?.[name];
       if (value === undefined) {
-        throw new TypeError(`"${pattern}" needs a value for "${segment}"`);
+        throw new TypeError(
+          `href: "${pattern}" needs a value for "${segment}"`,
+        );
       }
       if (rest !== null) return restSegments(pattern, name, value);
       // A schema-typed param arrives as what the page received — a number,
@@ -239,7 +243,7 @@ export const buildHref = (
       // schema will read back.
       if (!isParamValue(value)) {
         throw new TypeError(
-          `"${pattern}" got a value for ":${name}" that has no URL spelling`,
+          `href: "${pattern}" got a value for ":${name}" that has no URL spelling`,
         );
       }
       return encodeURIComponent(String(value));

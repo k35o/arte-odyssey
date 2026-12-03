@@ -82,7 +82,7 @@ export function usePathname(): string {
   if (fromServer === IN_BROWSER) {
     use(
       browser(
-        'usePathname reads the URL in the browser here: the server render was for a pathname no visitor is at',
+        'usePathname: reads the URL in the browser here — the server render was for a pathname no visitor is at',
       ),
     );
   }
@@ -91,7 +91,7 @@ export function usePathname(): string {
     if (fromServer === IN_BROWSER) return appPathname();
     if (fromServer === null) {
       throw new Error(
-        'usePathname needs <Router> above it, or a page rendered by @k8ordo/framework',
+        'usePathname: no <Router> above it, and no page rendered by @k8ordo/framework around it',
       );
     }
     return fromServer;
