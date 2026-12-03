@@ -1,0 +1,103 @@
+import {
+  hydratingPathnameSlot,
+  localeSetSlot,
+  localeStorageSlot,
+} from './globals';
+
+/**
+ * Where the current locale is kept, on each side of the network.
+ *
+ * On a server the request that `@k8ordo/i18n` accepted (or `locales.run`)
+ * names it, and it is carried by `AsyncLocalStorage` so concurrent renders
+ * stay apart. In the browser the URL is the locale: its first segment, read
+ * when asked.
+ */
+export type LocaleStorage = {
+  getStore: () => string | undefined;
+  enterWith: (locale: string) => void;
+  run: <T>(locale: string, fn: () => T) => T;
+};
+
+/** What the current locale is resolved against: the default, and membership. */
+export type RegisteredSet = {
+  readonly default: string;
+  readonly is: (value: unknown) => boolean;
+};
+
+type Global = {
+  process?: { getBuiltinModule?: (id: string) => unknown };
+  location?: { pathname: string };
+};
+
+const global = globalThis as Global;
+
+// ブラウザかどうかは 1 度だけ見る。SSR（react-dom/server.edge を Node で
+// 走らせる）には document が無いので、そこはサーバー側の経路になる。
+export const inBrowser = typeof document !== 'undefined';
+
+/**
+ * The storage, made on first use. Reached through `process.getBuiltinModule`
+ * rather than an import so the same build runs in the browser, where there
+ * is no request to scope to; `null` there.
+ */
+export const localeStorage = (): LocaleStorage | null => {
+  const existing = localeStorageSlot.get();
+  if (existing !== undefined) return existing;
+  const getBuiltinModule = global.process?.getBuiltinModule;
+  if (typeof getBuiltinModule !== 'function') return null;
+  const { AsyncLocalStorage } = getBuiltinModule('node:async_hooks') as {
+    AsyncLocalStorage: new () => LocaleStorage;
+  };
+  const created = new AsyncLocalStorage();
+  localeStorageSlot.set(created);
+  return created;
+};
+
+/**
+ * The browser's pathname in the application's terms: Vite's `base` taken
+ * off, so the first segment is the one the route table's `[locale]` names —
+ * `/docs/en/ui` is `/en/ui` under `base: '/docs/'`.
+ *
+ * While `@k8ordo/framework` hydrates HTML rendered for another pathname (a
+ * prerendered 404, served at whatever URL), it is that pathname, which the
+ * framework gives in the same terms and takes back once hydration is done:
+ * text read while hydrating has to agree with the text written there.
+ */
+export const browserPathname = (): string => {
+  const hydrating = hydratingPathnameSlot.get();
+  if (hydrating !== undefined) return hydrating;
+  const pathname = global.location?.pathname ?? '/';
+  // Vite の外（Next.js など）では import.meta.env が、型（Vite のもの）に反して
+  // undefined になる。base は無いものとして読む
+  // oxlint-disable-next-line typescript/no-unnecessary-condition -- 上のとおり型に反して undefined になりうる
+  const base = import.meta.env === undefined ? '/' : import.meta.env.BASE_URL;
+  if (!base.startsWith('/') || base === '/') return pathname;
+  const prefix = base.endsWith('/') ? base.slice(0, -1) : base;
+  if (pathname === prefix) return '/';
+  return pathname.startsWith(`${prefix}/`)
+    ? pathname.slice(prefix.length)
+    : pathname;
+};
+
+const browserSegment = (): string => browserPathname().split('/')[1] ?? '';
+
+const namedLocale = (): string | null => {
+  const set = localeSetSlot.get();
+  if (set === undefined) return null;
+  const named = inBrowser ? browserSegment() : localeStorage()?.getStore();
+  if (named === undefined || !set.is(named)) return null;
+  return named;
+};
+
+/**
+ * The current locale as the application's set resolves it — the one named,
+ * else the set's default — or `null` when no set is defined in this
+ * environment. An application that never defined a set has none, whatever
+ * its URL happens to start with, so the server and the browser both answer
+ * `null` and agree.
+ */
+export const currentLocale = (): string | null => {
+  const set = localeSetSlot.get();
+  if (set === undefined) return null;
+  return namedLocale() ?? set.default;
+};
