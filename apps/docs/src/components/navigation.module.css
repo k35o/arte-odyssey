@@ -55,7 +55,7 @@
   align-items: center;
   gap: calc(var(--spacing) * 1);
 
-  @media (width >= 48rem) {
+  @media (width >= 64rem) {
     display: flex;
   }
 }
@@ -104,7 +104,7 @@
 }
 
 .menu {
-  @media (width >= 48rem) {
+  @media (width >= 64rem) {
     display: none;
   }
 }
