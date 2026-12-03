@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Activity, useEffect, useState } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
@@ -252,5 +252,64 @@ export const Labelled = meta.story({
     await expect(
       canvas.getByRole('listbox', { name: 'ページへ移動' }),
     ).toBeInTheDocument();
+  },
+});
+
+const HidingCommandRender = ({ onClose }: { onClose: () => void }) => {
+  const [hidden, setHidden] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
+  return (
+    <>
+      <Button
+        onClick={() => {
+          setHidden(false);
+        }}
+      >
+        表示する
+      </Button>
+      <Activity mode={hidden ? 'hidden' : 'visible'}>
+        <CommandPalette
+          isOpen={isOpen}
+          items={[
+            {
+              id: 'away',
+              label: '別の画面へ移る',
+              onAction: () => {
+                setHidden(true);
+              },
+            },
+          ]}
+          onClose={() => {
+            onClose();
+            setIsOpen(false);
+          }}
+        />
+      </Activity>
+    </>
+  );
+};
+
+// 項目を選ぶとパレットを閉じてから onAction を呼ぶ。onAction がパレットのいる
+// 画面を <Activity> で隠しても、閉じたことは onClose に届き、戻っても開かない
+export const ActionHidesItsView = meta.story({
+  args: { onClose: fn() },
+  render: ({ onClose }) => (
+    <HidingCommandRender onClose={onClose ?? (() => undefined)} />
+  ),
+  play: async ({ args, canvas, userEvent }) => {
+    const dialog = await waitFor(() =>
+      canvas.getByRole('dialog', { name: 'コマンド' }),
+    );
+
+    await userEvent.click(
+      canvas.getByRole('option', { name: '別の画面へ移る' }),
+    );
+
+    await expect(args.onClose).toHaveBeenCalledOnce();
+
+    await userEvent.click(canvas.getByRole('button', { name: '表示する' }));
+
+    await expect(dialog).not.toHaveAttribute('open');
+    await expect(args.onClose).toHaveBeenCalledOnce();
   },
 });

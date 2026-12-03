@@ -1,3 +1,5 @@
+import { Activity, useState } from 'react';
+import type { ReactNode } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
@@ -170,5 +172,122 @@ export const WithTrigger = meta.story({
       expect(args.onClose).toHaveBeenCalledOnce();
     });
     await expect(trigger).toHaveFocus();
+  },
+});
+
+// メニューの開閉を state で持ち、中身は開いている間だけ描く。Drawer は閉じても
+// 置いたままにし、枠ごと <Activity> で隠れるページの中にある
+const MenuFrameRender = ({
+  onClose,
+  title,
+}: {
+  onClose: () => void;
+  title: ReactNode;
+}) => {
+  const [hidden, setHidden] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  return (
+    <>
+      <Button
+        onClick={() => {
+          setHidden(false);
+        }}
+      >
+        枠に戻る
+      </Button>
+      <Activity mode={hidden ? 'hidden' : 'visible'}>
+        <Button
+          onClick={() => {
+            setMenuOpen(true);
+          }}
+        >
+          メニュー
+        </Button>
+        <Drawer
+          isOpen={menuOpen}
+          onClose={() => {
+            onClose();
+            setMenuOpen(false);
+          }}
+          side="left"
+          title={title}
+        >
+          {menuOpen ? (
+            <Button
+              onClick={() => {
+                setHidden(true);
+              }}
+            >
+              別のページへ移る
+            </Button>
+          ) : null}
+        </Drawer>
+      </Activity>
+    </>
+  );
+};
+
+export const MenuClosed = meta.story({
+  args: { onClose: fn(), title: 'サイト' },
+  render: ({ onClose, title }) => (
+    <MenuFrameRender onClose={onClose ?? (() => undefined)} title={title} />
+  ),
+  play: async ({ args, canvas, userEvent }) => {
+    const menu = canvas.getByRole('button', { name: 'メニュー' });
+    await userEvent.click(menu);
+    const dialog = canvas.getByRole('dialog', { name: 'サイト' });
+    await waitFor(() => {
+      expect(dialog.matches(':modal')).toBe(true);
+    });
+
+    await userEvent.click(canvas.getByRole('button', { name: '閉じる' }));
+
+    await expect(dialog).not.toHaveAttribute('open');
+    await waitFor(() => {
+      expect(args.onClose).toHaveBeenCalledOnce();
+    });
+    await expect(menu).toHaveFocus();
+    await expect(dialog).toBeInTheDocument();
+    await expect(
+      canvas.queryByRole('button', { name: '別のページへ移る' }),
+    ).not.toBeInTheDocument();
+  },
+});
+
+// 開いたまま枠ごと隠れると top layer から降り、戻ると state どおりに開き直す。
+// 隠れたことは閉じる操作ではないので onClose を呼ばない
+export const MenuHiddenWithFrame = meta.story({
+  args: { onClose: fn(), title: 'サイト' },
+  render: ({ onClose, title }) => (
+    <MenuFrameRender onClose={onClose ?? (() => undefined)} title={title} />
+  ),
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'メニュー' }));
+    const dialog = canvas.getByRole('dialog', { name: 'サイト' });
+    await waitFor(() => {
+      expect(dialog.matches(':modal')).toBe(true);
+    });
+    const closed = new Promise((resolve) => {
+      dialog.addEventListener('close', resolve, { once: true });
+    });
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: '別のページへ移る' }),
+    );
+    await closed;
+
+    await expect(dialog).not.toHaveAttribute('open');
+    await expect(document.querySelector(':modal')).toBeNull();
+    await expect(args.onClose).not.toHaveBeenCalled();
+
+    await userEvent.click(canvas.getByRole('button', { name: '枠に戻る' }));
+
+    await waitFor(() => {
+      expect(dialog.matches(':modal')).toBe(true);
+    });
+    await expect(
+      canvas.getByRole('button', { name: '別のページへ移る' }),
+    ).toBeVisible();
+    await expect(args.onClose).not.toHaveBeenCalled();
   },
 });

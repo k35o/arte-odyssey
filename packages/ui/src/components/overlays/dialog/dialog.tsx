@@ -46,7 +46,7 @@ type Props = PropsWithChildren<
       /** Drawn above the children; the only text the dialog is described by. */
       description?: ReactNode;
       defaultOpen?: boolean;
-      /** Called when the dialog closes while it is meant to be open, never when `isOpen` turns false. */
+      /** Called when the dialog closes while it is meant to be open, never when `isOpen` turns false or an `<Activity>` hides it. */
       onClose?: () => void;
       ref?: Ref<HTMLDialogElement>;
     }
