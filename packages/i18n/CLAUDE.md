@@ -33,8 +33,8 @@ pnpm check         # check:write to auto-fix
   module-level function; validate where the message is read.
 - **The locale is read, never carried.** On a server it lives in an
   `AsyncLocalStorage` reached through `process.getBuiltinModule` (so the
-  same build runs in a browser) and stored on `globalThis` under
-  `Symbol.for('@k8ordo/i18n/storage')`, because the RSC and SSR
+  same build runs in a browser) and stored on `globalThis`
+  (`localeStorageSlot` in `@k8ordo/contracts`), because the RSC and SSR
   environments are separate module graphs in one process and both must see
   the value. `paramsSchema.validate` sets it with `enterWith`, which writes
   to whatever async context it runs in; the scope is the framework's side.
@@ -49,16 +49,16 @@ pnpm check         # check:write to auto-fix
   makes `validate` throw, as `run` does — accepting a locale `getLocale()`
   cannot see would silently render the default. In the browser
   `location.pathname`'s first segment below Vite's `base`
-  (`browserPathname` in `current.ts`) is the locale, read as a message
+  (`browserPathname` in `@k8ordo/contracts`) is the locale, read as a message
   renders. That agrees with the server's HTML only where the HTML was
   rendered for the same URL. A document drawn for another one (`404.html`,
-  a shell) is hydrated with `Symbol.for('@k8ordo/i18n/hydrating-pathname')`
-  on `globalThis` naming the pathname it was drawn for, in the table's
-  terms, which `browserPathname` reads in place of `location` until the
-  engine deletes it and renders the page again at the URL
+  a shell) is hydrated with `hydratingPathnameSlot` on `globalThis` naming
+  the pathname it was drawn for, in the table's terms, which
+  `browserPathname` reads in place of `location` until the engine deletes
+  it and renders the page again at the URL
   (`packages/framework-engine/src/runtime/hydrating-pathname.ts`). The
-  engine cannot import this package, so the name is a promise between the
-  two, changed in both in one release. Do not add a provider or a hook; do
+  engine cannot import this package, so both bundle `@k8ordo/contracts`,
+  where the slot and `browserPathname` are written once. Do not add a provider or a hook; do
   not pass the locale as a prop.
 - **The last set to define itself is the one messages read.**
   `defineLocales` registers `{ default, is }` on `globalThis` (last wins, so
@@ -133,7 +133,8 @@ src/
                       the Standard Schema for [locale] (no schema library);
                       getLocale / run
   message.ts          message(): one message as a function; Message, Variants
-  current.ts          where the current locale is kept on each side; the registry
+  current.ts          currentLocale(), typed by Register; where the locale is
+                      kept and how it is read is @k8ordo/contracts' locale.ts
   register.ts         Register (the one interface) and RegisteredLocale
   format.ts           the set's Intl members (dateTimeFormat, …), cached
   accept-language.ts  parseAcceptLanguage(): header → preference list
