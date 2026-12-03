@@ -1,3 +1,5 @@
+import type { Field, ObjectData, ValueOf } from '@k8ordo/field';
+
 /**
  * The type half of the route table: everything here is derived from the
  * pattern strings by inference alone — no code generation. A pattern like
@@ -25,29 +27,18 @@ export type ParamsOf<Pattern extends string> = Pattern extends `/${infer Rest}`
   ? SegListParams<Rest>
   : object;
 
-/**
- * The shape every validation library agrees on (Standard Schema): a value
- * under `~standard` whose `types` carry the input and output. Only the
- * output is read here — the router itself never runs a schema; the framework
- * does, and this package only has to type what comes out.
- */
-export type StandardSchemaLike<Output = unknown> = {
-  readonly '~standard': {
-    readonly types?: { readonly output: Output } | undefined;
-  };
-};
-
-/** What a schema produces. */
-export type SchemaOutput<Schema> =
-  Schema extends StandardSchemaLike<infer Output> ? Output : never;
+/** What a params declaration (`field.object({ … })`) produces. */
+export type SchemaOutput<Schema> = ValueOf<Schema>;
 
 /**
- * A schema a route file may declare for the params its pattern names: its
- * output is an object whose keys are a subset of those params — a key the
- * pattern does not name has nothing to validate.
+ * The declaration a route file may export as `paramsSchema` for the params
+ * its pattern names — `field.object({ id: field.integer({ min: 1 }) })`:
+ * its value is an object whose keys are a subset of those params — a key the
+ * pattern does not name has nothing to read.
  */
-export type ParamsSchemaFor<Pattern extends string> = StandardSchemaLike<
-  Partial<Record<keyof ParamsOf<Pattern> & string, unknown>>
+export type ParamsSchemaFor<Pattern extends string> = Field<
+  Partial<Record<keyof ParamsOf<Pattern> & string, unknown>>,
+  ObjectData
 >;
 
 type MergedOutput<Schemas extends readonly unknown[]> =
@@ -55,18 +46,28 @@ type MergedOutput<Schemas extends readonly unknown[]> =
     ? Omit<MergedOutput<Init>, keyof SchemaOutput<Last>> & SchemaOutput<Last>
     : object;
 
+// 宣言は欠けた値を undefined と読むが、パターンの param は空でない文字で必ずある
+type Matched<Output, Names> = {
+  [Key in keyof Output]: Key extends Names
+    ? Exclude<Output[Key], undefined>
+    : Output[Key];
+};
+
 /**
- * A pattern's params after the schemas along its stack have run — outer
- * layouts first, the page last — each replacing what it names with what it
- * produced, so of two schemas that name one param, the later one's output is
- * what the page receives. Params no schema names stay strings. A union of
- * stacks gives the union of what each one produces.
+ * A pattern's params after the declarations along its stack have read
+ * them — outer layouts first, the page last — each replacing what it names
+ * with what it read, so of two declarations that name one param, the later
+ * one's value is what the page receives. A param of the pattern is never
+ * absent, so a declaration's value for it is never `undefined`. Params no
+ * declaration names stay strings. A union of stacks gives the union of what
+ * each one reads.
  */
 export type ParsedParams<
   Pattern extends string,
   Schemas extends readonly unknown[],
 > = Schemas extends unknown
-  ? Omit<ParamsOf<Pattern>, keyof MergedOutput<Schemas>> & MergedOutput<Schemas>
+  ? Omit<ParamsOf<Pattern>, keyof MergedOutput<Schemas>> &
+      Matched<MergedOutput<Schemas>, keyof ParamsOf<Pattern>>
   : never;
 
 /** `{ '/products/:id': [schema, …] }` → `{ '/products/:id': { id: number } }` */

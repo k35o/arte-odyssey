@@ -26,7 +26,8 @@
 > a segment and a name starting with `.` is not read, so `/.well-known` cannot
 > be a route; components live outside it in `src/components/` and every
 > other module in `src/lib/`); a page or layout may
-> `export const paramsSchema` (any Standard Schema, synchronous) to type its
+> `export const paramsSchema = field.object({ id: field.integer({ min: 1 }) })`
+> (`field` from `@k8ordo/framework`; plain data, no transforms) to type its
 > parameters — a refused value makes the pattern not answer, so the walk goes
 > on to `not-found.tsx` — a page that says `notFound()` is answered by the
 > nearest `not-found.tsx`, an `error.tsx` shows in place of what throws below
@@ -95,7 +96,7 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   mode, a file under static mode), the generated `.k8ordo/` files (the
   route table, and the `Register`s: the table's, `@k8ordo/i18n`'s when
   `src/i18n.ts` exports `locales` by name, and the environment's when
-  `src/env.ts` exports its schemas) and `k8ordo generate`, which
+  `src/env.ts` exports its declarations) and `k8ordo generate`, which
   writes them before `tsc` without a build, titles,
   and fetching the next page ahead (`data-k8ordo-prefetch`; under static
   mode also the links on screen for a coarse pointer, every page kept for
@@ -103,19 +104,24 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   MDX (the application's own compiler plugin, `enforce: 'pre'`; the CSS
   an `.mdx` file imports reaches the pages rendering it, with no query),
   and counting page views (`navigatesuccess`, not `usePathname()`).
-- [Parameters](references/params.md): `paramsSchema` — a refused value is a
-  pathname the pattern does not answer; a `[...name]` directory's receives
-  the array of segments — and, under static mode, `paths.ts`:
+- [Parameters](references/params.md): `paramsSchema`, a
+  `field.object({ … })` declaration — what each kind reads from a segment,
+  the declarations along a stack each reading the pathname's strings (the
+  later one's value standing), a `locale` the locale set has becoming the
+  render's locale, a refused value a pathname the pattern does not answer; a
+  `[...name]` directory's read with `field.list(…)`, one refused segment
+  refusing it — and, under static mode, `paths.ts`:
   the values of its directory's parameter (`Paths<Pattern>`, typed as a
   link takes them, spelled as `href` spells them), given the params above
   it as the layouts above its directory read them (their `paramsSchema`
-  exports; values one of them refuses fail the build), for every page,
+  declarations; values one of them refuses fail the build), for every page,
   `route.ts` and `redirect.ts` below it,
   and what fails the build; and `fallback.tsx` for the values it does not
-  return — the shell it renders (no props, the layouts' schemas only, the
-  shell's `pathname`), where a shell stands (below the values of the
+  return — the shell it renders (no props, the layouts' declarations only,
+  the shell's `pathname`), where a shell stands (below the values of the
   `paths.ts` files above it, which a layout receiving a parameter forces to
-  exist), reading the value in the browser with `useMatch`, `notFound()`
+  exist), reading the value in the browser with `useMatch` and looking the
+  record up by its spelling, `notFound()`
   shown in place, routes below its parameter, what it costs, and how
   `vite dev` answers a value no `paths.ts` returns.
 - [Errors and redirects](references/errors.md): `error.tsx` and reporting
@@ -152,17 +158,19 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   script (`inlineRead()`) as a `'use client'` component taking the nonce,
   its text hashed with `scriptHash()` for static mode.
 - [Environment variables](references/env.md): `src/env.ts` exporting
-  `server` and `client`, Standard Schemas told apart by Vite's
-  `envPrefix` (`VITE_`): `env` from `@k8ordo/framework/env` holds the
-  `server` schema's output, for code the request handler runs only (a
-  module the browser loads importing it is refused by name, in a build and
-  in `vite dev`), and `import.meta.env` the `client` schema's, written
-  into the build as JSON in every environment; the generated
-  `Register`, `ImportMetaEnv` and `strictImportMetaEnv`; when each mode
-  reads them (`vite dev` and a static build with `.env` files, a server
-  build's handler from `process.env` alone as it loads, refusing to load
-  when they do not satisfy the schema), and messages that never carry a
-  value.
+  `server` and `client`, `field.object({ … })` declarations told apart by
+  Vite's `envPrefix` (`VITE_`) — a name of the other side, a
+  `field.list()` or a `field.object()` refused before anything is read, an
+  unset variable read as its `default`, refused when `required`: `env` from
+  `@k8ordo/framework/env` holds what the `server` declaration read, for
+  code the request handler runs only (a module the browser loads importing
+  it is refused by name, in a build and in `vite dev`), and
+  `import.meta.env` what the `client` one read, written into the build in
+  every environment; the generated `Register`, `ImportMetaEnv` and
+  `strictImportMetaEnv`; when each mode reads them (`vite dev` and a static
+  build with `.env` files, a server build's handler from `process.env`
+  alone as it loads, refusing to load when they do not satisfy the
+  declaration), and messages that never carry a value.
 - [Running and deploying](references/deploy.md): a static build's
   `dist/client/` (HTML, `index.rsc` payloads, shells, `404.html`,
   `client-files.json`, `sitemap.xml`, `_redirects`), the rewrites that reach a shell on Netlify,
@@ -194,7 +202,12 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   `MatchOptions` and the `Registered*` types; and two
   types of its own, `Paths<Pattern>`, what a `paths.ts` exports by default,
   and `RedirectTarget`, what a `redirect.ts` does.
-  Not `useParams` or `useRoute`: a page receives `params` as a prop.
+  Not `useParams` or `useRoute`: a page receives `params` as a prop. Also
+  `field`, the builders of a route's `paramsSchema` and of `src/env.ts`'s
+  `server` and `client` (`string`, `email`, `url`, `tel`, `number`,
+  `integer`, `boolean`, `enum`, `date`, `time`, `datetime`, `list`,
+  `object`; options `default`, `required` and each kind's constraints), and
+  the declaration types (`Field`, `ValueOf`, `ObjectData`, …).
 - `@k8ordo/framework/vite` — `framework(options)` returns the Vite plugins;
   `options.mode` (`'static' | 'server'`) is required; the route files
   always live in `src/routes/`, and a key the mode does not take throws
@@ -238,7 +251,7 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   (`({ request, params }) => Response | void`) and `GuardContext<P>` its
   argument; `RouteRequest` is the type of the `request` prop.
 - `@k8ordo/framework/env` — `env`, the server's environment: what the
-  `server` schema `src/env.ts` exports produced, read once as the request
+  `server` declaration `src/env.ts` exports read, read once as the request
   handler loads (`vite dev` and a static build read `.env` files too; a
   server build's handler reads `process.env` alone), typed through the
   generated `Register` and read-only. Code the handler runs reads it, at a

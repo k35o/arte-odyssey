@@ -453,14 +453,16 @@ writing a second answer to a question already answered. Hand-write it in a clien
 that mounts `<Router>` itself.
 
 The framework's generated `Register` also carries `params`: per pattern, the
-type the route file's `paramsSchema` produces. With it, `href`
-takes a param as the page receives it — `{ id: 42 }` for a
-schema that said number — and spells it the one way the schema reads back. A
-value with no URL spelling (an object) is refused. For a pattern no schema
-along its stack covers — every pattern of a hand-written table — a link takes
-any value with one spelling (a string, a number, a bigint, a boolean). Once a
-schema covers a pattern, a param the schemas leave alone is a string, as the
-page receives it. `useParams` is unaffected: what a hand-written table matches
+type the route file's `paramsSchema` declaration (`field.object({ … })`)
+reads. With it, `href` takes a param as the page receives it — `{ id: 42 }`
+for a declaration that said integer — and spells it the one way the
+declaration reads back. A value with no URL spelling (an object) is refused.
+For a pattern no declaration along its stack covers — every pattern of a
+hand-written table — a link takes any value with one spelling (a string, a
+number, a bigint, a boolean). Once a declaration covers a pattern, a param
+the declarations leave alone is a string, as the page receives it, and a
+param the pattern names is never `undefined`, since a segment is never
+empty. `useParams` is unaffected: what a hand-written table matches
 is always a string.
 
 The shapes these checks use are exported for code of your own:
@@ -748,11 +750,11 @@ server instead, which is the only form Server Components can take them in.
 
 Those props have a type here, by the pattern the directory puts the file
 under: `PageProps<'/products/:id'>` is `{ params, pathname }` with `params`
-typed by the schemas the framework ran (the generated `Register` carries
-them), plus `search` for a page that exports `search` (typed by what it
-reads), and `LayoutProps<'/products'>` adds `children` — with `params` left as
-strings whatever the schemas say, since `not-found.tsx` renders under a layout
-whether or not its schemas accepted. In server mode the generated `Register` also carries
+typed by the declarations the framework read (the generated `Register`
+carries them), plus `search` for a page that exports `search` (typed by what
+it reads), and `LayoutProps<'/products'>` adds `children` — with `params`
+left as strings whatever the declarations say, since `not-found.tsx` renders
+under a layout whether or not its declarations accepted. In server mode the generated `Register` also carries
 the `request`, so both types gain `request` there and a page that reads it
 fails to type-check under a build into files. The types cannot tell a route
 file that is a Client Component apart: the framework hands such a file no

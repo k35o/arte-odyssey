@@ -6,70 +6,102 @@ Under `mode: 'server'` a value comes with the request and needs no list.
 A `[...name]` directory's parameter arrives as an array of segments
 ([Rest parameters](#rest-parameters)), under `mode: 'server'` only.
 
-## Parameters with a schema
+## Parameters with a declaration
 
 A parameter arrives as a string, because a URL carries nothing else. A page —
-or a layout, for every page below it — may say what it expects instead
-(`paramsSchema`, not `params`: the page's own prop is `params`, and a
-module-level binding of the same name would shadow it):
+or a layout, for every page below it — may say what it expects instead, with
+`field` from `@k8ordo/framework` (`paramsSchema`, not `params`: the page's own
+prop is `params`, and a module-level binding of the same name would shadow it):
 
 ```tsx
 // src/routes/products/[id]/page.tsx
+import { field } from '@k8ordo/framework';
 import type { PageProps } from '@k8ordo/framework';
-import * as z from 'zod/mini';
 
-export const paramsSchema = z.object({
-  id: z.coerce.number().check(z.int(), z.positive()),
-});
+export const paramsSchema = field.object({ id: field.integer({ min: 1 }) });
 
 export default function ProductPage({ params }: PageProps<'/products/:id'>) {
-  return <h1>{params.id}</h1>; // a number — the schema said so
+  return <h1>{params.id}</h1>; // a number — the declaration said so
 }
 ```
 
-The generator sees the `paramsSchema` export and wires it in: the schemas along a
-page's stack — every layout above it that declared one, then its own — run
-before the page renders, each replacing the strings it names with what it
-produced. `PageProps<'/products/:id'>` is those props by the pattern —
-`params` typed by the schemas, and `pathname`, plus `request` under
-`mode: 'server'` — read from the generated `Register`; a page may equally
-declare its props inline (`{ params: { id: number } }`), since the generated
-table checks them where it uses the component either way.
+The generator sees the `paramsSchema` export and wires it in: the declarations
+along a page's stack — every layout above it that declared one, then its own —
+are read before the page renders. Each reads the strings the pathname carried,
+not what a declaration before it read, and what it read replaces them, so of
+two that declare one param the later one's value is what the page receives.
+`PageProps<'/products/:id'>` is those props by the pattern — `params` typed by
+the declarations, and `pathname`, plus `request` under `mode: 'server'` — read
+from the generated `Register`; a page may equally declare its props inline
+(`{ params: { id: number } }`), since the generated table checks them where it
+uses the component either way. A param the pattern names is never
+`undefined` there, `required` or not: a path segment is never empty.
+
+`paramsSchema` takes `field.object({ … })`, a builder per param it names. Each
+kind reads the segment as the HTML input of that type reads its value:
+
+| Builder                                              | Reads                                                                                            |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `field.string()`                                     | the string; `minLength`, `maxLength`, and `pattern`, matched against all of it with the `v` flag |
+| `field.email()` / `field.url()` / `field.tel()`      | the same, an email address by HTML's own pattern and a URL by `URL.canParse`                     |
+| `field.number()` / `field.integer()`                 | a number, only in HTML's floating-point spelling; `min`, `max`, `step`                           |
+| `field.boolean()`                                    | `true` or `false`, spelled so                                                                    |
+| `field.enum([…])`                                    | one of the values                                                                                |
+| `field.date()` / `field.time()` / `field.datetime()` | the string, `YYYY-MM-DD`, `HH:MM` or `YYYY-MM-DDTHH:MM`; `min`, `max`                            |
+| `field.list(item)`                                   | a [rest parameter](#rest-parameters)'s segments, each read as `item`; `min`, `max` count them    |
+
+A declaration is plain data, so what it reads is a string, a finite number or a
+boolean as the kind says, and nothing it cannot say: no transform (a segment
+cannot come out uppercased, or as a `Date`) and no check written as a function.
+A check of that kind is the page's, ending in `notFound()`. Each builder
+refuses a declaration that contradicts itself where it is written (`min` above
+`max`, a `pattern` the `v` flag rejects), as `field.<kind>: …`, and anything
+but `field.object({ … })` exported as `paramsSchema` throws as the pattern is
+walked:
+
+```
+paramsSchema: a route file exports an object as paramsSchema, which takes field.object({ … }) from '@k8ordo/framework'
+```
+
 The export is found by parsing the file, so any spelling of it counts —
 `export const { paramsSchema } = locales` included — and the words inside a
-string or a comment do not. The generated table checks each schema against
-its file's pattern, and only loosely: on a pattern that has params, a schema
-that names none of them is a type error there, which type-checking reports and
-`vite build` does not; anything else passes. A schema that requires a param a
-page's pattern lacks refuses every pathname of that page, so that page never
-answers. Any library that implements Standard Schema works — zod, zod/mini, or
-another — and the schema must be synchronous, because which pattern answers a
-pathname is decided before anything renders. The file that exports it must be
-a Server Component file: from a `'use client'` module the export reaches the
-handler as a client reference, not a schema. A layout that has to be a client
-component keeps its schema in a Server Component `layout.tsx` that renders the
-client shell.
+string or a comment do not. The generated table checks each declaration
+against its file's pattern, and only loosely: on a pattern that has params, a
+declaration that names none of them is a type error there, which
+type-checking reports and `vite build` does not; anything else passes. A
+declaration that marks `required` a param a page's pattern lacks refuses every
+pathname of that page, so that page never answers. The file that exports it
+must be a Server Component file: from a `'use client'` module the export
+reaches the handler as a client reference, not a declaration. A layout that
+has to be a client component keeps its declaration in a Server Component
+`layout.tsx` that renders the client shell.
+
+One param name means more than its value: a `locale` that the application's
+locale set (`src/i18n.ts`, `@k8ordo/i18n`) has becomes the current locale for
+the pattern that answered — its render, its guards and the Server Action a
+`POST` carries. `@k8ordo/i18n`'s `locales.paramsSchema` is that declaration,
+written once.
 
 **A refused param is a pathname the pattern does not answer.** `/products/shoes`
 does not become a page that renders with `NaN`; the walk goes on to whatever
 the table declares next, which in the end is `not-found.tsx` under a 404 —
 exactly as if the directory had never matched. A catch-all is never
 refused: it answers what nothing else did, and a 404 is already what a refused
-param means. The schemas of the layouts above its `not-found.tsx` still run
-over its params, for what they write to the render — the locale of
-`/en/missing` is the one `@k8ordo/i18n`'s schema accepted — and when one
-refuses (`/fr/missing`), the not-found renders as if none had run.
+param means. The declarations of the layouts above its `not-found.tsx` are
+still read over its params, for the locale they accept — `/en/missing`
+renders in the locale `@k8ordo/i18n`'s declaration accepted — and when one
+refuses (`/fr/missing`), the not-found renders as if none had been read.
 
 **Links take what the page receives.** The generated `Register` carries the
-schema's output type per pattern, so `href('/products/:id', { id: 42 })` takes
-the number and spells it the one way the schema will read back; a string there
-is a type error, as is an object.
+type each declaration reads per pattern, so `href('/products/:id', { id: 42 })`
+takes the number and spells it the one way the declaration reads back; a
+string there is a type error, as is an object.
 
 A layout receives its params as strings whatever it declared — under
-`not-found.tsx`, which renders whatever the schemas said, a typed value would
-be a lie, and a not-found receives strings for the same reason. A layout that
-wants the parsed value beside the page's parses it itself, or declares the
-schema and lets the pages below it receive the result.
+`not-found.tsx`, which renders whatever the declarations said, a typed value
+would be a lie, and a not-found receives strings for the same reason. A layout
+that wants the typed value beside the page's converts the string itself, or
+declares it and lets the pages below it receive the value.
 
 ## Rest parameters
 
@@ -87,19 +119,21 @@ export default function DocPage({ params }: PageProps<'/docs/:path+'>) {
 }
 ```
 
-A `paramsSchema` receives that array and validates it as any other value: a
-refusal is a pathname the directory does not answer, and what the schema
-returns is what the page receives and what a link takes.
+A `paramsSchema` reads that array with `field.list(item)`, each segment as
+`item` reads it. One segment the item refuses refuses the whole pattern, as
+does a count outside the list's `min` and `max` — a pathname the directory
+does not answer — and the array it read is what the page receives and what a
+link takes.
 
 ```tsx
 // src/routes/docs/[...path]/page.tsx
+import { field } from '@k8ordo/framework';
 import type { PageProps } from '@k8ordo/framework';
-import * as z from 'zod/mini';
 
-const SLUG = /^[a-z0-9-]+$/u;
-
-export const paramsSchema = z.object({
-  path: z.array(z.string().check(z.regex(SLUG))).check(z.maxLength(4)),
+export const paramsSchema = field.object({
+  path: field.list(field.string({ pattern: '[a-z0-9]+(?:-[a-z0-9]+)*' }), {
+    max: 4,
+  }),
 });
 
 export default function DocPage({ params }: PageProps<'/docs/:path+'>) {
@@ -137,8 +171,8 @@ Its default export is a function returning the values the directory's
 parameter takes: an array, or a promise of one. `Paths<Pattern>` is its
 type — exported from `@k8ordo/framework`, a type only — where the pattern
 is the directory's own, ending in that parameter; the generated table checks
-each file against it. **A value is what a link to the page takes**: the
-`paramsSchema` output where the page's stack declares one — a number for the
+each file against it. **A value is what a link to the page takes**: what the
+`paramsSchema` declarations read where the page's stack declares one — a number for the
 `id` above, so the catalog's ids go in as they are — and anything with one
 spelling (a string, a number, a bigint or a boolean) where none does.
 
@@ -179,22 +213,22 @@ export default paths;
 ```
 
 **The params arrive as the layouts above read them.** Each value above is
-spelled as the build writes it, then run through the `paramsSchema` exports
+spelled as the build writes it, then read by the `paramsSchema` declarations
 of the layouts in the directories above this `paths.ts`'s, outer first. The
 page beside it and a layout in its own directory take no part: they may read
 the value this file is being asked for, which nobody has yet. Their type is
-exactly what those schemas produce, and the string for a parameter none of
-them reads: `locale` is the locale `[locale]/layout.tsx`'s schema accepted.
+exactly what those declarations read, and the string for a parameter none of
+them reads: `locale` is the locale `[locale]/layout.tsx`'s declaration accepted.
 When two `paths.ts` share a pattern under different layouts, as sibling route
 groups can, the type is what both of them receive: a `year` one reads as a
 number and the other leaves alone is `number | string`.
 A directory needs no page of its own for its values to be read: with
 `[year]/layout.tsx` reading `year` through
-`z.object({ year: z.coerce.number() })` and no page at `[year]/`,
+`field.object({ year: field.integer() })` and no page at `[year]/`,
 `[year]/paths.ts` may return `'2024'`, and `[year]/[slug]/paths.ts`
 receives `year` as the number `2024`.
 
-Values above that one of those schemas refuses are never handed over: the
+Values above that one of those declarations refuses are never handed over: the
 `paths.ts` below is not asked under them, and the build refuses, as it does
 for a shell standing there:
 
@@ -283,13 +317,13 @@ the build writes no post at all, and the shell answers every id.
 
 ```tsx
 // src/routes/posts/[id]/page.tsx — the ids paths.ts returns
-import { notFound } from '@k8ordo/framework';
+import { field, notFound } from '@k8ordo/framework';
 import type { PageProps } from '@k8ordo/framework';
 
 import { PostArticle } from '../../../components/post';
 import { findPost } from '../../../lib/posts.server';
 
-export { postParams as paramsSchema } from '../../../lib/post-params';
+export const paramsSchema = field.object({ id: field.integer({ min: 1 }) });
 
 export default async function PostPage({ params }: PageProps<'/posts/:id'>) {
   const post = await findPost(params.id);
@@ -320,15 +354,14 @@ export default function PostShell() {
 import { notFound, useMatch } from '@k8ordo/framework';
 import { use } from 'react';
 
-import { postId } from '../lib/post-params';
-import { readPost } from '../lib/posts';
+import { readPosts } from '../lib/posts';
 import { PostArticle } from './post';
 
 export function PostFromUrl() {
   const match = useMatch('/posts/:id');
   if (match === null) return null; // the URL has moved on: the visitor is leaving
-  const id = postId.safeParse(match.id); // the page's schema does not run for a shell
-  const post = id.success ? use(readPost(id.data)) : undefined;
+  // the page's paramsSchema is not read for a shell: look the post up by the id as the URL spells it
+  const post = use(readPosts()).find((each) => String(each.id) === match.id);
   if (post === undefined) notFound();
   return <PostArticle post={post} />;
 }
@@ -349,34 +382,17 @@ export function PostArticle({ post }: { post: Post }) {
 ```
 
 ```ts
-// src/lib/post-params.ts — one schema for the page and the browser
-import * as z from 'zod/mini';
-
-export const postId = z.coerce.number().check(z.int(), z.positive());
-export const postParams = z.object({ id: postId });
-```
-
-```ts
-// src/lib/posts.ts — a post, read from the browser
+// src/lib/posts.ts — the posts, read from the browser
 import type { Post } from '../components/post';
 
-// use() needs the same promise on every render, so one per id
-const reads = new Map<number, Promise<Post | undefined>>();
+// use() needs the same promise on every render, so one for the page's life
+let posts: Promise<readonly Post[]> | undefined;
 
-export const readPost = (id: number): Promise<Post | undefined> => {
-  const read =
-    reads.get(id) ??
-    fetch(`https://api.example.com/posts/${String(id)}`).then(
-      async (response) => {
-        if (response.status === 404) return undefined;
-        if (!response.ok)
-          throw new Error(`post ${String(id)}: ${String(response.status)}`);
-        return (await response.json()) as Post;
-      },
-    );
-  reads.set(id, read);
-  return read;
-};
+export const readPosts = (): Promise<readonly Post[]> =>
+  (posts ??= fetch('https://api.example.com/posts').then(async (response) => {
+    if (!response.ok) throw new Error(`posts: ${String(response.status)}`);
+    return (await response.json()) as readonly Post[];
+  }));
 ```
 
 ```ts
@@ -428,10 +444,11 @@ arrives, and the shell still on screen renders once more with it. Render
 `null` then — `notFound()` there would flash the not-found as the visitor
 leaves.
 
-The value arrives as the URL spelled it, and the page's `paramsSchema`
-never runs for a shell: the host's rule answers whatever fits the pattern,
-`/posts/abc` as much as `/posts/3`. Check it in the browser with the schema
-the page exports, and say `notFound()` for anything that is not a post.
+The value arrives as the URL spelled it, and the page's `paramsSchema` is
+never read for a shell: the host's rule answers whatever fits the pattern,
+`/posts/abc` as much as `/posts/3`. Look the record up by that spelling —
+`String(post.id) === match.id` — and say `notFound()` for anything that is
+not a post.
 
 A link to an unbuilt value navigates in place: its payload URL is answered
 with the shell's payload, and the shell renders for the new URL. From one
@@ -505,14 +522,14 @@ The parameters a shell may leave are the ones no layout above the
 `fallback.tsx` receives, which is also why a `layout.tsx` cannot sit beside
 it ([What the build refuses](routing.md#what-the-build-refuses)).
 
-**A shell runs only the layouts' schemas.** There is no value for the
-page's `paramsSchema` to parse, so it never runs for a shell; the schemas of
-the layouts above do, over the parameters the location fills. A schema whose
-work has to reach the shell belongs on a layout — `@k8ordo/i18n`'s, which
-sets the locale the shell's messages are rendered in, on
-`[locale]/layout.tsx` (`export const { paramsSchema } = locales;`). A layout
-schema that refuses a value a `paths.ts` above the shell returned stops the
-build:
+**A shell reads only the layouts' declarations.** There is no value for the
+page's `paramsSchema` to read, so it is never read for a shell; the
+declarations of the layouts above are, over the parameters the location
+fills. A declaration whose work has to reach the shell belongs on a layout —
+`@k8ordo/i18n`'s, whose accepted locale the shell's messages are rendered in,
+on `[locale]/layout.tsx` (`export const { paramsSchema } = locales;`). A
+layout declaration that refuses a value a `paths.ts` above the shell returned
+stops the build:
 
 ```
 the shells stand where a params schema refuses the values above them: /xx/posts/:id

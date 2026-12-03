@@ -3,7 +3,6 @@
 import { notFound, useMatch } from '@k8ordo/framework';
 import { use } from 'react';
 
-import { postId } from '../lib/post-params';
 import { readPosts } from '../lib/posts';
 import { PostArticle } from './post';
 
@@ -14,11 +13,9 @@ export function PostFromUrl() {
   // 次のページが届く前に URL だけが先に変わった。去っていくところなので
   // 何も描かない（notFound() と言うと、去り際に not-found が出る）
   if (match === null) return null;
-  // ページの paramsSchema は殻では走らない。同じスキーマでここで確かめる
-  const id = postId.safeParse(match.id);
-  const post = id.success
-    ? use(readPosts()).find((each) => each.id === id.data)
-    : undefined;
+  // ページの paramsSchema は殻では走らない。記事を id の綴りで引くので、
+  // どの記事の id でもない値は見つからない
+  const post = use(readPosts()).find((each) => String(each.id) === match.id);
   // 描いている間に言えば、いちばん近い not-found.tsx がその場に出る
   if (post === undefined) notFound();
   return <PostArticle post={post} />;

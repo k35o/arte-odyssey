@@ -101,3 +101,31 @@ export const currentLocale = (): string | null => {
   if (set === undefined) return null;
   return namedLocale() ?? set.default;
 };
+
+/**
+ * Takes the locale a route's params named, under the param `locale`, as
+ * the locale of the request in progress: `@k8ordo/framework` calls it with
+ * what each params declaration read, in the async context the matched
+ * pattern renders in, and `@k8ordo/i18n` reads it back through
+ * `currentLocale`. A value the registered set does not have, or no set at
+ * all, is left alone; in the browser the URL already is the locale.
+ */
+export const acceptLocale = (
+  params: Readonly<Record<string, unknown>>,
+): void => {
+  if (inBrowser) return;
+  const set = localeSetSlot.get();
+  const { locale } = params;
+  if (set === undefined || typeof locale !== 'string' || !set.is(locale)) {
+    return;
+  }
+  const storage = localeStorage();
+  if (storage === null) {
+    throw new Error(
+      'acceptLocale: this runtime has no AsyncLocalStorage to scope a locale to',
+    );
+  }
+  // 描画を包めないので run ではなく enterWith で書く。どの描画に届くかは、
+  // params を読む側（フレームワーク）が入る非同期の文脈が決める
+  storage.enterWith(locale);
+};

@@ -10,7 +10,7 @@ build refuses every `'use server'` module by name
 'use server';
 
 export async function createTalk(_previous: FormState, formData: FormData) {
-  const parsed = parseForm(talkSchema, formData);
+  const parsed = parseForm(talkForm, formData);
   if (!parsed.success) return parsed.state;
   await insertTalk(parsed.data);
   return null;
@@ -74,11 +74,11 @@ with its new value in that very answer. `request.headers.get('cookie')`
 stays the header as it arrived.
 
 **An action runs in the context of the page it was posted to.** A call
-posts to the URL of the page on screen, whose params schemas run for that
-request as they do for its render, and the action runs in what they wrote —
-posted from `/ja/talks/new`, it runs in `ja` under `@k8ordo/i18n`, so the
-zod messages `parseForm` produces are the page's language with nothing bound
-to the action or wrapped around it.
+posts to the URL of the page on screen, whose params declarations are read
+for that request as they are for its render, and the action runs in what they
+left — posted from `/ja/talks/new`, it runs in `ja` under `@k8ordo/i18n`, so
+the words `parseForm` reports are the page's language with nothing bound to
+the action or wrapped around it.
 
 Calling the action re-renders the page and sends both answers back together,
 so the screen is up to date by the time the caller has its value — one round
@@ -102,7 +102,7 @@ import { href } from '@k8ordo/framework';
 import { redirect } from '@k8ordo/framework/server';
 
 export async function createTalk(_previous: FormState, formData: FormData) {
-  const parsed = parseForm(talkSchema, formData);
+  const parsed = parseForm(talkForm, formData);
   if (!parsed.success) return parsed.state;
   await insertTalk(parsed.data);
   redirect(href('/talks')); // thrown: the lines after it never run

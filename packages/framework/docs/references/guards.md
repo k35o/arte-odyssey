@@ -28,7 +28,7 @@ export default guard;
 It receives `{ request, params }` — the `Request` for the page, and the
 params of the pattern its directory puts it under, as the strings the URL
 carried (a `[...name]` directory's as an array of them): a guard runs above
-every layout, where no schema has typed them.
+every layout, where no declaration has typed them.
 `Guard<'/admin/:id'>` is its type (`GuardContext<'/admin/:id'>` its
 argument's), and the generated table checks each `guard.ts` against its
 directory's pattern either way.
@@ -83,7 +83,7 @@ directory are guarded as usual. A guard does not protect a Server Action as
 such — an action is a function any page can call, posted to whichever URL
 calls it — so an action checks what it needs itself.
 
-The guards run after the params schemas have matched the URL, so a guard
+The guards run after the params declarations have matched the URL, so a guard
 under `[locale]` runs in the locale the URL names, and before the Server
 Action a `POST` carries.
 

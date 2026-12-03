@@ -455,9 +455,6 @@ importers:
       server-only:
         specifier: 'catalog:'
         version: 0.0.1
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
     devDependencies:
       '@k8ordo/framework':
         specifier: workspace:^
@@ -507,9 +504,6 @@ importers:
       server-only:
         specifier: 'catalog:'
         version: 0.0.1
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
     devDependencies:
       '@k8ordo/framework':
         specifier: workspace:^
@@ -832,6 +826,9 @@ importers:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'
         version: 0.18.5
+      '@k8ordo/field':
+        specifier: workspace:^
+        version: link:../field
       '@k8ordo/framework-engine':
         specifier: workspace:^
         version: link:../framework-engine
@@ -902,6 +899,9 @@ importers:
       '@k8ordo/contracts':
         specifier: workspace:^
         version: link:../contracts
+      '@k8ordo/field':
+        specifier: workspace:^
+        version: link:../field
       '@k8ordo/router':
         specifier: workspace:^
         version: link:../router
@@ -947,6 +947,9 @@ importers:
       '@k8ordo/contracts':
         specifier: workspace:^
         version: link:../contracts
+      '@k8ordo/field':
+        specifier: workspace:^
+        version: link:../field
       '@vitest/browser-playwright':
         specifier: 5.1.2
         version: 5.1.2(@voidzero-dev/vite-plus-core@8.3.8001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2))(playwright@1.65.1)(vitest@5.1.2)
@@ -974,6 +977,9 @@ importers:
       '@k8ordo/contracts':
         specifier: workspace:^
         version: link:../contracts
+      '@k8ordo/field':
+        specifier: workspace:^
+        version: link:../field
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.2

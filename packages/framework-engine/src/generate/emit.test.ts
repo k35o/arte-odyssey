@@ -218,7 +218,7 @@ describe('the emitted register', () => {
     expect(source).not.toContain('locales');
   });
 
-  it('types env and import.meta.env by the schemas src/env.ts exports', () => {
+  it('types env and import.meta.env by the declarations src/env.ts exports', () => {
     const source = emitRegisterModule({
       routesModule: './routes.gen',
       envModule: { specifier: '../src/env', server: true, client: true },
@@ -228,8 +228,8 @@ describe('the emitted register', () => {
     );
     expect(source).toContain(
       [
-        "type Produced<Schema extends { readonly '~standard': { readonly types?: { readonly output: unknown } | undefined } }> =",
-        "  NonNullable<Schema['~standard']['types']>['output'];",
+        "type Produced<Declaration extends { readonly '~kind': 'object'; readonly '~types'?: { readonly value: unknown } }> =",
+        "  NonNullable<Declaration['~types']>['value'];",
         '',
         "declare module '@k8ordo/framework/env' {",
         '  interface Register {',

@@ -1,4 +1,10 @@
-import { localeSetSlot, localeStorageSlot } from '@k8ordo/contracts';
+import {
+  acceptLocale,
+  localeSetSlot,
+  localeStorageSlot,
+} from '@k8ordo/contracts';
+import { read } from '@k8ordo/field';
+import type { ValueOf } from '@k8ordo/field';
 import { beforeEach, describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
 import { currentLocale } from './current';
@@ -206,27 +212,22 @@ describe('localize / delocalize', () => {
 });
 
 describe('paramsSchema', () => {
-  it('accepts a listed locale and refuses anything else, in the Standard Schema shape', () => {
-    const { validate } = locales.paramsSchema['~standard'];
-    // 受理は enterWith で現在のロケールを置く。この describe の外に漏れない
-    // よう、run の中で走らせる（run のスコープが終われば元に戻る）。
-    expect(locales.run('ja', () => validate({ locale: 'en' }))).toStrictEqual({
-      value: { locale: 'en' },
-    });
-    expect(validate({ locale: 'fr' })).toMatchObject({
-      issues: [{ path: ['locale'] }],
-    });
-    expect(validate({})).toMatchObject({ issues: [{ path: ['locale'] }] });
-    expect(validate(null)).toMatchObject({ issues: [{ path: ['locale'] }] });
+  it('declares the locale param as one of the set, and nothing else', () => {
+    expect(
+      read(locales.paramsSchema, { locale: 'en', slug: 'x' }),
+    ).toStrictEqual({ value: { locale: 'en' }, issues: [] });
+    expect(read(locales.paramsSchema, { locale: 'fr' }).issues).toMatchObject([
+      { path: ['locale'], flag: 'typeMismatch' },
+    ]);
+    expect(read(locales.paramsSchema, {}).issues).toMatchObject([
+      { path: ['locale'], flag: 'valueMissing' },
+    ]);
   });
 
-  it('strips everything but the locale, so sibling params keep their strings', () => {
-    const { validate } = locales.paramsSchema['~standard'];
-    expect(
-      locales.run('ja', () => validate({ locale: 'ja', slug: 'x' })),
-    ).toStrictEqual({
-      value: { locale: 'ja' },
-    });
+  it('types the locale it reads as the set’s union', () => {
+    expectTypeOf<ValueOf<typeof locales.paramsSchema>>().toEqualTypeOf<{
+      locale: 'ja' | 'en';
+    }>();
   });
 });
 
@@ -293,36 +294,31 @@ describe('message', () => {
 });
 
 describe('getLocale / run (server)', () => {
-  it('reads what paramsSchema accepted for the rest of that request, and what run set', async () => {
+  it('reads the locale a route accepted for the rest of that request, and what run set', async () => {
     expect(locales.getLocale()).toBe('ja');
     const rendered = await locales.run('en', async () => {
       await Promise.resolve();
       return locales.getLocale();
     });
     expect(rendered).toBe('en');
-    const viaSchema = await locales.run('ja', async () => {
-      locales.paramsSchema['~standard'].validate({ locale: 'en' });
+    const viaRoute = await locales.run('ja', async () => {
+      acceptLocale({ locale: 'en' });
       await Promise.resolve();
       return locales.getLocale();
     });
-    expect(viaSchema).toBe('en');
+    expect(viaRoute).toBe('en');
     expect(locales.getLocale()).toBe('ja');
   });
 
-  it('refuses to accept or run a locale where there is no AsyncLocalStorage to keep it in', () => {
+  it('refuses to run a locale where there is no AsyncLocalStorage to keep it in', () => {
     const saved = localeStorageSlot.get();
     const { getBuiltinModule } = process;
     try {
       localeStorageSlot.set(undefined);
       Object.assign(process, { getBuiltinModule: undefined });
-      const { validate } = locales.paramsSchema['~standard'];
-      expect(() => validate({ locale: 'en' })).toThrow(/no AsyncLocalStorage/u);
       expect(() => locales.run('en', () => 'x')).toThrow(
         /no AsyncLocalStorage/u,
       );
-      expect(validate({ locale: 'fr' })).toMatchObject({
-        issues: [{ path: ['locale'] }],
-      });
     } finally {
       Object.assign(process, { getBuiltinModule });
       localeStorageSlot.set(saved);

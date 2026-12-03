@@ -157,7 +157,7 @@ CI runs before `tsc`
 Without it, or with `include` missing the glob, nothing passes unchecked:
 every pattern is a type error saying `no route table is registered`, every
 message `no locale set is registered`, and every name read from `env`
-`no server schema is registered`.
+`no server declaration is registered`.
 
 ```tsx
 // src/routes/layout.tsx — no directive, so this is a Server Component
@@ -183,7 +183,7 @@ export default function HomePage() {
 ```
 
 `src/routes/` holds route files and nothing else. Components go in
-`src/components/`, and every other module — Server Actions, schemas, state
+`src/components/`, and every other module — Server Actions, form and state
 definitions, data, helpers — in `src/lib/`
 ([Routing](references/routing.md#routes)).
 
@@ -271,7 +271,12 @@ The package is split by where the code runs.
   either mode is written against: `Paths` (a `paths.ts`) and
   `RedirectTarget` (a `redirect.ts`). `useParams` and `useRoute` are not among them: they
   read a `<Router>` the framework never renders, and a page receives
-  `params` as a prop instead.
+  `params` as a prop instead. And `field`, the builders of what an
+  application declares to the framework — a route file's `paramsSchema`
+  ([Parameters](references/params.md#parameters-with-a-declaration)) and the
+  `server` and `client` that `src/env.ts` exports — with the types of a
+  declaration (`Field`, `ValueOf`, `ObjectData`, …), so one inferred from
+  `field` can be named.
 - `@k8ordo/framework/vite` — `framework()`, and `scriptHash()`, the hash
   of an inline script of the application's for the `csp` option
   ([Content Security Policy](references/csp.md#static-mode-hashes-in-a-meta)).
@@ -281,7 +286,7 @@ The package is split by where the code runs.
   `requestHeaders()`, `redirect()`, `nonce()`, `waitUntil()`, and the types
   `Guard`, `GuardContext`, `RouteRequest` and `HandlerContext`.
 - `@k8ordo/framework/env` — `env`, the server's environment as the
-  `server` schema in `src/env.ts` produced it, in either mode. Code the
+  `server` declaration in `src/env.ts` read it, in either mode. Code the
   request handler runs reads it; a module the browser loads importing it is
   refused ([Environment variables](references/env.md)).
 - `@k8ordo/framework/serve` — `serve`, the Node.js server for a build: what
@@ -397,14 +402,14 @@ three cases, and each has one place:
   };
   ```
 
-  It is not a cookie state: nothing renders it, and the tag needs no schema
-  — negotiation checks it against the set and falls through when it is not
-  one.
+  It is not a cookie state: nothing renders it, and the tag needs no
+  declaration — negotiation checks it against the set and falls through when
+  it is not one.
 
 ## Testing
 
-What needs no request — a `paramsSchema`, a module under `src/lib/`, a
-client component — is an ordinary module, tested as one. What answers a
+What needs no request — a module under `src/lib/`, a client component —
+is an ordinary module, tested as one. What answers a
 request is tested through the handler the build wrote, the same function a
 host calls:
 
@@ -438,9 +443,9 @@ Each topic has a reference of its own. Read the one the task needs:
   refuses, how a page answers and streams, where a script that has to run
   before the first paint goes, `loading.tsx`, `route.ts`, the generated
   `.k8ordo/` files, titles, and fetching the next page ahead.
-- [Parameters](references/params.md): typing parameters with `paramsSchema`,
-  what a refused value becomes, and, under static mode, returning a
-  parameter's values from the `paths.ts` in its directory and answering the
+- [Parameters](references/params.md): typing parameters with a
+  `paramsSchema` declaration, what a refused value becomes, and, under
+  static mode, returning a parameter's values from the `paths.ts` in its directory and answering the
   values it does not return with a `fallback.tsx`.
 - [Errors and redirects](references/errors.md): `error.tsx`, what fails a
   static build, `notFound()` and `not-found.tsx`, and `redirect.ts`.
@@ -457,7 +462,7 @@ Each topic has a reference of its own. Read the one the task needs:
   mode, the `csp` option and hashes under static mode, and an application's
   own script that runs before the first paint, under both.
 - [Environment variables](references/env.md): `src/env.ts`, its `server`
-  and `client` schemas, `env` and the public variables in
+  and `client` declarations, `env` and the public variables in
   `import.meta.env`, the types generated for both, and when each mode
   reads them.
 - [Running and deploying](references/deploy.md): what a static build

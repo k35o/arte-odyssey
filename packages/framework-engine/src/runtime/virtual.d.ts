@@ -37,17 +37,14 @@ declare module 'virtual:k8ordo/routes' {
   type Load = () => Promise<Leaf>;
   /**
    * Per page pattern, the schemas along its stack — layouts first, then the
-   * page's own, read off the module of the file that answers it. Spelled
-   * out rather than imported from `./params`: a relative import inside an
-   * ambient module declaration resolves loosely, and the handler wants the
-   * real shape.
+   * page's own, read off the module of the file that answers it.
    */
   export const paramSchemas: Readonly<
     Record<string, ((leaf: Leaf) => Schemas) | undefined>
   >;
   /**
    * Per catch-all pattern, the schemas of the layouts above its not-found —
-   * run for what they write, never to refuse it.
+   * read for the locale they accept, never to refuse it.
    */
   export const catchAllSchemas: Readonly<Record<string, Schemas | undefined>>;
   /**
@@ -108,19 +105,8 @@ declare module 'virtual:k8ordo/routes' {
     >
   >;
 
-  type Schemas = ReadonlyArray<{
-    readonly '~standard': {
-      readonly validate: (
-        value: unknown,
-      ) =>
-        | { readonly value: unknown; readonly issues?: undefined }
-        | { readonly issues: readonly unknown[] }
-        | Promise<
-            | { readonly value: unknown; readonly issues?: undefined }
-            | { readonly issues: readonly unknown[] }
-          >;
-    };
-  }>;
+  /** Each route file's `paramsSchema` export, checked as it is read. */
+  type Schemas = readonly unknown[];
 }
 
 /**

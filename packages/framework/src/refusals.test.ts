@@ -123,7 +123,7 @@ describe('a static build that cannot be written', () => {
 
   it('refuses @k8ordo/framework/env in what the browser loads, naming every module that imports it', () => {
     expect(said('env-client')).toContain(
-      "@k8ordo/framework/env holds the server's environment, and a module the browser loads cannot read it — these are, and import it:\n  src/components/reads-env.tsx\n  src/lib/database.ts\npass what a client component needs as a prop, or declare a public variable in the client schema src/env.ts exports and read it as import.meta.env",
+      "@k8ordo/framework/env holds the server's environment, and a module the browser loads cannot read it — these are, and import it:\n  src/components/reads-env.tsx\n  src/lib/database.ts\npass what a client component needs as a prop, or declare a public variable in the client declaration src/env.ts exports and read it as import.meta.env",
     );
   });
 

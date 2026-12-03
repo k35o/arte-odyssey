@@ -36,9 +36,14 @@ pnpm check         # check:write to auto-fix
   and the framework), which navigations the router intercepts
   (`routerIntercepts`: the router, and state's `mountPageUrl`, which stands
   in for it in a test), the brand on `notFound()` (two copies of the
-  router), and how the current locale is read (`currentLocale`,
-  `browserPathname`: i18n, the framework's hydration, and the components'
-  built-in wording). Plus every name the family keeps on `globalThis`, even
+  router), and how the current locale is set and read: `acceptLocale` takes
+  the `locale` a route's params declaration read as the current one on a
+  server, if the registered set has it (`enterWith`, in whatever async
+  context the caller runs — the framework's `parseParams` calls it in each
+  pattern's own; nothing in the browser, where the URL is the locale; a
+  throw on a server with no `AsyncLocalStorage`), and `currentLocale`,
+  `browserPathname` read it back (i18n's `getLocale()`, the framework's
+  hydration, and the components' built-in wording). Plus every name the family keeps on `globalThis`, even
   one only its owner reads (`uiMessagesSlot`, `formMessagesSlot`,
   `envSourcesSlot`), so the
   list is whole. Anything else stays in its package.
@@ -54,7 +59,7 @@ pnpm check         # check:write to auto-fix
 ```
 src/
   globals.ts        Slot, and every name the family keeps on globalThis
-  locale.ts         where the current locale is kept, and how it is read
+  locale.ts         where the current locale is kept, how a route's locale becomes it (acceptLocale), and how it is read
   tree-pathname.ts  TreePathname, the pathname each tree was applied for ('use client')
   pathname.ts       normalizePathname
   navigation.ts     routerIntercepts, NavigationFacts

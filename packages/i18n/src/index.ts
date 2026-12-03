@@ -4,7 +4,6 @@ export type {
   Delocalized,
   LocaleDefinition,
   LocaleOf,
-  LocaleParamsSchema,
   Locales,
   LocalesOptions,
   NegotiateRequestOptions,

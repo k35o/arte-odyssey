@@ -32,7 +32,6 @@ export type {
   ParsedParamsMap,
   PathFor,
   SchemaOutput,
-  StandardSchemaLike,
 } from './paths';
 export type {
   LayoutProps,
