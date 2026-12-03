@@ -1,0 +1,254 @@
+import { describe, expect, it } from 'vite-plus/test';
+
+import { explain } from './explain';
+import { field } from './field';
+import { fallbackOf, read, write } from './read';
+
+const flags = (reading: ReturnType<typeof read>): string[] =>
+  reading.issues.map(
+    (issue) => `${issue.path.join('.') || '(root)'}:${issue.flag}`,
+  );
+
+describe('an absent value', () => {
+  it('reads as the default, or the kind’s empty value', () => {
+    expect(read(field.string(), undefined).value).toBe('');
+    expect(read(field.boolean(), undefined).value).toBe(false);
+    expect(read(field.list(field.string()), undefined).value).toStrictEqual([]);
+    expect(read(field.integer(), undefined).value).toBeUndefined();
+    expect(read(field.integer({ default: 3 }), undefined).value).toBe(3);
+    expect(
+      read(field.enum(['a', 'b'], { default: 'b' }), undefined).value,
+    ).toBe('b');
+  });
+
+  it('reads an empty string as absent for every kind but text', () => {
+    expect(read(field.integer({ default: 1 }), '').value).toBe(1);
+    expect(read(field.date(), '').value).toBeUndefined();
+    expect(read(field.string({ default: 'x' }), '').value).toBe('');
+  });
+
+  it('is refused only where the declaration requires it', () => {
+    expect(
+      flags(read(field.integer({ required: true }), undefined)),
+    ).toStrictEqual(['(root):valueMissing']);
+    expect(flags(read(field.string({ required: true }), ''))).toStrictEqual([
+      '(root):valueMissing',
+    ]);
+    expect(
+      flags(read(field.boolean({ required: true }), 'false')),
+    ).toStrictEqual(['(root):valueMissing']);
+    expect(
+      flags(read(field.file({ required: true }), new File([], ''))),
+    ).toStrictEqual(['(root):valueMissing']);
+  });
+});
+
+describe('text', () => {
+  it('checks length and pattern as the attributes do, an empty value aside', () => {
+    const code = field.string({
+      minLength: 2,
+      maxLength: 3,
+      pattern: '[a-z]+',
+    });
+    expect(read(code, 'abc').value).toBe('abc');
+    expect(flags(read(code, 'a'))).toStrictEqual(['(root):tooShort']);
+    expect(flags(read(code, 'abcd'))).toStrictEqual(['(root):tooLong']);
+    expect(flags(read(code, 'ab1'))).toStrictEqual(['(root):patternMismatch']);
+    expect(flags(read(code, ''))).toStrictEqual([]);
+  });
+
+  it('checks an email address and a URL as their input types do', () => {
+    expect(flags(read(field.email(), 'a@example.com'))).toStrictEqual([]);
+    expect(flags(read(field.email(), 'a@'))).toStrictEqual([
+      '(root):typeMismatch',
+    ]);
+    expect(flags(read(field.url(), 'https://example.com/x'))).toStrictEqual([]);
+    expect(flags(read(field.url(), '/relative'))).toStrictEqual([
+      '(root):typeMismatch',
+    ]);
+  });
+});
+
+describe('a number', () => {
+  it('reads only what a number input submits, or a number', () => {
+    const page = field.integer({ default: 1 });
+    expect(read(page, '2e1').value).toBe(20);
+    expect(read(page, 7).value).toBe(7);
+    for (const spelled of ['0x10', ' 2', 'Infinity', '1e999', 'two']) {
+      expect(flags(read(page, spelled))).toStrictEqual(['(root):badInput']);
+    }
+  });
+
+  it('checks the range and the step', () => {
+    const amount = field.number({ min: 0.5, max: 10, step: 0.5 });
+    expect(read(amount, '1.5').value).toBe(1.5);
+    expect(flags(read(amount, '0'))).toStrictEqual(['(root):rangeUnderflow']);
+    expect(flags(read(amount, '11'))).toStrictEqual(['(root):rangeOverflow']);
+    expect(flags(read(amount, '1.2'))).toStrictEqual(['(root):stepMismatch']);
+    expect(flags(read(field.integer(), '1.5'))).toStrictEqual([
+      '(root):stepMismatch',
+    ]);
+  });
+});
+
+describe('a boolean, an enum and a time', () => {
+  it('reads a boolean as true and false only', () => {
+    expect(read(field.boolean(), 'true').value).toBe(true);
+    expect(read(field.boolean({ default: true }), 'false').value).toBe(false);
+    expect(read(field.boolean(), true).value).toBe(true);
+    expect(flags(read(field.boolean(), 'yes'))).toStrictEqual([
+      '(root):typeMismatch',
+    ]);
+  });
+
+  it('reads an enum as one of its values', () => {
+    const sort = field.enum(['', 'new']);
+    expect(read(sort, '').value).toBeUndefined();
+    expect(read(sort, 'new').value).toBe('new');
+    expect(flags(read(sort, 'old'))).toStrictEqual(['(root):typeMismatch']);
+  });
+
+  it('reads a date, a time and a local date and time inside their range', () => {
+    expect(read(field.date({ min: '2026-01-01' }), '2026-02-28').value).toBe(
+      '2026-02-28',
+    );
+    expect(flags(read(field.date(), '2026-02-30'))).toStrictEqual([
+      '(root):badInput',
+    ]);
+    expect(
+      flags(read(field.date({ min: '2026-01-01' }), '2025-12-31')),
+    ).toStrictEqual(['(root):rangeUnderflow']);
+    expect(flags(read(field.time({ max: '09:00' }), '09:00:00'))).toStrictEqual(
+      [],
+    );
+    expect(flags(read(field.time({ max: '09:00' }), '09:00:01'))).toStrictEqual(
+      ['(root):rangeOverflow'],
+    );
+    expect(read(field.datetime(), '2026-01-01T09:30').value).toBe(
+      '2026-01-01T09:30',
+    );
+    expect(flags(read(field.datetime(), '2026-01-01 09:30'))).toStrictEqual([
+      '(root):badInput',
+    ]);
+  });
+});
+
+describe('a list', () => {
+  it('reads repeated strings, keeping only the items it accepts', () => {
+    const tags = field.list(field.enum(['sale', 'new']));
+    const reading = read(tags, ['sale', 'old', 'new']);
+    expect(reading.value).toStrictEqual(['sale', 'new']);
+    expect(flags(reading)).toStrictEqual(['1:typeMismatch']);
+  });
+
+  it('refuses a value that is not a list, reading it as the fallback', () => {
+    const reading = read(field.list(field.string()), 'a');
+    expect(reading.value).toStrictEqual([]);
+    expect(flags(reading)).toStrictEqual(['(root):typeMismatch']);
+  });
+
+  it('skips the empty items of a kind with no empty value', () => {
+    expect(
+      read(field.list(field.integer()), ['1', '', '2']).value,
+    ).toStrictEqual([1, 2]);
+  });
+
+  it('counts its items against min and max, reading a count it refuses as the fallback', () => {
+    const picks = field.list(field.string(), {
+      min: 1,
+      max: 2,
+      default: ['a'],
+    });
+    const few = read(picks, []);
+    expect(flags(few)).toStrictEqual(['(root):tooFew']);
+    expect(few.value).toStrictEqual(['a']);
+    const many = read(picks, ['a', 'b', 'c']);
+    expect(flags(many)).toStrictEqual(['(root):tooMany']);
+    expect(many.value).toStrictEqual(['a']);
+  });
+
+  it('reads as its default when absent', () => {
+    const recent = field.list(field.string(), { default: ['home'] });
+    expect(read(recent, undefined).value).toStrictEqual(['home']);
+    expect(read(recent, []).value).toStrictEqual([]);
+  });
+});
+
+describe('an object', () => {
+  const prefs = field.object({
+    view: field.enum(['grid', 'table'], { default: 'grid' }),
+    filter: field.object({ min: field.number({ min: 0 }) }),
+    rows: field.list(field.object({ name: field.string({ required: true }) })),
+  });
+
+  it('reads each field, salvaging a refused one to its fallback', () => {
+    const reading = read(prefs, {
+      view: 'list',
+      filter: { min: -1 },
+      rows: [{ name: 'a' }, { name: '' }],
+      extra: true,
+    });
+    expect(reading.value).toStrictEqual({
+      view: 'grid',
+      filter: { min: undefined },
+      rows: [{ name: 'a' }],
+    });
+    expect(flags(reading)).toStrictEqual([
+      'view:typeMismatch',
+      'filter.min:rangeUnderflow',
+      'rows.1.name:valueMissing',
+    ]);
+  });
+
+  it('reads what is not an object as nothing, saying so', () => {
+    const reading = read(prefs, 'garbage');
+    expect(reading.value).toStrictEqual(fallbackOf(prefs));
+    expect(flags(reading)).toStrictEqual(['(root):typeMismatch']);
+  });
+
+  it('reads only the keys it declares', () => {
+    const asked: PropertyKey[] = [];
+    const source = new Proxy(
+      {},
+      {
+        get: (_, key) => {
+          asked.push(key);
+          return undefined;
+        },
+      },
+    );
+    read(field.object({ PORT: field.integer({ default: 3000 }) }), source);
+    expect(asked).toStrictEqual(['PORT']);
+  });
+});
+
+describe('write', () => {
+  it('writes nothing at the fallback and a string per item otherwise', () => {
+    expect(write(field.integer({ default: 1 }), 1)).toStrictEqual([]);
+    expect(write(field.integer({ default: 1 }), 2)).toStrictEqual(['2']);
+    expect(write(field.boolean({ default: true }), false)).toStrictEqual([
+      'false',
+    ]);
+    expect(write(field.list(field.string()), ['a', 'b'])).toStrictEqual([
+      'a',
+      'b',
+    ]);
+    expect(write(field.list(field.string()), [])).toStrictEqual([]);
+    expect(write(field.string(), undefined)).toStrictEqual([]);
+  });
+
+  it('says null for a value of another kind or a kind no string holds', () => {
+    expect(write(field.integer(), '2')).toBeNull();
+    expect(write(field.list(field.integer()), ['2'])).toBeNull();
+    expect(write(field.object({ a: field.string() }), { a: 'x' })).toBeNull();
+  });
+});
+
+describe('explain', () => {
+  it('words a refusal without the value refused', () => {
+    const port = read(field.integer({ min: 1 }), '0').issues.map(explain);
+    expect(port).toStrictEqual(['is below 1']);
+    const url = read(field.url({ required: true }), undefined).issues;
+    expect(url.map(explain)).toStrictEqual(['is missing']);
+  });
+});

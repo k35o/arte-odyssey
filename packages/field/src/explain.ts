@@ -1,0 +1,50 @@
+import type { Issue } from './read';
+
+const NAMES: Readonly<Record<string, string>> = {
+  email: 'an email address',
+  url: 'a URL',
+  boolean: 'true or false',
+  object: 'an object',
+  file: 'a file',
+  number: 'a number',
+  integer: 'a number',
+  date: 'a date (YYYY-MM-DD)',
+  time: 'a time (HH:MM)',
+  datetime: 'a date and time (YYYY-MM-DDTHH:MM)',
+};
+
+/**
+ * What a refusal means, in English for the developer reading a log, without
+ * the value that was refused — an environment variable may be a secret.
+ */
+export const explain = ({ field, flag }: Issue): string => {
+  const kind = field['~kind'];
+  switch (flag) {
+    case 'valueMissing':
+      return 'is missing';
+    case 'typeMismatch':
+      return kind === 'enum'
+        ? `is not one of ${field.values.map((value) => JSON.stringify(value)).join(', ')}`
+        : `is not ${NAMES[kind] ?? 'text'}`;
+    case 'badInput':
+      return `is not ${NAMES[kind] ?? 'valid'}`;
+    case 'patternMismatch':
+      return `does not match the pattern ${'pattern' in field ? String(field.pattern) : ''}`;
+    case 'tooLong':
+      return `is longer than ${'maxLength' in field ? String(field.maxLength) : ''} characters`;
+    case 'tooShort':
+      return `is shorter than ${'minLength' in field ? String(field.minLength) : ''} characters`;
+    case 'rangeUnderflow':
+      return `is below ${'min' in field ? String(field.min) : ''}`;
+    case 'rangeOverflow':
+      return `is above ${'max' in field ? String(field.max) : ''}`;
+    case 'stepMismatch':
+      return kind === 'integer'
+        ? 'is not a whole number'
+        : `is not a multiple of ${'step' in field ? String(field.step) : ''}`;
+    case 'tooFew':
+      return `has fewer than ${'min' in field ? String(field.min) : ''} items`;
+    case 'tooMany':
+      return `has more than ${'max' in field ? String(field.max) : ''} items`;
+  }
+};
