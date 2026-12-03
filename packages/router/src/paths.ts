@@ -122,21 +122,6 @@ export const joinPattern = (prefix: string, key: string): string =>
       : prefix
     : `${prefix}${key}`;
 
-/**
- * URLPattern treats `/products` and `/products/` as different pathnames; the
- * router does not. Everything is matched against the slashless canonical
- * form, root excepted.
- */
-export const normalizePathname = (pathname: string): string => {
-  // 末尾を走査で落とす。`/\/+$/` は「/」だけの長い pathname に対して
-  // 開始位置ごとに末尾まで走るので、URL から来る入力には二乗の穴になる。
-  let end = pathname.length;
-  while (end > 1 && pathname.charAt(end - 1) === '/') {
-    end -= 1;
-  }
-  return pathname.slice(0, end);
-};
-
 /** A URL part decoded, or as written when it does not decode. */
 export const decodeOrKeep = (value: string): string => {
   try {

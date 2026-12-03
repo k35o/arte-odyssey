@@ -1,4 +1,4 @@
-import { normalizePathname } from './paths';
+import { normalizePathname } from '@k8ordo/contracts';
 
 /**
  * Where Vite serves the application — its `base`, as `import.meta.env.BASE_URL`

@@ -1,3 +1,5 @@
+export { normalizePathname, TreePathname } from '@k8ordo/contracts';
+
 export { withBase, withoutBase } from './base';
 export type { ErrorComponent, ErrorProps } from './boundary';
 export { defineRoutes } from './define-routes';
@@ -22,7 +24,6 @@ export {
   usePendingPathname,
 } from './navigation';
 export type { NavigationHandler } from './navigation';
-export { normalizePathname } from './paths';
 export type {
   ParamsOf,
   ParamsSchemaFor,
@@ -45,4 +46,3 @@ export type {
 } from './register';
 export { Outlet } from './outlet';
 export { Router, useParams, useRoute } from './router';
-export { TreePathname } from './tree-pathname';

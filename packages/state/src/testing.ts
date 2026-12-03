@@ -1,3 +1,5 @@
+import { routerIntercepts } from '@k8ordo/contracts';
+
 import { resetStateRegistry } from './store/registry';
 
 export { resetStateRegistry } from './store/registry';
@@ -9,11 +11,9 @@ export type PageUrl = {
   hash?: string;
 };
 
-// `@k8ordo/router` が横取りする条件と置き方。fragment への移動はブラウザに任せ、
-// 画面のページへの書き込みでは位置もフォーカスも動かさない
+// 画面のページへの書き込みでは、router と同じく位置もフォーカスも動かさない
 const interceptAsRouter = (event: NavigateEvent): void => {
-  if (!event.canIntercept) return;
-  if (event.hashChange && event.destination.sameDocument) return;
+  if (!routerIntercepts(event)) return;
   event.intercept({ scroll: 'manual', focusReset: 'manual' });
 };
 

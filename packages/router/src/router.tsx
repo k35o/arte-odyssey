@@ -1,5 +1,6 @@
 'use client';
 
+import { normalizePathname, TreePathname } from '@k8ordo/contracts';
 import { createContext, use, useDeferredValue, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
@@ -8,10 +9,8 @@ import type { Match, Routes } from './define-routes';
 import { appPathname, PathnameProvider } from './location';
 import { NavigationGeneration, useInterceptedNavigation } from './navigation';
 import { RenderStack } from './outlet';
-import { normalizePathname } from './paths';
 import type { ParamsOf } from './paths';
 import type { RegisteredPattern } from './register';
-import { TreePathname } from './tree-pathname';
 
 type RouterValue = {
   routes: Routes;

@@ -1,13 +1,7 @@
-/**
- * Branded with a registry symbol rather than recognised by class: the page
- * that throws it and the framework that catches it may hold two copies of
- * this package — the framework bundles what it runs — and two copies of a
- * class are two classes. `Symbol.for` is the one identity both share.
- */
-const BRAND = Symbol.for('k8ordo.not-found');
+import { NOT_FOUND_BRAND } from '@k8ordo/contracts';
 
 class NotFound extends Error {
-  readonly [BRAND] = true;
+  readonly [NOT_FOUND_BRAND] = true;
 
   constructor() {
     super('not found');
@@ -31,4 +25,4 @@ export function notFound(): never {
 export const isNotFound = (value: unknown): boolean =>
   typeof value === 'object' &&
   value !== null &&
-  (value as { [BRAND]?: unknown })[BRAND] === true;
+  (value as { [NOT_FOUND_BRAND]?: unknown })[NOT_FOUND_BRAND] === true;

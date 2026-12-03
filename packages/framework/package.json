@@ -89,7 +89,9 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
     "@k8ordo/framework-engine": "workspace:^",
+    "@k8ordo/i18n": "workspace:^",
     "@k8ordo/router": "workspace:^",
+    "@k8ordo/state": "workspace:^",
     "@types/compressible": "2.0.3",
     "@types/fresh": "0.5.3",
     "@types/mime-types": "3.0.1",
@@ -105,7 +107,9 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "@k8ordo/i18n": "workspace:^",
     "@k8ordo/router": "workspace:^",
+    "@k8ordo/state": "workspace:^",
     "@vercel/functions": "^3.0.0",
     "oxc-transform-react": ">=0.152.0 <0.157.0",
     "react": ">=19.3.0",
@@ -113,6 +117,12 @@
     "vite": ">=8.1.0"
   },
   "peerDependenciesMeta": {
+    "@k8ordo/i18n": {
+      "optional": true
+    },
+    "@k8ordo/state": {
+      "optional": true
+    },
     "@vercel/functions": {
       "optional": true
     },

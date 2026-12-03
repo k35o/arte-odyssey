@@ -1,4 +1,5 @@
-import type { Context, FC, ReactElement, ReactNode } from 'react';
+import { normalizePathname, TreePathname } from '@k8ordo/contracts';
+import type { FC, ReactElement, ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
@@ -2048,20 +2049,13 @@ it('a cookie a failing migrate cannot turn survives an update, whose value stays
 });
 
 // 介入する router は URL を先に確定させ、次の木は後で当てる。ここでは router
-// が木ごとに配る pathname を、@k8ordo/router と同じ名前の context で自分で配り、
-// URL だけを別の pathname へ進める
-const TreePathname = (globalThis as Record<symbol, Context<string | null>>)[
-  Symbol.for('@k8ordo/router/tree-pathname')
-] as Context<string | null>;
+// が木ごとに配る pathname を、router と同じ context で自分で配り、URL だけを
+// 別の pathname へ進める
 
 const InTree: FC<{ pathname: string; children: ReactNode }> = ({
   pathname,
   children,
 }) => <TreePathname value={pathname}>{children}</TreePathname>;
-
-/** The pathname as the router names a tree: a trailing slash is the same page. */
-const treeOf = (pathname: string): string =>
-  pathname.length > 1 ? pathname.replace(/\/+$/u, '') : pathname;
 
 const at = (pathname: string, q?: string): string => {
   const url = new URL(home);
@@ -2091,7 +2085,7 @@ const QueryOfKeys: FC<{ every: boolean }> = ({ every }) => {
 };
 
 it('keeps the values of the URL a tree was left from while the URL already names the next page', async () => {
-  const list = treeOf(location.pathname);
+  const list = normalizePathname(location.pathname);
   await navigation.navigate(at(list, 'shoes'), { history: 'replace' }).finished;
   const screen = await render(
     <InTree pathname={list}>
@@ -2113,7 +2107,7 @@ it('keeps the values of the URL a tree was left from while the URL already names
 });
 
 it('follows a search change in the tree on screen at once, under a router that provides the tree', async () => {
-  const list = treeOf(location.pathname);
+  const list = normalizePathname(location.pathname);
   const screen = await render(
     <InTree pathname={list}>
       <QueryViewer />
@@ -2126,7 +2120,7 @@ it('follows a search change in the tree on screen at once, under a router that p
 });
 
 it('follows the URL wherever no router provides the tree', async () => {
-  const list = treeOf(location.pathname);
+  const list = normalizePathname(location.pathname);
   await navigation.navigate(at(list, 'shoes'), { history: 'replace' }).finished;
   const screen = await render(<QueryViewer />);
   await expect.element(screen.getByTestId('q')).toHaveTextContent('shoes');
@@ -2137,7 +2131,7 @@ it('follows the URL wherever no router provides the tree', async () => {
 });
 
 it('comes back to the URL as soon as the URL returns to the tree on screen, even with the values it was left for', async () => {
-  const list = treeOf(location.pathname);
+  const list = normalizePathname(location.pathname);
   await navigation.navigate(at(list, 'shoes'), { history: 'replace' }).finished;
   const screen = await render(
     <InTree pathname={list}>
@@ -2155,7 +2149,7 @@ it('comes back to the URL as soon as the URL returns to the tree on screen, even
 });
 
 it('drops a write from a tree being left: the URL and the next page stay as they were', async () => {
-  const list = treeOf(location.pathname);
+  const list = normalizePathname(location.pathname);
   await navigation.navigate(at(list, 'shoes'), { history: 'replace' }).finished;
   const screen = await render(
     <InTree pathname={list}>
@@ -2176,7 +2170,7 @@ it('drops a write from a tree being left: the URL and the next page stay as they
 });
 
 it('keeps the values a tree was left with when a component in it subscribes again', async () => {
-  const list = treeOf(location.pathname);
+  const list = normalizePathname(location.pathname);
   await navigation.navigate(at(list, 'shoes'), { history: 'replace' }).finished;
   const screen = await render(
     <InTree pathname={list}>

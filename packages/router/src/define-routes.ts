@@ -1,15 +1,11 @@
+import { normalizePathname } from '@k8ordo/contracts';
 import { createElement, Suspense } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 
 import { RouteErrorBoundary } from './boundary';
 import type { ErrorComponent } from './boundary';
 import { Outlet } from './outlet';
-import {
-  isGroupKey,
-  joinPattern,
-  normalizePathname,
-  readParams,
-} from './paths';
+import { isGroupKey, joinPattern, readParams } from './paths';
 import type { Join } from './paths';
 
 /**

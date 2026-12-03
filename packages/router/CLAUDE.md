@@ -84,13 +84,12 @@ pnpm check         # check:write to auto-fix
   match together with the pathname it was loaded for, so the deferred value
   that puts a tree on screen moves both in one commit, and provides that
   pathname (normalized, in the URL's terms) under `TreePathname`
-  (`tree-pathname.ts`). `@k8ordo/framework`'s runtime imports it and
-  provides it as `<Router>` does; `@k8ordo/state`, which never loads the
-  router, reads it to keep a page state's values with the tree on screen
-  while the URL already names the next page. The router and state both
-  reach it through `Symbol.for('@k8ordo/router/tree-pathname')` on
-  `globalThis`, so the name is a promise between the two, changed in both
-  in one release. `router.browser.test.tsx` holds that a tree
+  (re-exported from `@k8ordo/contracts`). `@k8ordo/framework`'s runtime
+  imports it and provides it as `<Router>` does; `@k8ordo/state`, which
+  never loads the router, reads it to keep a page state's values with the
+  tree on screen while the URL already names the next page. Both bundle
+  `@k8ordo/contracts`, which keeps the context on `globalThis`, so every
+  copy reads the one context. `router.browser.test.tsx` holds that a tree
   being left names its own pathname until the next one is on screen.
 - **A new page starts where a document load would; back and forward go
   where the entry was left.** The commit effect that resolves `finished`
@@ -241,7 +240,9 @@ pnpm check         # check:write to auto-fix
   directive back to `match.ts`: in an RSC environment every export of a
   client module is a reference, and calling one from the server throws.
 - **Unmatched pathnames are not intercepted.** A real 404 is the server's.
-- **Reload, POST, download and hash are not ours.** `isOurs` says no before
+- **Reload, POST, download and hash are not ours.** `routerIntercepts`
+  (`@k8ordo/contracts`, since `@k8ordo/state`'s `mountPageUrl` stands in
+  for the router with the same rule) says no before
   the table is consulted — and to anything the platform reports it cannot
   intercept (`canIntercept`); a GET form (no `formData`) still comes through.
 - **Schemas are typed here, run elsewhere.** `ParamsSchemaFor` /
@@ -349,7 +350,6 @@ src/
   boundary.tsx      RouteErrorBoundary (the boundary that renders the table's error)
   outlet.tsx        Outlet (a layout's hole, nested by context; the table's boundaries render it too)
   router.tsx        Router / useRoute / useParams
-  tree-pathname.ts  TreePathname, the pathname each tree was applied for
   not-found.ts      notFound / isNotFound (the framework answers it; branded, not a class)
   traversal.test.ts serves fixtures/traversal with Vite and opens it top-level
 fixtures/
