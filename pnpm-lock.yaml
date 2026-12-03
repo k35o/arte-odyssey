@@ -385,6 +385,9 @@ importers:
       '@k8ordo/color-scheme':
         specifier: workspace:^
         version: link:../../packages/color-scheme
+      '@k8ordo/external':
+        specifier: workspace:^
+        version: link:../../packages/external
       '@k8ordo/form':
         specifier: workspace:^
         version: link:../../packages/form
