@@ -1,0 +1,171 @@
+// パッケージ間の原則のうち、ソースと生成物を読めば確かめられるものを守る
+// チェック。原則そのものはルートの CLAUDE.md にある。
+//
+// 1. 関心のパッケージ（state・i18n・form・color-scheme・ui）は、土台の router と
+//    framework を import しない。Next.js や素の Vite でも単体で動くことが、
+//    パッケージを分ける理由だから。
+// 2. どのパッケージも、optional peer にしか置いていない @k8ordo/* を import
+//    しない。協調するだけの相手は無くても動く約束で、協調は
+//    @k8ordo/contracts を通す。
+// 3. Symbol.for に渡す @k8ordo/ の名前は @k8ordo/contracts の中にだけある。
+//    2 か所で綴ると、片方だけ直したときに型もテストも通ったまま協調が壊れる。
+// 4. framework が生成するコードは、framework 自身とその peer しか import
+//    しない。peer に無いものを import すると、合わない版を入れても
+//    パッケージマネージャーが警告しない。生成コードは、ビルド済みの
+//    framework のアプリ（apps/*, examples/*）の .k8ordo/ から読むので、
+//    アプリが使っていない生成の機能は見えない。
+//
+// import は正規表現で拾う。コメントの中のコード例も拾うので、出荷する
+// ソースのコメントに @k8ordo/router などの import を書くと誤検知になる。
+
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import path, { join, relative } from 'node:path';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+
+const CONCERNS = new Set(['state', 'i18n', 'form', 'color-scheme', 'ui']);
+const FOUNDATION = ['@k8ordo/router', '@k8ordo/framework'];
+const CONTRACTS_SRC = join(ROOT, 'packages/contracts/src');
+
+const SKIP_DIRS = new Set([
+  'node_modules',
+  'dist',
+  'dist-static',
+  '__generated__',
+  'storybook-static',
+]);
+
+const walk = (dir: string): string[] => {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const entryPath = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      return SKIP_DIRS.has(entry.name) ||
+        (entry.name.startsWith('.') && entry.name !== '.storybook')
+        ? []
+        : walk(entryPath);
+    }
+    return /\.(?:[cm]?[jt]sx?)$/u.test(entry.name) ? [entryPath] : [];
+  });
+};
+
+const isShipped = (file: string): boolean =>
+  !/\.(?:test|browser\.test|stories)\.[cm]?[jt]sx?$/u.test(file) &&
+  !file.endsWith('.d.ts');
+
+const IMPORT =
+  /(?:\bfrom\s*|\bimport\s*\(?\s*)['"]((?:@[^/'"]+\/)?[^/'"]+)(?:\/[^'"]*)?['"]/gu;
+
+const importsOf = (file: string): string[] =>
+  [...readFileSync(file, 'utf8').matchAll(IMPORT)].flatMap((match) =>
+    match[1] === undefined ? [] : [match[1]],
+  );
+
+type Manifest = {
+  name: string;
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+  peerDependencies?: Record<string, string>;
+  peerDependenciesMeta?: Record<string, { optional?: boolean }>;
+};
+
+const readPackage = (dir: string): Manifest =>
+  JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as Manifest;
+
+const packages = readdirSync(join(ROOT, 'packages'), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => {
+    const dir = join(ROOT, 'packages', entry.name);
+    return { dir, name: entry.name, manifest: readPackage(dir) };
+  });
+
+const findings: string[] = [];
+
+for (const { dir, name, manifest } of packages) {
+  const optional = Object.keys(manifest.peerDependencies ?? {}).filter(
+    (peer) =>
+      peer.startsWith('@k8ordo/') &&
+      manifest.peerDependenciesMeta?.[peer]?.optional === true,
+  );
+  const refused = new Map(optional.map((peer) => [peer, 'optional peer']));
+  if (CONCERNS.has(name)) {
+    for (const foundation of FOUNDATION) refused.set(foundation, '土台');
+  }
+  for (const file of walk(join(dir, 'src')).filter(isShipped)) {
+    for (const specifier of importsOf(file)) {
+      const why = refused.get(specifier);
+      if (why === undefined) continue;
+      findings.push(
+        why === '土台'
+          ? `${relative(ROOT, file)}: 関心のパッケージ ${manifest.name} が土台の ${specifier} を import している`
+          : `${relative(ROOT, file)}: ${manifest.name} が optional peer の ${specifier} を import している（協調は @k8ordo/contracts を通す）`,
+      );
+    }
+  }
+}
+
+const SYMBOL_FOR =
+  /Symbol\.for\(\s*['"`]((?:@k8ordo\/|k8ordo[./])[^'"`]*)['"`]/gu;
+const everywhere = ['packages', 'apps', 'examples', 'scripts'].flatMap((top) =>
+  walk(join(ROOT, top)),
+);
+for (const file of everywhere) {
+  if (file.startsWith(`${CONTRACTS_SRC}/`)) continue;
+  for (const match of readFileSync(file, 'utf8').matchAll(SYMBOL_FOR)) {
+    findings.push(
+      `${relative(ROOT, file)}: Symbol.for('${match[1] ?? ''}') を綴っている（名前は @k8ordo/contracts に 1 回だけ書く）`,
+    );
+  }
+}
+
+const framework = readPackage(join(ROOT, 'packages/framework'));
+const allowed = new Set([
+  framework.name,
+  ...Object.keys(framework.peerDependencies ?? {}),
+]);
+const applications = ['apps', 'examples'].flatMap((top) =>
+  readdirSync(join(ROOT, top), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => join(ROOT, top, entry.name)),
+);
+let generated = 0;
+for (const app of applications) {
+  if (!existsSync(join(app, 'package.json'))) continue;
+  const manifest = readPackage(app);
+  const uses = { ...manifest.dependencies, ...manifest.devDependencies };
+  if (!(framework.name in uses)) continue;
+  const dir = join(app, '.k8ordo');
+  if (!existsSync(dir)) {
+    findings.push(
+      `${relative(ROOT, app)}: .k8ordo/ が無い。先にビルドする（pnpm --filter ${manifest.name} build）`,
+    );
+    continue;
+  }
+  for (const file of readdirSync(dir).map((entry) => join(dir, entry))) {
+    if (!/\.[cm]?tsx?$/u.test(file)) continue;
+    generated += 1;
+    for (const specifier of importsOf(file)) {
+      if (specifier.startsWith('.') || specifier.startsWith('virtual:')) {
+        continue;
+      }
+      if (allowed.has(specifier)) continue;
+      findings.push(
+        `${relative(ROOT, file)}: 生成コードが framework の peer に無い ${specifier} を import している`,
+      );
+    }
+  }
+}
+
+if (findings.length === 0) {
+  console.warn(
+    `原則の違反なし（${String(packages.length)} パッケージのソース、${String(everywhere.length)} ファイルの Symbol.for、${String(generated)} 個の生成ファイルを確認）`,
+  );
+  process.exit(0);
+}
+
+console.error('原則に反する箇所が見つかりました:\n');
+for (const finding of findings) console.error(`  ${finding}`);
+console.error(
+  '\n原則はルートの CLAUDE.md と packages/contracts/CLAUDE.md にある。',
+);
+process.exit(1);

@@ -109,6 +109,12 @@ jobs:
       - name: Check shared peers resolve to a single copy
         run: pnpm check:peer-copies
 
+      # 関心のパッケージが土台や optional peer を import しない、Symbol.for の名前は
+      # @k8ordo/contracts にだけある、生成コードは framework の peer しか import
+      # しない。生成コードは上でビルドしたアプリの .k8ordo/ を読む。
+      - name: Check the principles between packages
+        run: pnpm check:principles
+
       # fixed グループは次のリリースで最高版にそろえるだけなので、manifest の
       # ずれは公開されるまで誰も気づかない。ずれを入れた PR で止める。
       - name: Check the fixed group is in lockstep
