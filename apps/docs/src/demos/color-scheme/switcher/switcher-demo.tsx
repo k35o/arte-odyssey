@@ -1,7 +1,8 @@
 'use client';
 
-import { useColorScheme } from '@k8ordo/color-scheme';
+import { colorSchemeState, useColorScheme } from '@k8ordo/color-scheme';
 import type { ColorSchemePreference } from '@k8ordo/color-scheme';
+import { useAppState } from '@k8ordo/state';
 import { Button, Code, Radio, Skeleton } from '@k8ordo/ui';
 import { Suspense, use, useId } from 'react';
 import { browser } from 'react-dom';
@@ -16,7 +17,8 @@ const isPreference = (value: string): value is ColorSchemePreference =>
   value === 'system' || value === 'light' || value === 'dark';
 
 function Toggle() {
-  const { scheme, setPreference } = useColorScheme();
+  const scheme = useColorScheme();
+  const [, update] = useAppState(colorSchemeState);
 
   // 文言は scheme から選ばず両方を描く。dark クラスは最初の描画の前に
   // 付いているので、ハイドレーションを待たずに正しいほうが見える
@@ -24,7 +26,7 @@ function Toggle() {
     <Button
       color="base"
       onClick={() => {
-        setPreference(scheme === 'dark' ? 'light' : 'dark');
+        update({ preference: scheme === 'dark' ? 'light' : 'dark' });
       }}
       variant="outline"
     >
@@ -39,7 +41,8 @@ function Toggle() {
 function Choice() {
   use(browser('the stored preference is in localStorage'));
   const labelId = useId();
-  const { scheme, preference, setPreference } = useColorScheme();
+  const scheme = useColorScheme();
+  const [{ preference = 'system' }, update] = useAppState(colorSchemeState);
 
   return (
     <div className={styles.choice}>
@@ -51,7 +54,9 @@ function Choice() {
           aria-labelledby={labelId}
           name="color-scheme-demo"
           onChange={(value) => {
-            if (isPreference(value)) setPreference(value);
+            if (isPreference(value)) {
+              update({ preference: value === 'system' ? undefined : value });
+            }
           }}
           options={[
             { value: 'system', label: t.demoSystem() },

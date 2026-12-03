@@ -1,14 +1,7 @@
 'use client';
 
 import { useAppState } from '@k8ordo/state';
-import {
-  createContext,
-  use,
-  useCallback,
-  useEffect,
-  useMemo,
-  useSyncExternalStore,
-} from 'react';
+import { createContext, use, useEffect, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 
 import {
@@ -20,24 +13,9 @@ import {
   THEME_COLOR_ATTRIBUTE,
   themeColorMedia,
 } from './scheme';
-import type { ColorScheme, ColorSchemePreference } from './scheme';
+import type { ColorScheme, ColorSchemeDefinition } from './scheme';
 
-export type UseColorScheme = {
-  /**
-   * What is on screen: the preference, the provider's default, or the
-   * system's answer.
-   */
-  readonly scheme: ColorScheme;
-  /** What the visitor asked for; `'system'` when nothing is stored. */
-  readonly preference: ColorSchemePreference;
-  /**
-   * Stores a preference, or `'system'` to store none, so the provider's
-   * `defaultPreference` applies again.
-   */
-  readonly setPreference: (preference: ColorSchemePreference) => void;
-};
-
-const ColorSchemeContext = createContext<UseColorScheme | null>(null);
+const ColorSchemeContext = createContext<ColorScheme | null>(null);
 
 const subscribeSystem = (onChange: () => void): (() => void) => {
   const query = matchMedia(DARK_QUERY);
@@ -66,12 +44,8 @@ const useReadsStore = (): boolean =>
   );
 
 export type ColorSchemeProviderProps = {
-  /**
-   * What applies while the visitor has chosen nothing. `'system'` follows
-   * `prefers-color-scheme`; a scheme starts every visitor there until they
-   * choose. Give `ColorSchemeScript` the same.
-   */
-  readonly defaultPreference?: ColorSchemePreference;
+  /** The definition `ColorSchemeScript` is given too. */
+  readonly scheme: ColorSchemeDefinition;
   readonly children: ReactNode;
 };
 
@@ -84,10 +58,10 @@ export type ColorSchemeProviderProps = {
  * shows before the first paint is `ColorSchemeScript`'s, in `<head>`.
  */
 export function ColorSchemeProvider({
-  defaultPreference = 'system',
+  scheme: { defaultPreference },
   children,
 }: ColorSchemeProviderProps): ReactNode {
-  const [{ preference }, update] = useAppState(colorSchemeState);
+  const [{ preference }] = useAppState(colorSchemeState);
   const systemDark = useSyncExternalStore(
     subscribeSystem,
     readSystemDark,
@@ -112,22 +86,16 @@ export function ColorSchemeProvider({
     }
   }, [readsStore, pinned]);
 
-  const setPreference = useCallback(
-    (next: ColorSchemePreference) => {
-      update({ preference: next === 'system' ? undefined : next });
-    },
-    [update],
-  );
-  const value = useMemo<UseColorScheme>(
-    () => ({ scheme, preference: preference ?? 'system', setPreference }),
-    [scheme, preference, setPreference],
-  );
-
-  return <ColorSchemeContext value={value}>{children}</ColorSchemeContext>;
+  return <ColorSchemeContext value={scheme}>{children}</ColorSchemeContext>;
 }
 
-/** The visitor's colour scheme and a way to change it, from the provider above. */
-export function useColorScheme(): UseColorScheme {
+/**
+ * The scheme on screen — the visitor's preference, the definition's
+ * default, or the system's answer — from the provider above. The
+ * preference itself is `colorSchemeState`'s: read and change it with
+ * `useAppState(colorSchemeState)`.
+ */
+export function useColorScheme(): ColorScheme {
   const value = use(ColorSchemeContext);
   if (value === null) {
     throw new Error(

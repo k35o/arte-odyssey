@@ -1,16 +1,18 @@
 'use client';
 
-import { useColorScheme } from '@k8ordo/color-scheme';
+import { colorSchemeState, useColorScheme } from '@k8ordo/color-scheme';
+import { useAppState } from '@k8ordo/state';
 
 // ビルドは訪問者の設定もシステムも知らないので light で書く。ダークの
 // 訪問者では hydrate した直後に値が変わり、その下のページ全体へ伝わる
 export function SchemeToggle() {
-  const { scheme, setPreference } = useColorScheme();
+  const scheme = useColorScheme();
+  const [, update] = useAppState(colorSchemeState);
   return (
     <button
       data-testid="scheme"
       onClick={() => {
-        setPreference(scheme === 'dark' ? 'light' : 'dark');
+        update({ preference: scheme === 'dark' ? 'light' : 'dark' });
       }}
       type="button"
     >

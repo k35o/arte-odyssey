@@ -2,6 +2,7 @@ import { ColorSchemeProvider, ColorSchemeScript } from '@k8ordo/color-scheme';
 import type { ReactNode } from 'react';
 
 import { getLocale, locales } from '../i18n';
+import { colorScheme } from '../theme/color-scheme';
 
 import '../styles/globals.css';
 import styles from '../styles/pages/layout.module.css';
@@ -25,10 +26,12 @@ export default function Root({ children }: { children: ReactNode }) {
           content="k8ordo - React libraries that use Baseline features without holding back"
           name="description"
         />
-        <ColorSchemeScript />
+        <ColorSchemeScript scheme={colorScheme} />
       </head>
       <body className={styles.body}>
-        <ColorSchemeProvider>{children}</ColorSchemeProvider>
+        <ColorSchemeProvider scheme={colorScheme}>
+          {children}
+        </ColorSchemeProvider>
       </body>
     </html>
   );

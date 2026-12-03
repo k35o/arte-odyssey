@@ -1,3 +1,4 @@
+import { useAppState } from '@k8ordo/state';
 import { resetStateRegistry } from '@k8ordo/state/testing';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
@@ -14,10 +15,16 @@ import {
 import { renderHook } from 'vitest-browser-react';
 
 import { ColorSchemeProvider, useColorScheme } from './provider';
-import type { ColorSchemeScriptOptions } from './scheme';
-import { colorSchemeScriptHash, colorSchemeState, scriptFor } from './scheme';
+import {
+  colorSchemeScriptHash,
+  colorSchemeState,
+  defineColorScheme,
+  scriptFor,
+} from './scheme';
+import type { ColorSchemePreference } from './scheme';
 import { ColorSchemeScript } from './script';
-import type { ColorSchemeScriptProps } from './script';
+
+type Options = Parameters<typeof defineColorScheme>[0];
 
 const root = document.documentElement;
 
@@ -37,20 +44,40 @@ const mediaOf = (scheme: 'light' | 'dark'): string | undefined =>
   )?.media;
 
 // The way it runs in production: an inline script in the document.
-const run = (options: ColorSchemeScriptOptions = {}): void => {
+const run = (options: Options = {}): void => {
   const script = document.createElement('script');
-  script.textContent = scriptFor(options);
+  script.textContent = scriptFor(defineColorScheme(options));
   document.head.append(script);
   script.remove();
 };
 
 const SystemByDefault = ({ children }: { children: ReactNode }) => (
-  <ColorSchemeProvider>{children}</ColorSchemeProvider>
+  <ColorSchemeProvider scheme={defineColorScheme()}>
+    {children}
+  </ColorSchemeProvider>
 );
 
 const DarkByDefault = ({ children }: { children: ReactNode }) => (
-  <ColorSchemeProvider defaultPreference="dark">{children}</ColorSchemeProvider>
+  <ColorSchemeProvider
+    scheme={defineColorScheme({ defaultPreference: 'dark' })}
+  >
+    {children}
+  </ColorSchemeProvider>
 );
+
+// 配色を切り替える部品の書き方そのもの。好みは state のものなので、
+// useAppState で読み書きし、画面の配色は useColorScheme で読む
+const useChoice = () => {
+  const scheme = useColorScheme();
+  const [{ preference }, update] = useAppState(colorSchemeState);
+  return {
+    scheme,
+    preference: preference ?? 'system',
+    setPreference: (next: ColorSchemePreference) => {
+      update({ preference: next === 'system' ? undefined : next });
+    },
+  };
+};
 
 beforeEach(() => {
   localStorage.clear();
@@ -83,7 +110,7 @@ describe('useColorScheme', () => {
       spy.mockRestore();
     });
 
-    const { result, act } = await renderHook(() => useColorScheme(), {
+    const { result, act } = await renderHook(() => useChoice(), {
       wrapper: DarkByDefault,
     });
     expect(result.current.preference).toBe('system');
@@ -98,7 +125,7 @@ describe('useColorScheme', () => {
   });
 
   it('follows the system when nothing is stored', async () => {
-    const { result } = await renderHook(() => useColorScheme(), {
+    const { result } = await renderHook(() => useChoice(), {
       wrapper: SystemByDefault,
     });
 
@@ -109,7 +136,7 @@ describe('useColorScheme', () => {
   });
 
   it('starts from the default the provider was given, until the visitor chooses', async () => {
-    const { result } = await renderHook(() => useColorScheme(), {
+    const { result } = await renderHook(() => useChoice(), {
       wrapper: DarkByDefault,
     });
 
@@ -125,7 +152,7 @@ describe('useColorScheme', () => {
   });
 
   it('stores a preference, puts the class on <html>, and takes it off again', async () => {
-    const { result } = await renderHook(() => useColorScheme(), {
+    const { result } = await renderHook(() => useChoice(), {
       wrapper: SystemByDefault,
     });
 
@@ -152,7 +179,7 @@ describe('useColorScheme', () => {
 
   it('keeps the theme colour with what the visitor picks, and hands it back to the system on system', async () => {
     run({ themeColor });
-    const { result } = await renderHook(() => useColorScheme(), {
+    const { result } = await renderHook(() => useChoice(), {
       wrapper: SystemByDefault,
     });
 
@@ -176,7 +203,7 @@ describe('useColorScheme', () => {
 });
 
 const Probe = ({ onCommit }: { onCommit?: (scheme: string) => void }) => {
-  const { scheme } = useColorScheme();
+  const scheme = useColorScheme();
   useEffect(() => {
     onCommit?.(scheme);
   }, [onCommit, scheme]);
@@ -188,7 +215,7 @@ const Probe = ({ onCommit }: { onCommit?: (scheme: string) => void }) => {
 const hydrateStoredDark = async (): Promise<string> => {
   const committed: string[] = [];
   const app = (
-    <ColorSchemeProvider>
+    <ColorSchemeProvider scheme={defineColorScheme()}>
       <Probe
         onCommit={(scheme) => {
           committed.push(scheme);
@@ -292,7 +319,10 @@ describe('ColorSchemeScript', () => {
     async (_, options) => {
       const app = (onCommit: () => void) => (
         <>
-          <ColorSchemeScript {...options} nonce="bm9uY2U=" />
+          <ColorSchemeScript
+            nonce="bm9uY2U="
+            scheme={defineColorScheme(options)}
+          />
           <Committed onCommit={onCommit} />
         </>
       );
@@ -304,7 +334,7 @@ describe('ColorSchemeScript', () => {
       );
       const script = container.querySelector('script');
       expect(script?.nonce).toBe('bm9uY2U=');
-      expect(script?.textContent).toBe(scriptFor(options));
+      expect(script?.textContent).toBe(scriptFor(defineColorScheme(options)));
       document.body.append(container);
       const hydrated = Promise.withResolvers<undefined>();
       const recoverable: unknown[] = [];
@@ -339,11 +369,11 @@ describe('ColorSchemeScript', () => {
 // script's server render in its <head> — the script as React writes it.
 const underPolicy = async (
   policy: string,
-  props: ColorSchemeScriptProps,
+  options: Options,
 ): Promise<Document> => {
   const frame = document.createElement('iframe');
   frame.srcdoc = `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${policy}">${renderToString(
-    <ColorSchemeScript {...props} />,
+    <ColorSchemeScript scheme={defineColorScheme(options)} />,
   )}</head><body></body></html>`;
   const loaded = new Promise((resolve) => {
     frame.addEventListener('load', resolve, { once: true });
@@ -358,7 +388,9 @@ const underPolicy = async (
 
 describe('colorSchemeScriptHash', () => {
   it('lets the inline script run under a policy that names it', async () => {
-    const hash = await colorSchemeScriptHash({ defaultPreference: 'dark' });
+    const hash = await colorSchemeScriptHash(
+      defineColorScheme({ defaultPreference: 'dark' }),
+    );
     const framed = await underPolicy(`script-src ${hash}`, {
       defaultPreference: 'dark',
     });
@@ -367,7 +399,7 @@ describe('colorSchemeScriptHash', () => {
 
   it('is what a policy has to name: without it the script is refused', async () => {
     const framed = await underPolicy(
-      `script-src ${await colorSchemeScriptHash({ defaultPreference: 'light' })}`,
+      `script-src ${await colorSchemeScriptHash(defineColorScheme({ defaultPreference: 'light' }))}`,
       { defaultPreference: 'dark' },
     );
     expect(framed.documentElement.classList.contains('dark')).toBe(false);
@@ -376,13 +408,13 @@ describe('colorSchemeScriptHash', () => {
   it('carries the theme colour, so the hash of a script without it is refused', async () => {
     const options = { defaultPreference: 'dark', themeColor } as const;
     const allowed = await underPolicy(
-      `script-src ${await colorSchemeScriptHash(options)}`,
+      `script-src ${await colorSchemeScriptHash(defineColorScheme(options))}`,
       options,
     );
     expect(themeColorOf(allowed)).toBe(themeColor.dark);
 
     const refused = await underPolicy(
-      `script-src ${await colorSchemeScriptHash({ defaultPreference: 'dark' })}`,
+      `script-src ${await colorSchemeScriptHash(defineColorScheme({ defaultPreference: 'dark' }))}`,
       options,
     );
     expect(refused.documentElement.classList.contains('dark')).toBe(false);
@@ -413,7 +445,7 @@ describe('the inline script', () => {
     run({ defaultPreference: 'dark' });
     expect(root.classList.contains('dark')).toBe(false);
 
-    // A row the schema would refuse is nothing chosen — the system, light here.
+    // A row the fields would refuse is nothing chosen — the system, light here.
     localStorage.setItem(colorSchemeState.storageKey, '{"preference":"sepia"}');
     run();
     expect(root.classList.contains('dark')).toBe(false);
