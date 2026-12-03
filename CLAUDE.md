@@ -8,11 +8,11 @@ k8ordo is the monorepo for the `@k8ordo/*` packages. Vite+ (`vp`) is the unified
 
 The family is built for the author's own sites (k8o and the like). When a decision splits, their needs win: an outside environment is supported, but the design is not bent to fit it. "Newest" stops at React's stable releases and Baseline _newly available_ — no canary or `unstable_` APIs, and no feature that has not reached all four core browsers.
 
-A package is cut along a concern of the application — its pathname, its state, its locale, its colour scheme, its forms, its components — not along a platform feature. A new standard is taken in as the inside of the concern it serves.
+A package is cut along a concern of the application — its pathname, its state, its locale, its colour scheme, its forms, its components, its synchronization with the systems outside React — not along a platform feature. A new standard is taken in as the inside of the concern it serves.
 
 ### Two layers
 
-- **Concern packages** — `@k8ordo/state`, `@k8ordo/i18n`, `@k8ordo/form`, `@k8ordo/color-scheme`, `@k8ordo/ui`. Each owns one concern and works on its own wherever React 19 runs: Next.js, plain Vite, or `@k8ordo/framework`. Working without the rest of the family is what makes it a package of its own. Each one's tests run without the foundation.
+- **Concern packages** — `@k8ordo/state`, `@k8ordo/i18n`, `@k8ordo/form`, `@k8ordo/color-scheme`, `@k8ordo/ui`, `@k8ordo/external`. Each owns one concern and works on its own wherever React 19 runs: Next.js, plain Vite, or `@k8ordo/framework`. Working without the rest of the family is what makes it a package of its own. Each one's tests run without the foundation.
 - **Foundation** — `@k8ordo/router` and `@k8ordo/framework`. They are what an application is built on, so they do not promise to run inside another framework: the router runs in any Vite application, with or without the framework, and the framework is Vite plugins.
 
 ### Between packages
