@@ -2500,6 +2500,13 @@ one element can be the trigger of a popover and of a tooltip at once (an
 `IconButton` as a `Popover.Trigger`), and a trigger keeps an `anchor-name` of
 its own.
 
+The trigger's props carry `popoverTarget`, so a server-rendered popover opens
+and closes from its trigger before hydration and without JavaScript, placed by
+the same implicit anchor. Until JavaScript runs, only the trigger closes it:
+Escape, a click outside, and tabbing out are handled once it hydrates, and a
+popover opened before then closes as it hydrates. Spread every prop onto a
+`<button>`, which is what `popovertarget` works on.
+
 Props (Root):
 
 - `children`: `ReactNode`
@@ -2553,7 +2560,9 @@ Props (Tooltip.Trigger):
 
 ### DropdownMenu
 
-A dropdown menu, as a compound component.
+A dropdown menu, as a compound component. Like `Popover`, it opens from its
+trigger before JavaScript runs; until then a link item (`href`) is followed,
+and an action item (`onAction`) does nothing.
 
 ```tsx
 import { DropdownMenu } from '@k8ordo/ui';
