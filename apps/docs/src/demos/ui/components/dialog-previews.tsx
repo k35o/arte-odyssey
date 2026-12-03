@@ -6,26 +6,13 @@ import { useState } from 'react';
 import styles from './dialog-previews.module.css';
 
 export function DialogBasicPreview() {
-  const [isOpen, setIsOpen] = useState(false);
   return (
-    <>
-      <Button
-        onClick={() => {
-          setIsOpen(true);
-        }}
-      >
-        Open Dialog
-      </Button>
-      <Dialog
-        isOpen={isOpen}
-        onClose={() => {
-          setIsOpen(false);
-        }}
-        title="Confirmation"
-      >
-        <p>Are you sure you want to proceed?</p>
-      </Dialog>
-    </>
+    <Dialog
+      renderTrigger={(trigger) => <Button {...trigger}>Open Dialog</Button>}
+      title="Confirmation"
+    >
+      <p>Are you sure you want to proceed?</p>
+    </Dialog>
   );
 }
 
@@ -73,61 +60,29 @@ export function AlertDialogPreview() {
 }
 
 export function DialogBottomPreview() {
-  const [isOpen, setIsOpen] = useState(false);
   return (
-    <>
-      <Button
-        onClick={() => {
-          setIsOpen(true);
-        }}
-      >
-        Open Sheet
-      </Button>
-      <Dialog
-        isOpen={isOpen}
-        onClose={() => {
-          setIsOpen(false);
-        }}
-        side="bottom"
-        title="Share"
-      >
-        <p>Slides up from the bottom of the screen.</p>
-      </Dialog>
-    </>
+    <Dialog
+      renderTrigger={(trigger) => <Button {...trigger}>Open Sheet</Button>}
+      side="bottom"
+      title="Share"
+    >
+      <p>Slides up from the bottom of the screen.</p>
+    </Dialog>
   );
 }
 
 export function DialogLabelPreview() {
-  const [isOpen, setIsOpen] = useState(false);
   return (
-    <>
-      <Button
-        onClick={() => {
-          setIsOpen(true);
-        }}
-      >
-        Open Notice
-      </Button>
-      <Dialog
-        isOpen={isOpen}
-        label="Notice"
-        onClose={() => {
-          setIsOpen(false);
-        }}
-      >
-        <div className={styles.body}>
-          <p>The maintenance starts at 22:00.</p>
-          <div className={styles.actions}>
-            <Button
-              onClick={() => {
-                setIsOpen(false);
-              }}
-            >
-              OK
-            </Button>
-          </div>
+    <Dialog
+      label="Notice"
+      renderTrigger={(trigger) => <Button {...trigger}>Open Notice</Button>}
+    >
+      <form className={styles.body} method="dialog">
+        <p>The maintenance starts at 22:00.</p>
+        <div className={styles.actions}>
+          <Button type="submit">OK</Button>
         </div>
-      </Dialog>
-    </>
+      </form>
+    </Dialog>
   );
 }
