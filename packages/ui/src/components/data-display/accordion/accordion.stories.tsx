@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { expect } from 'storybook/test';
 
 import { Accordion } from '.';
+import { blurActiveElement } from '../../../../.storybook/focus';
 import preview from '../../../../.storybook/preview';
 
 import styles from './accordion.stories.module.css';
@@ -49,14 +50,22 @@ const meta = preview.meta({
 
 export const Primary = meta.story({
   args: {},
-  play: async ({ canvas }) => {
+  afterEach: blurActiveElement,
+  play: async ({ canvas, userEvent }) => {
     const heading = canvas.getByRole('heading', {
       level: 3,
       name: '雨ニモマケズ',
     });
-    await expect(heading.firstElementChild).toBe(
-      canvas.getByRole('button', { name: '雨ニモマケズ' }),
-    );
+    const summary = heading.closest('summary');
+    await expect(summary).not.toBeNull();
+    await expect(canvas.getByText('風ニモマケズ')).not.toBeVisible();
+
+    await userEvent.click(heading);
+    await expect(summary?.parentElement).toHaveAttribute('open');
+    await expect(canvas.getByText('風ニモマケズ')).toBeVisible();
+
+    await userEvent.click(heading);
+    await expect(summary?.parentElement).not.toHaveAttribute('open');
   },
   render: () => (
     <Accordion.Root>
@@ -142,4 +151,17 @@ export const Primary = meta.story({
 
 export const Controlled = meta.story({
   render: () => <ControlledAccordion />,
+  afterEach: blurActiveElement,
+  play: async ({ canvas, userEvent }) => {
+    const first = canvas.getByRole('heading', { name: '最初の項目' });
+    const second = canvas.getByRole('heading', { name: '2番目の項目' });
+
+    await userEvent.click(second);
+    await expect(second.closest('details')).toHaveAttribute('open');
+    await expect(first.closest('details')).not.toHaveAttribute('open');
+
+    await userEvent.click(first);
+    await expect(first.closest('details')).toHaveAttribute('open');
+    await expect(second.closest('details')).not.toHaveAttribute('open');
+  },
 });

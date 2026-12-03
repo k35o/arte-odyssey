@@ -355,6 +355,7 @@ src/
   outlet.tsx        Outlet (a layout's hole, nested by context; the table's boundaries render it too)
   router.tsx        Router / useRoute / useParams
   not-found.ts      notFound / isNotFound (the framework answers it; branded, not a class)
+  testing.ts        resetRouter (./testing): the positions left at and the pending pathname forgotten
   traversal.test.ts serves fixtures/traversal with Vite and opens it top-level
 fixtures/
   traversal/        a page on <Router>, for going back and forward

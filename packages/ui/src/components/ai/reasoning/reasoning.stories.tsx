@@ -14,10 +14,10 @@ const meta = preview.meta({
 
 export const Collapsed = meta.story({
   play: async ({ canvas, userEvent }) => {
-    const trigger = canvas.getByRole('button', { name: '思考の過程' });
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    await userEvent.click(trigger);
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    const label = canvas.getByText('思考の過程');
+    await expect(label.closest('details')).not.toHaveAttribute('open');
+    await userEvent.click(label);
+    await expect(label.closest('details')).toHaveAttribute('open');
   },
 });
 

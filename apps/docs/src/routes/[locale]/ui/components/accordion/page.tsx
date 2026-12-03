@@ -62,7 +62,7 @@ export default function AccordionPage() {
   <Accordion.Item>
     <Accordion.Button level="h3">Is it accessible?</Accordion.Button>
     <Accordion.Panel>
-      <p>Yes, it follows WAI-ARIA accordion patterns.</p>
+      <p>Yes, each item is a native details element.</p>
     </Accordion.Panel>
   </Accordion.Item>
 </Accordion.Root>`}
@@ -90,7 +90,7 @@ export default function AccordionPage() {
                     Is it accessible?
                   </Accordion.Button>
                   <Accordion.Panel>
-                    <p>Yes, it follows WAI-ARIA accordion patterns.</p>
+                    <p>Yes, each item is a native details element.</p>
                   </Accordion.Panel>
                 </Accordion.Item>
               </Accordion.Root>

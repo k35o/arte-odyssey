@@ -20,6 +20,15 @@ const registry = (): Map<string, Messages> => {
 };
 
 /**
+ * Forgets every dictionary `registerMessages` registered, so the components
+ * speak the built-in `ja` and `en` again. For tests, through
+ * `@k8ordo/ui/testing`.
+ */
+export const resetMessageRegistry = (): void => {
+  REGISTRY.set(undefined);
+};
+
+/**
  * Registers the built-in text for one locale — a locale `ja` and `en` do not
  * cover, or one of them with some keys replaced (`{ ...en, close: 'Dismiss' }`).
  * Call it in a module both the server and the browser import — next to
