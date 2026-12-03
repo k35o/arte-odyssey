@@ -1,1 +1,1 @@
-export { Dialog } from './dialog';
+export { Dialog, type DialogTriggerProps } from './dialog';

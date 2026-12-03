@@ -56,13 +56,14 @@ export default function DialogPage() {
           <Heading level="h3">
             <Rich>{m.components.common.basicUsageTitle()}</Rich>
           </Heading>
+          <p className={page.mute}>
+            <Rich>{m.components.dialog.triggerDescription()}</Rich>
+          </p>
           <ComponentPreview
-            code={`const [isOpen, setIsOpen] = useState(false);
-
-<Button onClick={() => setIsOpen(true)}>Open Dialog</Button>
-<Dialog
-  isOpen={isOpen}
-  onClose={() => setIsOpen(false)}
+            code={`<Dialog
+  renderTrigger={(trigger) => (
+    <Button {...trigger}>Open Dialog</Button>
+  )}
   title="Confirmation"
 >
   <p>Are you sure you want to proceed?</p>
@@ -80,7 +81,10 @@ export default function DialogPage() {
             <Rich>{m.components.dialog.alertDialogDescription()}</Rich>
           </p>
           <ComponentPreview
-            code={`<Dialog
+            code={`const [isOpen, setIsOpen] = useState(false);
+
+<Button onClick={() => setIsOpen(true)}>Delete Item</Button>
+<Dialog
   description="This action cannot be undone."
   isOpen={isOpen}
   onClose={() => setIsOpen(false)}
@@ -112,8 +116,9 @@ export default function DialogPage() {
           </p>
           <ComponentPreview
             code={`<Dialog
-  isOpen={isOpen}
-  onClose={() => setIsOpen(false)}
+  renderTrigger={(trigger) => (
+    <Button {...trigger}>Open Sheet</Button>
+  )}
   side="bottom"
   title="Share"
 >
@@ -132,13 +137,18 @@ export default function DialogPage() {
             <Rich>{m.components.dialog.labelDescription()}</Rich>
           </p>
           <ComponentPreview
-            code={`<Dialog isOpen={isOpen} label="Notice" onClose={() => setIsOpen(false)}>
-  <div className={styles.body}>
+            code={`<Dialog
+  label="Notice"
+  renderTrigger={(trigger) => (
+    <Button {...trigger}>Open Notice</Button>
+  )}
+>
+  <form className={styles.body} method="dialog">
     <p>The maintenance starts at 22:00.</p>
     <div className={styles.actions}>
-      <Button onClick={() => setIsOpen(false)}>OK</Button>
+      <Button type="submit">OK</Button>
     </div>
-  </div>
+  </form>
 </Dialog>`}
           >
             <DialogLabelPreview />

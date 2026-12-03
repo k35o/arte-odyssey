@@ -310,6 +310,24 @@ export default defineConfig({
           },
         },
       },
+      // ストーリーは描いたあと必ず hydrate するので、スクリプトが動く前の
+      // ページはストーリーの外で確かめる
+      {
+        extends: true,
+        test: {
+          name: { label: 'no-js', color: 'blue' },
+          include: ['src/components/**/*.no-js.test.tsx'],
+          browser: {
+            enabled: true,
+            instances: browsers.map((browser) => ({ browser })),
+            provider: playwright({
+              contextOptions: { reducedMotion: 'reduce' },
+            }),
+            headless: true,
+            screenshotFailures: false,
+          },
+        },
+      },
       {
         extends: true,
         test: {
