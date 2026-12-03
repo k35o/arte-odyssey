@@ -146,6 +146,9 @@
     "zod": "^4.6.6"
   },
   "peerDependenciesMeta": {
+    "@k8ordo/i18n": {
+      "optional": true
+    },
     "@types/react": {
       "optional": true
     },
