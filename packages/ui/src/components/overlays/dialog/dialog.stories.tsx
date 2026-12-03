@@ -373,3 +373,31 @@ export const HiddenByActivity = meta.story({
     );
   },
 });
+
+export const WithTrigger = meta.story({
+  args: {
+    title: '確認',
+    children: <p>この操作を実行してもよろしいですか？</p>,
+    onClose: fn(),
+    renderTrigger: (trigger) => <Button {...trigger}>確認を開く</Button>,
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: '確認を開く' });
+    await expect(trigger).toHaveAttribute('command', 'show-modal');
+
+    await userEvent.click(trigger);
+    const dialog = canvas.getByRole('dialog', { name: '確認' });
+    await waitForOpened(dialog);
+    await expect(dialog).toHaveAttribute(
+      'id',
+      trigger.getAttribute('commandfor'),
+    );
+
+    await userEvent.click(canvas.getByRole('button', { name: '閉じる' }));
+    await expect(dialog).not.toHaveAttribute('open');
+    await waitFor(() => {
+      expect(args.onClose).toHaveBeenCalledOnce();
+    });
+    await expect(trigger).toHaveFocus();
+  },
+});

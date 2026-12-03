@@ -1880,6 +1880,12 @@
           "required": false
         },
         {
+          "name": "renderTrigger",
+          "types": ["(props: DialogTriggerProps) => ReactNode"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "role",
           "types": ["'dialog'", "'alertdialog'"],
           "defaultValue": null,
@@ -1958,6 +1964,12 @@
         {
           "name": "ref",
           "types": ["Ref<HTMLDialogElement>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
+          "name": "renderTrigger",
+          "types": ["(props: DrawerTriggerProps) => ReactNode"],
           "defaultValue": null,
           "required": false
         },
