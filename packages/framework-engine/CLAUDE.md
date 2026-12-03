@@ -9,6 +9,9 @@ rather than bundling, so an application's import and the handler are one
 module — beside it, then tells the engine where they landed
 (`EngineHost.runtimeDir`) and which mode the application chose
 (`EngineHost.mode`). Nothing outside this repository can resolve the name.
+The engine bundles `@k8ordo/contracts` in turn (`dist/contracts/`, which
+the runtime imports relatively), and the framework copies that directory
+beside `dist/runtime/` too.
 `./redirect` (`runtime/redirect.ts`) is the third entry, for types only:
 the framework's root re-exports `RedirectTarget` from it, since a type
 taken from `.` brings the plugin's chunk, and with it Vite's and React's
@@ -118,7 +121,7 @@ pnpm check         # check:write to auto-fix
   imports may read `env` at its top level. Its source is `process.env` in
   a server build; under `vite dev` and a static build, which run the
   handler in this process, it is `loadEnv(mode, envDir, '')` handed over
-  through `globalThis[Symbol.for('@k8ordo/framework/env-sources')]`, keyed
+  through `envSourcesSlot` (`@k8ordo/contracts`) on `globalThis`, keyed
   by root (`publishEnvSource` in `configResolved`), never written into
   code, and `process.env` where that is absent (a static build's handler
   imported by a test). Outside `vite dev` a problem throws as the handler
@@ -664,9 +667,9 @@ pnpm check         # check:write to auto-fix
   `usePathname` normalizes), and HTML rendered elsewhere is hydrated as if
   the browser were there: `usePathname` reads `PathnameProvider` while
   hydrating, and a message, which is no hook, reads the pathname `hydrateAs`
-  puts on `globalThis` under `Symbol.for('@k8ordo/i18n/hydrating-pathname')`
-  (`runtime/hydrating-pathname.ts`; `@k8ordo/i18n`'s `browserPathname` reads
-  the same name, a promise between the two changed in both in one release).
+  puts in `hydratingPathnameSlot` (`runtime/hydrating-pathname.ts`), which
+  `browserPathname` reads; both are `@k8ordo/contracts`', which the engine
+  and `@k8ordo/i18n` each bundle.
   Then the URL is handed back and the page rendered again in two
   transitions. React hydrates a Suspense boundary at its own pace, when the
   browser is idle, and says nowhere that it is done, so `AppRouter` first

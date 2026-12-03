@@ -174,9 +174,12 @@ pnpm check         # check:write to auto-fix
   merge to the router's. `Register` is not on the root because nothing an
   application writes by hand augments it. `register.gen.ts` also augments
   `@k8ordo/i18n`'s `Register` (the `locales` that `src/i18n.ts` exports) by
-  that package's own name, when the application has it: it is the
-  application's dependency, not this package's, and the application would
-  otherwise write it by hand. `@k8ordo/state` has no `Register`: a page
+  that package's own name, when the application has it, since the
+  application would otherwise write it by hand. `@k8ordo/i18n` and
+  `@k8ordo/state` (whose `urlReader` the table imports for a page that
+  exports `search`) are optional peers: the generated files name them only
+  in an application that depends on them, and the peer range is what makes
+  a package manager warn about a version that does not match. `@k8ordo/state` has no `Register`: a page
   state's link is built on the URL the router's `href()` returns.
 - **`k8ordo generate` is the build's first step and nothing after it.** The
   package's one `bin` (`src/cli.ts`) resolves the Vite config in the working

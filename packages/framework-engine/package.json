@@ -40,6 +40,7 @@
     "rsc-html-stream": "0.0.8"
   },
   "devDependencies": {
+    "@k8ordo/contracts": "workspace:^",
     "@k8ordo/router": "workspace:^",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

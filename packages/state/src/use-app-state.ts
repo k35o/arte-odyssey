@@ -1,5 +1,6 @@
 'use client';
 
+import { TreePathname } from '@k8ordo/contracts';
 import { use, useCallback, useMemo, useSyncExternalStore } from 'react';
 import type { output } from 'zod/v4/core';
 
@@ -11,7 +12,6 @@ import type { LocalState, SessionState } from './storage-state';
 import type { Patch, Store, UpdateHandle } from './store/core';
 import { kindOf } from './store/kind';
 import type { UpdateOptions } from './store/page-store';
-import { TreePathname } from './tree-pathname';
 
 export type AnyState =
   | PageState

@@ -1,3 +1,4 @@
+import { browserPathname, hydratingPathnameSlot } from '@k8ordo/contracts';
 import { TreePathname, usePathname } from '@k8ordo/router';
 import { Suspense, use, useLayoutEffect } from 'react';
 import type { ReactNode } from 'react';
@@ -22,20 +23,14 @@ import { navigationsApplied } from './recover';
 const CLIENT = '/assets/index-running.js';
 
 // @k8ordo/i18n の文言と同じく、描くたびに URL のロケールの区間を読む。
-// hydrate の間は runtime が置いた pathname を読む（i18n と同じ名前）
-const HYDRATING = Symbol.for('@k8ordo/i18n/hydrating-pathname');
-const hydrating = globalThis as { [HYDRATING]?: string | undefined };
+// hydrate の間は runtime が置いた pathname を読む
 
 // 描くたびに呼ぶ。境界の hydrate の途中で何かを起こす試験が置く
 let whileRendering: ((name: string) => void) | undefined;
 
 const Segment = ({ name }: { name: string }) => {
   whileRendering?.(name);
-  return (
-    <p data-name={name}>
-      {(hydrating[HYDRATING] ?? location.pathname).split('/')[1]}
-    </p>
-  );
+  return <p data-name={name}>{browserPathname().split('/')[1]}</p>;
 };
 
 // ルーターがいまどこを指しているか。HTML には何も書かない（木の pathname は
@@ -235,7 +230,7 @@ describe('mount', () => {
       pathname: '/en/missing',
       tree: '/en/missing',
     });
-    expect(hydrating[HYDRATING]).toBeUndefined();
+    expect(hydratingPathnameSlot.get()).toBeUndefined();
   });
 
   it('leaves the page a navigation applied before the payload was read again on screen', async () => {

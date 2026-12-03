@@ -1,3 +1,4 @@
+import { hydratingPathnameSlot, localeSetSlot } from '@k8ordo/contracts';
 import {
   afterEach,
   beforeEach,
@@ -24,11 +25,6 @@ const locales = defineLocales({
 });
 const home = message({ ja: 'ホーム', en: 'Home' });
 
-// @k8ordo/framework の runtime が、別の pathname のために描いた HTML を
-// hydrate する間だけ置き、終えたら消す
-const HYDRATING = Symbol.for('@k8ordo/i18n/hydrating-pathname');
-const hydrating = globalThis as { [HYDRATING]?: string | undefined };
-
 describe('getLocale (browser)', () => {
   it('is the first segment of location.pathname, or the default when the URL has none', () => {
     const original = location.pathname;
@@ -48,12 +44,10 @@ describe('getLocale (browser)', () => {
   });
 
   it('throws before a set is defined, naming the module that has to run, whatever the URL starts with', () => {
-    const key = Symbol.for('@k8ordo/i18n/locales');
-    const registry = globalThis as { [key]?: unknown };
-    const saved = registry[key];
+    const saved = localeSetSlot.get();
     const original = location.pathname;
     try {
-      registry[key] = undefined;
+      localeSetSlot.set(undefined);
       history.replaceState(null, '', '/en/ui');
       expect(() => home()).toThrow(
         /no locale set is defined here — the module that calls defineLocales has to run before any message, in the browser too/u,
@@ -61,7 +55,7 @@ describe('getLocale (browser)', () => {
       history.replaceState(null, '', '/');
       expect(() => home()).toThrow(/no locale set is defined here/u);
     } finally {
-      registry[key] = saved;
+      localeSetSlot.set(saved);
       history.replaceState(null, '', original);
     }
   });
@@ -99,20 +93,18 @@ describe('getLocale (browser)', () => {
   });
 
   it('gives a library the URL locale, or null without a set whatever the URL spells', () => {
-    const key = Symbol.for('@k8ordo/i18n/locales');
-    const registry = globalThis as { [key]?: unknown };
-    const saved = registry[key];
+    const saved = localeSetSlot.get();
     const original = location.pathname;
     try {
       history.replaceState(null, '', '/en/ui');
       expect(currentLocale()).toBe('en');
       history.replaceState(null, '', '/fr/ui');
       expect(currentLocale()).toBe('ja');
-      registry[key] = undefined;
+      localeSetSlot.set(undefined);
       history.replaceState(null, '', '/ja/ui');
       expect(currentLocale()).toBeNull();
     } finally {
-      registry[key] = saved;
+      localeSetSlot.set(saved);
       history.replaceState(null, '', original);
     }
   });
@@ -144,10 +136,10 @@ describe('getLocale under a base', () => {
     const original = location.pathname;
     try {
       history.replaceState(null, '', '/docs/ja/posts/3');
-      hydrating[HYDRATING] = '/en/posts/!fallback';
+      hydratingPathnameSlot.set('/en/posts/!fallback');
       expect(home()).toBe('Home');
     } finally {
-      hydrating[HYDRATING] = undefined;
+      hydratingPathnameSlot.set(undefined);
       history.replaceState(null, '', original);
     }
   });
@@ -159,17 +151,17 @@ describe('while a framework hydrates HTML rendered for another pathname', () => 
     try {
       // 404.html はビルドの番兵の pathname で描かれ、どの URL でも配られる
       history.replaceState(null, '', '/en/missing');
-      hydrating[HYDRATING] = '/__k8ordo-not-found__/__k8ordo-not-found__';
+      hydratingPathnameSlot.set('/__k8ordo-not-found__/__k8ordo-not-found__');
       expect(home()).toBe('ホーム');
       expect(locales.getLocale()).toBe('ja');
       expect(currentLocale()).toBe('ja');
 
-      hydrating[HYDRATING] = undefined;
+      hydratingPathnameSlot.set(undefined);
 
       expect(home()).toBe('Home');
       expect(locales.getLocale()).toBe('en');
     } finally {
-      hydrating[HYDRATING] = undefined;
+      hydratingPathnameSlot.set(undefined);
       history.replaceState(null, '', original);
     }
   });
