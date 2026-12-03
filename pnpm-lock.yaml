@@ -1047,6 +1047,9 @@ importers:
       '@better-css-modules/vite':
         specifier: 'catalog:'
         version: 0.5.0(@voidzero-dev/vite-plus-core@8.3.8001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2))
+      '@k8ordo/contracts':
+        specifier: workspace:^
+        version: link:../contracts
       '@k8ordo/form':
         specifier: workspace:^
         version: link:../form
