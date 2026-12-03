@@ -2,12 +2,28 @@
 
 React libraries that use Baseline features without holding back.
 
+React and the web platform at their newest, delivered one application concern
+per package — the pathname, state, the locale, the colour scheme, forms, and
+components. Each concern package works on its own in any React 19 application,
+Next.js and plain Vite included, and the packages cooperate when combined.
+
 Every package here commits to the same four things:
 
 - **Baseline only, from the day it lands.** A feature is fair game the moment it reaches [Baseline](https://web.dev/baseline) **newly available** — shipped in all four core browsers — rather than 30 months later at widely available. No polyfills, no fallbacks, no legacy branches. Built out of the newest features, it needs the newest browsers — it does not drop old ones, it never ran on them.
-- **Always on the latest React.** React 19 and Server Components are assumed, and each new idiom is adopted as it lands. No compatibility path is kept around, so there is only ever one way to write it.
+- **Always on the latest React.** React 19 and Server Components are assumed, and each new idiom is adopted as it reaches a stable release. No compatibility path is kept around, so there is only ever one way to write it.
 - **TypeScript safe.** Types are not there to check what you wrote after the fact — they are there to make the mistake unwritable. Docs and generated artifacts are derived from the types, so they cannot drift from the implementation.
 - **Readable by agents.** Every package ships its own documentation inside its npm package, so an agent reads the exact version you installed — nothing to copy, nothing to re-sync, no version drift.
+
+## Principles
+
+- **One way to do one thing.** Within one environment, each purpose has one API.
+- **Separation of concerns.** A package owns one concern, and says what it does not own.
+- **Single source of truth.** A fact is declared once — a route table, a locale set, a state's definition — and everything else is derived from it.
+- **Parse, don't validate.** What crosses a boundary — the URL, storage, a cookie, form data, route params — is parsed once where it enters.
+- **Refuse mistakes, salvage data.** A developer's mistake is refused by name, never papered over; a visitor's stale or corrupt data falls back to its defaults.
+- **The pit of success.** The default is the safe and accessible one; the risky choice is the one that takes an option.
+- **Progressive enhancement.** The first render and a submission work before JavaScript runs.
+- **Delete what the platform catches up with.** When React or the browser ships what a package does by hand, the hand-made version goes.
 
 ## Members
 
@@ -20,6 +36,14 @@ Every package here commits to the same four things:
 | [`@k8ordo/framework`](packages/framework)       | The application framework: routes from `src/routes/`, rendered at build time to run with no server (`mode: 'static'`) or per request on a server with Server Actions (`mode: 'server'`)  |
 | [`@k8ordo/i18n`](packages/i18n)                 | The locale axis: one locale set for the URL segment, negotiation, and the params schema; each message a function that reads the locale where it is called, on either side of the network |
 | [`@k8ordo/color-scheme`](packages/color-scheme) | The colour-scheme axis: the visitor's light / dark / system preference, stored through `@k8ordo/state`, on `<html>` before the first paint                                               |
+
+`@k8ordo/ui`, `@k8ordo/form`, `@k8ordo/state`, `@k8ordo/i18n`, and
+`@k8ordo/color-scheme` are concern packages: each works on its own wherever
+React 19 runs. `@k8ordo/router` and `@k8ordo/framework` are the foundation an
+application is built on; the router runs in any Vite application, with or
+without the framework. `@k8ordo/i18n` is added, never assumed: without it the
+wording the packages show is English, and with it that wording follows the
+current locale.
 
 `@k8ordo/*` holds **primary libraries only** — the ones an application imports
 and builds on. Tools that plug into someone else's ecosystem (lint configs,
@@ -74,10 +98,10 @@ examples/
 ```
 
 Examples are applications built from k8ordo's own pieces — `@k8ordo/framework`
-in either mode, plus whichever `@k8ordo/*` packages they need. Only
-`@k8ordo/ui` also shows itself inside someone else's framework (Next.js, plain
-Vite), since a component library is what people add to an application they
-already have.
+in either mode, plus whichever `@k8ordo/*` packages they need. The `ui-*`
+examples show concern packages inside someone else's framework (Next.js, plain
+Vite), since working wherever React runs is what makes each one a package of
+its own.
 
 | Command                   |                                                                                                      |
 | ------------------------- | ---------------------------------------------------------------------------------------------------- |
