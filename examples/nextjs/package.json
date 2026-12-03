@@ -7,6 +7,7 @@
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
+    "test": "vp test",
     "typecheck": "next typegen && tsc --noEmit",
     "check": "vp check",
     "check:write": "vp check --fix"
@@ -26,7 +27,11 @@
     "@tailwindcss/postcss": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "tailwindcss": "catalog:"
+    "@vitejs/plugin-basic-ssl": "catalog:",
+    "playwright": "catalog:",
+    "tailwindcss": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
   },
   "browserslist": [
     "chrome >= 146",

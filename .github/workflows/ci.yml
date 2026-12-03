@@ -188,8 +188,8 @@ jobs:
       - name: Build docs site and open every page
         run: pnpm --filter './apps/*' test
 
-  # ui-integrations はブラウザモードのテストを、static-basic と server-basic は
-  # 組み上げたアプリをブラウザで開くテストを持つ。tests と同じくエンジンごとに分ける。
+  # ui-integrations はブラウザモードのテストを、static-basic と server-basic と
+  # nextjs は組み上げたアプリをブラウザで開くテストを持つ。tests と同じくエンジンごとに分ける。
   examples:
     name: Examples (${{ matrix.browser }})
     runs-on: ubuntu-latest

@@ -3,7 +3,9 @@
 The packages an application adds one at a time — `@k8ordo/ui`,
 `@k8ordo/state`, `@k8ordo/i18n`, `@k8ordo/color-scheme`, and `@k8ordo/form` —
 on Next.js's App Router, each set up the way its guide says for an application
-outside `@k8ordo/framework`.
+outside `@k8ordo/framework`. CI builds it and opens it in Chromium, Firefox, and
+WebKit (`src/browser.test.ts`), so a package that stops working under Next.js
+fails there.
 
 ## What each page shows
 
@@ -33,8 +35,13 @@ pnpm --filter example-nextjs dev
 | ---------------- | --------------------------------------------------------------------------------- |
 | `pnpm dev`       | Next.js's dev server (Turbopack)                                                  |
 | `pnpm build`     | A production build                                                                |
+| `pnpm test`      | Build, serve it with `next start` behind HTTPS, and open it in each engine        |
 | `pnpm typecheck` | `next typegen`, then `tsc`                                                        |
 | `pnpm check`     | Lint and format check; reads `.next/types/`, so build or run `next typegen` first |
+
+The test serves the build over HTTPS because the Cookie Store API always marks
+the cookie it writes `Secure`, and WebKit drops a `Secure` cookie on
+`http://localhost`. `TEST_BROWSER=<engine>` narrows it to one engine.
 
 ## Styles
 
