@@ -19,24 +19,32 @@ beforeEach(() => {
 const RENDER = `import {
   ColorSchemeProvider,
   colorSchemeState,
+  defineColorScheme,
   useColorScheme,
 } from '@k8ordo/color-scheme';
+import { useAppState } from '@k8ordo/state';
 import type { ReactNode } from 'react';
 import { expect, it, vi } from 'vitest';
 import { renderHook } from 'vitest-browser-react';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
-  <ColorSchemeProvider>{children}</ColorSchemeProvider>
+  <ColorSchemeProvider scheme={defineColorScheme()}>
+    {children}
+  </ColorSchemeProvider>
 );
+
+const useChoice = () => {
+  const scheme = useColorScheme();
+  const [{ preference }, update] = useAppState(colorSchemeState);
+  return { scheme, preference, update };
+};
 
 it('starts from a stored preference', async () => {
   localStorage.setItem(
     colorSchemeState.storageKey,
     JSON.stringify({ preference: 'dark' }),
   );
-  const { result } = await renderHook(() => useColorScheme(), {
-    wrapper,
-  });
+  const { result } = await renderHook(() => useChoice(), { wrapper });
 
   expect(result.current.preference).toBe('dark');
   expect(result.current.scheme).toBe('dark');
@@ -46,11 +54,9 @@ it('starts from a stored preference', async () => {
 });`;
 
 const CHANGE = `it('stores a choice, and stores none for system', async () => {
-  const { result } = await renderHook(() => useColorScheme(), {
-    wrapper,
-  });
+  const { result } = await renderHook(() => useChoice(), { wrapper });
 
-  result.current.setPreference('dark');
+  result.current.update({ preference: 'dark' });
   await vi.waitFor(() => {
     expect(result.current.scheme).toBe('dark');
   });
@@ -61,9 +67,9 @@ const CHANGE = `it('stores a choice, and stores none for system', async () => {
     '{"preference":"dark"}',
   );
 
-  result.current.setPreference('system');
+  result.current.update({ preference: undefined });
   await vi.waitFor(() => {
-    expect(result.current.preference).toBe('system');
+    expect(result.current.preference).toBeUndefined();
   });
   expect(
     localStorage.getItem(colorSchemeState.storageKey),
@@ -113,11 +119,14 @@ export default function ColorSchemeTestingPage() {
         <CodeBlock
           code={RENDER}
           lang="tsx"
-          marks={{ 10: 'highlight', 11: 'highlight', 12: 'highlight' }}
+          marks={{ 13: 'highlight', 19: 'highlight', 20: 'highlight' }}
           title="color-scheme.test.tsx"
         />
         <p>
           <Rich>{t.renderWrapper()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.renderChoice()}</Rich>
         </p>
         <p>
           <Rich>{t.renderStorageKey()}</Rich>
@@ -128,7 +137,7 @@ export default function ColorSchemeTestingPage() {
         <CodeBlock
           code={CHANGE}
           lang="tsx"
-          marks={{ 7: 'highlight', 18: 'highlight' }}
+          marks={{ 5: 'highlight', 16: 'highlight' }}
           title="color-scheme.test.tsx"
         />
         <p>

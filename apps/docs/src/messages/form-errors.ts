@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: 'ブラウザの検証で見つかったエラーも、サーバーが返したエラーも、同じ`field()`の`error`で読みます。エラーをどこに表示するかと、送信に失敗したときにフォーカスがどこへ移るかが分かります。',
-  en: 'Errors from browser validation and from the server both show up in `field().error`. Learn where to show them and where focus goes when a submission fails.',
+  ja: 'ブラウザの検証で見つかったエラーも、サーバーが返したエラーも、同じ`form.field()`の`error`で読みます。エラーをどこに表示するかと、送信に失敗したときにフォーカスがどこへ移るかが分かります。',
+  en: 'Errors from browser validation and from the server both show up in `form.field().error`. Learn where to show them and where focus goes when a submission fails.',
 });
 
 export const fieldTitle = message({
@@ -16,8 +16,8 @@ export const fieldCallout = message({
 });
 
 export const fieldView = message({
-  ja: '`field()`が返す値のうち、`error`にはその欄のエラーの文言が入ります。`invalid`は、エラーがあるかどうかです。',
-  en: '`error` on the value `field()` returns holds the field’s message. `invalid` is whether there is one.',
+  ja: '`form.field()`が返す値のうち、`error`にはその欄のエラーの文言が入ります。`invalid`は、エラーがあるかどうかです。',
+  en: '`error` on the value `form.field()` returns holds the field’s message. `invalid` is whether there is one.',
 });
 
 export const fieldWhen = message({
@@ -35,14 +35,14 @@ export const wordingTitle = message({
   en: 'Changing the wording',
 });
 
-export const wordingSchema = message({
-  ja: '表示される文言は、zodのエラーメッセージです。文言を変えるときは、スキーマに書きます。',
-  en: 'What is shown is zod’s own message. To change it, write it in the schema.',
+export const wordingMessages = message({
+  ja: '何も書かなければ、値を拒む理由ごとに組み込みの文言が出ます。変えたい理由の文言だけを、入力欄の`messages`に書きます。キーは`valueMissing`や`tooLong`のように、ブラウザの`ValidityState`と同じ名前です。',
+  en: 'Left alone, each reason a value is refused shows the built-in message. Write only the ones to change in the field’s `messages`, keyed by the browser’s `ValidityState` flag names, such as `valueMissing` and `tooLong`.',
 });
 
 export const wordingBoth = message({
-  ja: 'ブラウザの検証もサーバーの検証も同じスキーマから文言を読むので、どちらで見つかっても同じ文言になります。',
-  en: 'The browser and the server both read the message from the same schema, so the wording is the same whichever side finds the error.',
+  ja: 'ブラウザの検証もサーバーの検証も同じ定義から文言を選ぶので、どちらで見つかっても同じ文言になります。',
+  en: 'The browser and the server both choose the message from the same definition, so the wording is the same whichever side finds the error.',
 });
 
 export const translationTitle = message({
@@ -51,8 +51,8 @@ export const translationTitle = message({
 });
 
 export const translationFunction = message({
-  ja: '文言は、文字列にせず関数のままzodに渡します。zodはエラーを報告するときに関数を呼ぶので、そのときのロケールの文言になります。`titleMissing`のような文言の書き方は',
-  en: 'Hand zod the message as a function, not as the string it returns. zod calls it when it reports the error, so the wording follows the locale at that moment. Writing a message such as `titleMissing` is covered in ',
+  ja: '`messages`には、文言を文字列にせず関数のまま渡します。`formFields`と`parseForm`は文言を出すときに関数を呼ぶので、そのときのロケールの文言になります。`titleMissing`のような文言の書き方は',
+  en: 'Put the message in `messages` as a function, not as the string it returns. `formFields` and `parseForm` call it when they report the error, so the wording follows the locale at that moment. Writing a message such as `titleMissing` is covered in ',
 });
 
 export const see = message({
@@ -70,14 +70,14 @@ export const translationTop = message({
   en: 'Call `formFields` during the render. Called at module scope, the messages stay in whatever locale was active when the module first loaded.',
 });
 
-export const translationZod = message({
-  ja: '文言を書いていない検証には、zodの既定の文言が出ます。zodの設定はプロセスに1つなので、`z.config(z.locales.ja())`のように固定すると、どのリクエストにも同じ言語の文言が出ます。リクエストのロケールに合わせるには、文言を作るたびにロケールを読む設定を、専用のモジュールに書きます。',
-  en: 'A check written without a message gets zod’s default wording. zod keeps one configuration per process, so a fixed `z.config(z.locales.ja())` gives every request the same language. To follow the request’s locale, write a configuration that reads the locale each time it words an error, in a module of its own.',
+export const translationBuiltIn = message({
+  ja: '`messages`に書いていない理由には、組み込みの文言が出ます。組み込みの文言は日本語と英語で、`@k8ordo/i18n`の今のロケールで選びます。`@k8ordo/form`は`@k8ordo/i18n`をimportせずにロケールを読むので、設定は要りません。言い回しを変えるときや、ほかの言語を足すときは`registerMessages`を使います。',
+  en: 'A reason with nothing in `messages` shows the built-in message, in Japanese or English, chosen by `@k8ordo/i18n`’s current locale. `@k8ordo/form` reads the locale without importing `@k8ordo/i18n`, so there is nothing to configure. To change the wording, or to add a language, use `registerMessages`.',
 });
 
-export const translationZodImport = message({
-  ja: 'スキーマを書くモジュールの先頭で、このモジュールをimportします。`src/i18n.ts`には書きません。ブラウザでも読み込まれるので、zodがバンドルに入ります。ロケールを足して表に書き忘れると、`satisfies`で型エラーになります。',
-  en: 'Import it at the top of every module that declares a schema. Keep it out of `src/i18n.ts`, which the browser loads too, so zod would land in the bundle. A locale added to the set and missing from the table fails `satisfies`.',
+export const translationRegister = message({
+  ja: '`registerMessages`は、サーバーとブラウザの両方が読み込むモジュールで呼びます。`defineLocales`の横がその場所です。登録した辞書は組み込みの辞書より優先され、同じロケールでは最後の登録が使われます。ほかの言語を足すときは、理由ごとの関数をすべて揃えた辞書（`Messages`）を登録します。',
+  en: 'Call `registerMessages` in a module both the server and the browser import: next to `defineLocales`. A registered dictionary wins over the built-in one, and the last registration for a locale wins. To add a language, register a dictionary (`Messages`) with a function for every reason.',
 });
 
 export const translationAction = message({
@@ -96,8 +96,8 @@ export const focusAuto = message({
 });
 
 export const focusOrder = message({
-  ja: '「最初」は、ページに並んでいる順です。スキーマに書いたキーの順ではありません。',
-  en: '“First” means document order, not the order of the schema’s keys.',
+  ja: '「最初」は、ページに並んでいる順です。定義に書いたキーの順ではありません。',
+  en: '“First” means document order, not the order of the definition’s keys.',
 });
 
 export const focusPitfall = message({
@@ -116,8 +116,8 @@ export const formErrorCallout = message({
 });
 
 export const formErrorWhere = message({
-  ja: 'どの入力欄にも属さないエラーは、`form.formError`に入ります。`path`を指定せずにスキーマ全体に付けた`.refine()`のエラーがその例です。',
-  en: 'An error that belongs to no field goes to `form.formError`. A `.refine()` on the whole schema with no `path` is one example.',
+  ja: 'どの入力欄にも属さないエラーは、`form.formError`に入ります。定義には送信全体を確かめる検証が無いので、`parseForm`はこのエラーを返しません。Server Actionが`formError`を返したときに入ります。',
+  en: 'An error that belongs to no field goes to `form.formError`. The definition has no check on the submission as a whole, so `parseForm` never sets it: it comes from a Server Action that returns `formError`.',
 });
 
 export const formErrorProps = message({
@@ -156,8 +156,8 @@ export const demoTitle = message({
 });
 
 export const demoDescription = message({
-  ja: 'ハンドルとパスワードを登録するフォームで、文言はすべてページのスキーマから作っています。',
-  en: 'A sign-up form with a handle and a password, with every message taken from the page’s schema.',
+  ja: 'ハンドルとパスワードを登録するフォームで、文言はすべて定義の`messages`とルールに書いたものです。',
+  en: 'A sign-up form with a handle and a password, with every message written in the definition’s `messages` and rule.',
 });
 
 export const demoSteps = [

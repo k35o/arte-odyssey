@@ -5,12 +5,11 @@ import * as m from '../../../../messages';
 
 const t = m.stateHash;
 
-const HASH = `import { definePageState, useAppState } from '@k8ordo/state';
-import * as z from 'zod';
+const HASH = `import { definePageState, field, useAppState } from '@k8ordo/state';
 
 export const deckState = definePageState('deck', {
-  url: z.object({ mode: z.enum(['view', 'present']).default('view') }),
-  hash: z.coerce.number().int().min(1).default(1),
+  url: { mode: field.enum(['view', 'present'], { default: 'view' }) },
+  hash: field.integer({ min: 1, default: 1 }),
 });
 
 // /slides/intro#3
@@ -35,7 +34,7 @@ export default function StateHashPage() {
         <CodeBlock
           code={HASH}
           lang="tsx"
-          marks={{ 6: 'highlight' }}
+          marks={{ 5: 'highlight' }}
           title="deck-state.ts"
         />
         <p>

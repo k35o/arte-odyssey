@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: '`[id]`のようなディレクトリの下のページは、URLの一部をパラメータとして受け取ります。スキーマで型を付け、staticモードでは`paths.ts`で書き出す値を、serverモードでは`search`でクエリを宣言します。',
-  en: 'A page under a directory such as `[id]` receives part of its URL as a parameter. A schema types the value. Under static mode a `paths.ts` returns the values to write, and under server mode `search` declares the query.',
+  ja: '`[id]`のようなディレクトリの下のページは、URLの一部をパラメータとして受け取ります。`field`の宣言で値の種類を決め、staticモードでは`paths.ts`で書き出す値を、serverモードでは`search`でクエリを宣言します。',
+  en: 'A page under a directory such as `[id]` receives part of its URL as a parameter. A declaration built with `field` types the value. Under static mode a `paths.ts` returns the values to write, and under server mode `search` declares the query.',
 });
 
 export const stringsTitle = message({
@@ -16,8 +16,8 @@ export const stringsValue = message({
 });
 
 export const schemaTitle = message({
-  ja: 'スキーマによる型付け',
-  en: 'Typing with a schema',
+  ja: '宣言による型付け',
+  en: 'Typing with a declaration',
 });
 
 export const schemaNameCallout = message({
@@ -26,53 +26,58 @@ export const schemaNameCallout = message({
 });
 
 export const schemaExport = message({
-  ja: "`page.tsx`から`paramsSchema`をexportすると、ページを描画する前にスキーマが値を検証します。ページは変換後の値を受け取り、`PageProps<'/products/:id'>`の`params.id`は`number`になります。型は生成されたルート表から引くので、`params`の型を手で書く必要はありません。",
-  en: "Export `paramsSchema` from `page.tsx`, and the schema validates the value before the page renders. The page receives the converted value, and `params.id` in `PageProps<'/products/:id'>` becomes a `number`. The type comes from the generated route table, so you never write the type of `params` by hand.",
+  ja: "`page.tsx`から`paramsSchema`をexportすると、ページを描画する前に宣言がパラメータを読みます。`field.integer()`は区間を数として読むので、`PageProps<'/products/:id'>`の`params.id`は`number`になります。型は生成されたルート表から引くので、`params`の型を手で書く必要はありません。",
+  en: "Export `paramsSchema` from `page.tsx`, and the declaration reads the parameter before the page renders. `field.integer()` reads the segment as a number, so `params.id` in `PageProps<'/products/:id'>` is a `number`. The type comes from the generated route table, so you never write the type of `params` by hand.",
 });
 
-export const schemaLibrary = message({
-  ja: 'スキーマには、Standard Schemaを実装したものを使えます。zodやzod/miniのほか、`@k8ordo/i18n`の`locales.paramsSchema`も使えます。exportはファイルの構文解析で見つけるので、`export const { paramsSchema } = locales`のような分割代入でも構いません。',
-  en: 'Anything that implements Standard Schema works: zod, zod/mini, or `locales.paramsSchema` from `@k8ordo/i18n`. The export is found by parsing the file, so a destructured `export const { paramsSchema } = locales` works too.',
+export const schemaKinds = message({
+  ja: '`paramsSchema`には`field.object({ … })`を渡し、パラメータごとに値の種類を書きます。種類には`string`や`integer`、`enum`などがあり、それぞれ同じ型のHTMLの入力欄と同じ規則で区間を読みます。`field.object()`でないものをexportすると、`paramsSchema: a route file exports … as paramsSchema`で始まるエラーになります。',
+  en: '`paramsSchema` takes `field.object({ … })`, with a kind per parameter. The kinds, such as `string`, `integer` and `enum`, each read the segment by the rules of the HTML input of that type. Exporting anything but `field.object()` fails with an error that begins `paramsSchema: a route file exports … as paramsSchema`.',
 });
 
-export const schemaSync = message({
-  ja: 'スキーマは同期的に検証するものにします。非同期のスキーマは`a params schema must validate synchronously`というエラーになります。',
-  en: 'The schema has to validate synchronously. An asynchronous one fails with `a params schema must validate synchronously`.',
+export const schemaParse = message({
+  ja: '`field`は`@k8ordo/framework`からimportします。`@k8ordo/i18n`の`locales.paramsSchema`も、同じ形の宣言です。exportはファイルの構文解析で見つけるので、`export const { paramsSchema } = locales`のような分割代入でも構いません。',
+  en: 'Import `field` from `@k8ordo/framework`. `locales.paramsSchema` from `@k8ordo/i18n` is a declaration of the same kind. The export is found by parsing the file, so a destructured `export const { paramsSchema } = locales` works too.',
+});
+
+export const schemaLimits = message({
+  ja: '宣言はデータなので、読んだ値を変換できません。区間を大文字にすることも、`Date`にすることもできません。関数による検査や非同期の検査も書けないので、そうした確認はページで行い、合わなければ`notFound()`を呼びます。',
+  en: 'A declaration is data, so it cannot transform what it reads: a segment never comes out uppercased, or as a `Date`. Nor can it hold a check written as a function, or an asynchronous one. Make such a check in the page, and call `notFound()` when it fails.',
 });
 
 export const schemaServerFile = message({
-  ja: "`paramsSchema`は`'use client'`の無いファイルからexportします。`'use client'`のモジュールからexportした値は、サーバー側にはクライアントの参照として渡り、スキーマとして読めません。",
-  en: "Export `paramsSchema` from a file without `'use client'`. A value exported from a `'use client'` module reaches the server as a client reference, which cannot be read as a schema.",
+  ja: "`paramsSchema`は`'use client'`の無いファイルからexportします。`'use client'`のモジュールからexportした値は、サーバー側にはクライアントの参照として渡り、宣言として読めません。",
+  en: "Export `paramsSchema` from a file without `'use client'`. A value exported from a `'use client'` module reaches the server as a client reference, which cannot be read as a declaration.",
 });
 
 export const stackTitle = message({
-  ja: 'レイアウトのスキーマ',
-  en: 'Layout schemas',
+  ja: 'レイアウトの宣言',
+  en: 'Layout declarations',
 });
 
 export const stackRuns = message({
-  ja: '`layout.tsx`も`paramsSchema`をexportできます。ページを描画する前に、上のレイアウトから順にスキーマが走り、最後にページ自身のスキーマが走ります。',
-  en: 'A `layout.tsx` can export `paramsSchema` too. Before the page renders, the schemas run from the outermost layout down, and the page’s own runs last.',
+  ja: '`layout.tsx`も`paramsSchema`をexportできます。ページを描画する前に、上のレイアウトの宣言から順にパラメータを読み、最後にページ自身の宣言が読みます。',
+  en: 'A `layout.tsx` can export `paramsSchema` too. Before the page renders, the declarations read the params from the outermost layout down, and the page’s own reads last.',
 });
 
 export const stackEach = message({
-  ja: 'それぞれのスキーマは、自分のキーにあるパラメータだけを置き換えます。どのスキーマのキーにも無いパラメータは、文字列のまま残ります。',
-  en: 'Each schema replaces only the parameters among its keys. A parameter in no schema stays a string.',
+  ja: 'どの宣言も、URLの文字列を読みます。前の宣言が読んだ値は受け取りません。同じパラメータを2つの宣言が読むときは、後の宣言の値が残ります。どの宣言にも無いパラメータは、文字列のままです。',
+  en: 'Each declaration reads the strings the URL carried, never what an earlier one read. When two declare the same parameter, the later one’s value is the one kept. A parameter no declaration names stays a string.',
 });
 
 export const stackExample = message({
-  ja: 'この例では、`[locale]`のレイアウトがロケールを、ページが`id`を検証します。ページは両方の結果を`params`で受け取ります。',
-  en: 'Here the `[locale]` layout validates the locale and the page validates `id`. The page receives both results in `params`.',
+  ja: 'この例では、`[locale]`のレイアウトがロケールを、ページが`id`を読みます。ページは両方の値を`params`で受け取ります。パスの区間は空にならないので、`required`を付けなくても宣言したパラメータは`undefined`になりません。',
+  en: 'Here the `[locale]` layout reads the locale and the page reads `id`, and the page receives both in `params`. A path segment is never empty, so a declared parameter is never `undefined`, `required` or not.',
 });
 
 export const refusedTitle = message({
-  ja: 'スキーマに合わない値',
-  en: 'Values the schema rejects',
+  ja: '宣言に合わない値',
+  en: 'Values a declaration refuses',
 });
 
 export const refusedRoute = message({
-  ja: 'スキーマに合わない値は、URLがそのルートに一致しなかったものとして扱われます。`/products/shoes`が`NaN`を持つページになることはありません。ルート表の次の候補が試され、最後は`not-found.tsx`を404で返します。',
-  en: 'When the schema rejects a value, the route is treated as if it had not matched the URL. `/products/shoes` never becomes a page holding `NaN`. The next candidate in the route table is tried, and in the end `not-found.tsx` is rendered with a 404.',
+  ja: '宣言に合わない値は、URLがそのルートに一致しなかったものとして扱われます。`/products/shoes`が`NaN`を持つページになることはありません。ルート表の次の候補が試され、最後は`not-found.tsx`を404で返します。',
+  en: 'When a declaration refuses a value, the route is treated as if it had not matched the URL. `/products/shoes` never becomes a page holding `NaN`. The next candidate in the route table is tried, and in the end `not-found.tsx` is rendered with a 404.',
 });
 
 export const refusedMode = message({
@@ -91,13 +96,13 @@ export const refusedLocaleTitle = message({
 });
 
 export const refusedLocaleScope = message({
-  ja: '`@k8ordo/i18n`の`paramsSchema`が受け付けたロケールは、そのパターンが答えたときだけ描画に使われます。後に走るスキーマが拒むと、前のスキーマが受け付けたロケールも捨てられます。',
-  en: 'A locale `@k8ordo/i18n`’s `paramsSchema` accepted is used for the render only when its pattern answers. When a schema after it refuses, the locale the earlier one accepted is dropped too.',
+  ja: '`@k8ordo/i18n`の宣言が受け付けたロケールは、そのパターンが答えたときだけ描画に使われます。後の宣言が拒むと、前の宣言が受け付けたロケールも捨てられます。',
+  en: 'A locale `@k8ordo/i18n`’s declaration accepted is used for the render only when its pattern answers. When a declaration after it refuses, the locale accepted before is dropped too.',
 });
 
 export const refusedLocaleServer = message({
-  ja: 'serverモードと`vite dev`では、`/en/products/shoes`の`shoes`を`id`のスキーマが拒むと、`not-found.tsx`が404を描画します。このとき`not-found.tsx`より上のスキーマが走り直すので、404はURLの`en`で描画されます。`fr`がロケールの一覧に無いので、`/fr/nothing`では`[locale]`のスキーマが拒み、404は既定のロケールで描画されます。',
-  en: 'Under server mode and `vite dev`, when the `id` schema refuses the `shoes` of `/en/products/shoes`, `not-found.tsx` renders the 404. The schemas above `not-found.tsx` run again for it, so the 404 renders in the `en` its URL names. On `/fr/nothing`, where `fr` is not in the locale set, the `[locale]` schema refuses, and the 404 renders in the default locale.',
+  ja: 'serverモードと`vite dev`では、`/en/products/shoes`の`shoes`を`id`の宣言が拒むと、`not-found.tsx`が404を描画します。このとき`not-found.tsx`より上の宣言が読み直されるので、404はURLの`en`で描画されます。`fr`がロケールの一覧に無いので、`/fr/nothing`では`[locale]`の宣言が拒み、404は既定のロケールで描画されます。',
+  en: 'Under server mode and `vite dev`, when the `id` declaration refuses the `shoes` of `/en/products/shoes`, `not-found.tsx` renders the 404. The declarations above `not-found.tsx` are read again for it, so the 404 renders in the `en` its URL names. On `/fr/nothing`, where `fr` is not in the locale set, the `[locale]` declaration refuses, and the 404 renders in the default locale.',
 });
 
 export const refusedLocaleStatic = message({
@@ -111,8 +116,8 @@ export const existTitle = message({
 });
 
 export const existSchema = message({
-  ja: 'スキーマが確かめるのは値の形だけです。serverモードでは、データに無い`/products/999`をページが`notFound()`で404にします。staticモードでは、`paths.ts`が返さなかった値のページは書き出されず、`404.html`が返ります。横に`fallback.tsx`を置けば、ブラウザで描くページがその値に答えます（「ビルドしていない値」の節）。`paths.ts`が返した値のページが`notFound()`を呼ぶと、ビルドできません（「`paths.ts`のエラー」の節）。`notFound()`の動きは',
-  en: 'A schema checks only the shape of the value. Under server mode, for `/products/999`, which your data does not have, the page gives a 404 with `notFound()`. Under static mode a value no `paths.ts` returned is never written, and `404.html` answers it, unless a `fallback.tsx` beside the page answers it with a page rendered in the browser (see “Values the build did not write”). A page that calls `notFound()` for a value a `paths.ts` returned stops the build (see “`paths.ts` errors”). What `notFound()` does is covered in ',
+  ja: '宣言が確かめるのは値の形だけです。serverモードでは、データに無い`/products/999`をページが`notFound()`で404にします。staticモードでは、`paths.ts`が返さなかった値のページは書き出されず、`404.html`が返ります。横に`fallback.tsx`を置けば、ブラウザで描くページがその値に答えます（「ビルドしていない値」の節）。`paths.ts`が返した値のページが`notFound()`を呼ぶと、ビルドできません（「`paths.ts`のエラー」の節）。`notFound()`の動きは',
+  en: 'A declaration checks only the shape of the value. Under server mode, for `/products/999`, which your data does not have, the page gives a 404 with `notFound()`. Under static mode a value no `paths.ts` returned is never written, and `404.html` answers it, unless a `fallback.tsx` beside the page answers it with a page rendered in the browser (see “Values the build did not write”). A page that calls `notFound()` for a value a `paths.ts` returned stops the build (see “`paths.ts` errors”). What `notFound()` does is covered in ',
 });
 
 export const see = message({
@@ -126,13 +131,13 @@ export const linksTitle = message({
 });
 
 export const linksTyped = message({
-  ja: "生成されたルート表は、パターンごとにスキーマの出力の型を持ちます。`href()`もページと同じ型の値を受け取るので、`href('/products/:id', { id: 42 })`には数値を渡します。文字列を渡すと型エラーです。",
-  en: "The generated route table carries each pattern’s schema output type. `href()` takes the same type the page receives, so `href('/products/:id', { id: 42 })` takes a number. A string there is a type error.",
+  ja: "生成されたルート表は、パターンごとに宣言が読む値の型を持ちます。`href()`もページと同じ型の値を受け取るので、`href('/products/:id', { id: 42 })`には数値を渡します。文字列を渡すと型エラーです。",
+  en: "The generated route table carries, per pattern, the type its declarations read. `href()` takes the same type the page receives, so `href('/products/:id', { id: 42 })` takes a number. A string there is a type error.",
 });
 
 export const linksSpelling = message({
-  ja: '`href()`は値を文字列にしてURLに書きます。その文字列は、スキーマで元の値に戻せる形です。',
-  en: '`href()` writes the value into the URL as a string the schema converts back to the same value.',
+  ja: '`href()`は値を文字列にしてURLに書きます。その文字列は、宣言が同じ値に読み戻せる形です。',
+  en: '`href()` writes the value into the URL as the one string the declaration reads back to the same value.',
 });
 
 export const layoutTitle = message({
@@ -141,13 +146,13 @@ export const layoutTitle = message({
 });
 
 export const layoutTyped = message({
-  ja: 'レイアウトが受け取る`params`は、スキーマを宣言していても文字列として型が付きます。',
-  en: 'A layout’s `params` are typed as strings even when it declares a schema.',
+  ja: 'レイアウトが受け取る`params`は、宣言していても文字列として型が付きます。',
+  en: 'A layout’s `params` are typed as strings even when it declares them.',
 });
 
 export const layoutValue = message({
-  ja: '実行時の値も型のとおり文字列です。レイアウトは、ページを包むときも`not-found.tsx`を包むときも、URLの文字列をそのまま受け取ります。スキーマが変換した値を受け取るのはページだけです。変換した値が要るときは、ページで受け取るか、レイアウトの中でスキーマを通してください。',
-  en: 'At run time the value is a string too, as the type says. A layout receives the URL’s strings whether it wraps a page or `not-found.tsx`; only the page receives what the schema produced. When you need the converted value, take it in the page, or run the schema inside the layout.',
+  ja: '実行時の値も型のとおり文字列です。レイアウトは、ページを包むときも`not-found.tsx`を包むときも、URLの文字列をそのまま受け取ります。宣言が読んだ値を受け取るのはページだけです。読んだ値が要るときは、ページで受け取るか、レイアウトの中で文字列から変換してください。',
+  en: 'At run time the value is a string too, as the type says. A layout receives the URL’s strings whether it wraps a page or `not-found.tsx`; only the page receives what the declarations read. When you need that value, take it in the page, or convert the string inside the layout.',
 });
 
 export const restTitle = message({
@@ -156,13 +161,13 @@ export const restTitle = message({
 });
 
 export const restArray = message({
-  ja: '`[...path]`のディレクトリのパラメータは、区間の配列です。スキーマにも配列が渡るので、`z.array`で検証します。ページが受け取る`params.path`とリンクに渡す値は、スキーマが返した型になります。',
-  en: 'The parameter of a `[...path]` directory is an array of segments. The schema receives the array too, so validate it with `z.array`. The `params.path` the page receives, and the value a link takes, have the type the schema returns.',
+  ja: '`[...path]`のディレクトリのパラメータは、区間の配列です。宣言では`field.list()`で読み、渡した種類で区間を1つずつ読みます。`min`と`max`は区間の数を数えます。ページが受け取る`params.path`とリンクに渡す値は、宣言が読んだ配列です。',
+  en: 'The parameter of a `[...path]` directory is an array of segments. A declaration reads it with `field.list()`, each segment as the kind inside it, and `min` and `max` count the segments. The `params.path` the page receives, and the value a link takes, are the array the declaration read.',
 });
 
 export const restRefused = message({
-  ja: 'スキーマに合わないパスには、このディレクトリは当たりません。`/docs/Guide`は、いちばん近い`not-found.tsx`が404で応答します。',
-  en: 'A path the schema refuses is one this directory does not answer. `/docs/Guide` is answered by the nearest `not-found.tsx`, under a 404.',
+  ja: '宣言に合わない区間が1つでもあるパスや、区間が`max`より多いパスには、このディレクトリは当たりません。`/docs/Guide`と`/docs/a/b/c/d/e`は、いちばん近い`not-found.tsx`が404で応答します。',
+  en: 'A path with one segment the declaration refuses, or with more segments than `max`, is one this directory does not answer. `/docs/Guide` and `/docs/a/b/c/d/e` are answered by the nearest `not-found.tsx`, under a 404.',
 });
 
 export const restGrammarBefore = message({
@@ -186,8 +191,8 @@ export const pathsFunction = message({
 });
 
 export const pathsForm = message({
-  ja: '値は、リンクの`href()`に渡すのと同じ型で返します。ページのスキーマが数値に変えるなら数値のまま返し、スキーマが無ければ文字列、数値、bigint、真偽値のどれでも返せます。ビルドは`href()`と同じく`String()`で文字列にしてからURLのためにエスケープするので、`café`や`a b`もそのまま返します。空文字列は返せません。',
-  en: 'Return each value as a link’s `href()` takes it. When the page’s schema turns the parameter into a number, return the number; without a schema, any string, number, bigint or boolean works. The build spells it as `href()` does, with `String()`, and escapes it for the URL, so return `café` or `a b` as it is. An empty string is refused.',
+  ja: '値は、リンクの`href()`に渡すのと同じ型で返します。ページの宣言が数として読むなら数のまま返し、宣言が無ければ文字列、数値、bigint、真偽値のどれでも返せます。ビルドは`href()`と同じく`String()`で文字列にしてからURLのためにエスケープするので、`café`や`a b`もそのまま返します。空文字列は返せません。',
+  en: 'Return each value as a link’s `href()` takes it. When the page’s declaration reads the parameter as a number, return the number; without a declaration, any string, number, bigint or boolean works. The build spells it as `href()` does, with `String()`, and escapes it for the URL, so return `café` or `a b` as it is. An empty string is refused.',
 });
 
 export const pathsBelow = message({
@@ -221,8 +226,8 @@ export const aboveTitle = message({
 });
 
 export const aboveParams = message({
-  ja: "`paths.ts`の関数は、上のディレクトリのパラメータを、上のディレクトリのレイアウトが読んだ形で受け取ります。上の`paths.ts`が返した値をURLの綴りにしてから、このディレクトリより上にあるレイアウトの`paramsSchema`で外側から順に読み直したものです。隣のページのスキーマと、同じディレクトリのレイアウトのスキーマは、まだ値の無いこのディレクトリのパラメータを読むことがあるので使いません。`[locale]/layout.tsx`のスキーマがロケールを読むなら、`locale`はそのロケールです。`[year]`のレイアウトが`z.coerce.number()`で読むなら、上の`paths.ts`が`'2024'`を返しても、`year`は数値の`2024`で届きます。どのスキーマも読まないパラメータは文字列のままです。ビルドは、上の値の組み合わせごとに関数を1回呼びます。この例では、`ja`と`en`のそれぞれについて記事のidを返します。",
-  en: "The function receives the parameters of the directories above it as the layouts above read them: each value the `paths.ts` above returned, spelled as the URL carries it, then read again by the `paramsSchema` exports of the layouts in the directories above this one, outer first. The page beside it and a layout in its own directory take no part, since they may read this directory’s parameter, which has no value yet. When `[locale]/layout.tsx`’s schema reads the locale, `locale` is that locale. When `[year]`’s layout reads it with `z.coerce.number()`, `year` arrives as the number `2024` even if the `paths.ts` above returned `'2024'`. A parameter no such schema reads stays a string. The build calls it once per combination of their values. Here it returns the post ids for `ja`, and again for `en`.",
+  ja: "`paths.ts`の関数は、上のディレクトリのパラメータを、上のディレクトリのレイアウトが読んだ形で受け取ります。上の`paths.ts`が返した値をURLの綴りにしてから、このディレクトリより上にあるレイアウトの`paramsSchema`で外側から順に読み直したものです。隣のページの宣言と、同じディレクトリのレイアウトの宣言は、まだ値の無いこのディレクトリのパラメータを読むことがあるので使いません。`[locale]/layout.tsx`の宣言がロケールを読むなら、`locale`はそのロケールです。`[year]`のレイアウトが`field.integer()`で読むなら、上の`paths.ts`が`'2024'`を返しても、`year`は数値の`2024`で届きます。どの宣言も読まないパラメータは文字列のままです。ビルドは、上の値の組み合わせごとに関数を1回呼びます。この例では、`ja`と`en`のそれぞれについて記事のidを返します。",
+  en: "The function receives the parameters of the directories above it as the layouts above read them: each value the `paths.ts` above returned, spelled as the URL carries it, then read again by the `paramsSchema` exports of the layouts in the directories above this one, outer first. The page beside it and a layout in its own directory take no part, since they may read this directory’s parameter, which has no value yet. When `[locale]/layout.tsx`’s declaration reads the locale, `locale` is that locale. When `[year]`’s layout reads it with `field.integer()`, `year` arrives as the number `2024` even if the `paths.ts` above returned `'2024'`. A parameter no such declaration reads stays a string. The build calls it once per combination of their values. Here it returns the post ids for `ja`, and again for `en`.",
 });
 
 export const aboveMissing = message({
@@ -254,12 +259,12 @@ export const stopsList = [
     en: 'A `paths.ts` below a parameter that has none: `[locale]/posts/[id]/paths.ts is asked for its values once per value of the parameters above it, and /:locale/posts still holds one — …`',
   }),
   message({
-    ja: 'レイアウトのスキーマが拒んだ値の下の`paths.ts`：`the paths.ts files stand where a params schema refuses the values above them, so they were not asked: /last/:slug ([year]/[slug]/paths.ts)`',
-    en: 'A `paths.ts` below a value a layout’s schema rejects: `the paths.ts files stand where a params schema refuses the values above them, so they were not asked: /last/:slug ([year]/[slug]/paths.ts)`',
+    ja: 'レイアウトの宣言が拒んだ値の下の`paths.ts`：`the paths.ts files stand where a params schema refuses the values above them, so they were not asked: /last/:slug ([year]/[slug]/paths.ts)`',
+    en: 'A `paths.ts` below a value a layout’s declaration refuses: `the paths.ts files stand where a params schema refuses the values above them, so they were not asked: /last/:slug ([year]/[slug]/paths.ts)`',
   }),
   message({
-    ja: 'スキーマに合わない値：`a paths.ts returned values a params schema refused: /products/shoes`',
-    en: 'A value the schema rejects: `a paths.ts returned values a params schema refused: /products/shoes`',
+    ja: '宣言に合わない値：`a paths.ts returned values a params schema refused: /products/shoes`',
+    en: 'A value a declaration refuses: `a paths.ts returned values a params schema refused: /products/shoes`',
   }),
   message({
     ja: 'ページが`notFound()`を呼ぶ値：`a paths.ts returned values whose page called notFound(): /products/3`',
@@ -295,8 +300,8 @@ export const fallbackShell = message({
 });
 
 export const fallbackShared = message({
-  ja: '`postId`と`PostArticle`は、ページと同じものを使います。`readPost`はブラウザからAPIを読みます。`use()`に渡すPromiseは描画のたびに作らず、値ごとに1つを使い回します。',
-  en: '`postId` and `PostArticle` are the ones the page uses. `readPost` reads the API from the browser, and the promise it hands `use()` is made once per value and reused, never once per render.',
+  ja: '`PostArticle`は、ページと同じものを使います。`readPosts`は、ブラウザからAPIの記事の一覧を読みます。`use()`に渡すPromiseは描画のたびに作らず、1つを使い回します。',
+  en: '`PostArticle` is the one the page uses. `readPosts` reads the list of posts from the API in the browser, and the promise it hands `use()` is made once and reused, never once per render.',
 });
 
 export const fallbackLeavingCallout = message({
@@ -320,8 +325,8 @@ export const fallbackBrowser = message({
 });
 
 export const fallbackSchemas = message({
-  ja: 'ページの`paramsSchema`は、シェルでは動きません。値は、ブラウザで同じスキーマを通して確かめます。一方でレイアウトの`paramsSchema`は、シェルが埋めたパラメータに対して動きます。そのためロケールのスキーマは、ページでなくレイアウトに置きます。',
-  en: 'A page’s `paramsSchema` does not run for a shell, so check the value in the browser with the same schema. A layout’s `paramsSchema` does run, over the parameters the shell fills, which is why a locale schema belongs on a layout rather than a page.',
+  ja: 'ページの`paramsSchema`は、シェルでは読まれません。ホスティングはパターンに合うURLならどれにもシェルを返すので、シェルは`/posts/abc`にも答えます。記事はURLの綴りのまま`String(post.id) === match.id`で探し、見つからなければ`notFound()`を呼びます。一方でレイアウトの`paramsSchema`は、シェルが埋めたパラメータを読みます。そのためロケールの宣言は、ページでなくレイアウトに置きます。',
+  en: 'A page’s `paramsSchema` is not read for a shell. The host answers every URL that fits the pattern with the shell, `/posts/abc` as much as `/posts/3`, so look the post up by the URL’s spelling, `String(post.id) === match.id`, and call `notFound()` when there is none. A layout’s `paramsSchema` is read, over the parameters the shell fills, which is why the locale’s declaration belongs on a layout rather than a page.',
 });
 
 export const shellPathsTitle = message({
@@ -390,8 +395,8 @@ export const shellErrorsList = [
     en: 'A shell under a parameter that a layout above receives and no `paths.ts` gives values for: `these shells leave out a parameter a layout above their fallback.tsx receives, so its directory needs a paths.ts: /:locale/posts/:id (…)`',
   }),
   message({
-    ja: 'レイアウトのスキーマが拒んだ値の下のシェル：`the shells stand where a params schema refuses the values above them: /xx/posts/:id`',
-    en: 'A shell below a value a layout’s schema rejects: `the shells stand where a params schema refuses the values above them: /xx/posts/:id`',
+    ja: 'レイアウトの宣言が拒んだ値の下のシェル：`the shells stand where a params schema refuses the values above them: /xx/posts/:id`',
+    en: 'A shell below a value a layout’s declaration refuses: `the shells stand where a params schema refuses the values above them: /xx/posts/:id`',
   }),
   message({
     ja: '先に宣言したルートのURLにも答えるシェル：`the shell for /ja/posts/:id ([locale]/posts/[id]/fallback.tsx) would also answer …`',
@@ -455,8 +460,8 @@ export const searchTitle = message({
 });
 
 export const searchSchemaCallout = message({
-  ja: 'このページが読むクエリのスキーマ',
-  en: 'The query schema this page reads',
+  ja: 'このページが読むクエリの宣言',
+  en: 'The query declaration this page reads',
 });
 
 export const searchInitialCallout = message({
@@ -465,13 +470,13 @@ export const searchInitialCallout = message({
 });
 
 export const searchDeclare = message({
-  ja: 'serverモードだけで使えます。ページが読むクエリは、`search`のexportでスキーマとして宣言します。宣言したページは、検証済みの値を`search`として受け取ります。レイアウトと、`search`を宣言していないページはクエリを受け取りません。',
-  en: 'Server mode only. A page declares the query it reads by exporting a schema as `search`, and receives the validated values as `search`. A layout, and a page that does not declare `search`, never receives the query.',
+  ja: 'serverモードだけで使えます。ページが読むクエリは、`search`のexportで宣言します。宣言したページは、読んだ値を`search`として受け取ります。レイアウトと、`search`を宣言していないページはクエリを受け取りません。',
+  en: 'Server mode only. A page declares the query it reads by exporting its declaration as `search`, and receives the values read as `search`. A layout, and a page that does not declare `search`, never receives the query.',
 });
 
 export const searchState = message({
-  ja: '欠けたパラメータには既定値が入り、スキーマに合わない値はそのフィールドだけが既定値に戻ります。`search`としてexportするのは、`@k8ordo/state`の`definePageState`で定義した`url`のスキーマです。アプリの依存に`@k8ordo/state`が要ります。定義の仕方は',
-  en: 'A missing parameter takes its default, and a value the schema rejects resets that field alone to its default. The `search` export is the `url` schema of a `definePageState` from `@k8ordo/state`, so the application depends on `@k8ordo/state`. Defining one is described on ',
+  ja: '欠けたパラメータには既定値が入り、宣言に合わない値はそのフィールドだけが既定値に戻ります。`search`としてexportするのは、`@k8ordo/state`の`definePageState`で定義した`url`の宣言です。アプリの依存に`@k8ordo/state`が要ります。定義の仕方は',
+  en: 'A missing parameter takes its default, and a value its field refuses resets that field alone to its default. The `search` export is the `url` declaration of a `definePageState` from `@k8ordo/state`, so the application depends on `@k8ordo/state`. Defining one is described on ',
 });
 
 export const searchInitial = message({

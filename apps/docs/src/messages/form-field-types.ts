@@ -1,23 +1,23 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: '入力欄の種類は、スキーマの型で決まります。型ごとに、スキーマを書いて`input`を入力欄に渡せるようになります。',
-  en: 'The schema type decides which control a field becomes. For each type, you can write the schema and pass `input` to the control.',
+  ja: '入力欄の種類は、宣言に使った`field`の関数で決まります。`field.url()`なら`type="url"`の入力欄になり、`input`を展開するだけで動きます。',
+  en: 'A field’s control follows from the `field` builder it was declared with. `field.url()` gives a `type="url"` input, and spreading `input` onto it is all it takes.',
 });
 
 export const overviewTitle = message({
-  ja: 'スキーマと入力欄の対応',
-  en: 'Schema to control',
+  ja: '宣言と入力欄の対応',
+  en: 'Declaration to control',
 });
 
 export const overview = message({
-  ja: '`field()`が返す`input`には、スキーマに応じた属性が入ります。多くの場合は、そのまま入力欄に展開します。ラジオボタンと複数選択では、下の節のとおり一部だけを渡します。',
-  en: 'The `input` that `field()` returns carries the attributes for the schema. Most of the time you spread it onto the control as it is. Radio buttons and several options take only part of it, as their sections below show.',
+  ja: '`form.field()`が返す`input`には、宣言に応じた属性が入ります。多くの場合は、そのまま入力欄に展開します。ラジオボタンと複数選択では、下の節のとおり一部だけを渡します。',
+  en: 'The `input` that `form.field()` returns carries the attributes for the declaration. Most of the time you spread it onto the control as it is. Radio buttons and several options take only part of it, as their sections below show.',
 });
 
 export const overviewNoType = message({
-  ja: '`z.enum()`と`z.array(z.enum())`の`input`には`type`が入りません。前者は`<select>`に展開し、後者は選択肢ごとのチェックボックスにします。ここに無い型（`z.uuid()`など）は、テキストの入力欄になります。',
-  en: 'The `input` for `z.enum()` and `z.array(z.enum())` has no `type`. Spread the first onto a `<select>`, and render the second as one checkbox per option. Any type not listed here (`z.uuid()` and so on) becomes a text field.',
+  ja: '`field.enum()`と`field.list(field.enum())`の`input`には`type`が入りません。前者は`<select>`に展開し、後者は選択肢ごとのチェックボックスにします。`field.object()`と、選択肢以外の`field.list()`は、入れ子の欄と繰り返しの行になります。',
+  en: 'The `input` for `field.enum()` and `field.list(field.enum())` has no `type`. Spread the first onto a `<select>`, and render the second as one checkbox per option. `field.object()` and a `field.list()` of anything else become nested fields and repeated rows.',
 });
 
 export const textTitle = message({
@@ -26,23 +26,28 @@ export const textTitle = message({
 });
 
 export const text = message({
-  ja: '`z.string()`はテキストの入力欄になります。`.min()`は`minlength`、`.max()`は`maxlength`、`.regex()`は`pattern`の属性になります。',
-  en: '`z.string()` becomes a text field. `.min()` becomes `minlength`, `.max()` becomes `maxlength`, and `.regex()` becomes `pattern`.',
+  ja: '`field.string()`はテキストの入力欄になります。`minLength`、`maxLength`、`pattern`は、そのまま同じ名前の属性になります。',
+  en: '`field.string()` becomes a text field. `minLength`, `maxLength` and `pattern` become the attributes of the same names.',
+});
+
+export const textPattern = message({
+  ja: '`pattern`はHTMLの`pattern`属性と同じく値全体に当てはまるので、`^`と`$`は書きません。サーバーも`v`フラグを付けた同じ正規表現で確かめます。',
+  en: '`pattern` applies to the whole value, as HTML’s `pattern` attribute does, so it takes no `^` or `$`. The server checks the same regular expression with the `v` flag.',
 });
 
 export const textFormats = message({
-  ja: '`z.email()`は`type="email"`、`z.url()`は`type="url"`になり、書式はブラウザが確かめます。',
-  en: '`z.email()` becomes `type="email"` and `z.url()` becomes `type="url"`. The browser checks the format.',
+  ja: '`field.email()`は`type="email"`、`field.url()`は`type="url"`、`field.tel()`は`type="tel"`になります。メールアドレスとURLの書式は、ブラウザとサーバーが同じ規則で確かめます。電話番号の書式はどちらも確かめないので、要るなら`pattern`を書きます。',
+  en: '`field.email()` becomes `type="email"`, `field.url()` becomes `type="url"`, and `field.tel()` becomes `type="tel"`. The browser and the server check an email address and a URL by the same rules. Neither checks a phone number’s format, so add a `pattern` when it matters.',
 });
 
 export const textPitfall = message({
-  ja: '空のテキスト欄は`""`を送ります。`.optional()`を付けていても、`.min(1)`があれば空欄のままでは通りません。',
-  en: 'An empty text field submits `""`. Even with `.optional()`, a field with `.min(1)` does not accept a blank.',
+  ja: '空のテキスト欄は`""`を送り、`parseForm`も`""`として読みます。`minLength`は空欄を拒みません。ブラウザの`minlength`属性と同じです。',
+  en: 'An empty text field submits `""`, and `parseForm` reads it as `""`. `minLength` does not refuse a blank, just as the browser’s `minlength` does not.',
 });
 
 export const textPitfallFix = message({
-  ja: '空欄を許すときは、`""`を受け付けるスキーマにします。',
-  en: 'To allow a blank, write a schema that accepts `""`.',
+  ja: '空欄を拒むときは`required: true`を付けます。',
+  en: 'To refuse a blank, add `required: true`.',
 });
 
 export const datesTitle = message({
@@ -51,13 +56,13 @@ export const datesTitle = message({
 });
 
 export const dates = message({
-  ja: '`z.iso`の書式は、ブラウザの日付や時刻の入力欄になります。値はISO形式の文字列のまま受け取ります。',
-  en: 'The `z.iso` formats become the browser’s date and time controls. The value arrives as an ISO string.',
+  ja: '`field.date()`、`field.time()`、`field.datetime()`は、ブラウザの日付や時刻の入力欄になります。`min`と`max`は、そのまま同じ名前の属性になります。値は入力欄が送る文字列のまま受け取ります。',
+  en: '`field.date()`, `field.time()` and `field.datetime()` become the browser’s date and time controls, with `min` and `max` as their attributes. The value arrives as the string the control submits.',
 });
 
-export const datesCoerce = message({
-  ja: '`Date`として受け取るには`z.coerce.date()`を使います。この場合はテキストの入力欄になります。`z.date()`は文字列を受け付けないので、`formFields`が`this schema accepts no string`というエラーにします。',
-  en: 'To receive a `Date`, use `z.coerce.date()`. It becomes a text field. `z.date()` accepts no string, so `formFields` throws (`this schema accepts no string`).',
+export const datesConvert = message({
+  ja: '日付は`"YYYY-MM-DD"`、時刻は`"HH:MM"`、日時は`"YYYY-MM-DDTHH:MM"`の文字列です。宣言には値を変換する仕組みが無いので、`Date`が要るときはServer Actionの中で変換します。',
+  en: 'A date is a `"YYYY-MM-DD"` string, a time `"HH:MM"`, and a date and time `"YYYY-MM-DDTHH:MM"`. A declaration does not transform its value, so convert it in the Server Action when you need a `Date`.',
 });
 
 export const numbersTitle = message({
@@ -66,23 +71,23 @@ export const numbersTitle = message({
 });
 
 export const numbers = message({
-  ja: '数値の入力欄は`z.coerce.number()`で書きます。`type="number"`になり、`.min()`と`.max()`は`min`と`max`の属性になります。',
-  en: 'Write a numeric field with `z.coerce.number()`. It becomes `type="number"`, and `.min()` and `.max()` become `min` and `max`.',
+  ja: '数値の入力欄は`field.number()`か`field.integer()`で宣言します。`type="number"`になり、`min`と`max`はそのまま同じ名前の属性になります。',
+  en: 'Declare a numeric field with `field.number()` or `field.integer()`. It becomes `type="number"`, with `min` and `max` as its attributes.',
 });
 
 export const numbersStep = message({
-  ja: '`step`は、`.int()`があれば`1`に、`.multipleOf()`があればその値になります。どちらも無ければ`any`になり、小数も入力できます。',
-  en: '`step` is `1` after `.int()` and the given value after `.multipleOf()`. Without either it is `any`, which allows decimals.',
+  ja: '`step`は宣言した値になります。宣言が無ければ`field.integer()`は`1`に、`field.number()`は`any`になり、小数も入力できます。サーバーも、`min`から数えて`step`の倍数かどうかを確かめます。',
+  en: '`step` is the declared value. Without one it is `1` for `field.integer()` and `any` for `field.number()`, which allows decimals. The server checks that the value is a multiple of `step` counted from `min`, too.',
 });
 
 export const numbersEmpty = message({
-  ja: '空の数値欄は何も送らず、`0`にもなりません。空欄を許すなら`.optional()`を付けます。',
-  en: 'An empty numeric field submits nothing, and is not `0`. Add `.optional()` to allow a blank.',
+  ja: '空の数値欄は`0`ではなく、入力が無いものとして`undefined`になります。`required: true`を付けると、空欄を拒みます。',
+  en: 'An empty numeric field is not `0`: it reads as nothing entered, `undefined`. With `required: true`, a blank is refused.',
 });
 
 export const numbersPitfall = message({
-  ja: '`z.number()`は使えません。フォームが送る値はいつも文字列なので、どの入力も通りません。`formFields`が`z.coerce.number() を使ってください`というエラーにします。',
-  en: '`z.number()` does not work. Every submitted value is a string, so no input would pass. `formFields` throws (`z.coerce.number() を使ってください`).',
+  ja: '`default`は空欄を読むときの値で、入力欄に最初から表示される値ではありません。`field.integer({ default: 1 })`は空欄を`1`として読みますが、入力欄は空のまま描画されます。',
+  en: '`default` is what a blank reads as, not what the control is rendered with. `field.integer({ default: 1 })` reads a blank as `1`, and the control still renders empty.',
 });
 
 export const selectTitle = message({
@@ -91,13 +96,13 @@ export const selectTitle = message({
 });
 
 export const select = message({
-  ja: '`z.enum()`の`input`は`<select>`に展開します。先頭に値が空の選択肢を置くと、`required`は「どれかを選ぶ」という意味になります。',
-  en: 'Spread a `z.enum()` field’s `input` onto a `<select>`. With an empty-valued option first, `required` means “choose one”.',
+  ja: '`field.enum()`の`input`は`<select>`に展開します。先頭に値が空の選択肢を置くと、`required: true`は「どれかを選ぶ」という意味になります。',
+  en: 'Spread a `field.enum()` field’s `input` onto a `<select>`. With an empty-valued option first, `required: true` means “choose one”.',
 });
 
 export const selectOptional = message({
-  ja: '`.optional()`を付けると、空の選択肢のままでも送信できます。',
-  en: 'With `.optional()`, the empty option can be submitted as it is.',
+  ja: '`required`が無ければ、空の選択肢のままでも送信でき、値は`undefined`になります。',
+  en: 'Without `required`, the empty option can be submitted as it is, and the value is `undefined`.',
 });
 
 export const radioTitle = message({
@@ -131,28 +136,28 @@ export const checkboxTitle = message({
 });
 
 export const checkbox = message({
-  ja: '`z.boolean()`はチェックボックスになります。チェックが無いときは`false`を受け取るので、必須の欄にはなりません。',
-  en: '`z.boolean()` becomes a checkbox. An unchecked box arrives as `false`, so the field is never required.',
+  ja: '`field.boolean()`はチェックボックスになります。チェックが無いときは`false`を受け取ります。',
+  en: '`field.boolean()` becomes a checkbox. An unchecked box arrives as `false`.',
 });
 
 export const checkboxConsent = message({
-  ja: '規約への同意のように、チェックを必須にするときは`z.literal(true)`を使います。',
-  en: 'When the box must be checked, as with agreeing to terms, use `z.literal(true)`.',
+  ja: '規約への同意のように、チェックを必須にするときは`required: true`を付けます。チェックの無い送信を`valueMissing`として拒みます。',
+  en: 'When the box must be checked, as with agreeing to terms, add `required: true`. A submission without the check is refused as `valueMissing`.',
 });
 
 export const stringboolTitle = message({
-  ja: '文字列のチェックボックス',
-  en: 'Checkbox that submits a string',
+  ja: '`true`を送るチェックボックス',
+  en: 'A checkbox that submits `true`',
 });
 
 export const stringbool = message({
-  ja: '`z.stringbool()`のチェックボックスは、チェックされると`input.value`の文字列を送ります。既定では`"true"`です。値がURLに残るGETのフォームで使います。',
-  en: 'A `z.stringbool()` checkbox submits the string in `input.value` when checked, `"true"` by default. Use it in a GET form whose values stay in the URL.',
+  ja: '`input`の`value`は`"true"`なので、チェックされたボックスは`true`を送ります。`@k8ordo/state`がURLに書く綴りと同じなので、GETのフォームでもそのまま使えます。',
+  en: 'The `value` on `input` is `"true"`, so a checked box submits `true`. That is the spelling `@k8ordo/state` writes into a URL, so a GET form uses it as it is.',
 });
 
 export const stringboolUnchecked = message({
-  ja: 'チェックが無いときは何も送らないので、`.default(false)`か`.optional()`を付けます。`.default(true)`は、`formFields`が`the box can never submit false`というエラーにします。',
-  en: 'An unchecked box submits nothing, so add `.default(false)` or `.optional()`. `formFields` throws on `.default(true)` (`the box can never submit false`).',
+  ja: 'チェックが無いときは何も送らず、`false`として読みます。手で書くボックスにも`value`を渡してください。ブラウザの既定の`on`は真偽値ではないので、`parseForm`が`typeMismatch`として拒みます。',
+  en: 'An unchecked box submits nothing, which reads as `false`. Keep the `value` on a hand-written box too: the browser’s default, `on`, is not a boolean, and `parseForm` refuses it as `typeMismatch`.',
 });
 
 export const groupTitle = message({
@@ -161,13 +166,13 @@ export const groupTitle = message({
 });
 
 export const group = message({
-  ja: '`z.array(z.enum())`は、同じ`name`を持つチェックボックスの集まりになります。チェックされた値を配列で受け取り、1つも無ければ`[]`です。送信に失敗したあとは、チェックされていた値が`input.defaultValue`に配列で入ります。手で書くチェックボックスには`input`を展開せず、`name`を渡して`defaultChecked`をこの配列から決めます。',
-  en: '`z.array(z.enum())` becomes a group of checkboxes sharing one `name`. The checked values arrive as an array, and none checked is `[]`. After a failed submission, what was checked is on `input.defaultValue` as an array. Do not spread `input` onto a hand-written checkbox: pass its `name` and set `defaultChecked` from that array.',
+  ja: '`field.list(field.enum())`は、同じ`name`を持つチェックボックスの集まりになります。チェックされた値を配列で受け取り、1つも無ければ`[]`です。送信に失敗したあとは、チェックされていた値が`input.defaultValue`に配列で入ります。手で書くチェックボックスには`input`を展開せず、`name`を渡して`defaultChecked`をこの配列から決めます。',
+  en: '`field.list(field.enum())` becomes a group of checkboxes sharing one `name`. The checked values arrive as an array, and none checked is `[]`. After a failed submission, what was checked is on `input.defaultValue` as an array. Do not spread `input` onto a hand-written checkbox: pass its `name` and set `defaultChecked` from that array.',
 });
 
 export const groupMin = message({
-  ja: '`.min(2)`や`.max(3)`のような個数の制限は、HTMLの属性になりません。`formFields`がブラウザで確かめるルールとして導き、文言はzodのものを使います。`.min()`が1つ以上を求めるときは、入力欄の`required`が`true`になります。ラベルの必須の印に使います。',
-  en: 'A count bound such as `.min(2)` or `.max(3)` has no HTML attribute. `formFields` derives it as a rule the browser runs, in zod’s own wording. When `.min()` asks for at least one, the field’s `required` is `true`; use it for the label’s required marker.',
+  ja: '`field.list()`の`min`や`max`のような個数の制限は、HTMLの属性になりません。`formFields`がブラウザで確かめるルールとして導き、文言は`tooFew`と`tooMany`のものを使います。`min`が1つ以上を求めるときは、入力欄の`required`が`true`になります。ラベルの必須の印に使います。',
+  en: 'A count bound, the `min` or `max` of `field.list()`, has no HTML attribute. `formFields` derives it as a rule the browser runs, worded as `tooFew` and `tooMany`. When `min` asks for at least one, the field’s `required` is `true`; use it for the label’s required marker.',
 });
 
 export const filesTitle = message({
@@ -176,13 +181,13 @@ export const filesTitle = message({
 });
 
 export const files = message({
-  ja: '`z.file()`はファイルの入力欄になり、`.mime()`は`accept`の属性になります。',
-  en: '`z.file()` becomes a file control, and `.mime()` becomes `accept`.',
+  ja: '`field.file()`はファイルの入力欄になり、`accept`はそのまま同じ名前の属性になります。',
+  en: '`field.file()` becomes a file control, with `accept` as its attribute.',
 });
 
 export const filesServer = message({
-  ja: '`accept`はファイルを選ぶときの候補を絞るだけで、ブラウザは選ばれたファイルの種類を確かめません。種類と大きさは、サーバーだけで検証します。',
-  en: '`accept` only narrows what the file picker offers. The browser never checks the type, so type and size are checked on the server alone.',
+  ja: '`accept`はファイルを選ぶときの候補を絞るだけです。ブラウザも`parseForm`も、選ばれたファイルの種類を確かめません。大きさを制限する宣言も無いので、種類と大きさはServer Actionの中で`File`を見て確かめます。',
+  en: '`accept` only narrows what the file picker offers. Neither the browser nor `parseForm` checks the type, and no option bounds the size, so check both on the `File` in the Server Action.',
 });
 
 export const filesEcho = message({
@@ -196,16 +201,11 @@ export const passwordTitle = message({
 });
 
 export const password = message({
-  ja: 'スキーマに`input: "password"`のメタ情報を付けると、`type="password"`の入力欄になります。',
-  en: 'Mark a field with `input: "password"` in its metadata, and it becomes a `type="password"` field.',
+  ja: '`field.password()`は`type="password"`の入力欄になります。`minLength`などの制約は文字列と同じです。',
+  en: '`field.password()` becomes a `type="password"` field. It takes the same constraints as text, such as `minLength`.',
 });
 
 export const passwordEcho = message({
   ja: '送信に失敗しても、入力されていた値は`state.values`に含まれません。',
   en: 'After a failed submission, what was typed is left out of `state.values`.',
-});
-
-export const passwordMini = message({
-  ja: '`zod/mini`には`.meta()`が無いので、`.check(z.meta(…))`で付けます。',
-  en: '`zod/mini` has no `.meta()`; add it with `.check(z.meta(…))`.',
 });

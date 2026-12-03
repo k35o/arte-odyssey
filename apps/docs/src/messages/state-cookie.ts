@@ -11,8 +11,8 @@ export const defineTitle = message({
 });
 
 export const defineSame = message({
-  ja: '`defineCookieState`にキーとスキーマを渡します。書き方は`defineLocalState`と同じで、スキーマの決まりは',
-  en: 'Hand `defineCookieState` a key and a schema. It is written like `defineLocalState`, and the schema follows the rules on ',
+  ja: '`defineCookieState`にキーと`fields`を渡します。書き方は`defineLocalState`と同じで、フィールドの決まりは',
+  en: 'Hand `defineCookieState` a key and its `fields`. It is written like `defineLocalState`, and the fields follow the rules on ',
 });
 
 export const defineSameAfter = message({
@@ -31,7 +31,7 @@ export const defineWhichAfter = message({
 });
 
 export const defineName = message({
-  ja: '値は`k8ordo-state.density`という1つのCookieに、スキーマに書いたフィールドのJSONとして保存されます。この名前は、定義の`cookieName`で読めます。',
+  ja: '値は`k8ordo-state.density`という1つのCookieに、宣言したフィールドのJSONとして保存されます。この名前は、定義の`cookieName`で読めます。',
   en: 'The values are kept in one cookie named `k8ordo-state.density`, as the JSON of the declared fields. The definition exposes the name as `cookieName`.',
 });
 

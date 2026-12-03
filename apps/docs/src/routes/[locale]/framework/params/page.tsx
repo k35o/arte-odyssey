@@ -21,11 +21,11 @@ export default function ProductPage({
   return <h1>{params.id.toUpperCase()}</h1>;
 }`;
 
-const SCHEMA = `import type { PageProps } from '@k8ordo/framework';
-import * as z from 'zod/mini';
+const SCHEMA = `import { field } from '@k8ordo/framework';
+import type { PageProps } from '@k8ordo/framework';
 
-export const paramsSchema = z.object({
-  id: z.coerce.number().check(z.int(), z.positive()),
+export const paramsSchema = field.object({
+  id: field.integer({ min: 1 }),
 });
 
 export default function ProductPage({
@@ -48,11 +48,11 @@ export default function LocaleLayout({
   return children;
 }`;
 
-const STACK_PAGE = `import type { PageProps } from '@k8ordo/framework';
-import * as z from 'zod/mini';
+const STACK_PAGE = `import { field } from '@k8ordo/framework';
+import type { PageProps } from '@k8ordo/framework';
 
-export const paramsSchema = z.object({
-  id: z.coerce.number().check(z.int(), z.positive()),
+export const paramsSchema = field.object({
+  id: field.integer({ min: 1 }),
 });
 
 export default function ProductPage({
@@ -61,14 +61,13 @@ export default function ProductPage({
   return <h1 lang={params.locale}>{params.id.toFixed(0)}</h1>;
 }`;
 
-const EXIST = `import { notFound } from '@k8ordo/framework';
+const EXIST = `import { field, notFound } from '@k8ordo/framework';
 import type { PageProps } from '@k8ordo/framework';
-import * as z from 'zod/mini';
 
 import { findProduct } from '../../../lib/catalog.server';
 
-export const paramsSchema = z.object({
-  id: z.coerce.number().check(z.int(), z.positive()),
+export const paramsSchema = field.object({
+  id: field.integer({ min: 1 }),
 });
 
 export default async function ProductPage({
@@ -95,11 +94,14 @@ export default function ProductsPage() {
   );
 }`;
 
-const REST = `import type { PageProps } from '@k8ordo/framework';
-import * as z from 'zod/mini';
+const REST = `import { field } from '@k8ordo/framework';
+import type { PageProps } from '@k8ordo/framework';
 
-export const paramsSchema = z.object({
-  path: z.array(z.string().check(z.regex(/^[a-z0-9-]+$/u))),
+export const paramsSchema = field.object({
+  path: field.list(
+    field.string({ pattern: '[a-z0-9]+(?:-[a-z0-9]+)*' }),
+    { max: 4 },
+  ),
 });
 
 export default function DocPage({ params }: PageProps<'/docs/:path+'>) {
@@ -149,39 +151,29 @@ const FROM_URL = `'use client';
 import { notFound, useMatch } from '@k8ordo/framework';
 import { use } from 'react';
 
-import { postId } from '../lib/post-params';
-import { readPost } from '../lib/posts';
+import { readPosts } from '../lib/posts';
 import { PostArticle } from './post';
 
 export function PostFromUrl() {
   const match = useMatch('/posts/:id');
   if (match === null) return null;
-  const id = postId.safeParse(match.id);
-  if (!id.success) notFound();
-  const post = use(readPost(id.data));
-  if (post === null) notFound();
+  const post = use(readPosts()).find(
+    (each) => String(each.id) === match.id,
+  );
+  if (post === undefined) notFound();
   return <PostArticle post={post} />;
 }`;
 
-const READ_POST = `import type { Post } from '../components/post';
+const READ_POSTS = `import type { Post } from '../components/post';
 
 const API = 'https://api.example.com/posts';
-const posts = new Map<number, Promise<Post | null>>();
+let posts: Promise<readonly Post[]> | undefined;
 
-const load = async (id: number): Promise<Post | null> => {
-  const response = await fetch(\`\${API}/\${String(id)}\`);
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(response.statusText);
-  return (await response.json()) as Post;
-};
-
-export const readPost = (id: number): Promise<Post | null> => {
-  const cached = posts.get(id);
-  if (cached !== undefined) return cached;
-  const post = load(id);
-  posts.set(id, post);
-  return post;
-};`;
+export const readPosts = (): Promise<readonly Post[]> =>
+  (posts ??= fetch(API).then(async (response) => {
+    if (!response.ok) throw new Error(response.statusText);
+    return (await response.json()) as readonly Post[];
+  }));`;
 
 const SHELL_TREE = `src/routes/
   [locale]/
@@ -244,11 +236,14 @@ export default function FrameworkParamsPage() {
           <Rich>{t.schemaExport()}</Rich>
         </p>
         <p>
-          <Rich>{t.schemaLibrary()}</Rich>
+          <Rich>{t.schemaKinds()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.schemaParse()}</Rich>
         </p>
         <Pitfall>
           <p>
-            <Rich>{t.schemaSync()}</Rich>
+            <Rich>{t.schemaLimits()}</Rich>
           </p>
           <p>
             <Rich>{t.schemaServerFile()}</Rich>
@@ -311,7 +306,7 @@ export default function FrameworkParamsPage() {
         <CodeBlock
           code={EXIST}
           lang="tsx"
-          marks={{ 14: 'highlight', 15: 'highlight' }}
+          marks={{ 13: 'highlight', 14: 'highlight' }}
           title="src/routes/products/[id]/page.tsx"
         />
         <p>
@@ -351,7 +346,14 @@ export default function FrameworkParamsPage() {
         <CodeBlock
           code={REST}
           lang="tsx"
-          marks={{ 4: 'highlight', 5: 'highlight', 6: 'highlight' }}
+          marks={{
+            4: 'highlight',
+            5: 'highlight',
+            6: 'highlight',
+            7: 'highlight',
+            8: 'highlight',
+            9: 'highlight',
+          }}
           title="src/routes/docs/[...path]/page.tsx"
         />
         <p>
@@ -438,13 +440,18 @@ export default function FrameworkParamsPage() {
           title="src/routes/posts/[id]/fallback.tsx"
         />
         <CodeBlock
-          callouts={{ 12: t.fallbackLeavingCallout() }}
+          callouts={{ 11: t.fallbackLeavingCallout() }}
           code={FROM_URL}
           lang="tsx"
-          marks={{ 11: 'highlight', 14: 'highlight', 16: 'highlight' }}
+          marks={{
+            10: 'highlight',
+            12: 'highlight',
+            13: 'highlight',
+            15: 'highlight',
+          }}
           title="src/components/post-from-url.tsx"
         />
-        <CodeBlock code={READ_POST} lang="ts" title="src/lib/posts.ts" />
+        <CodeBlock code={READ_POSTS} lang="ts" title="src/lib/posts.ts" />
         <p>
           <Rich>{t.fallbackStatic()}</Rich>
         </p>

@@ -1,4 +1,4 @@
-import { Note, Pitfall } from '../../../../components/callout';
+import { Pitfall } from '../../../../components/callout';
 import { CodeBlock } from '../../../../components/code-block';
 import {
   DocPage,
@@ -11,42 +11,44 @@ import * as m from '../../../../messages';
 
 const t = m.formFieldTypes;
 
-const OVERVIEW = `z.string()                        → no type (a text input)
-z.email() / z.url()               → type="email" / type="url"
-z.iso.date() / z.iso.time()       → type="date" / type="time"
-z.iso.datetime({ local: true })   → type="datetime-local"
-z.coerce.number()                 → type="number"
-z.boolean() / z.literal(true)     → type="checkbox"
-z.stringbool()                    → type="checkbox" value="true"
-z.file()                          → type="file"
-z.enum([…])                       → <select>
-z.array(z.enum([…]))              → type="checkbox"
-z.uuid()                          → no type (a text input)`;
+const OVERVIEW = `field.string()                     → no type (a text input)
+field.email() / field.url()        → type="email" / type="url"
+field.tel() / field.password()     → type="tel" / type="password"
+field.date() / field.time()        → type="date" / type="time"
+field.datetime()                   → type="datetime-local"
+field.number() / field.integer()   → type="number"
+field.boolean()                    → type="checkbox" value="true"
+field.file()                       → type="file"
+field.enum([…])                    → <select>
+field.list(field.enum([…]))        → type="checkbox"
+field.list(…) / field.object({…})  → repeated rows / nested fields`;
 
-const TEXT = `z.object({
-  handle: z.string().min(3).max(20).regex(/^[a-z0-9_]+$/),
-});
+const TEXT = `handle: field.string({
+  required: true,
+  minLength: 3,
+  maxLength: 20,
+  pattern: '[a-z0-9_]+',
+}),
 
 // handle.input
 // { name: 'handle', required: true,
-//   minLength: 3, maxLength: 20, pattern: '^[a-z0-9_]+$' }`;
+//   minLength: 3, maxLength: 20, pattern: '[a-z0-9_]+' }`;
 
-const TEXT_BLANK = `bio: z.string().min(1).optional(),
-bio: z.string().max(200),`;
+const TEXT_BLANK = `bio: field.string({ minLength: 1 }),
+bio: field.string({ required: true }),`;
 
-const DATES = `z.object({
-  day: z.iso.date(),
-  start: z.iso.time(),
-  doors: z.iso.datetime({ local: true }),
-});`;
+const DATES = `day: field.date({ required: true, min: '2026-01-01' }),
+start: field.time(),
+doors: field.datetime(),
 
-const NUMBERS = `z.object({
-  seats: z.coerce.number().int().min(1).max(500),
-  price: z.coerce.number().multipleOf(0.01).optional(),
-});
+// day.input → { name: 'day', type: 'date', required: true,
+//               min: '2026-01-01' }`;
 
-// seats.input → { type: 'number', required: true, step: 1, min: 1, max: 500 }
-// price.input → { type: 'number', step: 0.01 }`;
+const NUMBERS = `seats: field.integer({ required: true, min: 1, max: 500 }),
+price: field.number({ min: 0, step: 0.01 }),
+
+// seats.input → { type: 'number', required: true, min: 1, max: 500, step: 1 }
+// price.input → { type: 'number', min: 0, step: 0.01 }`;
 
 const SELECT = `const format = form.field('format');
 
@@ -71,14 +73,13 @@ const RADIO = `const format = form.field('format');
   </label>
 ))}`;
 
-const CHECKBOX = `z.object({
-  newsletter: z.boolean(),
-  terms: z.literal(true, 'Agree to the terms to continue'),
-});`;
+const CHECKBOX = `newsletter: field.boolean(),
+terms: field.boolean({
+  required: true,
+  messages: { valueMissing: 'Agree to the terms to continue' },
+}),`;
 
-const STRINGBOOL = `z.object({
-  inStock: z.stringbool().default(false),
-});
+const STRINGBOOL = `inStock: field.boolean(),
 
 // inStock.input → { name: 'inStock', type: 'checkbox', value: 'true' }`;
 
@@ -96,16 +97,12 @@ const GROUP = `const tags = form.field('tags');
   </label>
 ))}`;
 
-const FILES = `z.object({
-  slides: z.file().mime(['application/pdf']).max(10_000_000),
-});
+const FILES = `slides: field.file({ required: true, accept: 'application/pdf' }),
 
 // slides.input → { name: 'slides', type: 'file', required: true,
 //                  accept: 'application/pdf' }`;
 
-const PASSWORD = `password: z.string().min(8).meta({ input: 'password' }),`;
-
-const PASSWORD_MINI = `password: z.string().check(z.minLength(8), z.meta({ input: 'password' })),`;
+const PASSWORD = `password: field.password({ required: true, minLength: 8 }),`;
 
 export default function FormFieldTypesPage() {
   return (
@@ -121,9 +118,12 @@ export default function FormFieldTypesPage() {
       </DocSection>
 
       <DocSection id="text" title={t.textTitle}>
-        <CodeBlock code={TEXT} lang="ts" marks={{ 2: 'highlight' }} />
+        <CodeBlock code={TEXT} lang="ts" marks={{ 5: 'highlight' }} />
         <p>
           <Rich>{t.text()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.textPattern()}</Rich>
         </p>
         <p>
           <Rich>{t.textFormats()}</Rich>
@@ -149,7 +149,7 @@ export default function FormFieldTypesPage() {
           <Rich>{t.dates()}</Rich>
         </p>
         <p>
-          <Rich>{t.datesCoerce()}</Rich>
+          <Rich>{t.datesConvert()}</Rich>
         </p>
       </DocSection>
 
@@ -157,7 +157,7 @@ export default function FormFieldTypesPage() {
         <CodeBlock
           code={NUMBERS}
           lang="ts"
-          marks={{ 6: 'highlight', 7: 'highlight' }}
+          marks={{ 4: 'highlight', 5: 'highlight' }}
         />
         <p>
           <Rich>{t.numbers()}</Rich>
@@ -216,7 +216,7 @@ export default function FormFieldTypesPage() {
           <Rich>{t.checkboxConsent()}</Rich>
         </p>
         <DocSubsection id="stringbool" title={t.stringboolTitle}>
-          <CodeBlock code={STRINGBOOL} lang="ts" marks={{ 5: 'highlight' }} />
+          <CodeBlock code={STRINGBOOL} lang="ts" marks={{ 3: 'highlight' }} />
           <p>
             <Rich>{t.stringbool()}</Rich>
           </p>
@@ -237,7 +237,7 @@ export default function FormFieldTypesPage() {
       </DocSection>
 
       <DocSection id="files" title={t.filesTitle}>
-        <CodeBlock code={FILES} lang="ts" marks={{ 5: 'highlight' }} />
+        <CodeBlock code={FILES} lang="ts" marks={{ 1: 'highlight' }} />
         <p>
           <Rich>{t.files()}</Rich>
         </p>
@@ -257,12 +257,6 @@ export default function FormFieldTypesPage() {
         <p>
           <Rich>{t.passwordEcho()}</Rich>
         </p>
-        <Note>
-          <p>
-            <Rich>{t.passwordMini()}</Rich>
-          </p>
-          <CodeBlock code={PASSWORD_MINI} lang="ts" />
-        </Note>
       </DocSection>
     </DocPage>
   );

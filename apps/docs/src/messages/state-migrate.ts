@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: 'スキーマの形を変えたあとも、前のスキーマが保存した値を読めるようになります。`version`と`migrate`で、古い値を今の形に変換します。',
-  en: 'Keep reading the values an older schema saved after the shape changes. `version` and `migrate` turn an old value into the current shape.',
+  ja: 'フィールドの形を変えたあとも、前のコードが保存した値を読めるようになります。`version`と`migrate`で、古い値を今の形に変換します。',
+  en: 'Keep reading the values older code saved after the fields change. `version` and `migrate` turn an old value into the current shape.',
 });
 
 export const salvageTitle = message({
@@ -11,18 +11,18 @@ export const salvageTitle = message({
 });
 
 export const salvageBeforeCallout = message({
-  ja: '前のスキーマ`{ layout, pageSize }`が保存した値',
-  en: 'Saved by the previous schema `{ layout, pageSize }`',
+  ja: '前のフィールド`{ layout, pageSize }`で保存した値',
+  en: 'Saved with the previous fields `{ layout, pageSize }`',
 });
 
 export const salvageAfterCallout = message({
-  ja: '今のスキーマ`{ view, pageSize }`で読んだ値。`layout`は読まれず、`view`は既定値になる。書き戻さない',
-  en: 'Read by the current schema `{ view, pageSize }`: `layout` is never read, and `view` starts from its default. Not written back',
+  ja: '今のフィールド`{ view, pageSize }`で読んだ値。`layout`は読まれず、`view`は既定値になる。書き戻さない',
+  en: 'Read by the current fields `{ view, pageSize }`: `layout` is never read, and `view` starts from its default. Not written back',
 });
 
 export const salvageField = message({
-  ja: '`version`を渡さない定義は、値のオブジェクトをそのまま保存します。古いスキーマが保存した値も、ほかの入力と同じくフィールドごとに読みます。今のスキーマが受け付けるフィールドは値を保ち、それ以外は既定値に戻ります。',
-  en: 'Without `version`, the saved value is the bare values object. A value an older schema saved is read field by field, like any other input: every field the current schema accepts keeps its value, and the rest fall back to their defaults.',
+  ja: '`version`を渡さない定義は、値のオブジェクトをそのまま保存します。古いコードが保存した値も、ほかの入力と同じくフィールドごとに読みます。今の宣言が受け付けるフィールドは値を保ち、それ以外は既定値に戻ります。',
+  en: 'Without `version`, the saved value is the bare values object. A value older code saved is read field by field, like any other input: every field the current declaration accepts keeps its value, and the rest fall back to their defaults.',
 });
 
 export const salvageAdded = message({
@@ -56,8 +56,8 @@ export const versionTitle = message({
 });
 
 export const versionStory = message({
-  ja: "`defineLocalState`と`defineCookieState`は、3つ目の引数に`version`と`migrate`を取ります。この例では、バージョンを宣言する前に保存した値が`{ layout: 'list' | 'cards' }`の形でした。`migrate`はその`layout`を今の`view`に変換します。",
-  en: "`defineLocalState` and `defineCookieState` take `version` and `migrate` as their third argument. Here the values saved before the version existed had the shape `{ layout: 'list' | 'cards' }`, and `migrate` turns that `layout` into the current `view`.",
+  ja: "`defineLocalState`と`defineCookieState`は、`fields`と並べて`version`と`migrate`を取ります。この例では、バージョンを宣言する前に保存した値が`{ layout: 'list' | 'cards' }`の形でした。`migrate`はその`layout`を今の`view`に変換します。",
+  en: "`defineLocalState` and `defineCookieState` take `version` and `migrate` beside `fields`. Here the values saved before the version existed had the shape `{ layout: 'list' | 'cards' }`, and `migrate` turns that `layout` into the current `view`.",
 });
 
 export const versionEnvelope = message({
@@ -76,8 +76,8 @@ export const rowAfterCallout = message({
 });
 
 export const versionPositive = message({
-  ja: '`version`は1以上の整数です。それ以外を渡すと、定義の時点で`"prefs" version must be a positive integer, got 0`のようなエラーになります。',
-  en: '`version` is a positive integer. Anything else fails as the definition is created, with an error like `"prefs" version must be a positive integer, got 0`.',
+  ja: '`version`は1以上の整数で、`migrate`と一緒に渡します。1以上の整数でなければ、定義の時点で`defineLocalState: "prefs" version must be a positive integer, got 0`のようなエラーになります。片方だけを渡したときも、`defineLocalState: "prefs" has a version but no migrate`のようなエラーになります。',
+  en: '`version` is a positive integer, given together with `migrate`. Anything else fails as the definition is created, with an error like `defineLocalState: "prefs" version must be a positive integer, got 0`. Giving only one of the two fails too, with an error like `defineLocalState: "prefs" has a version but no migrate`.',
 });
 
 export const flowTitle = message({
@@ -96,8 +96,8 @@ export const flowMigrate = message({
 });
 
 export const flowSalvage = message({
-  ja: '返した値を、ほかの読み込みと同じくスキーマでフィールドごとに読みます。',
-  en: 'What it returns passes the schema field by field, like any read.',
+  ja: '返した値を、ほかの読み込みと同じくフィールドごとに読みます。',
+  en: 'What it returns is read field by field, like any read.',
 });
 
 export const flowWriteBack = message({
@@ -106,8 +106,8 @@ export const flowWriteBack = message({
 });
 
 export const flowKeys = message({
-  ja: '`migrate`が返すオブジェクトのキーはスキーマのキーです。ほかのキーを返すと型エラーになります。値は古いものをそのまま渡してかまいません。',
-  en: '`migrate` returns an object with the schema’s keys; another key is a type error. Hand old values over as they are.',
+  ja: '`migrate`が返すオブジェクトのキーは、`fields`のキーです。ほかのキーを返すと型エラーになります。値は古いものをそのまま渡してかまいません。合わない値はフィールドが既定値に戻します。',
+  en: '`migrate` returns an object with the keys of `fields`; another key is a type error. Hand old values over as they are, and the fields send what does not fit back to its default.',
 });
 
 export const flowCookie = message({

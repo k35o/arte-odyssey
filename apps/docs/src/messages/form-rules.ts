@@ -11,18 +11,18 @@ export const declareTitle = message({
 });
 
 export const declareRuleCallout = message({
-  ja: 'スキーマの横にルールを並べる',
-  en: 'Rules next to the schema',
+  ja: '入力欄の横にルールを並べる',
+  en: 'Rules next to the fields',
 });
 
 export const declarePassCallout = message({
-  ja: 'スキーマの代わりに定義を渡す',
-  en: 'Pass the definition instead of the schema',
+  ja: 'ルールも定義と一緒に渡る',
+  en: 'The rules travel with the definition',
 });
 
 export const declareForm = message({
-  ja: '`defineForm`に、スキーマとルールの配列を渡します。できた定義は、スキーマの代わりに、ページの描画の中で`formFields`へ、Server Actionで`parseForm`へ渡します。',
-  en: 'Pass `defineForm` the schema and an array of rules. The definition then goes in place of the schema to `formFields` in the page’s render, and to `parseForm` in the Server Action.',
+  ja: 'ルールの配列は、`defineForm`の`fields`の横に`rules`として書きます。ページの描画の中の`formFields`も、Server Actionの`parseForm`も、入力欄と一緒にルールを読みます。',
+  en: 'Write the array of rules as `rules`, next to `defineForm`’s `fields`. `formFields` in the page’s render and `parseForm` in the Server Action read the rules along with the fields.',
 });
 
 export const declareData = message({
@@ -31,8 +31,8 @@ export const declareData = message({
 });
 
 export const declareTyped = message({
-  ja: 'ルールに書くフィールド名は、スキーマの型で確かめられます。無い名前を書くと型エラーになります。',
-  en: 'The field names in a rule are checked against the schema’s types. A name the schema does not have is a type error.',
+  ja: 'ルールに書くフィールド名は、`fields`のパスの型で確かめられます。無い名前を書くと型エラーになります。',
+  en: 'The field names in a rule are checked against the paths of `fields`. A name the form does not have is a type error.',
 });
 
 export const kindsTitle = message({
@@ -46,8 +46,8 @@ export const kindSameAs = message({
 });
 
 export const kindGroupCount = message({
-  ja: 'チェックボックスの集まりで選べる個数は、ルールではなくスキーマの`.min()`と`.max()`で書きます。HTMLの属性にはならないので、`formFields`がブラウザで確かめるルールとして導きます。文言はzodのものです。',
-  en: 'How many boxes of a checkbox group may be checked is written in the schema, with `.min()` and `.max()`, not as a rule. No HTML attribute carries it, so `formFields` derives it as a rule the browser runs, in zod’s own wording.',
+  ja: 'チェックボックスの集まりで選べる個数は、ルールではなく`field.list()`の`min`と`max`で書きます。HTMLの属性にはならないので、`formFields`がブラウザで確かめるルールとして導きます。文言は`tooFew`と`tooMany`のものです。',
+  en: 'How many boxes of a checkbox group may be checked is the `min` and `max` of its `field.list()`, not a rule. No HTML attribute carries it, so `formFields` derives it as a rule the browser runs, worded as `tooFew` and `tooMany`.',
 });
 
 export const kindRequiredWhen = message({
@@ -85,12 +85,12 @@ export const localeFunction = message({
   en: 'A rule’s message can be a function instead of a string. The wording the browser shows is fixed in the locale current when `formFields` runs.',
 });
 
-export const localeZodBefore = message({
-  ja: 'zodの文言と同じ仕組みなので、`formFields`を呼ぶ場所は',
-  en: 'It works the same way as zod’s own messages. Where to call `formFields` is covered in ',
+export const localeWordsBefore = message({
+  ja: '入力欄の`messages`と同じ仕組みなので、`formFields`を呼ぶ場所は',
+  en: 'It works the same way as a field’s `messages`. Where to call `formFields` is covered in ',
 });
 
-export const localeZodAfter = message({
+export const localeWordsAfter = message({
   ja: 'を見てください。',
   en: '.',
 });
@@ -101,18 +101,18 @@ export const refineTitle = message({
 });
 
 export const refineServer = message({
-  ja: '2つのルールで書けない検証は、`.refine()`で書きます。`.refine()`はサーバーでしか動きません。',
-  en: 'Write any check the two rules cannot express as a `.refine()`. A `.refine()` runs only on the server.',
+  ja: '宣言にもルールにも、関数で値を確かめる書き方はありません。2つのルールで書けない検証は、`parseForm`が通ったあとにServer Actionの中で書きます。',
+  en: 'Neither a declaration nor a rule takes a function that checks a value. Write any check the two rules cannot express in the Server Action, after `parseForm` succeeds.',
 });
 
 export const refineWhole = message({
-  ja: 'スキーマ全体に付けた`.refine()`は、ブラウザで確かめない検証として`dropped`に載ります。`path`を指定しなければ、エラーは`form.formError`に入ります。',
-  en: 'A `.refine()` on the whole schema is listed in `dropped` as a check the browser does not run. Without a `path`, its error is in `form.formError`.',
+  ja: 'エラーを入力欄に付けるときは、`parsed.state`に`errors`を足して返します。送信された値と新しい`token`が残るので、入力した値が戻り、フォーカスがその入力欄に移ります。どの入力欄のものでもないエラーは`formError`で返すと、`form.formError`に入ります。',
+  en: 'To put the error on a field, return `parsed.state` with `errors` added. The submitted values and the fresh `token` stay, so the form keeps what was typed and focus moves to that field. An error no field owns goes back as `formError`, and arrives in `form.formError`.',
 });
 
 export const refinePitfall = message({
-  ja: '1つのフィールドや入れ子のオブジェクト、配列の行に付けた`.refine()`は、まだ`dropped`に載りません。ブラウザでは何も表示されず、送信したあとにサーバーでエラーになります。',
-  en: 'A `.refine()` on a single field, a nested object or a row is not listed in `dropped` yet. The browser shows nothing, and the error appears only after the server checks the submission.',
+  ja: 'Server Actionの中の検証は、ブラウザでは動きません。入力欄から離れても何も表示されず、送信したあとにサーバーが返したときに初めてエラーになります。',
+  en: 'A check in the Server Action does not run in the browser. Leaving the field shows nothing, and the error appears only once the server answers the submission.',
 });
 
 export const demoTitle = message({

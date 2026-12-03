@@ -21,13 +21,13 @@ export const memberUiDescription = message({
 });
 
 export const memberFormDescription = message({
-  ja: 'zodのスキーマから、HTMLの制約属性とサーバーの検証を作るReactのフォームライブラリです。制約はHTMLの属性に入るので、JavaScriptの読み込み前からブラウザが入力を確かめます。',
-  en: 'A React form library that derives HTML constraint attributes and server-side validation from a zod schema. The constraints are HTML attributes, so the browser checks input before JavaScript loads.',
+  ja: '`field`で入力欄を宣言した`defineForm`の定義1つから、HTMLの制約属性とサーバーでの読み取りを作るReactのフォームライブラリです。制約はHTMLの属性に入るので、JavaScriptの読み込み前からブラウザが入力を確かめます。',
+  en: 'A React form library that derives HTML constraint attributes and the server’s reading of a submission from one `defineForm` definition, its fields declared with `field`. The constraints are HTML attributes, so the browser checks input before JavaScript loads.',
 });
 
 export const memberStateDescription = message({
-  ja: 'URLや履歴エントリ、localStorage、Cookieの値を`useState`のように読み書きします。どこに置いた値もzodのスキーマで型付けし、同じフックで扱えます。',
-  en: 'Reads and writes values in the URL, the history entry, localStorage and cookies like `useState`. Wherever a value lives, a zod schema types it and one hook handles it.',
+  ja: 'URLや履歴エントリ、localStorage、Cookieの値を`useState`のように読み書きします。どこに置いた値も`field`で宣言して型付けし、同じフックで扱えます。',
+  en: 'Reads and writes values in the URL, the history entry, localStorage and cookies like `useState`. Wherever a value lives, `field` declares and types it, and one hook handles it.',
 });
 
 export const disciplineTitle = message({

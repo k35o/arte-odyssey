@@ -18,35 +18,35 @@ const FIELD = `const title = form.field('title');
 <input {...title.input} aria-describedby="title-error" id="title" />
 {title.error !== undefined && <p id="title-error">{title.error}</p>}`;
 
-const WORDING = `z.object({
-  title: z.string().min(1, 'Enter a title').max(120, 'Keep it to 120 characters'),
+const WORDING = `title: field.string({
+  required: true,
+  maxLength: 120,
+  messages: {
+    valueMissing: 'Enter a title',
+    tooLong: 'Keep it to 120 characters',
+  },
+}),`;
+
+const WORDING_LOCALE = `import { titleMissing } from '../messages/talk';
+
+export const talkForm = defineForm({
+  fields: {
+    title: field.string({
+      required: true,
+      messages: { valueMissing: titleMissing },
+    }),
+  },
 });`;
 
-const WORDING_LOCALE = `import { titleMissing } from '../../../../messages/talk';
+const REGISTER = `import { en, registerMessages } from '@k8ordo/form/i18n';
+import { defineLocales } from '@k8ordo/i18n';
 
-const talkSchema = z.object({
-  title: z.string().min(1, { error: () => titleMissing() }),
+export const locales = defineLocales({
+  ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+  en: { timeZone: 'UTC', dir: 'ltr' },
 });
 
-export default function NewTalkPage() {
-  const talkFields = formFields(talkSchema);
-  return <TalkForm action={createTalk} fields={talkFields} />;
-}`;
-
-const ZOD_LOCALE = `import type { Variants } from '@k8ordo/i18n';
-import * as z from 'zod';
-
-import { locales } from '../i18n';
-
-const zodLocales = {
-  ja: z.locales.ja(),
-  en: z.locales.en(),
-} satisfies Variants<{ localeError: z.core.$ZodErrorMap }>;
-
-z.config({
-  localeError: (issue) =>
-    zodLocales[locales.getLocale()].localeError(issue),
-});`;
+registerMessages('en', { ...en, valueMissing: () => 'Required.' });`;
 
 const FORM_ERROR = `<form {...form.props} action={formAction}>
   {form.formError.message !== undefined && (
@@ -59,7 +59,7 @@ const SERVER = `export async function createTalk(
   _prev: FormState,
   formData: FormData,
 ) {
-  const parsed = parseForm(talkSchema, formData);
+  const parsed = parseForm(talkForm, formData);
   if (!parsed.success) return parsed.state;
 
   if (await titleExists(parsed.data.title)) {
@@ -98,9 +98,13 @@ export default function FormErrorsPage() {
       </DocSection>
 
       <DocSection id="wording" title={t.wordingTitle}>
-        <CodeBlock code={WORDING} lang="ts" />
+        <CodeBlock
+          code={WORDING}
+          lang="ts"
+          marks={{ 5: 'highlight', 6: 'highlight' }}
+        />
         <p>
-          <Rich>{t.wordingSchema()}</Rich>
+          <Rich>{t.wordingMessages()}</Rich>
         </p>
         <p>
           <Rich>{t.wordingBoth()}</Rich>
@@ -110,9 +114,9 @@ export default function FormErrorsPage() {
       <DocSection id="translation" title={t.translationTitle}>
         <CodeBlock
           code={WORDING_LOCALE}
-          lang="tsx"
-          marks={{ 4: 'highlight', 8: 'highlight' }}
-          title="src/routes/[locale]/talks/new/page.tsx"
+          lang="ts"
+          marks={{ 7: 'highlight' }}
+          title="src/lib/talk-definition.ts"
         />
         <p>
           <Rich>{t.translationFunction()}</Rich>
@@ -130,16 +134,16 @@ export default function FormErrorsPage() {
           </p>
         </Pitfall>
         <p>
-          <Rich>{t.translationZod()}</Rich>
+          <Rich>{t.translationBuiltIn()}</Rich>
         </p>
         <CodeBlock
-          code={ZOD_LOCALE}
+          code={REGISTER}
           lang="ts"
-          marks={{ 9: 'highlight', 12: 'highlight', 13: 'highlight' }}
-          title="src/lib/zod-locale.ts"
+          marks={{ 9: 'highlight' }}
+          title="src/i18n.ts"
         />
         <p>
-          <Rich>{t.translationZodImport()}</Rich>
+          <Rich>{t.translationRegister()}</Rich>
         </p>
         <p>
           <Rich>{t.translationAction()}</Rich>

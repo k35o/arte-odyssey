@@ -113,7 +113,6 @@ function LivePanel() {
   const row = useSyncExternalStore(subscribeRow, readRow);
   const [stored, update] = useAppState(colorSchemeState);
   const scheme = useColorScheme();
-  const preference = stored.preference ?? 'system';
 
   return (
     <>
@@ -123,7 +122,7 @@ function LivePanel() {
           row === null ? 'null' : `'${row}'`,
           jsLiteral(stored),
         ]}
-        result={[preference, scheme, String(rootDark)]}
+        result={[String(stored.preference), scheme, String(rootDark)]}
       />
       <div>
         <Button

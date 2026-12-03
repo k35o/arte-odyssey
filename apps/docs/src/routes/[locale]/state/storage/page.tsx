@@ -9,40 +9,35 @@ import * as m from '../../../../messages';
 
 const t = m.stateStorage;
 
-const LOCAL = `import { defineLocalState } from '@k8ordo/state';
-import * as z from 'zod';
+const LOCAL = `import { defineLocalState, field } from '@k8ordo/state';
 
-export const prefs = defineLocalState(
-  'prefs',
-  z.object({
-    view: z.enum(['grid', 'table']).default('grid'),
-    pageSize: z.number().default(20),
-  }),
-);`;
+export const prefs = defineLocalState('prefs', {
+  fields: {
+    view: field.enum(['grid', 'table'], { default: 'grid' }),
+    pageSize: field.integer({ min: 1, default: 20 }),
+  },
+});`;
 
 const LOCAL_USE = `const [{ view }, update] = useAppState(prefs, ['view']);
 
 update({ view: 'table' });`;
 
-const SESSION = `import { defineSessionState } from '@k8ordo/state';
-import * as z from 'zod';
+const SESSION = `import { defineSessionState, field } from '@k8ordo/state';
 
-export const notices = defineSessionState(
-  'notices',
-  z.object({ dismissed: z.array(z.string()).default([]) }),
-);`;
+export const notices = defineSessionState('notices', {
+  fields: { dismissed: field.list(field.string()) },
+});`;
 
 const MEMORY = `import { defineMemoryState } from '@k8ordo/state';
 
 export const palette = defineMemoryState('command-palette', {
-  open: false,
-  query: '',
+  initial: { open: false, query: '' },
 });
 
 type Panel = { tab: 'logs' | 'network' };
 
 export const panel = defineMemoryState<Panel>('debug-panel', {
-  tab: 'logs',
+  initial: { tab: 'logs' },
 });`;
 
 export default function StateStoragePage() {
@@ -103,11 +98,11 @@ export default function StateStoragePage() {
         <CodeBlock
           code={MEMORY}
           lang="ts"
-          marks={{ 10: 'highlight' }}
+          marks={{ 9: 'highlight' }}
           title="palette.ts"
         />
         <p>
-          <Rich>{t.memoryNoSchema()}</Rich>
+          <Rich>{t.memoryNoFields()}</Rich>
         </p>
         <p>
           <Rich>{t.memoryEach()}</Rich>

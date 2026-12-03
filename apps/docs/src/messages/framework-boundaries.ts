@@ -85,13 +85,13 @@ export const shellTitle = message({
 });
 
 export const shellSchemaCallout = message({
-  ja: 'スキーマはここに置く',
-  en: 'The schema lives here',
+  ja: '宣言はここに置く',
+  en: 'The declaration lives here',
 });
 
 export const shellWhy = message({
-  ja: "`paramsSchema`は、`'use client'`の無いファイルからしかexportできません。一方、フックやプロバイダを使うレイアウトはClient Componentです。両方が要るときは、スキーマを持つ`layout.tsx`と、それが描画するClient Componentに分けます。",
-  en: "`paramsSchema` can only be exported from a file without `'use client'`, while a layout that uses hooks or providers is a Client Component. When you need both, split the layout into a `layout.tsx` that holds the schema and a Client Component it renders.",
+  ja: "`paramsSchema`は、`'use client'`の無いファイルからしかexportできません。一方、フックやプロバイダを使うレイアウトはClient Componentです。両方が要るときは、宣言を持つ`layout.tsx`と、それが描画するClient Componentに分けます。",
+  en: "`paramsSchema` can only be exported from a file without `'use client'`, while a layout that uses hooks or providers is a Client Component. When you need both, split the layout into a `layout.tsx` that holds the declaration and a Client Component it renders.",
 });
 
 export const shellChildren = message({
@@ -180,8 +180,8 @@ export const searchRender = message({
 });
 
 export const searchMode = message({
-  ja: 'serverモードには例外があり、`search`をexportしたページは検証済みのクエリを`search`として受け取ります。書き方は',
-  en: 'In server mode there is one exception: a page that exports `search` receives the validated query as `search`. See ',
+  ja: 'serverモードには例外があり、`search`をexportしたページは宣言で読んだクエリを`search`として受け取ります。書き方は',
+  en: 'In server mode there is one exception: a page that exports `search` receives the query, read through its declaration, as `search`. See ',
 });
 
 export const searchStatic = message({

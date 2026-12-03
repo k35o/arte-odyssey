@@ -26,8 +26,8 @@ export const hrefUrl = message({
 });
 
 export const hrefEdges = message({
-  ja: '返り値の型は、渡したURLをリテラルのまま残します。渡したURLがすでにこの定義のパラメーターやフラグメントを持つときは、そこを書き換え、クエリをフラグメントの前に入れるので、型は近似になります。`entry`だけの定義は、渡したURLをそのまま返します。URLで表せない値を渡すと、`has no URL serialization`を含むエラーになります。',
-  en: 'The return type keeps the URL you passed as a literal. When that URL already carries the definition’s params or a fragment, the type is an approximation: those params are rewritten, and the query goes in before the fragment. An `entry`-only definition returns the URL as given. A value no URL can represent throws an error containing `has no URL serialization`.',
+  ja: '返り値の型は、渡したURLをリテラルのまま残します。渡したURLがすでにこの定義のパラメーターやフラグメントを持つときは、そこを書き換え、クエリをフラグメントの前に入れるので、型は近似になります。`entry`だけの定義は、渡したURLをそのまま返します。フィールドの種類で書けない値を渡すと、`cannot write to a URL`か`cannot write to a fragment`を含むエラーになります。',
+  en: 'The return type keeps the URL you passed as a literal. When that URL already carries the definition’s params or a fragment, the type is an approximation: those params are rewritten, and the query goes in before the fragment. An `entry`-only definition returns the URL as given. A value the field’s kind cannot write throws an error containing `cannot write to a URL` or `cannot write to a fragment`.',
 });
 
 export const hrefOneWay = message({

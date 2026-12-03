@@ -45,11 +45,11 @@ const [hiddenColumnIds, setHiddenColumnIds] = useState<string[]>([]);
 
 const URL_STATE = `// members-state.ts
 export const membersState = definePageState('members', {
-  url: z.object({
-    sort: z._default(z.enum(['', 'name', 'projects']), ''),
-    dir: z._default(z.enum(['ascending', 'descending']), 'ascending'),
-    page: z._default(z.coerce.number().check(z.int(), z.gte(1)), 1),
-  }),
+  url: {
+    sort: field.enum(['', 'name', 'projects'], { default: '' }),
+    dir: field.enum(['ascending', 'descending'], { default: 'ascending' }),
+    page: field.integer({ min: 1, default: 1 }),
+  },
 });
 
 // members-table.tsx

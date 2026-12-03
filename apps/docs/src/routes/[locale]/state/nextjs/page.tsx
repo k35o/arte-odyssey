@@ -6,14 +6,13 @@ import * as m from '../../../../messages';
 
 const t = m.stateNextjs;
 
-const STATE = `import { definePageState } from '@k8ordo/state';
-import * as z from 'zod';
+const STATE = `import { definePageState, field } from '@k8ordo/state';
 
 export const listState = definePageState('product-list', {
-  url: z.object({
-    inStock: z.stringbool().default(false),
-    page: z.coerce.number().int().min(1).default(1),
-  }),
+  url: {
+    inStock: field.boolean(),
+    page: field.integer({ min: 1, default: 1 }),
+  },
 });`;
 
 const PAGE = `import Link from 'next/link';
@@ -43,11 +42,11 @@ export default async function Page({
 const FILTERS = `'use client';
 
 import { useAppState } from '@k8ordo/state';
-import type { OutputOf } from '@k8ordo/state';
+import type { ValuesOf } from '@k8ordo/state';
 
 import { listState } from './state';
 
-type FiltersProps = { initialUrl: OutputOf<typeof listState.url> };
+type FiltersProps = { initialUrl: ValuesOf<typeof listState.url> };
 
 export function Filters({ initialUrl }: FiltersProps) {
   const [{ inStock }] = useAppState(listState, { initialUrl });

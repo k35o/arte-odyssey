@@ -15,24 +15,79 @@ export const fieldKey = message({
   en: 'The key passed as the first argument.',
 });
 
-export const fieldSchema = message({
-  ja: '渡したスキーマ。',
-  en: 'The schema as passed.',
+export const fieldFields = message({
+  ja: '渡した`fields`。',
+  en: 'The `fields` as passed.',
 });
 
-export const schemaParam = message({
-  ja: '保存する値のスキーマ。フィールドの書き方は`definePageState`の注意と同じです。',
-  en: 'The schema of the stored values. Its fields follow the same rules as `definePageState`’s caveats.',
+export const fieldsParam = message({
+  ja: '保存する値のフィールドを、`fields`に書きます。',
+  en: 'The stored values, declared under `fields`.',
 });
 
-export const versioningParam = message({
-  ja: '保存した形を変えたときの`version`と`migrate`。省くと、値のオブジェクトをそのまま保存します。',
-  en: 'The `version` and `migrate` for a stored shape that has changed. Without it, the stored value is the bare values object.',
+export const versionedOptionsParam = message({
+  ja: '保存する値のフィールドを`fields`に書きます。保存した形を変えたときは、並べて`version`と`migrate`を渡します。省くと、値のオブジェクトをそのまま保存します。',
+  en: 'The stored values, declared under `fields`. Once the stored shape has changed, `version` and `migrate` go beside it; without them, the stored value is the bare values object.',
 });
+
+export const fieldSummary = message({
+  ja: '状態の値を1つずつ宣言するビルダーです。宣言から値の型を作り、置き場所から読み戻すときの検証にも使います。',
+  en: 'The builders that declare a state’s values one by one. The value types come from the declaration, and so does the check on every value read back from a place.',
+});
+
+export const fieldText = message({
+  ja: '文字列。`email`はHTMLのメールアドレスの形を、`url`は`URL.canParse`で読める値を受け付けます。`pattern`は値全体に`v`フラグで当てます。',
+  en: 'A string. `email` accepts HTML’s email address pattern and `url` what `URL.canParse` accepts. `pattern` matches the whole value, with the `v` flag.',
+});
+
+export const fieldNumber = message({
+  ja: '数。HTMLの数の入力欄が送る綴りだけを読み、`0x10`や`Infinity`は読みません。`integer`は整数だけを受け付けます。',
+  en: 'A number, read only in the spelling an HTML number input submits, so `0x10` and `Infinity` do not read. `integer` accepts whole numbers only.',
+});
+
+export const fieldBoolean = message({
+  ja: '真偽値。URLでは`true`と`false`だけを読みます。',
+  en: 'A boolean. In a URL only `true` and `false` read.',
+});
+
+export const fieldEnum = message({
+  ja: '`values`に並べた文字列のどれか1つ。',
+  en: 'One of the strings listed in `values`.',
+});
+
+export const fieldTime = message({
+  ja: '`YYYY-MM-DD`、`HH:MM`、`YYYY-MM-DDTHH:MM`の文字列。`Date`にはしません。`min`と`max`も同じ形の文字列で書きます。',
+  en: 'A string in the form `YYYY-MM-DD`, `HH:MM` or `YYYY-MM-DDTHH:MM`, never a `Date`. `min` and `max` are strings of the same form.',
+});
+
+export const fieldList = message({
+  ja: '`item`の値の配列。読めた要素だけを残します。`min`と`max`は要素の数です。',
+  en: 'An array of `item`’s values, keeping the items that read. `min` and `max` count the items.',
+});
+
+export const fieldObject = message({
+  ja: '中のフィールドの値のオブジェクト。フィールドごとに読みます。',
+  en: 'An object of its fields’ values, read field by field.',
+});
+
+export const fieldCaveats = [
+  message({
+    ja: "値が無いときは`default`を読みます。`default`が無ければ、文字列は`''`、真偽値は`false`、配列は`[]`で、ほかの種類は`undefined`です。",
+    en: "A missing value reads as the `default`. Without one, text reads `''`, a boolean `false`, a list `[]`, and any other kind `undefined`.",
+  }),
+  message({
+    ja: 'その種類が取らないオプションは型エラーです。`min`が`max`より大きいような矛盾した宣言は、作った時点で`field.<kind>:`で始まるエラーになります。',
+    en: 'An option the kind does not take is a type error. A declaration that contradicts itself, such as `min` above `max`, throws as `field.<kind>: …` where it is built.',
+  }),
+  message({
+    ja: '値の変換、種類のunion、`null`、フィールドをまたいだ検証はありません。',
+    en: 'There is no transform, no union of kinds, no `null`, and no check across fields.',
+  }),
+] as const;
 
 export const pageSummary = message({
-  ja: 'ページの状態を定義します。`url`の値はURLのクエリに、`entry`の値は履歴エントリの状態に保存します。',
-  en: 'Defines page state. `url` values go in the URL query, `entry` values in the history entry’s state.',
+  ja: 'ページの状態を定義します。`url`の値はURLのクエリに、`entry`の値は履歴エントリの状態に、`hash`の値はURLのフラグメントに保存します。',
+  en: 'Defines page state. `url` values go in the URL query, `entry` values in the history entry’s state, and the `hash` value in the URL’s fragment.',
 });
 
 export const pageKeyParam = message({
@@ -41,8 +96,8 @@ export const pageKeyParam = message({
 });
 
 export const pageConfig = message({
-  ja: '`url`と`entry`のスキーマ。少なくともどちらか1つを渡します。',
-  en: 'The `url` and `entry` schemas. Pass at least one.',
+  ja: '`url`と`entry`のフィールドと、`hash`のフィールド1つ。少なくともどれか1つを渡します。',
+  en: 'The `url` and `entry` fields, and the one `hash` field. Pass at least one.',
 });
 
 export const pageReturns = message({
@@ -51,18 +106,23 @@ export const pageReturns = message({
 });
 
 export const pageUrl = message({
-  ja: '渡した`url`のスキーマ。`@k8ordo/framework`のserverモードでページがexportする`search`や、`@k8ordo/form`の`formFields`に渡します。',
-  en: 'The `url` schema as passed. Hand it to a page’s `search` export in `@k8ordo/framework`’s server mode, or to `@k8ordo/form`’s `formFields`.',
+  ja: '渡した`url`のフィールド。`@k8ordo/framework`のserverモードでページがexportする`search`や、`@k8ordo/form`の`defineForm`の`fields`に渡します。',
+  en: 'The `url` fields as passed. Hand them to a page’s `search` export in `@k8ordo/framework`’s server mode, or to `@k8ordo/form`’s `defineForm` as its `fields`.',
 });
 
 export const pageEntry = message({
-  ja: '渡した`entry`のスキーマ。',
-  en: 'The `entry` schema as passed.',
+  ja: '渡した`entry`のフィールド。',
+  en: 'The `entry` fields as passed.',
+});
+
+export const pageHash = message({
+  ja: '渡した`hash`のフィールド。',
+  en: 'The `hash` field as passed.',
 });
 
 export const pageParseUrl = message({
-  ja: '`url`の値を読みます。欠けたパラメータは既定値になります。スキーマに合わない値は、フィールドごとに既定値に戻ります。読むときにエラーにはなりません。',
-  en: 'Reads the `url` values. A missing parameter gets its default, and a value the schema rejects falls back to its default field by field. Reading never throws.',
+  ja: '`url`の値を読みます。欠けたパラメータは既定値になります。宣言に合わない値は、フィールドごとに既定値に戻ります。読むときにエラーにはなりません。',
+  en: 'Reads the `url` values. A missing parameter gets its default, and a value its field refuses falls back to its default field by field. Reading never throws.',
 });
 
 export const pageHref = message({
@@ -72,27 +132,27 @@ export const pageHref = message({
 
 export const pageCaveats = [
   message({
-    ja: 'どのフィールドにも`.default()`か`.optional()`が要ります。無いと、モジュールの読み込みで`fields must tolerate absence`を含むエラーになります。',
-    en: 'Every field needs `.default()` or `.optional()`. Without one, the module throws `fields must tolerate absence` as it loads.',
+    ja: 'どのフィールドも、値が無ければ既定値を読みます。`@k8ordo/form`の`required`を付けた宣言を渡すと、定義の時点で`is required`を含むエラーになります。',
+    en: 'Every field reads a missing value as its default. A declaration with `@k8ordo/form`’s `required` throws `is required` as the definition is made.',
   }),
   message({
-    ja: '`url`の真偽値は`z.stringbool()`で、配列は`.default([])`で書きます。ほかの書き方は、モジュールの読み込みでエラーになります。',
-    en: 'A `url` boolean is `z.stringbool()` and a `url` array defaults to `[]`. Any other spelling throws as the module loads.',
+    ja: '`url`に置けるのは、文字列で書ける種類と、その配列だけです。`url`の配列には`default`を付けられません。`hash`には、文字列で書ける種類を1つだけ置けます。ほかは定義の時点でエラーになります。',
+    en: '`url` holds only the kinds a string can spell and lists of them, and a list in `url` takes no `default`. `hash` holds one kind a string can spell. Anything else throws as the definition is made.',
   }),
   message({
-    ja: '同じフィールドを`url`と`entry`の両方に書くと型エラーになります。実行時にも`declares in both url and entry`を含むエラーになります。どちらも渡さないときは`declares neither url nor entry`を含むエラーになります。',
-    en: 'A field declared in both `url` and `entry` is a type error, and throws `declares in both url and entry` at runtime. Passing neither throws `declares neither url nor entry`.',
+    ja: '同じフィールドを`url`と`entry`の両方に書くと型エラーになり、実行時にも`declares in both url and entry`を含むエラーになります。どれも渡さないときは`declares neither url, entry nor hash`を含むエラーになります。',
+    en: 'A field declared in both `url` and `entry` is a type error, and throws `declares in both url and entry` at runtime. Passing none throws `declares neither url, entry nor hash`.',
   }),
 ] as const;
 
 export const readerSummary = message({
-  ja: '`url`のスキーマだけから、`parseUrl`と同じ手順でクエリを読む関数を作ります。定義を持たず、スキーマだけを渡されたコードで使います。',
-  en: 'Builds, from a `url` schema alone, a function that reads a query the way `parseUrl` does. For code that is handed the schema without its definition.',
+  ja: '`url`のフィールドだけから、`parseUrl`と同じ手順でクエリを読む関数を作ります。定義を持たず、`url`の宣言だけを渡されたコードで使います。',
+  en: 'Builds, from `url` fields alone, a function that reads a query the way `parseUrl` does. For code that is handed the declaration without its definition.',
 });
 
-export const readerSchema = message({
-  ja: '`url`のスキーマ。',
-  en: 'A `url` schema.',
+export const readerFields = message({
+  ja: '`url`のフィールド。定義の`url`をそのまま渡せます。',
+  en: 'The `url` fields. A definition’s `url` fits as it is.',
 });
 
 export const readerReturns = message({
@@ -128,14 +188,14 @@ export const localStorageKey = message({
 });
 
 export const localInlineRead = message({
-  ja: 'インラインの`<script>`に埋め込むJavaScriptの式。ブラウザで評価すると、保存したオブジェクトか`null`になります。スキーマも`migrate`も通りません。',
-  en: 'A JavaScript expression for an inline `<script>`. In the browser it evaluates to the stored object or `null`. Neither the schema nor `migrate` runs.',
+  ja: 'インラインの`<script>`に埋め込むJavaScriptの式。ブラウザで評価すると、保存したオブジェクトか`null`になります。フィールドも`migrate`も通りません。',
+  en: 'A JavaScript expression for an inline `<script>`. In the browser it evaluates to the stored object or `null`. Neither the fields nor `migrate` run.',
 });
 
 export const localCaveats = [
   message({
-    ja: '値はJSONで保存するので、フィールドはJSONで表せる型にします。スキーマは自分の出力を受け付ける必要があります。',
-    en: 'Values are stored as JSON, so keep fields to what JSON can hold. The schema must accept its own output.',
+    ja: '値はJSONで保存します。どの種類の値もJSONのまま書けるので、日付も文字列のまま残ります。',
+    en: 'Values are stored as JSON. Every kind’s value is one JSON keeps as it is, a date included, as its string.',
   }),
   message({
     ja: 'ほかのタブの書き込みは、`storage`イベントで受け取ります。',
@@ -164,8 +224,8 @@ export const sessionStorageKey = message({
 });
 
 export const sessionInlineRead = message({
-  ja: 'インラインの`<script>`に埋め込むJavaScriptの式。ブラウザで評価すると、保存したオブジェクトか`null`になります。スキーマは通りません。',
-  en: 'A JavaScript expression for an inline `<script>`. In the browser it evaluates to the stored object or `null`. The schema does not run.',
+  ja: 'インラインの`<script>`に埋め込むJavaScriptの式。ブラウザで評価すると、保存したオブジェクトか`null`になります。フィールドは通りません。',
+  en: 'A JavaScript expression for an inline `<script>`. In the browser it evaluates to the stored object or `null`. The fields do not run.',
 });
 
 export const sessionCaveats = [
@@ -205,8 +265,8 @@ export const cookieParse = message({
 });
 
 export const cookieWrite = message({
-  ja: 'サーバーが同じCookieを書くときの名前と値と属性。`cookies().set(...def.cookie(patch, cookies()))`のように展開して渡します。`patch`は`current`から読んだ今の値に重ねてからスキーマに通すので、省いたフィールドは保存した値のままです。値はエンコードしていないJSONで、属性はブラウザが書くときと同じものに`httpOnly: false`を足したものです。',
-  en: 'The name, value and attributes for a server writing the same cookie, spread as `cookies().set(...def.cookie(patch, cookies()))`. `patch` goes over the values read from `current` and then through the schema, so a field left out keeps its saved value. The value is unencoded JSON, and the attributes are the ones the browser writes, with `httpOnly: false`.',
+  ja: 'サーバーが同じCookieを書くときの名前と値と属性。`cookies().set(...def.cookie(patch, cookies()))`のように展開して渡します。`patch`は`current`から読んだ今の値に重ねてからフィールドで読むので、省いたフィールドは保存した値のままです。値はエンコードしていないJSONで、属性はブラウザが書くときと同じものに`httpOnly: false`を足したものです。',
+  en: 'The name, value and attributes for a server writing the same cookie, spread as `cookies().set(...def.cookie(patch, cookies()))`. `patch` goes over the values read from `current` and is then read through the fields, so a field left out keeps its saved value. The value is unencoded JSON, and the attributes are the ones the browser writes, with `httpOnly: false`.',
 });
 
 export const cookieCaveats = [
@@ -225,8 +285,8 @@ export const cookieCaveats = [
 ] as const;
 
 export const memorySummary = message({
-  ja: 'JavaScriptの実行環境に置く、スキーマを持たない状態を定義します。再読み込みで初期値に戻ります。',
-  en: 'Defines state in the JavaScript runtime, with no schema. A reload resets it to the initial values.',
+  ja: 'JavaScriptの実行環境に置く、フィールドを持たない状態を定義します。再読み込みで初期値に戻ります。',
+  en: 'Defines state in the JavaScript runtime, with no fields. A reload resets it to the initial values.',
 });
 
 export const memoryKeyParam = message({
@@ -235,8 +295,8 @@ export const memoryKeyParam = message({
 });
 
 export const memoryInitial = message({
-  ja: '初期値。値の型とキーの集まりを、この初期値から決めます。サーバーの描画にも使います。',
-  en: 'The initial values. The type and the set of keys are taken from them, and the server renders them.',
+  ja: '`initial`に初期値を渡します。値の型とキーの集まりを、この初期値から決めます。サーバーの描画にも使います。',
+  en: 'The initial values, under `initial`. The type and the set of keys are taken from them, and the server renders them.',
 });
 
 export const memoryReturns = message({
@@ -251,8 +311,8 @@ export const memoryInitialField = message({
 
 export const memoryCaveats = [
   message({
-    ja: 'スキーマはありません。値は実行環境の外に出ません。',
-    en: 'There is no schema. The values never leave the runtime.',
+    ja: 'フィールドはありません。値は実行環境の外に出ないので、関数や`Map`も置けます。',
+    en: 'There are no fields. The values never leave the runtime, so a function or a `Map` fits too.',
   }),
   message({
     ja: '値は書き換えずに`update()`で置き換えます。`update()`はまとめず、呼ぶたびにその場で反映します。',
@@ -287,8 +347,8 @@ export const appStateReturns = message({
 
 export const appStateCaveats = [
   message({
-    ja: 'ページの状態の値は、`url`と`entry`をまとめた1つのオブジェクトです。',
-    en: 'A page state’s values are its `url` and `entry` merged into one object.',
+    ja: 'ページの状態の値は、`url`と`entry`、`hash`をまとめた1つのオブジェクトです。',
+    en: 'A page state’s values are its `url`, `entry` and `hash` merged into one object.',
   }),
   message({
     ja: 'サーバーの描画とハイドレーションの描画は既定値で行います。`initialUrl`か`initialCookie`を渡すとその値で、メモリの状態なら初期値で描画します。',
@@ -336,8 +396,8 @@ export const optionsSummary = message({
 });
 
 export const optionsHistory = message({
-  ja: "既定は`'replace'`です。`'push'`は、`url`の値が変わるときだけ新しい履歴エントリを追加します。",
-  en: "`'replace'` by default. `'push'` adds a history entry, and only when a `url` value changes.",
+  ja: "既定は`'replace'`です。`'push'`は、`url`か`hash`の値が変わるときだけ新しい履歴エントリを追加します。",
+  en: "`'replace'` by default. `'push'` adds a history entry, and only when a `url` or `hash` value changes.",
 });
 
 export const optionsCaveats = [
@@ -348,8 +408,8 @@ export const optionsCaveats = [
 ] as const;
 
 export const versioningSummary = message({
-  ja: '`defineLocalState`と`defineCookieState`が取る、3つ目の引数の型です。',
-  en: 'The third argument of `defineLocalState` and `defineCookieState`.',
+  ja: '`defineLocalState`と`defineCookieState`の`options`に、`fields`と並べて渡す`version`と`migrate`の型です。',
+  en: 'The `version` and `migrate` that go beside `fields` in the options of `defineLocalState` and `defineCookieState`.',
 });
 
 export const versioningVersion = message({
@@ -364,8 +424,12 @@ export const versioningMigrate = message({
 
 export const versioningCaveats = [
   message({
-    ja: '返した値は、スキーマでフィールドごとに読みます。合わないフィールドは既定値に戻ります。',
-    en: 'What it returns passes the schema field by field. A field the schema rejects falls back to its default.',
+    ja: '`version`と`migrate`は一緒に渡します。片方だけだと、定義の時点で`has a version but no migrate`のようなエラーになります。',
+    en: '`version` and `migrate` go together. One without the other throws as the definition is made, as in `has a version but no migrate`.',
+  }),
+  message({
+    ja: '返した値は、フィールドごとに読みます。合わないフィールドは既定値に戻ります。',
+    en: 'What it returns is read field by field. A field that does not fit falls back to its default.',
   }),
   message({
     ja: '`migrate`の中で例外が起きると、何も保存されていないものとして読み、例外を知らせます（ブラウザでは`reportError`、`parseCookies`ではキーを添えた`console.error`）。保存した値には触らず、`update()`も上書きせずにハンドルをその例外でrejectします。サーバーの`cookie()`も上書きせずにエラーになります。',
@@ -389,21 +453,26 @@ export const resetCaveats = [
   }),
 ] as const;
 
-export const outputOfSummary = message({
-  ja: 'スキーマの出力の型です。`initialUrl`や`initialCookie`を受け取るpropsの型を書くときに使います。',
-  en: 'A schema’s output type. Use it to type the props that carry `initialUrl` or `initialCookie`.',
+export const valuesOfSummary = message({
+  ja: '宣言したフィールドが読む値の型です。`initialUrl`や`initialCookie`を受け取るpropsの型を書くときに使います。',
+  en: 'The values a set of declared fields reads as. Use it to type the props that carry `initialUrl` or `initialCookie`.',
 });
 
-export const outputOfCaveats = [
+export const valuesOfCaveats = [
   message({
-    ja: '`OutputOf<typeof listState.url>`のように、定義のスキーマを渡します。スキーマが`undefined`なら、空のオブジェクトの型になります。',
-    en: 'Hand it a definition’s schema, as in `OutputOf<typeof listState.url>`. When the schema is `undefined`, it is an empty object type.',
+    ja: '`ValuesOf<typeof listState.url>`や`ValuesOf<typeof density.fields>`のように、定義のフィールドを渡します。`default`の無いフィールドの型には、`undefined`が入ることがあります。',
+    en: 'Hand it a definition’s fields, as in `ValuesOf<typeof listState.url>` or `ValuesOf<typeof density.fields>`. A field without a `default` may include `undefined` in its type.',
   }),
 ] as const;
 
-export const stateSchemaSummary = message({
-  ja: '定義が受け取るスキーマの型です。`zod`と`zod/mini`の`z.object()`に共通する部分なので、どちらで書いたスキーマも渡せます。',
-  en: 'The schema type definitions take. It is what `zod`’s and `zod/mini`’s `z.object()` have in common, so a schema written with either fits.',
+export const urlFieldsSummary = message({
+  ja: '`url`に置けるフィールドの型です。文字列で書ける種類か、その配列です。`HashField`は`hash`に置くフィールド1つの型で、配列は入りません。',
+  en: 'The fields `url` accepts: a kind a string can spell, or a list of one. `HashField` is the one field `hash` takes, never a list.',
+});
+
+export const storedFieldsSummary = message({
+  ja: '`entry`と`defineLocalState`、`defineSessionState`、`defineCookieState`の`fields`に置けるフィールドの型です。JSONで残せるので、どの種類も置けます。',
+  en: 'The fields `entry` and the `fields` of `defineLocalState`, `defineSessionState` and `defineCookieState` accept. JSON keeps every kind, so every kind fits.',
 });
 
 export const urlInputSummary = message({

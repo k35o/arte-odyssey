@@ -106,13 +106,13 @@ export const schemaTitle = message({
 });
 
 export const schemaCause = message({
-  ja: 'サーバーで、`run`も`paramsSchema`もロケールを設定していません。サーバーの文言はURLを読まないので、`/en/…`でも既定のロケールで描画されます。',
-  en: 'On the server, neither `run` nor `paramsSchema` has set a locale. Messages on the server do not read the URL, so even `/en/…` renders in the default locale.',
+  ja: 'サーバーで、`run`も`[locale]`のルートもロケールを設定していません。サーバーの文言はURLを読まないので、`/en/…`でも既定のロケールで描画されます。',
+  en: 'On the server, neither `run` nor a `[locale]` route has set a locale. Messages on the server do not read the URL, so even `/en/…` renders in the default locale.',
 });
 
 export const schemaFix = message({
-  ja: '文言を呼ぶ処理を`locales.run`で囲むか、その前に`paramsSchema`でロケールを検証します。`@k8ordo/framework`では、`[locale]`のレイアウトから`paramsSchema`をexportします。詳しくは`@k8ordo/framework`の',
-  en: 'Wrap the code that calls messages in `locales.run`, or validate the locale with `paramsSchema` before it. In `@k8ordo/framework`, export `paramsSchema` from the `[locale]` layout. See `@k8ordo/framework`’s ',
+  ja: '文言を呼ぶ処理を`locales.run`で囲みます。`@k8ordo/framework`では、`[locale]`のレイアウトから`paramsSchema`をexportします。受け付けたロケールは、フレームワークが今のロケールにします。詳しくは`@k8ordo/framework`の',
+  en: 'Wrap the code that calls messages in `locales.run`. In `@k8ordo/framework`, export `paramsSchema` from the `[locale]` layout, and the framework makes the locale it accepted the current one. See `@k8ordo/framework`’s ',
 });
 
 export const storageTitle = message({
@@ -122,7 +122,7 @@ export const storageTitle = message({
 
 export const storageCause = message({
   ja: 'サーバーのランタイムに`process.getBuiltinModule`が無く、`AsyncLocalStorage`を取れません。ロケールを非同期コンテキストに設定できないので、既定のロケールで描画する代わりにエラーになります。',
-  en: 'The server runtime has no `process.getBuiltinModule`, so `AsyncLocalStorage` cannot be reached. Without it, the locale cannot be scoped to an async context, so `run` and `paramsSchema` fail with this error instead of going on in the default locale.',
+  en: 'The server runtime has no `process.getBuiltinModule`, so `AsyncLocalStorage` cannot be reached. Without it, the locale cannot be scoped to an async context, so `run`, and `@k8ordo/framework` as it accepts a locale, fail with this error instead of going on in the default locale.',
 });
 
 export const storageFix = message({
@@ -211,8 +211,8 @@ export const formTitle = message({
 });
 
 export const formCause = message({
-  ja: 'zodに文言を文字列で渡しているか、`formFields`をモジュールのトップレベルで呼んでいます。',
-  en: 'zod was given a string instead of the message, or `formFields` is called at module scope.',
+  ja: '欄の`messages`やルールに、文言を呼んだ結果の文字列を渡しているか、`formFields`をモジュールのトップレベルで呼んでいます。',
+  en: 'A field’s `messages` or a rule was given the string a message returned instead of the message itself, or `formFields` is called at module scope.',
 });
 
 export const formFix = message({

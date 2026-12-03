@@ -35,16 +35,16 @@ export default function FormReferenceSchemaPage() {
             t.typeDatetime,
             t.typeNumber,
             t.typeBoolean,
-            t.typeStringbool,
             t.typeFile,
             t.typePassword,
             t.typeEnum,
             t.typeEnumArray,
-            t.typeOther,
+            t.typeList,
+            t.typeObject,
           ]}
         />
         <p>
-          <Rich>{t.typesFormat()}</Rich>
+          <Rich>{t.typesInput()}</Rich>
         </p>
       </DocSection>
 
@@ -55,11 +55,12 @@ export default function FormReferenceSchemaPage() {
         <List
           items={[
             t.attrLength,
-            t.attrRegex,
+            t.attrPattern,
             t.attrRange,
             t.attrStep,
-            t.attrMime,
+            t.attrAccept,
             t.attrRequired,
+            t.attrDefault,
           ]}
         />
       </DocSection>
@@ -74,8 +75,8 @@ export default function FormReferenceSchemaPage() {
             t.emptyCheckbox,
             t.emptyNothing,
             t.emptyUnselected,
-            t.emptyStringbool,
             t.emptyGroup,
+            t.emptyRequired,
           ]}
         />
       </DocSection>
@@ -86,20 +87,15 @@ export default function FormReferenceSchemaPage() {
         </p>
         <List
           items={[
-            t.droppedRefine,
-            t.droppedExclusive,
-            t.droppedRegex,
-            t.droppedPattern,
-            t.droppedMime,
-            t.droppedFileSize,
-            t.droppedDatetime,
             t.droppedGroupMin,
-            t.droppedTransform,
+            t.droppedTextarea,
+            t.droppedTextType,
+            t.droppedAction,
           ]}
         />
         <Pitfall>
           <p>
-            <Rich>{t.droppedNotYet()}</Rich>
+            <Rich>{t.droppedNowhere()}</Rich>
           </p>
         </Pitfall>
       </DocSection>
@@ -110,13 +106,15 @@ export default function FormReferenceSchemaPage() {
         </p>
         <List
           items={[
-            t.refusedNumber,
-            t.refusedShape,
+            t.refusedListOfLists,
             t.refusedNested,
             t.refusedKey,
-            t.refusedStringbool,
+            t.refusedBooleanDefault,
           ]}
         />
+        <p>
+          <Rich>{t.refusedBuilder()}</Rich>
+        </p>
       </DocSection>
 
       <DocSection id="not-yet" title={t.notYetTitle}>

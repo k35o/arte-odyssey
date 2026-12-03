@@ -39,11 +39,9 @@ const PROPERTY = `:root {
   color-scheme: dark;
 }`;
 
-const THEME_COLOR = `<head>
-  <ColorSchemeScript
-    themeColor={{ light: '#ffffff', dark: '#1f1f1f' }}
-  />
-</head>`;
+const THEME_COLOR = `export const colorScheme = defineColorScheme({
+  themeColor: { light: '#ffffff', dark: '#1f1f1f' },
+});`;
 
 const CONTRAST = `@media (prefers-contrast: more) {
   :root {
@@ -122,9 +120,9 @@ export default function ColorSchemeStylingPage() {
       <DocSection id="theme-color" title={t.themeColorTitle}>
         <CodeBlock
           code={THEME_COLOR}
-          lang="tsx"
-          marks={{ 3: 'highlight' }}
-          title="src/routes/layout.tsx"
+          lang="ts"
+          marks={{ 2: 'highlight' }}
+          title="src/color-scheme.ts"
         />
         <p>
           <Rich>{t.themeColorWhat()}</Rich>

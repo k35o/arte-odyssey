@@ -13,59 +13,45 @@ const SIX = `import {
   defineMemoryState,
   definePageState,
   defineSessionState,
+  field,
 } from '@k8ordo/state';
-import * as z from 'zod';
 
 export const listState = definePageState('product-list', {
-  url: z.object({
-    page: z.coerce.number().int().min(1).default(1),
-  }),
-  entry: z.object({
-    expanded: z.array(z.string()).default([]),
-  }),
+  url: {
+    page: field.integer({ min: 1, default: 1 }),
+  },
+  entry: {
+    expanded: field.list(field.string()),
+  },
 });
 
-export const prefs = defineLocalState(
-  'prefs',
-  z.object({ view: z.enum(['grid', 'table']).default('grid') }),
-);
+export const prefs = defineLocalState('prefs', {
+  fields: {
+    view: field.enum(['grid', 'table'], { default: 'grid' }),
+  },
+});
 
-export const notices = defineSessionState(
-  'notices',
-  z.object({ dismissed: z.array(z.string()).default([]) }),
-);
+export const notices = defineSessionState('notices', {
+  fields: { dismissed: field.list(field.string()) },
+});
 
-export const density = defineCookieState(
-  'density',
-  z.object({
-    density: z
-      .enum(['comfortable', 'compact'])
-      .default('comfortable'),
-  }),
-);
+export const density = defineCookieState('density', {
+  fields: {
+    density: field.enum(['comfortable', 'compact'], {
+      default: 'comfortable',
+    }),
+  },
+});
 
 export const palette = defineMemoryState('command-palette', {
-  open: false,
+  initial: { open: false },
 });`;
 
-const ABSENCE = `import * as z from 'zod';
-
-export const listState = definePageState('product-list', {
-  url: z.object({
-    page: z.coerce.number().int().min(1),
-  }),
-});`;
-
-const MINI = `import * as z from 'zod/mini';
-
-export const listState = definePageState('product-list', {
-  url: z.object({
-    inStock: z._default(z.stringbool(), false),
-    page: z._default(
-      z.coerce.number().check(z.int(), z.gte(1)),
-      1,
-    ),
-  }),
+const ABSENCE = `export const prefs = defineLocalState('prefs', {
+  fields: {
+    view: field.enum(['grid', 'table'], { default: 'grid' }),
+    pageSize: field.integer({ min: 1 }),
+  },
 });`;
 
 export default function StatePlacesPage() {
@@ -157,36 +143,21 @@ export default function StatePlacesPage() {
         </Note>
       </DocSection>
 
-      <DocSection id="schema" title={t.schemaTitle}>
+      <DocSection id="schema" title={t.fieldsTitle}>
         <CodeBlock
           code={ABSENCE}
           lang="ts"
-          marks={{ 5: 'highlight' }}
+          marks={{ 4: 'highlight' }}
           title="src/state.ts"
         />
         <p>
-          <Rich>{t.schemaInput()}</Rich>
+          <Rich>{t.fieldsInput()}</Rich>
         </p>
         <p>
-          <Rich>{t.schemaAbsence()}</Rich>
+          <Rich>{t.fieldsAbsence()}</Rich>
         </p>
         <p>
-          <Rich>{t.schemaMemory()}</Rich>
-        </p>
-      </DocSection>
-
-      <DocSection id="mini" title={t.miniTitle}>
-        <CodeBlock
-          code={MINI}
-          lang="ts"
-          marks={{ 1: 'highlight', 5: 'highlight', 6: 'highlight' }}
-          title="src/state.ts"
-        />
-        <p>
-          <Rich>{t.miniBundle()}</Rich>
-        </p>
-        <p>
-          <Rich>{t.miniSpelling()}</Rich>
+          <Rich>{t.fieldsMemory()}</Rich>
         </p>
       </DocSection>
     </DocPage>

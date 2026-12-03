@@ -3,7 +3,9 @@ import { DocPage } from '../../../../../components/doc-page';
 import * as m from '../../../../../messages';
 
 const t = m.formReferenceServer;
-const FROM = '@k8ordo/form/server';
+const FROM_SERVER = '@k8ordo/form/server';
+const FROM = '@k8ordo/form';
+const FROM_I18N = '@k8ordo/form/i18n';
 
 const RULE_PARAMS = {
   field: { name: 'field', type: 'FieldPath', description: t.ruleField },
@@ -15,6 +17,25 @@ const RULE_PARAMS = {
 } as const;
 
 const RULE_RETURNS = { type: 'Rule', description: t.ruleReturns } as const;
+
+const FIELD_OPTIONS = [
+  { name: 'required', type: 'boolean', description: t.fieldRequired },
+  { name: 'default', type: 'value', description: t.fieldDefault },
+  {
+    name: 'minLength / maxLength',
+    type: 'number',
+    description: t.fieldLength,
+  },
+  { name: 'pattern', type: 'string', description: t.fieldPattern },
+  { name: 'min / max', type: 'number | string', description: t.fieldRange },
+  { name: 'step', type: 'number', description: t.fieldStep },
+  { name: 'accept', type: 'string', description: t.fieldAccept },
+  {
+    name: 'messages',
+    type: 'Partial<Record<Flag, string | (() => string)>>',
+    description: t.fieldMessages,
+  },
+] as const;
 
 const FORM_STATE = [
   {
@@ -44,34 +65,34 @@ export default function FormReferenceServerPage() {
     >
       <ApiEntry
         caveats={t.formFieldsCaveats}
-        from={FROM}
+        from={FROM_SERVER}
         id="form-fields"
         name="formFields"
         params={[
           {
-            name: 'input',
-            type: 'ZodObject | FormDefinition',
-            description: t.formFieldsInput,
+            name: 'definition',
+            type: 'FormDefinition',
+            description: t.formFieldsDefinition,
           },
         ]}
         returns={{
-          type: 'FormFields<typeof input>',
+          type: 'FormFields<typeof definition>',
           description: t.formFieldsReturns,
         }}
-        signature="formFields(input: ZodObject | FormDefinition): FormFields<typeof input>"
+        signature="formFields(definition: FormDefinition): FormFields<typeof definition>"
         summary={t.formFieldsSummary}
       />
 
       <ApiEntry
         caveats={t.parseFormCaveats}
-        from={FROM}
+        from={FROM_SERVER}
         id="parse-form"
         name="parseForm"
         params={[
           {
-            name: 'input',
-            type: 'ZodObject | FormDefinition',
-            description: t.parseFormInput,
+            name: 'definition',
+            type: 'FormDefinition',
+            description: t.parseFormDefinition,
           },
           {
             name: 'formData',
@@ -80,7 +101,7 @@ export default function FormReferenceServerPage() {
           },
         ]}
         returns={{ type: 'ParseResult', description: t.parseFormReturns }}
-        signature="parseForm(input: ZodObject | FormDefinition, formData: FormData): ParseResult"
+        signature="parseForm(definition: FormDefinition, formData: FormData): ParseResult"
         summary={t.parseFormSummary}
       />
 
@@ -91,15 +112,33 @@ export default function FormReferenceServerPage() {
         name="defineForm"
         params={[
           {
-            name: 'schema',
-            type: 'ZodObject',
-            description: t.defineFormSchema,
+            name: 'fields',
+            type: 'Record<string, Field>',
+            description: t.defineFormFields,
           },
           { name: 'rules', type: 'Rule[]', description: t.defineFormRules },
         ]}
         returns={{ type: 'FormDefinition', description: t.defineFormReturns }}
-        signature="defineForm(schema: ZodObject, rules?: Rule[]): FormDefinition"
+        signature="defineForm({ fields, rules }: { fields: Record<string, Field>; rules?: Rule[] }): FormDefinition"
         summary={t.defineFormSummary}
+      />
+
+      <ApiEntry
+        caveats={t.fieldCaveats}
+        fields={FIELD_OPTIONS}
+        from={FROM}
+        id="field"
+        name="field"
+        signature={`field.string(options?)    field.email(options?)
+field.url(options?)       field.tel(options?)
+field.password(options?)
+field.number(options?)    field.integer(options?)
+field.boolean(options?)   field.enum(values, options?)
+field.date(options?)      field.time(options?)
+field.datetime(options?)  field.file(options?)
+field.list(item, options?)
+field.object(fields)`}
+        summary={t.fieldSummary}
       />
 
       <ApiEntry
@@ -129,6 +168,27 @@ export default function FormReferenceServerPage() {
         returns={RULE_RETURNS}
         signature="requiredWhen(field: FieldPath, when: FieldPath, equals: string, message: RuleMessage): Rule"
         summary={t.requiredWhenSummary}
+      />
+
+      <ApiEntry
+        caveats={t.registerMessagesCaveats}
+        from={FROM_I18N}
+        id="register-messages"
+        name="registerMessages"
+        params={[
+          {
+            name: 'locale',
+            type: 'string',
+            description: t.registerMessagesLocale,
+          },
+          {
+            name: 'messages',
+            type: 'Messages',
+            description: t.registerMessagesMessages,
+          },
+        ]}
+        signature="registerMessages(locale: string, messages: Messages): void"
+        summary={t.registerMessagesSummary}
       />
 
       <ApiEntry

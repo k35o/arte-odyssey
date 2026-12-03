@@ -12,26 +12,28 @@ import * as m from '../../../../messages';
 
 const t = m.formNested;
 
-const NESTED_SCHEMA = `z.object({
-  user: z.object({
-    email: z.email(),
-  }),
+const NESTED_DEFINITION = `export const profileForm = defineForm({
+  fields: {
+    user: field.object({
+      email: field.email({ required: true }),
+    }),
+  },
 });`;
 
 const NESTED_FIELD = `const email = form.field('user.email');
 
 <input {...email.input} />`;
 
-const ROWS_SCHEMA = `z.object({
-  items: z
-    .array(
-      z.object({
-        name: z.string().min(1),
-        quantity: z.coerce.number().int().min(1),
+const ROWS_DEFINITION = `export const orderForm = defineForm({
+  fields: {
+    items: field.list(
+      field.object({
+        name: field.string({ required: true }),
+        quantity: field.integer({ required: true, min: 1 }),
       }),
-    )
-    .min(1)
-    .max(3),
+      { min: 1, max: 3 },
+    ),
+  },
 });`;
 
 const ROWS_FORM = `const items = form.array('items');
@@ -81,7 +83,11 @@ export default function FormNestedPage() {
   return (
     <DocPage introduction={t.introduction} path="/:locale/form/nested">
       <DocSection id="nested" title={t.nestedTitle}>
-        <CodeBlock code={NESTED_SCHEMA} lang="ts" title="schema.ts" />
+        <CodeBlock
+          code={NESTED_DEFINITION}
+          lang="ts"
+          title="profile-definition.ts"
+        />
         <CodeBlock
           code={NESTED_FIELD}
           lang="tsx"
@@ -103,10 +109,10 @@ export default function FormNestedPage() {
 
       <DocSection id="rows" title={t.rowsTitle}>
         <CodeBlock
-          code={ROWS_SCHEMA}
+          code={ROWS_DEFINITION}
           lang="ts"
-          marks={{ 9: 'highlight', 10: 'highlight' }}
-          title="schema.ts"
+          marks={{ 8: 'highlight' }}
+          title="order-definition.ts"
         />
         <CodeBlock
           callouts={{ 4: t.rowsKeyCallout() }}

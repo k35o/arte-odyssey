@@ -7,13 +7,11 @@ import * as m from '../../../../messages';
 
 const t = m.stateBeforeHydration;
 
-const THEME = `import { defineLocalState } from '@k8ordo/state';
-import * as z from 'zod';
+const THEME = `import { defineLocalState, field } from '@k8ordo/state';
 
-export const themeState = defineLocalState(
-  'theme',
-  z.object({ mode: z.enum(['light', 'dark']).optional() }),
-);`;
+export const themeState = defineLocalState('theme', {
+  fields: { mode: field.enum(['light', 'dark']) },
+});`;
 
 const ACCESSORS = `themeState.storageKey;
 // 'k8ordo-state:theme'
@@ -119,7 +117,7 @@ export default function StateBeforeHydrationPage() {
 
       <DocSection id="raw" title={t.rawTitle}>
         <p>
-          <Rich>{t.rawSchema()}</Rich>
+          <Rich>{t.rawModule()}</Rich>
         </p>
         <p>
           <Rich>{t.rawFields()}</Rich>

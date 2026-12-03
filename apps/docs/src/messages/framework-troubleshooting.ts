@@ -561,8 +561,8 @@ export const freshTitle = message({
 });
 
 export const freshCause = message({
-  ja: '`.k8ordo/`は生成物でgitに入らないので、cloneした直後にはまだありません。ルート表が無いあいだ、`PageProps`や`href()`に渡したパターンは、すべて`no route table is registered`の型エラーになります。`env`から読む名前は`no server schema is registered`、文言は`no locale set is registered`の型エラーになります。',
-  en: '`.k8ordo/` is generated and not in git, so a fresh clone does not have it yet. Without the route table, every pattern handed to `PageProps` or `href()` is a type error saying `no route table is registered`. A name read from `env` says `no server schema is registered`, and a message `no locale set is registered`.',
+  ja: '`.k8ordo/`は生成物でgitに入らないので、cloneした直後にはまだありません。ルート表が無いあいだ、`PageProps`や`href()`に渡したパターンは、すべて`no route table is registered`の型エラーになります。`env`から読む名前は`no server declaration is registered`、文言は`no locale set is registered`の型エラーになります。',
+  en: '`.k8ordo/` is generated and not in git, so a fresh clone does not have it yet. Without the route table, every pattern handed to `PageProps` or `href()` is a type error saying `no route table is registered`. A name read from `env` says `no server declaration is registered`, and a message `no locale set is registered`.',
 });
 
 export const freshFix = message({
@@ -630,19 +630,19 @@ export const fallbackGrammarFix = message({
   en: 'With no `page.tsx` beside it, move the `fallback.tsx` to the page’s directory. Move a `layout.tsx` beside it one directory up, or fold it into `page.tsx` and `fallback.tsx`. Remove a `fallback.tsx` for a page with no parameter. When a layout above receives every parameter, remove the `fallback.tsx` too, and return the values from a `paths.ts`.',
 });
 
-export const syncTitle = message({
-  ja: '`a params schema must validate synchronously`',
-  en: '`a params schema must validate synchronously`',
+export const paramsKindTitle = message({
+  ja: '`paramsSchema: a route file exports … as paramsSchema, which takes field.object({ … }) …`',
+  en: '`paramsSchema: a route file exports … as paramsSchema, which takes field.object({ … }) …`',
 });
 
-export const syncCause = message({
-  ja: '`paramsSchema`が非同期に検証しています。URLに当たるルートは描画の前に決まるので、スキーマの結果を待てません。',
-  en: 'The `paramsSchema` validates asynchronously. The route that matches a URL is decided before anything renders, so the result cannot be awaited.',
+export const paramsKindCause = message({
+  ja: 'ルートのファイルが、`field.object({ … })`で作っていない値を`paramsSchema`としてexportしています。zodのスキーマや、手で書いたオブジェクトがこれに当たります。パターンを読む時点でエラーになります。',
+  en: 'A route file exports, as `paramsSchema`, a value `field.object({ … })` did not build, such as a zod schema or an object written by hand. It throws as the pattern is read.',
 });
 
-export const syncFix = message({
-  ja: 'スキーマには値の形の検証だけを書きます。データがあるかどうかはページで確かめ、無ければ`notFound()`を呼びます。',
-  en: 'Keep the schema to the shape of the value. Check whether the data exists in the page, and call `notFound()` when it does not.',
+export const paramsKindFix = message({
+  ja: '`@k8ordo/framework`の`field`で宣言を書き直します。読んだ値の変換や、データがあるかどうかの確認は宣言に書けないので、ページで行い、合わなければ`notFound()`を呼びます。',
+  en: 'Rewrite the declaration with `field` from `@k8ordo/framework`. A transform, or a check that the data exists, has no place in a declaration: make it in the page, and call `notFound()` when it fails.',
 });
 
 export const serverOnlyTitle = message({

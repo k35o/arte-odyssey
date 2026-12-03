@@ -24,9 +24,11 @@ const SWATCHES_CODE = `const swatches = [
   { value: '#171717', label: 'Black' },
 ];`;
 
-const FORM_EXAMPLE = `// schema.ts
-export const themeSchema = z.object({
-  accent: z.string().regex(/^#[0-9a-f]{6}$/),
+const FORM_EXAMPLE = `// theme-definition.ts
+export const themeForm = defineForm({
+  fields: {
+    accent: field.string({ required: true, pattern: '#[0-9a-f]{6}' }),
+  },
 });
 
 // theme-form.tsx

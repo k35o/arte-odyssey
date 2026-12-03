@@ -21,8 +21,8 @@ export const ruleChoice = message({
 });
 
 export const ruleDefault = message({
-  ja: "選んでいなければ、プロバイダの`defaultPreference`を見ます。`'light'`か`'dark'`なら、その配色になります。",
-  en: "Otherwise the provider’s `defaultPreference` is used, when it is `'light'` or `'dark'`.",
+  ja: "選んでいなければ、定義の`defaultPreference`を見ます。`'light'`か`'dark'`なら、その配色になります。",
+  en: "Otherwise the definition’s `defaultPreference` is used, when it is `'light'` or `'dark'`.",
 });
 
 export const ruleSystem = message({
@@ -61,8 +61,8 @@ export const readersWhy = message({
 });
 
 export const readersHand = message({
-  ja: 'スクリプトではスキーマを使えないので、保存した値は手で確かめます。結果は、ストアがスキーマで読んだときと同じです。保存した値を読む式は`colorSchemeState.inlineRead()`が作り、キーと値の形は`@k8ordo/state`の定義から取ります。',
-  en: 'The script cannot use the schema, so it checks the stored value by hand and gets the same result as the store. `colorSchemeState.inlineRead()` builds the expression that reads the stored value, taking the key and shape from the `@k8ordo/state` definition.',
+  ja: 'スクリプトでは`@k8ordo/state`のフィールドを使えないので、保存した値は手で確かめます。結果は、ストアがフィールドで読んだときと同じです。保存した値を読む式は`colorSchemeState.inlineRead()`が作り、キーと値の形は`@k8ordo/state`の定義から取ります。',
+  en: 'The script cannot use `@k8ordo/state`’s fields, so it checks the stored value by hand and gets the same result as the store. `colorSchemeState.inlineRead()` builds the expression that reads the stored value, taking the key and shape from the `@k8ordo/state` definition.',
 });
 
 export const positionTitle = message({
@@ -126,8 +126,8 @@ export const afterProvider = message({
 });
 
 export const afterChoice = message({
-  ja: '訪問者が選んだとき：`setPreference`がストアを更新し、新しい値は次の描画に反映されます。localStorageへの書き込みは、同じタスクの終わりにまとめて行われます。',
-  en: 'The visitor chooses: `setPreference` updates the store, and the new value shows in the next render. The write to localStorage is batched to the end of the same task.',
+  ja: '訪問者が選んだとき：`useAppState(colorSchemeState)`の`update`がストアを更新し、新しい値は次の描画に反映されます。localStorageへの書き込みは、同じタスクの終わりにまとめて行われます。',
+  en: 'The visitor chooses: the `update` of `useAppState(colorSchemeState)` updates the store, and the new value shows in the next render. The write to localStorage is batched to the end of the same task.',
 });
 
 export const afterSystem = message({
@@ -156,12 +156,12 @@ export const inspectorSteps = [
     en: 'Press the scheme switch in the header. The `localStorage.getItem` and `useAppState` rows change, and so do all three result rows.',
   }),
   message({
-    ja: "「システムに戻す」を押すと、`localStorage.getItem`の行は`'{}'`になり、`preference`は`system`になります。保存した値は消えず、`{}`が残ります。",
-    en: "Press “Back to system”. The `localStorage.getItem` row becomes `'{}'`, and `preference` becomes `system`. The stored value is not removed; `{}` stays.",
+    ja: "「システムに戻す」を押すと、`localStorage.getItem`の行は`'{}'`になり、`preference`は`undefined`になります。保存した値は消えず、`{}`が残ります。",
+    en: "Press “Back to system”. The `localStorage.getItem` row becomes `'{}'`, and `preference` becomes `undefined`. The stored value is not removed; `{}` stays.",
   }),
   message({
-    ja: "その状態でOSの外観の設定を切り替えると、`matchMedia`の行と、結果の`scheme`とクラスの行が変わります。このサイトのプロバイダに`defaultPreference`は渡していないので、既定値は`'system'`です。",
-    en: "Now switch your OS’s appearance setting. The `matchMedia` row changes, and so do the `scheme` and class rows. This site’s provider is given no `defaultPreference`, so the default is `'system'`.",
+    ja: "その状態でOSの外観の設定を切り替えると、`matchMedia`の行と、結果の`scheme`とクラスの行が変わります。このサイトの`defineColorScheme`には`defaultPreference`を渡していないので、既定値は`'system'`です。",
+    en: "Now switch your OS’s appearance setting. The `matchMedia` row changes, and so do the `scheme` and class rows. This site’s `defineColorScheme` is given no `defaultPreference`, so the default is `'system'`.",
   }),
   message({
     ja: 'このサイトを別のタブで開いて配色を切り替えると、こちらのタブの行もその場で変わります。',
@@ -180,8 +180,8 @@ export const guaranteeFirstPaint = message({
 });
 
 export const guaranteeSameRule = message({
-  ja: 'スクリプトとプロバイダは、同じ保存した値から同じ規則で配色を決めます。スキーマに合わない値は、どちらも「選んでいない」として読みます。',
-  en: 'The script and the provider decide from the same stored value by the same rule. A value the schema rejects reads as nothing chosen in both.',
+  ja: "スクリプトとプロバイダは、同じ保存した値から同じ規則で配色を決めます。`'light'`でも`'dark'`でもない値は、どちらも「選んでいない」として読みます。",
+  en: "The script and the provider decide from the same stored value by the same rule. A value that is neither `'light'` nor `'dark'` reads as nothing chosen in both.",
 });
 
 export const guaranteeHydration = message({
@@ -190,8 +190,8 @@ export const guaranteeHydration = message({
 });
 
 export const guaranteeThemeColor = message({
-  ja: '`themeColor`を渡すと、スクリプトは`theme-color`の`meta`をクラスと同時に書きます。その色は、ハイドレーションのあとも画面の配色と同じです。',
-  en: 'Given `themeColor`, the script writes the `theme-color` `<meta>` along with the class. Their color matches the scheme on screen after hydration too.',
+  ja: '定義に`themeColor`があると、スクリプトは`theme-color`の`meta`をクラスと同時に書きます。その色は、ハイドレーションのあとも画面の配色と同じです。',
+  en: 'With `themeColor` in the definition, the script writes the `theme-color` `<meta>` along with the class. Their color matches the scheme on screen after hydration too.',
 });
 
 export const guaranteeDefault = message({
@@ -200,8 +200,8 @@ export const guaranteeDefault = message({
 });
 
 export const guaranteeWrite = message({
-  ja: 'localStorageに書き込むのは、`setPreference`を呼んだときだけです。既定値も、初めて訪れたときのOSの設定も保存しません。',
-  en: 'localStorage is written only when `setPreference` is called. Neither the default nor the OS setting on the first visit is stored.',
+  ja: 'localStorageに書き込むのは、`colorSchemeState`の`update`を呼んだときだけです。既定値も、初めて訪れたときのOSの設定も保存しません。',
+  en: 'localStorage is written only when the `update` of `colorSchemeState` is called. Neither the default nor the OS setting on the first visit is stored.',
 });
 
 export const guaranteeTabs = message({
@@ -235,13 +235,13 @@ export const nonGuaranteePosition = message({
 });
 
 export const nonGuaranteeSameDefault = message({
-  ja: '`ColorSchemeScript`とプロバイダに同じ`defaultPreference`を渡したかは確かめません。違うと、何も選んでいない訪問者の配色がハイドレーションのあとで切り替わります。',
-  en: 'Nothing checks that `ColorSchemeScript` and the provider are given the same `defaultPreference`. If they differ, a visitor who chose nothing sees the scheme change after hydration.',
+  ja: '`ColorSchemeScript`とプロバイダに同じ定義を渡したかは確かめません。既定値の違う定義を別々に渡すと、何も選んでいない訪問者の配色がハイドレーションのあとで切り替わります。',
+  en: 'Nothing checks that `ColorSchemeScript` and the provider are given the same definition. Hand them two definitions with different defaults, and a visitor who chose nothing sees the scheme change after hydration.',
 });
 
 export const nonGuaranteeTwoProviders = message({
-  ja: 'プロバイダが2つあると、それぞれがクラスを書きます。`defaultPreference`が違えば、配色が食い違います。',
-  en: 'With two providers, each writes the class. If their `defaultPreference` values differ, they disagree.',
+  ja: 'プロバイダが2つあると、それぞれがクラスを書きます。渡した定義の`defaultPreference`が違えば、配色が食い違います。',
+  en: 'With two providers, each writes the class. If their definitions’ `defaultPreference` values differ, they disagree.',
 });
 
 export const nonGuaranteeSameTab = message({
@@ -250,8 +250,8 @@ export const nonGuaranteeSameTab = message({
 });
 
 export const nonGuaranteeStyles = message({
-  ja: '書くのは`<html>`の`dark`クラスと、`themeColor`を渡したときの`theme-color`の`meta`だけです。ページの色とCSSの`color-scheme`プロパティは設定せず、`prefers-contrast`と`forced-colors`も保存しません。',
-  en: 'All it writes is the `dark` class on `<html>`, and the `theme-color` `<meta>` when given `themeColor`. It sets neither the page’s colors nor the CSS `color-scheme` property, and stores neither `prefers-contrast` nor `forced-colors`.',
+  ja: '書くのは`<html>`の`dark`クラスと、定義に`themeColor`があるときの`theme-color`の`meta`だけです。ページの色とCSSの`color-scheme`プロパティは設定せず、`prefers-contrast`と`forced-colors`も保存しません。',
+  en: 'All it writes is the `dark` class on `<html>`, and the `theme-color` `<meta>` when the definition has `themeColor`. It sets neither the page’s colors nor the CSS `color-scheme` property, and stores neither `prefers-contrast` nor `forced-colors`.',
 });
 
 // 実演（クライアント）が名指すのはここから下の文言だけなので、バンドルに載るのもこれだけで済む

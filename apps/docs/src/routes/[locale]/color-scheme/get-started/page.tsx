@@ -10,11 +10,17 @@ import * as m from '../../../../messages';
 
 const t = m.colorSchemeGetStarted;
 
+const DEFINE = `import { defineColorScheme } from '@k8ordo/color-scheme';
+
+export const colorScheme = defineColorScheme();`;
+
 const LAYOUT = `import {
   ColorSchemeProvider,
   ColorSchemeScript,
 } from '@k8ordo/color-scheme';
 import type { ReactNode } from 'react';
+
+import { colorScheme } from '../color-scheme';
 
 export default function RootLayout({
   children,
@@ -24,10 +30,12 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <ColorSchemeScript />
+        <ColorSchemeScript scheme={colorScheme} />
       </head>
       <body>
-        <ColorSchemeProvider>{children}</ColorSchemeProvider>
+        <ColorSchemeProvider scheme={colorScheme}>
+          {children}
+        </ColorSchemeProvider>
       </body>
     </html>
   );
@@ -52,16 +60,18 @@ body {
 
 const TOGGLE = `'use client';
 
-import { useColorScheme } from '@k8ordo/color-scheme';
+import { colorSchemeState, useColorScheme } from '@k8ordo/color-scheme';
+import { useAppState } from '@k8ordo/state';
 
 export function SchemeToggle() {
-  const { scheme, setPreference } = useColorScheme();
+  const scheme = useColorScheme();
+  const [, update] = useAppState(colorSchemeState);
   const next = scheme === 'dark' ? 'light' : 'dark';
 
   return (
     <button
       onClick={() => {
-        setPreference(next);
+        update({ preference: next });
       }}
       type="button"
     >
@@ -89,16 +99,26 @@ export default function ColorSchemeGetStartedPage() {
         </Note>
       </DocSection>
 
+      <DocSection id="define" title={t.defineTitle}>
+        <CodeBlock code={DEFINE} lang="ts" title="src/color-scheme.ts" />
+        <p>
+          <Rich>{t.defineOnce()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.defineOptions()}</Rich>
+        </p>
+      </DocSection>
+
       <DocSection id="provider" title={t.providerTitle}>
         <CodeBlock
           callouts={{
-            13: t.providerSuppressCallout(),
-            15: t.providerScriptCallout(),
-            18: t.providerWrapCallout(),
+            15: t.providerSuppressCallout(),
+            17: t.providerScriptCallout(),
+            20: t.providerWrapCallout(),
           }}
           code={LAYOUT}
           lang="tsx"
-          marks={{ 13: 'highlight', 15: 'highlight', 18: 'highlight' }}
+          marks={{ 15: 'highlight', 17: 'highlight', 20: 'highlight' }}
           title="src/routes/layout.tsx"
         />
         <p>
@@ -144,10 +164,10 @@ export default function ColorSchemeGetStartedPage() {
 
       <DocSection id="switch" title={t.switchTitle}>
         <CodeBlock
-          callouts={{ 6: t.switchSchemeCallout(), 12: t.switchSetCallout() }}
+          callouts={{ 7: t.switchSchemeCallout(), 14: t.switchSetCallout() }}
           code={TOGGLE}
           lang="tsx"
-          marks={{ 6: 'highlight', 7: 'highlight', 12: 'highlight' }}
+          marks={{ 7: 'highlight', 8: 'highlight', 14: 'highlight' }}
           title="scheme-toggle.tsx"
         />
         <p>

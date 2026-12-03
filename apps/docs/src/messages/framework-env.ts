@@ -1,28 +1,48 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: 'アプリが読む環境変数を、`src/env.ts`にスキーマで宣言します。サーバーの変数は`env`から、公開の変数は`import.meta.env`から、どちらもスキーマが作った値として読めます。',
-  en: 'Declare the environment variables the application reads in `src/env.ts`, as schemas. The server’s are read from `env` and the public ones from `import.meta.env`, both as the schema produced them.',
+  ja: 'アプリが読む環境変数を、`src/env.ts`に`field`で宣言します。サーバーの変数は`env`から、公開の変数は`import.meta.env`から、どちらも宣言が読んだ値として読めます。',
+  en: 'Declare the environment variables the application reads in `src/env.ts`, with `field`. The server’s are read from `env` and the public ones from `import.meta.env`, both as the declarations read them.',
 });
 
 export const declareTitle = message({
-  ja: 'スキーマ',
-  en: 'Schemas',
+  ja: '宣言',
+  en: 'Declarations',
 });
 
 export const declareSchemas = message({
-  ja: '`server`と`client`の2つをexportします。zodの`z.object()`のように、同期で検証するStandard Schemaなら使えます。両モードで同じように書けます。',
-  en: 'Export two schemas, `server` and `client`. Any Standard Schema that validates synchronously works, such as zod’s `z.object()`. Both modes read them the same way.',
+  ja: '`server`と`client`の2つを、`@k8ordo/framework`の`field`で作った`field.object({ … })`としてexportします。両モードで同じように書けます。',
+  en: 'Export two declarations, `server` and `client`, each a `field.object({ … })` built with `field` from `@k8ordo/framework`. Both modes read them the same way.',
 });
 
 export const declareNames = message({
-  ja: 'どちらの変数かは名前で決まります。Viteの`envPrefix`（既定は`VITE_`）で始まる変数は公開の変数で、`client`に宣言します。それ以外はサーバーの変数で、`server`に宣言します。それぞれのスキーマには、自分の側の変数だけが渡ります。',
-  en: 'The name decides which side a variable is on. One starting with Vite’s `envPrefix` (`VITE_` by default) is public, and goes in `client`. Any other is the server’s, and goes in `server`. Each schema is given the variables of its own side only.',
+  ja: 'どちらの変数かは名前で決まります。Viteの`envPrefix`（既定は`VITE_`）で始まる変数は公開の変数で、`client`に宣言します。それ以外はサーバーの変数で、`server`に宣言します。それぞれの宣言には、自分の側の変数だけが渡ります。',
+  en: 'The name decides which side a variable is on. One starting with Vite’s `envPrefix` (`VITE_` by default) is public, and goes in `client`. Any other is the server’s, and goes in `server`. Each declaration is given the variables of its own side only.',
 });
 
 export const declarePrefix = message({
-  ja: '`VITE_`で始まる変数を`server`に宣言すると、エラーになります。Viteがその値をブラウザにも渡すためです。',
-  en: 'Declaring a variable that starts with `VITE_` in `server` is an error: Vite hands its value to the browser too, so it can never be the server’s alone.',
+  ja: '`VITE_`で始まる変数を`server`に宣言すると、何も読む前にエラーになります。Viteがその値をブラウザにも渡すためです。`field.list()`と`field.object()`も、1つの文字列では表せないのでエラーになります。',
+  en: 'Declaring a variable that starts with `VITE_` in `server` is an error before anything is read: Vite hands its value to the browser too, so it can never be the server’s alone. So is a `field.list()` or a `field.object()` on either side, which one string cannot hold.',
+});
+
+export const readTitle = message({
+  ja: '変数の読み方',
+  en: 'How a variable is read',
+});
+
+export const readKinds = message({
+  ja: '変数が持つのは1つの文字列で、宣言の種類がそれを読みます。種類と制約は、ルートのパラメータの宣言と同じです。`field.integer()`は数として、`field.boolean()`は`true`か`false`だけを読みます。',
+  en: 'A variable holds one string, which the declared kind reads, with the same kinds and constraints a route parameter takes. `field.integer()` reads it as a number, and `field.boolean()` reads only `true` or `false`.',
+});
+
+export const readUnset = message({
+  ja: "設定されていない変数は、`default`を読みます。`default`が無ければ、`required`を付けた変数はエラーになります。どちらも無ければ種類ごとの空の値で、文字列の種類は`''`、`field.boolean()`は`false`、ほかの種類は`undefined`です。",
+  en: "An unset variable reads as its `default`. Without one, a `required` variable is refused, and any other reads as its kind’s empty value: `''` for a text kind, `false` for `field.boolean()`, and `undefined` for the rest.",
+});
+
+export const readEmpty = message({
+  ja: "`NAME=`のような空の変数は、文字列の種類では`''`です。空を拒むのは`required`だけで、HTMLの`minlength`と同じく`minLength`は空の文字列を拒みません。数や真偽値などほかの種類では、空の変数は設定されていないものとして読みます。",
+  en: "An empty variable, `NAME=`, reads as `''` in a text kind. Only `required` refuses it: like HTML’s `minlength`, `minLength` never refuses an empty string. In any other kind, such as a number or a boolean, an empty variable reads as unset.",
 });
 
 export const serverTitle = message({
@@ -31,13 +51,13 @@ export const serverTitle = message({
 });
 
 export const serverValue = message({
-  ja: '`env`には、`server`スキーマが作った値が入っています。`z.coerce.number()`なら数値です。読み取り専用で、型もスキーマの出力から付きます。',
-  en: '`env` holds what the `server` schema produced: a number, with `z.coerce.number()`. It is read-only, and typed by the schema’s output.',
+  ja: '`env`には、`server`の宣言が読んだ値が入っています。`field.integer()`なら数値です。読み取り専用で、型も宣言から付きます。',
+  en: '`env` holds what the `server` declaration read: a number, with `field.integer()`. It is read-only, and typed by the declaration.',
 });
 
 export const serverWhere = message({
-  ja: 'ハンドラが動かすコードから読みます。ページとレイアウト、`route.ts`、Server Actionなどです。ハンドラはアプリのどのモジュールより先に環境変数を読むので、モジュールの最上位で読んでも検証した値が入っています。',
-  en: 'Code the handler runs reads it: a page, a layout, a `route.ts`, a Server Action. The handler reads the environment before any module of the application, so a module’s top level sees the validated values too.',
+  ja: 'ハンドラが動かすコードから読みます。ページとレイアウト、`route.ts`、Server Actionなどです。ハンドラはアプリのどのモジュールより先に環境変数を読むので、モジュールの最上位で読んでも宣言が読んだ値が入っています。',
+  en: 'Code the handler runs reads it: a page, a layout, a `route.ts`, a Server Action. The handler reads the environment before any module of the application, so a module’s top level sees what the declaration read too.',
 });
 
 export const serverRefused = message({
@@ -61,13 +81,8 @@ export const publicTitle = message({
 });
 
 export const publicVite = message({
-  ja: '公開の変数は、Viteの`import.meta.env`から読みます。フレームワークが`client`スキーマで検証し、スキーマが作った値で文字列を置き換えます。ブラウザでもサーバーでも、`VITE_PAGE_SIZE`は数値です。',
-  en: 'Public variables are read from Vite’s `import.meta.env`. The framework validates them with the `client` schema and puts what it produced in place of each string, so `VITE_PAGE_SIZE` is a number in the browser and on the server alike.',
-});
-
-export const publicJson = message({
-  ja: '値はJSONとしてビルドに書き込みます。使えるのは文字列と有限の数値、真偽値、`null`です。それらの配列やオブジェクトも使えます。`Date`などを作ると、ビルドが変数の名前を挙げてエラーになります。',
-  en: 'A value is written into the build as JSON: a string, a finite number, a boolean, `null`, or an array or object of those. A schema producing anything else, such as a `Date`, fails the build naming the variable.',
+  ja: '公開の変数は、Viteの`import.meta.env`から読みます。フレームワークが`client`の宣言で読み、読んだ値で文字列を置き換えます。ブラウザでもサーバーでも、`VITE_PAGE_SIZE`は数値です。宣言が`undefined`と読んだ変数は、`undefined`のまま書き込みます。',
+  en: 'Public variables are read from Vite’s `import.meta.env`. The framework reads them through the `client` declaration and puts what it read in place of each string, so `VITE_PAGE_SIZE` is a number in the browser and on the server alike. A variable the declaration reads as `undefined` is written in as `undefined`.',
 });
 
 export const publicSecret = message({
@@ -81,8 +96,13 @@ export const typesTitle = message({
 });
 
 export const typesGenerated = message({
-  ja: '生成される`.k8ordo/register.gen.ts`が、`env`と`import.meta.env`にスキーマの出力の型を付けます。スキーマでないものをexportすると、このファイルで型エラーになります。生成した型が無いと、`env`から読む名前はすべて`no server schema is registered`の型エラーになります。',
-  en: 'The generated `.k8ordo/register.gen.ts` types `env` and `import.meta.env` by the schemas’ output. Exporting anything that is not a schema is a type error in that file. Without the generated types, every name read from `env` is a type error saying `no server schema is registered`.',
+  ja: '生成される`.k8ordo/register.gen.ts`が、`env`と`import.meta.env`に宣言が読む値の型を付けます。`field.object({ … })`でないものをexportすると、このファイルで型エラーになります。生成した型が無いと、`env`から読む名前はすべて`no server declaration is registered`の型エラーになります。',
+  en: 'The generated `.k8ordo/register.gen.ts` types `env` and `import.meta.env` by what the declarations read. Exporting anything but `field.object({ … })` is a type error in that file. Without the generated types, every name read from `env` is a type error saying `no server declaration is registered`.',
+});
+
+export const typesUndefined = message({
+  ja: '`default`も`required`も無い数や`enum`、日付は、値が無いことがあるので、型に`undefined`が入ります。',
+  en: 'A number, an enum, a date or a time with neither `default` nor `required` may hold nothing, so its type includes `undefined`.',
 });
 
 export const typesStrict = message({
@@ -101,18 +121,18 @@ export const whenTitle = message({
 });
 
 export const whenLead = message({
-  ja: 'スキーマで検証するのは、値が決まったときの1回だけです。リクエストごとには読みません。',
-  en: 'The schemas run once, when the values are known, never per request.',
+  ja: '宣言で環境変数を読むのは、値が決まったときの1回だけです。リクエストごとには読みません。',
+  en: 'The declarations are read once, when the values are known, never per request.',
 });
 
 export const whenList = [
   message({
-    ja: '`vite dev`：起動したときに、`.env`ファイルも含めて読みます。スキーマに合わなくてもサーバーは止まらず、すべてのリクエストに理由を`500`で返します。',
-    en: '`vite dev`: as it starts, `.env` files included. When the values do not satisfy the schemas the server keeps running, and answers every request with a `500` saying why.',
+    ja: '`vite dev`：起動したときに、`.env`ファイルも含めて読みます。宣言に合わなくてもサーバーは止まらず、すべてのリクエストに理由を`500`で返します。',
+    en: '`vite dev`: as it starts, `.env` files included. When the values do not satisfy the declarations the server keeps running, and answers every request with a `500` saying why.',
   }),
   message({
     ja: 'staticモード：ビルドのときに、`.env`ファイルも含めて両方を読みます。合わない変数があれば、ビルドがその名前を挙げて止まります。',
-    en: 'Static mode: both at build time, `.env` files included. A variable that does not satisfy its schema stops the build, which names it.',
+    en: 'Static mode: both at build time, `.env` files included. A variable its declaration refuses stops the build, which names it.',
   }),
   message({
     ja: 'serverモード：公開の変数はビルドのときに読みます。サーバーの変数は、デプロイ先でハンドラを読み込むときに`process.env`から読みます。本番では`.env`ファイルを読みません。',
@@ -126,13 +146,13 @@ export const whenEnvFile = message({
 });
 
 export const whenStart = message({
-  ja: 'サーバーの変数がスキーマに合わないと、ハンドラは読み込めません。`node dist/server.js`は変数の名前を挙げて、終了コード1で止まります。',
-  en: 'When the server’s variables do not satisfy the schema, the handler does not load: `node dist/server.js` exits with `1`, naming each variable.',
+  ja: 'サーバーの変数が宣言に合わないと、ハンドラは読み込めません。`node dist/server.js`は変数の名前を挙げて、終了コード1で止まります。',
+  en: 'When the server’s variables do not satisfy the declaration, the handler does not load: `node dist/server.js` exits with `1`, naming each variable.',
 });
 
 export const whenRuntimes = message({
-  ja: 'Cloudflare Workersでは、`nodejs_compat`と2025-04-01以降の互換日付で`process.env`に値が入ります。Denoでは、スキーマが読む名前を`--allow-env`で許します。',
-  en: 'On Cloudflare Workers, `process.env` holds the Worker’s variables under `nodejs_compat` with a compatibility date of 2025-04-01 or later. Under Deno, allow the names the schema reads with `--allow-env`.',
+  ja: 'Cloudflare Workersでは、`nodejs_compat`と2025-04-01以降の互換日付で`process.env`に値が入ります。Denoでは、宣言が読む名前を`--allow-env`で許します。',
+  en: 'On Cloudflare Workers, `process.env` holds the Worker’s variables under `nodejs_compat` with a compatibility date of 2025-04-01 or later. Under Deno, allow the names the declaration reads with `--allow-env`.',
 });
 
 export const whenDeploy = message({
@@ -146,6 +166,6 @@ export const whenDeployTail = message({
 });
 
 export const whenNoValue = message({
-  ja: 'エラーのメッセージに値は入りません。スキーマのメッセージが値を引用しているときは、そのメッセージを出しません。',
-  en: 'No error message carries a value. A schema’s message that quotes the value it refused is left out.',
+  ja: 'エラーのメッセージに値は入りません。`DATABASE_URL: is missing`のように、変数の名前と拒んだ理由だけを書きます。',
+  en: 'No error message carries a value. Each names the variable and why it was refused, as in `DATABASE_URL: is missing`.',
 });

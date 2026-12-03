@@ -7,10 +7,10 @@ import * as m from '../../../messages';
 import styles from '../../../styles/pages/state.module.css';
 
 const HERO_DEFINE = `export const listState = definePageState('product-list', {
-  url: z.object({
-    q: z.string().default(''),
-    page: z.coerce.number().int().min(1).default(1),
-  }),
+  url: {
+    q: field.string(),
+    page: field.integer({ min: 1, default: 1 }),
+  },
 });`;
 
 const HERO_USE = `const [{ q, page }, update] = useAppState(listState);
@@ -20,28 +20,26 @@ update({ page: page + 1 }, { history: 'push' });`;
 const HERO_URL = `/products?q=lamp&page=2`;
 
 const CLAIM_PLACES = `export const listState = definePageState('product-list', {
-  url: z.object({
-    q: z.string().default(''),
-    page: z.coerce.number().int().min(1).default(1),
-  }),
-  entry: z.object({
-    expanded: z.array(z.string()).default([]),
-  }),
+  url: {
+    q: field.string(),
+    page: field.integer({ min: 1, default: 1 }),
+  },
+  entry: {
+    expanded: field.list(field.string()),
+  },
 });
 
-export const prefs = defineLocalState(
-  'prefs',
-  z.object({
-    view: z.enum(['grid', 'table']).default('grid'),
-  }),
-);
+export const prefs = defineLocalState('prefs', {
+  fields: {
+    view: field.enum(['grid', 'table'], { default: 'grid' }),
+  },
+});
 
-export const density = defineCookieState(
-  'density',
-  z.object({
-    density: z.enum(['cozy', 'compact']).default('cozy'),
-  }),
-);`;
+export const density = defineCookieState('density', {
+  fields: {
+    density: field.enum(['cozy', 'compact'], { default: 'cozy' }),
+  },
+});`;
 
 export default function StatePage() {
   return (
@@ -59,7 +57,7 @@ export default function StatePage() {
           </>
         }
         directory="state"
-        install="@k8ordo/state zod"
+        install="@k8ordo/state"
         name="@k8ordo/state"
         tagline={m.state.tagline}
       />
@@ -70,8 +68,8 @@ export default function StatePage() {
         <CodeBlock code={CLAIM_PLACES} lang="ts" title="src/state.ts" />
       </LandingClaim>
       <LandingClaim
-        body={m.state.claimSchemaBody}
-        title={m.state.claimSchemaTitle}
+        body={m.state.claimFieldsBody}
+        title={m.state.claimFieldsTitle}
       >
         <Playground
           description={m.state.demoDescription}

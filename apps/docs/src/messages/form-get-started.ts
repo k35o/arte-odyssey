@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: '登壇の申し込みフォームを例に、zodのスキーマを1つ書き、入力欄の属性とサーバーでの検証をそこから作ります。',
-  en: 'Build a talk submission form: write one zod schema, then derive the input attributes and the server-side validation from it.',
+  ja: '登壇の申し込みフォームを例に、入力欄を`defineForm`に1度だけ宣言し、入力欄の属性とサーバーでの検証をそこから作ります。',
+  en: 'Build a talk submission form: declare its fields once with `defineForm`, then derive the input attributes and the server-side validation from that definition.',
 });
 
 export const installTitle = message({
@@ -11,28 +11,33 @@ export const installTitle = message({
 });
 
 export const serverOnly = message({
-  ja: 'スキーマを読む`formFields`と`parseForm`はサーバーで動き、`useForm`はClient Componentで動きます。',
-  en: '`formFields` and `parseForm` read the schema on the server, and `useForm` runs in a Client Component.',
+  ja: '定義を読む`formFields`と`parseForm`はサーバーで動き、`useForm`はClient Componentで動きます。',
+  en: '`formFields` and `parseForm` read the definition on the server, and `useForm` runs in a Client Component.',
 });
 
-export const zodMini = message({
-  ja: 'スキーマは`zod/mini`で書いても同じように動きます。クライアントのコードもスキーマのモジュールをimportするなら、バンドルの小さい`zod/mini`を選んでください。',
-  en: 'A schema written with `zod/mini` works the same way. If client code imports the schema module too, choose `zod/mini` for the smaller bundle.',
+export const localeNote = message({
+  ja: 'エラーの文言は、日本語と英語を組み込みで持っています。`@k8ordo/i18n`を使うアプリでは今のロケールの文言を、使わないアプリでは英語の文言を表示します。',
+  en: 'The error messages are built in, in Japanese and English. An application on `@k8ordo/i18n` shows them in the current locale, and one without it shows the English ones.',
 });
 
 export const schemaTitle = message({
-  ja: 'スキーマの定義',
-  en: 'Defining the schema',
+  ja: 'フォームの定義',
+  en: 'Defining the form',
 });
 
 export const schemaFields = message({
-  ja: 'フォームの入力欄と、それぞれの制約をzodのスキーマに書きます。`min`や`url`に渡した文言は、そのままエラーの表示に使われます。',
-  en: 'Describe the form’s fields and their constraints in a zod schema. The wording passed to `min` or `url` is what the error shows.',
+  ja: '入力欄ごとに、種類と制約を`field`で宣言します。その宣言を`defineForm`の`fields`にまとめたものが、フォームの定義です。',
+  en: 'Declare each field’s kind and constraints with `field`, and gather the declarations in `defineForm`’s `fields`. The result is the form’s definition.',
 });
 
-export const schemaCoerce = message({
-  ja: 'フォームは数値の入力欄の値も文字列として送ります。数値の入力欄は`z.coerce.number()`で定義し、文字列を数値に変換してから検証します。',
-  en: 'A form submits every value as a string, numbers included. Declare a number field with `z.coerce.number()` so the string is converted before it is checked.',
+export const schemaNumbers = message({
+  ja: 'フォームは数値も文字列として送ります。`field.integer()`は送られた文字列を整数として読むので、変換を書く必要はありません。',
+  en: 'A form submits numbers as strings too. `field.integer()` reads the submitted string as a whole number, so there is no conversion to write.',
+});
+
+export const schemaMessages = message({
+  ja: 'エラーの文言は、拒む理由ごとに組み込みのものを使います。変えたいものだけを欄の`messages`に書きます。`typeMismatch`は、URLの形をしていない値を拒むときの文言です。',
+  en: 'Each refusal uses the built-in message. Write `messages` on a field only for the ones to change: `typeMismatch` is the message for a value that is not a URL.',
 });
 
 export const deriveTitle = message({
@@ -46,13 +51,13 @@ export const deriveCallout = message({
 });
 
 export const deriveFields = message({
-  ja: 'Server Componentの描画の中で、`formFields`にスキーマを渡します。入力欄に付ける`required`や`maxlength`などの属性と、エラーの文言が作られます。',
-  en: 'Hand the schema to `formFields` in a Server Component’s render. It builds the attributes for each input, such as `required` and `maxlength`, along with the error messages.',
+  ja: 'Server Componentの描画の中で、`formFields`に定義を渡します。入力欄に付ける`required`や`maxlength`などの属性と、エラーの文言が作られます。',
+  en: 'Hand the definition to `formFields` in a Server Component’s render. It builds the attributes for each input, such as `required` and `maxlength`, along with the error messages.',
 });
 
 export const deriveJson = message({
-  ja: '戻り値はJSONなので、propsとしてClient Componentに渡せます。zodはブラウザのバンドルに入りません。',
-  en: 'The result is plain JSON, so it can go to a Client Component as props. zod stays out of the browser bundle.',
+  ja: '戻り値はJSONなので、propsとしてClient Componentに渡せます。文言はその時点のロケールで文字列になります。',
+  en: 'The result is plain JSON, so it can go to a Client Component as props. The messages are turned into strings in the locale of that render.',
 });
 
 export const actionTitle = message({
@@ -61,8 +66,8 @@ export const actionTitle = message({
 });
 
 export const actionParse = message({
-  ja: '送信はServer Actionで受け取り、`parseForm`に同じスキーマと`formData`を渡します。',
-  en: 'A Server Action receives the submission and hands the same schema and the `formData` to `parseForm`.',
+  ja: '送信はServer Actionで受け取り、`parseForm`に同じ定義と`formData`を渡します。',
+  en: 'A Server Action receives the submission and hands the same definition and the `formData` to `parseForm`.',
 });
 
 export const actionResult = message({
@@ -86,8 +91,8 @@ export const formTitle = message({
 });
 
 export const formTypeCallout = message({
-  ja: 'スキーマの型から、パスと入力欄の型が決まる',
-  en: 'The paths and input types follow the schema’s type',
+  ja: '定義の型から、パスと入力欄の型が決まる',
+  en: 'The paths and input types follow the definition’s type',
 });
 
 export const formHookCallout = message({
@@ -101,8 +106,8 @@ export const formPropsCallout = message({
 });
 
 export const formType = message({
-  ja: 'propsの型は`FormFields<typeof talkSchema>`と書きます。`formFields(talkSchema)`が返す型と同じなので、`form.field()`に渡せるパスも、各欄の`input`の型も、スキーマから決まります。スキーマは`import type`で読むので、zodはバンドルに入りません。`defineForm`の定義を渡すときも、`FormFields<typeof signup>`のように定義の型を書きます。',
-  en: 'Type the prop as `FormFields<typeof talkSchema>`. It is the type `formFields(talkSchema)` returns, so the paths `form.field()` accepts and each field’s `input` type follow the schema. The schema is read with `import type`, so zod stays out of the bundle. For a `defineForm` definition, write its type the same way: `FormFields<typeof signup>`.',
+  ja: 'propsの型は`FormFields<typeof talkForm>`と書きます。`formFields(talkForm)`が返す型と同じなので、`form.field()`に渡せるパスも、各欄の`input`の型も、定義から決まります。定義は`import type`で読むので、定義のモジュールはバンドルに入りません。',
+  en: 'Type the prop as `FormFields<typeof talkForm>`. It is the type `formFields(talkForm)` returns, so the paths `form.field()` accepts and each field’s `input` type follow the definition. The definition is read with `import type`, so its module stays out of the bundle.',
 });
 
 export const formHook = message({

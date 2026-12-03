@@ -13,10 +13,12 @@ import * as m from '../../../../../messages';
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/range-slider.module.css';
 
-const FORM_EXAMPLE = `// schema.ts
-export const filterSchema = z.object({
-  priceMin: z.coerce.number().int().min(0).max(100),
-  priceMax: z.coerce.number().int().min(0).max(100),
+const FORM_EXAMPLE = `// filter-definition.ts
+export const filterForm = defineForm({
+  fields: {
+    priceMin: field.integer({ required: true, min: 0, max: 100 }),
+    priceMax: field.integer({ required: true, min: 0, max: 100 }),
+  },
 });
 
 // filter-form.tsx

@@ -12,7 +12,7 @@ import * as m from '../../../../messages';
 const t = m.i18nHowItWorks;
 
 const SIDES = `server   locales.run('en', fn)        → AsyncLocalStorage
-         paramsSchema accepts 'en'    → AsyncLocalStorage
+         [locale] accepts 'en'        → AsyncLocalStorage
          home()                       → reads the storage → 'Home'
 
 browser  location.pathname '/en/ui'   → first segment 'en'

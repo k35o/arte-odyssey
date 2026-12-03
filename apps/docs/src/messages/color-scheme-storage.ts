@@ -16,8 +16,8 @@ export const definitionKeyCallout = message({
 });
 
 export const definitionOptionalCallout = message({
-  ja: '省略できる。無いときは「何も選んでいない」',
-  en: 'Optional. Absent means “nothing chosen”',
+  ja: '`default`が無いので、無い値は`undefined`。「何も選んでいない」',
+  en: 'No `default`, so an absent value is `undefined`: “nothing chosen”',
 });
 
 export const definitionStateBefore = message({
@@ -46,8 +46,8 @@ export const rowsTitle = message({
 });
 
 export const rowsWhen = message({
-  ja: 'localStorageに書き込むのは、`setPreference`を呼んだときだけです。呼び方ごとに、保存される値は次のようになります。',
-  en: 'localStorage is written only when `setPreference` is called. Here is what each call stores.',
+  ja: 'localStorageに書き込むのは、`useAppState(colorSchemeState)`が返す`update`を呼んだときだけです。呼び方ごとに、保存される値は次のようになります。',
+  en: 'localStorage is written only when the `update` from `useAppState(colorSchemeState)` is called. Here is what each call stores.',
 });
 
 export const rowsNever = message({
@@ -56,28 +56,28 @@ export const rowsNever = message({
 });
 
 export const rowsDark = message({
-  ja: '`setPreference(\'dark\')`：`{"preference":"dark"}`が保存されます。',
-  en: '`setPreference(\'dark\')`: `{"preference":"dark"}` is stored.',
+  ja: '`update({ preference: \'dark\' })`：`{"preference":"dark"}`が保存されます。',
+  en: '`update({ preference: \'dark\' })`: `{"preference":"dark"}` is stored.',
 });
 
 export const rowsLight = message({
-  ja: '`setPreference(\'light\')`：`{"preference":"light"}`が保存されます。',
-  en: '`setPreference(\'light\')`: `{"preference":"light"}` is stored.',
+  ja: '`update({ preference: \'light\' })`：`{"preference":"light"}`が保存されます。',
+  en: '`update({ preference: \'light\' })`: `{"preference":"light"}` is stored.',
 });
 
 export const rowsSystem = message({
-  ja: "`setPreference('system')`：`{}`が保存されます。",
-  en: "`setPreference('system')`: `{}` is stored.",
+  ja: '`update({ preference: undefined })`：`{}`が保存されます。',
+  en: '`update({ preference: undefined })`: `{}` is stored.',
 });
 
 export const rowsSame = message({
-  ja: '`preference`の無い`{}`は、読む側には何も保存されていないのと同じです。どちらも「何も選んでいない」として読まれ、プロバイダの既定値が使われます。',
-  en: 'When read, `{}` is the same as nothing stored. Both mean nothing chosen, and the provider’s default applies.',
+  ja: '`preference`の無い`{}`は、読む側には何も保存されていないのと同じです。どちらも「何も選んでいない」として読まれ、定義の既定値が使われます。',
+  en: 'When read, `{}` is the same as nothing stored. Both mean nothing chosen, and the definition’s default applies.',
 });
 
 export const rowsDefaultBefore = message({
-  ja: '既定値は保存されません。`defaultPreference`を変えたときの動作は',
-  en: 'The default is never stored. What changing `defaultPreference` does is covered in ',
+  ja: '既定値は保存されません。`defineColorScheme`の`defaultPreference`を変えたときの動作は',
+  en: 'The default is never stored. What changing the `defaultPreference` of `defineColorScheme` does is covered in ',
 });
 
 export const rowsDefaultAfter = message({
@@ -86,8 +86,8 @@ export const rowsDefaultAfter = message({
 });
 
 export const rowsBlocked = message({
-  ja: 'サイトのデータの保存を止めたブラウザでは、選択を保存できません。プロバイダは`defaultPreference`で描画します。`setPreference`で選んだ配色は、次に読み込むまでメモリに残ります。',
-  en: 'A browser that blocks site data cannot store a choice. The provider renders `defaultPreference`, and a scheme set with `setPreference` stays in memory until the next load.',
+  ja: 'サイトのデータの保存を止めたブラウザでは、選択を保存できません。スクリプトとプロバイダは定義の`defaultPreference`で描画します。`update`で選んだ配色は、次に読み込むまでメモリに残ります。',
+  en: 'A browser that blocks site data cannot store a choice. The script and the provider apply the definition’s `defaultPreference`, and a scheme set with `update` stays in memory until the next load.',
 });
 
 export const readTitle = message({
@@ -106,8 +106,8 @@ export const readScheme = message({
 });
 
 export const readInlineBefore = message({
-  ja: '最初の描画の前に動く自前のインラインスクリプトでは、`colorSchemeState.inlineRead()`を使います。返るのは、保存した値か`null`になるJavaScriptの式です。スキーマは通らないので、使うフィールドは自分で確かめます。詳しくは`@k8ordo/state`の',
-  en: 'An inline script of your own that runs before the first paint uses `colorSchemeState.inlineRead()`. It returns a JavaScript expression that evaluates to the stored object or `null`. No schema runs there, so check each field you use. See ',
+  ja: '最初の描画の前に動く自前のインラインスクリプトでは、`colorSchemeState.inlineRead()`を使います。返るのは、保存した値か`null`になるJavaScriptの式です。フィールドは通らないので、使う値は自分で確かめます。詳しくは`@k8ordo/state`の',
+  en: 'An inline script of your own that runs before the first paint uses `colorSchemeState.inlineRead()`. It returns a JavaScript expression that evaluates to the stored object or `null`. The fields do not run there, so check each value you use. See ',
 });
 
 export const readInlineAfter = message({
@@ -126,8 +126,8 @@ export const tabsSync = message({
 });
 
 export const tabsSameTab = message({
-  ja: '`storage`イベントは、書き込んだタブ自身では発火しません。同じタブで`localStorage.setItem`を直接呼んでも、再読み込みするまでプロバイダには反映されません。選択を変えるときは`setPreference`を使います。',
-  en: 'The `storage` event does not fire in the tab that wrote. A direct `localStorage.setItem` in the same tab is not reflected in the provider until a reload. Change the choice through `setPreference`.',
+  ja: '`storage`イベントは、書き込んだタブ自身では発火しません。同じタブで`localStorage.setItem`を直接呼んでも、再読み込みするまでプロバイダには反映されません。選択を変えるときは`useAppState(colorSchemeState)`の`update`を使います。',
+  en: 'The `storage` event does not fire in the tab that wrote. A direct `localStorage.setItem` in the same tab is not reflected in the provider until a reload. Change the choice through the `update` of `useAppState(colorSchemeState)`.',
 });
 
 export const besideTitle = message({

@@ -16,8 +16,8 @@ export const flashCause = message({
 });
 
 export const flashFix = message({
-  ja: 'コンソールにCSPの違反が出ていれば、次の「CSPで止まるスクリプト」を見てください。出ていなければ、`<ColorSchemeScript />`をルートレイアウトの`<head>`に置きます。`@k8ordo/framework`を使っていないときは、送られるHTMLでスクリプトがどのスタイルシートよりも前にあるかを確かめます。',
-  en: 'If the console reports a CSP violation, see “Inline script blocked by CSP” below. Otherwise put `<ColorSchemeScript />` in the root layout’s `<head>`. Without `@k8ordo/framework`, check that the HTML as sent has the script ahead of every stylesheet.',
+  ja: 'コンソールにCSPの違反が出ていれば、次の「CSPで止まるスクリプト」を見てください。出ていなければ、`ColorSchemeScript`をルートレイアウトの`<head>`に置きます。`@k8ordo/framework`を使っていないときは、送られるHTMLでスクリプトがどのスタイルシートよりも前にあるかを確かめます。',
+  en: 'If the console reports a CSP violation, see “Inline script blocked by CSP” below. Otherwise put `ColorSchemeScript` in the root layout’s `<head>`. Without `@k8ordo/framework`, check that the HTML as sent has the script ahead of every stylesheet.',
 });
 
 export const cspTitle = message({
@@ -26,13 +26,13 @@ export const cspTitle = message({
 });
 
 export const cspCause = message({
-  ja: 'スクリプトを制限するポリシーが、インラインスクリプトを許可していません。ハッシュで許可している場合は、`ColorSchemeScript`と違う`defaultPreference`や`themeColor`で計算したハッシュか、古いバージョンのハッシュを書き写していることがあります。',
-  en: 'A policy that restricts scripts does not allow the inline one. When it is allowed by hash, the hash may have been computed for a different `defaultPreference` or `themeColor` than `ColorSchemeScript`’s, or copied from an older version.',
+  ja: 'スクリプトを制限するポリシーが、インラインスクリプトを許可していません。ハッシュで許可している場合は、`ColorSchemeScript`と違う定義で計算したハッシュか、古いバージョンのハッシュを書き写していることがあります。',
+  en: 'A policy that restricts scripts does not allow the inline one. When it is allowed by hash, the hash may have been computed for a different definition than `ColorSchemeScript`’s, or copied from an older version.',
 });
 
 export const cspFix = message({
-  ja: "nonceで許可するなら、`ColorSchemeScript`の`nonce`にリクエストごとのnonceを渡します（`@k8ordo/framework`のserverモードでは`nonce()`）。ハッシュで許可するなら、`ColorSchemeScript`と同じ`defaultPreference`と`themeColor`を`colorSchemeScriptHash()`に渡し、ポリシーを組み立てるたびに計算します。`'unsafe-inline'`は使いません。ほかのインラインスクリプトまで許可してしまいます。",
-  en: "To allow it by nonce, pass the request’s nonce to `ColorSchemeScript`’s `nonce` (`nonce()` in `@k8ordo/framework`’s server mode). To allow it by hash, pass `ColorSchemeScript`’s `defaultPreference` and `themeColor` to `colorSchemeScriptHash()` and compute the hash each time you build the policy, instead of copying it. Do not use `'unsafe-inline'`: it allows every other inline script too.",
+  ja: "nonceで許可するなら、`ColorSchemeScript`の`nonce`にリクエストごとのnonceを渡します（`@k8ordo/framework`のserverモードでは`nonce()`）。ハッシュで許可するなら、`ColorSchemeScript`と同じ定義を`colorSchemeScriptHash()`に渡し、ポリシーを組み立てるたびに計算します。`'unsafe-inline'`は使いません。ほかのインラインスクリプトまで許可してしまいます。",
+  en: "To allow it by nonce, pass the request’s nonce to `ColorSchemeScript`’s `nonce` (`nonce()` in `@k8ordo/framework`’s server mode). To allow it by hash, pass the definition `ColorSchemeScript` is given to `colorSchemeScriptHash()` and compute the hash each time you build the policy, instead of copying it. Do not use `'unsafe-inline'`: it allows every other inline script too.",
 });
 
 export const hydrationTitle = message({
@@ -106,8 +106,8 @@ export const outsideCause = message({
 });
 
 export const outsideFix = message({
-  ja: 'プロバイダをルートレイアウトの`<body>`の中に置き、ページ全体を包みます。テストでは、プロバイダを`renderHook`の`wrapper`に渡します。',
-  en: 'Put the provider in the root layout, inside `<body>`, around the whole page. In a test, pass it to `renderHook` as the `wrapper`.',
+  ja: 'プロバイダをルートレイアウトの`<body>`の中に置き、ページ全体を包みます。テストでは、定義を渡したプロバイダを`renderHook`の`wrapper`にします。',
+  en: 'Put the provider in the root layout, inside `<body>`, around the whole page. In a test, pass a provider given the definition to `renderHook` as the `wrapper`.',
 });
 
 export const systemTitle = message({
@@ -116,13 +116,13 @@ export const systemTitle = message({
 });
 
 export const systemCause = message({
-  ja: "OSの設定に従うのは、訪問者が何も選んでいない間だけです。一度ライトかダークを選ぶと、その選択が優先されます。プロバイダの`defaultPreference`が`'system'`でない場合も、OSの設定は使われません。",
-  en: "The OS setting applies only while the visitor has chosen nothing. Once they pick light or dark, that choice wins. With a `defaultPreference` other than `'system'`, the OS setting is not used either.",
+  ja: "OSの設定に従うのは、訪問者が何も選んでいない間だけです。一度ライトかダークを選ぶと、その選択が優先されます。定義の`defaultPreference`が`'system'`でない場合も、OSの設定は使われません。",
+  en: "The OS setting applies only while the visitor has chosen nothing. Once they pick light or dark, that choice wins. With a definition whose `defaultPreference` is not `'system'`, the OS setting is not used either.",
 });
 
 export const systemFix = message({
-  ja: "`setPreference('system')`を呼ぶと、保存した選択が消えて既定値に戻ります。訪問者が自分で戻せるように、切り替えには「システム」を含む3択を用意します。",
-  en: "`setPreference('system')` clears the stored choice, and the default applies again. Give the switch a third option, “System”, so visitors can go back themselves.",
+  ja: '`update({ preference: undefined })`で保存した選択を消すと、既定値に戻ります。訪問者が自分で戻せるように、切り替えには「システム」を含む3択を用意します。',
+  en: '`update({ preference: undefined })` clears the stored choice, and the default applies again. Give the switch a third option, “System”, so visitors can go back themselves.',
 });
 
 export const storageTitle = message({
@@ -136,8 +136,8 @@ export const storageCause = message({
 });
 
 export const storageFix = message({
-  ja: '選択は`setPreference`で変えます。同じオリジンのページを開いているほかのタブにも伝わります。',
-  en: 'Change the choice through `setPreference`. Other tabs on the same origin follow.',
+  ja: '選択は`useAppState(colorSchemeState)`の`update`で変えます。同じオリジンのページを開いているほかのタブにも伝わります。',
+  en: 'Change the choice through the `update` of `useAppState(colorSchemeState)`. Other tabs on the same origin follow.',
 });
 
 export const scriptTitle = message({

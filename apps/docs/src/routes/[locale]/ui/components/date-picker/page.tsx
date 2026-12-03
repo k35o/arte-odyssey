@@ -13,8 +13,10 @@ import * as m from '../../../../../messages';
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/date-picker.module.css';
 
-const FORM_EXAMPLE = `// schema.ts
-export const bookingSchema = z.object({ checkIn: z.iso.date() });
+const FORM_EXAMPLE = `// booking-definition.ts
+export const bookingForm = defineForm({
+  fields: { checkIn: field.date({ required: true }) },
+});
 
 // booking-form.tsx
 const checkIn = form.field('checkIn');

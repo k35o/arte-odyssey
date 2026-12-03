@@ -1,5 +1,6 @@
 import { CodeBlock } from '../../../../components/code-block';
 import { DocPage, DocSection } from '../../../../components/doc-page';
+import { LocaleAnchor } from '../../../../components/locale-anchor';
 import { Rich } from '../../../../components/rich';
 import * as m from '../../../../messages';
 
@@ -32,20 +33,6 @@ it('keeps the locale across awaits', async () => {
     return home();
   });
   expect(text).toBe('Home');
-});`;
-
-const SCHEMA = `import { expect, it } from 'vitest';
-
-import { locales } from './i18n';
-
-it('accepts only the listed locales', () => {
-  const { validate } = locales.paramsSchema['~standard'];
-  expect(
-    locales.run('ja', () => validate({ locale: 'en' })),
-  ).toStrictEqual({ value: { locale: 'en' } });
-  expect(validate({ locale: 'fr' })).toMatchObject({
-    issues: [{ path: ['locale'] }],
-  });
 });`;
 
 const BROWSER = `import { afterEach, expect, it } from 'vitest';
@@ -119,12 +106,6 @@ export default function I18nTestingPage() {
       </DocSection>
 
       <DocSection id="params-schema" title={t.schemaTitle}>
-        <CodeBlock
-          code={SCHEMA}
-          lang="ts"
-          marks={{ 8: 'highlight' }}
-          title="src/i18n.test.ts"
-        />
         <p>
           <Rich>{t.schemaContext()}</Rich>
         </p>
@@ -132,7 +113,11 @@ export default function I18nTestingPage() {
           <Rich>{t.schemaRun()}</Rich>
         </p>
         <p>
-          <Rich>{t.schemaRefused()}</Rich>
+          <Rich>{t.schemaBuild()}</Rich>
+          <LocaleAnchor path="/:locale/framework/deploy">
+            {m.framework.navDeploy()}
+          </LocaleAnchor>
+          <Rich>{t.see()}</Rich>
         </p>
       </DocSection>
 

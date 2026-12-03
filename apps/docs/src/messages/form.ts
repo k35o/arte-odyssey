@@ -1,23 +1,23 @@
 import { message } from '@k8ordo/i18n';
 
 export const tagline = message({
-  ja: 'zodのスキーマからHTMLの制約属性とサーバーの検証を作るReactのフォームライブラリ',
-  en: 'A React form library that derives HTML constraint attributes and server-side validation from a zod schema',
+  ja: '入力欄の宣言1つからHTMLの制約属性とサーバーの検証を作るReactのフォームライブラリ',
+  en: 'A React form library that derives HTML constraint attributes and server-side validation from one declaration of its fields',
 });
 
 export const claimSchemaTitle = message({
-  ja: 'スキーマに1度だけ書く制約',
-  en: 'Constraints written once, in the schema',
+  ja: '定義に1度だけ書く制約',
+  en: 'Constraints written once, in the definition',
 });
 
 export const claimSchemaBody = [
   message({
-    ja: '`formFields`はスキーマから、`required`や`maxlength`といった入力欄の属性とzodのエラー文言を作ります。',
-    en: 'From the schema, `formFields` derives the input attributes (such as `required` and `maxlength`) and zod’s error messages.',
+    ja: '`formFields`は`defineForm`の定義から、`required`や`maxlength`といった入力欄の属性とエラーの文言を作ります。文言は日本語と英語を組み込みで持ち、今のロケールで選びます。',
+    en: 'From the `defineForm` definition, `formFields` derives the input attributes (such as `required` and `maxlength`) and the error messages. The messages are built in, in Japanese and English, and follow the current locale.',
   }),
   message({
-    ja: '`parseForm`は、送信された`FormData`を同じスキーマで検証します。JSXとサーバーに制約を書き写すことはありません。',
-    en: '`parseForm` checks the submitted `FormData` against the same schema. No constraint is copied into JSX or the server.',
+    ja: '`parseForm`は、送信された`FormData`を同じ定義で検証します。JSXとサーバーに制約を書き写すことはありません。',
+    en: '`parseForm` checks the submitted `FormData` against the same definition. No constraint is copied into JSX or the server.',
   }),
 ] as const;
 
@@ -32,8 +32,8 @@ export const claimNoJsBody = [
     en: 'The constraints are attributes in the server-rendered HTML, so the browser checks the input before the page finishes loading.',
   }),
   message({
-    ja: '読み込みが終わると、入力欄から離れたときと送信のときに、同じスキーマで検証してzodのエラー文言を表示します。入力した値はReactのstateに保存しないので、キー入力のたびに再描画されることはありません。',
-    en: 'Once the page has loaded, leaving a field and submitting both run the same schema check and show zod’s error messages. Values are not kept in React state, so typing does not re-render on every keystroke.',
+    ja: '読み込みが終わると、入力欄から離れたときと送信のときに、同じ定義の文言でエラーを表示します。入力した値はReactのstateに保存しないので、キー入力のたびに再描画されることはありません。',
+    en: 'Once the page has loaded, leaving a field and submitting both show the error in the definition’s words. Values are not kept in React state, so typing does not re-render on every keystroke.',
   }),
 ] as const;
 
@@ -59,14 +59,14 @@ export const demoTitle = message({
 });
 
 export const demoDescription = message({
-  ja: 'スキーマから作ったGETのフォームで、送信するとこのページのURLが書き換わります。',
-  en: 'A GET form derived from a schema; submitting it rewrites this page’s URL.',
+  ja: 'page stateのurlの宣言をそのまま欄にしたGETのフォームで、送信するとこのページのURLが書き換わります。',
+  en: 'A GET form whose fields are a page state’s url declaration; submitting it rewrites this page’s URL.',
 });
 
 export const demoSteps = [
   message({
-    ja: '「最小値」に`-1`と入力して入力欄から離れると、スキーマに書いたエラー文言が表示されます。',
-    en: 'Type `-1` into “Minimum” and leave the field. The error message written in the schema appears.',
+    ja: '「最小値」に`-1`と入力して入力欄から離れると、「0以上の値を入力してください」と表示されます。組み込みの文言です。',
+    en: 'Type `-1` into “Minimum” and leave the field. “Enter 0 or more.” appears, in the built-in words.',
   }),
   message({
     ja: 'そのまま「絞り込む」を押すと、送信が止まり、フォーカスがその入力欄に戻ります。',
@@ -86,11 +86,6 @@ export const demoLabelQ = message({
 export const demoLabelMin = message({
   ja: '最小値',
   en: 'Minimum',
-});
-
-export const demoMinInvalid = message({
-  ja: '0以上の整数を入力してください',
-  en: 'Enter a whole number, 0 or more',
 });
 
 export const demoLabelInStock = message({
@@ -164,8 +159,8 @@ export const navErrors = message({
 });
 
 export const navReferenceSchema = message({
-  ja: 'スキーマの対応',
-  en: 'Schema mapping',
+  ja: '入力欄の宣言',
+  en: 'Field declarations',
 });
 
 export const navTroubleshooting = message({

@@ -1,6 +1,6 @@
 import { formFields } from '@k8ordo/form/server';
 
-import { Note } from '../../../../components/callout';
+import { Note, Pitfall } from '../../../../components/callout';
 import { CodeBlock } from '../../../../components/code-block';
 import { DocPage, DocSection } from '../../../../components/doc-page';
 import { LocaleAnchor } from '../../../../components/locale-anchor';
@@ -12,15 +12,20 @@ import * as m from '../../../../messages';
 
 const t = m.formSearch;
 
-const SHARE = `export const listState = definePageState('product-list', {
-  url: z.object({
-    q: z.string().default(''),
-    inStock: z.stringbool().default(false),
-  }),
-});`;
+const SHARE = `import { defineForm } from '@k8ordo/form';
+import { definePageState, field } from '@k8ordo/state';
+
+export const listState = definePageState('product-list', {
+  url: {
+    q: field.string(),
+    inStock: field.boolean(),
+  },
+});
+
+export const listForm = defineForm({ fields: listState.url });`;
 
 const SHARE_PAGE = `export default function ProductsPage() {
-  return <Filters fields={formFields(listState.url)} />;
+  return <Filters fields={formFields(listForm)} />;
 }`;
 
 const FORM = `const form = useForm(fields);
@@ -41,7 +46,7 @@ export default function FormSearchPage() {
         <CodeBlock
           code={SHARE}
           lang="ts"
-          marks={{ 2: 'highlight' }}
+          marks={{ 11: 'highlight' }}
           title="src/lib/list-state.ts"
         />
         <CodeBlock
@@ -67,6 +72,16 @@ export default function FormSearchPage() {
           </LocaleAnchor>
           <Rich>{t.see()}</Rich>
         </p>
+        <Note>
+          <p>
+            <Rich>{t.shareWords()}</Rich>
+          </p>
+        </Note>
+        <Pitfall>
+          <p>
+            <Rich>{t.shareLists()}</Rich>
+          </p>
+        </Pitfall>
       </DocSection>
 
       <DocSection id="form" title={t.formTitle}>

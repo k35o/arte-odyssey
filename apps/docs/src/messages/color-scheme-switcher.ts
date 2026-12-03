@@ -1,38 +1,38 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: '`useColorScheme()`の戻り値で、ライトとダークのトグルと「システム」を含む3択を作ります。ハイドレーションの前に表示が食い違わない書き方も扱います。',
-  en: 'Build a light/dark toggle and a three-way choice with “System” from what `useColorScheme()` returns, and keep markup from showing the wrong scheme before hydration.',
+  ja: '`useColorScheme()`と`useAppState(colorSchemeState)`で、ライトとダークのトグルと「システム」を含む3択を作ります。ハイドレーションの前に表示が食い違わない書き方も扱います。',
+  en: 'Build a light/dark toggle and a three-way choice with “System” from `useColorScheme()` and `useAppState(colorSchemeState)`, and keep markup from showing the wrong scheme before hydration.',
 });
 
 export const hookTitle = message({
-  ja: '戻り値',
-  en: 'Return value',
+  ja: '配色と選択',
+  en: 'Scheme and preference',
 });
 
-export const hookThree = message({
-  ja: 'Client Componentで呼ぶと、ルートレイアウトのプロバイダが決めた値が3つ返ります。',
-  en: 'Called in a Client Component, it returns three values decided by the provider in the root layout.',
+export const hookTwo = message({
+  ja: 'Client Componentでは、2つのフックから3つの値を受け取ります。',
+  en: 'In a Client Component, three values come from two hooks.',
 });
 
 export const hookScheme = message({
-  ja: "`scheme`：画面に出ている配色で、`'light'`か`'dark'`です。訪問者の選択があればその値、無ければプロバイダの既定値です。既定値が`'system'`ならOSの設定に従います。",
-  en: "`scheme`: what is on screen, `'light'` or `'dark'`. It is the visitor’s choice if there is one, otherwise the provider’s default, which follows the OS setting when it is `'system'`.",
+  ja: "`scheme`：`useColorScheme()`が返す、画面に出ている配色です。`'light'`か`'dark'`で、訪問者の選択があればその値、無ければ定義の既定値です。既定値が`'system'`ならOSの設定に従います。",
+  en: "`scheme`: what `useColorScheme()` returns, the scheme on screen, `'light'` or `'dark'`. It is the visitor’s choice if there is one, otherwise the definition’s default, which follows the OS setting when it is `'system'`.",
 });
 
 export const hookPreference = message({
-  ja: "`preference`：訪問者が選んだ値で、`'light'`か`'dark'`か`'system'`です。何も選んでいないときは`'system'`です。",
-  en: "`preference`: what the visitor chose, `'light'`, `'dark'` or `'system'`. It is `'system'` while nothing is chosen.",
+  ja: "`preference`：`useAppState(colorSchemeState)`が返す、訪問者が選んだ値です。`'light'`か`'dark'`で、何も選んでいないときは`undefined`です。",
+  en: "`preference`: what the visitor chose, from `useAppState(colorSchemeState)`, `'light'` or `'dark'`. It is `undefined` while nothing is chosen.",
 });
 
-export const hookSetPreference = message({
-  ja: "`setPreference`：選んだ値を保存する関数です。`'system'`を渡すと保存した値を消し、プロバイダの既定値に戻ります。",
-  en: "`setPreference`: stores a choice. Passing `'system'` clears the stored choice, and the provider’s default applies again.",
+export const hookUpdate = message({
+  ja: '`update`：選んだ値を保存する関数です。`update({ preference: undefined })`で選択を消すと、定義の既定値に戻ります。',
+  en: '`update`: stores a choice. `update({ preference: undefined })` clears it, and the definition’s default applies again.',
 });
 
 export const hookOnlyReads = message({
-  ja: 'フックはプロバイダが決めた値を読むだけで、`<html>`のクラスにもlocalStorageにも触りません。ボタンがいくつあっても1つのプロバイダが決めるので、表示は食い違いません。',
-  en: 'The hook only reads what the provider decided. It never touches the class on `<html>` or localStorage. However many switches a page has, one provider decides for all of them, so they never disagree.',
+  ja: '`useColorScheme()`はプロバイダが決めた値を読むだけで、`<html>`のクラスにもlocalStorageにも触りません。`colorSchemeState`はプロバイダと同じストアを読むので、`update`で保存するとプロバイダが配色を決め直します。ボタンがいくつあっても1つのプロバイダが決めるので、表示は食い違いません。',
+  en: '`useColorScheme()` only reads what the provider decided. It never touches the class on `<html>` or localStorage. `colorSchemeState` reads the same store the provider does, so a choice stored with `update` makes the provider decide again. However many switches a page has, one provider decides for all of them, so they never disagree.',
 });
 
 export const toggleTitle = message({
@@ -66,13 +66,13 @@ export const choiceTitle = message({
 });
 
 export const choicePreference = message({
-  ja: 'OSの設定に従う状態も選べるようにするなら、`preference`をそのまま選択肢の値にします。',
-  en: 'To let the visitor choose to follow the OS as well, use `preference` as the value of the choice.',
+  ja: "OSの設定に従う状態も選べるようにするなら、`preference`を選択肢の値にします。何も選んでいない`undefined`は`'system'`として表示し、「システム」が選ばれたら`undefined`を保存します。",
+  en: "To let the visitor choose to follow the OS as well, use `preference` as the value of the choice. Show the `undefined` of nothing chosen as `'system'`, and store `undefined` when “System” is picked.",
 });
 
 export const choiceSystem = message({
-  ja: "一度も選んでいない訪問者も、選んだあとで「システム」に戻した訪問者も、`preference`は`'system'`です。",
-  en: "`preference` reads `'system'` both for a visitor who never chose and for one who chose and went back.",
+  ja: '一度も選んでいない訪問者も、選んだあとで「システム」に戻した訪問者も、`preference`は`undefined`です。',
+  en: '`preference` is `undefined` both for a visitor who never chose and for one who chose and went back.',
 });
 
 export const choiceScheme = message({
@@ -86,8 +86,8 @@ export const defaultTitle = message({
 });
 
 export const defaultProp = message({
-  ja: "何も選んでいない訪問者に出す配色は、`defaultPreference`で決めます。最初の描画の前は`ColorSchemeScript`が、ハイドレーションのあとはプロバイダが使うので、2つに同じ値を渡します。省略すると`'system'`で、OSの設定に従います。",
-  en: "What a visitor who chose nothing gets is the `defaultPreference`. `ColorSchemeScript` applies it before the first paint and the provider after hydration, so give both the same value. Left out, it is `'system'`, which follows the OS setting.",
+  ja: "何も選んでいない訪問者に出す配色は、`defineColorScheme`の`defaultPreference`で決めます。最初の描画の前は`ColorSchemeScript`が、ハイドレーションのあとはプロバイダが使います。どちらにも同じ定義を渡すので、2つの既定値は食い違いません。省略すると`'system'`で、OSの設定に従います。",
+  en: "What a visitor who chose nothing gets is the `defaultPreference` of `defineColorScheme`. `ColorSchemeScript` applies it before the first paint and the provider after hydration; both are handed the same definition, so the two cannot disagree. Left out, it is `'system'`, which follows the OS setting.",
 });
 
 export const defaultNotStored = message({
@@ -96,13 +96,13 @@ export const defaultNotStored = message({
 });
 
 export const defaultSystemLabel = message({
-  ja: "既定値が`'system'`でないときは、「システム」という選択肢の名前が合いません。`preference`の`'system'`は「何も選んでいない」という意味なので、選択肢の文言は「既定」などにします。",
-  en: "With a default other than `'system'`, a “System” option no longer says what it does: as a preference, `'system'` means “nothing chosen”. Label it something like “Default” instead.",
+  ja: "既定値が`'system'`でないときは、「システム」という選択肢の名前が合いません。`preference`の`undefined`は「何も選んでいない」という意味なので、選択肢の文言は「既定」などにします。",
+  en: "With a default other than `'system'`, a “System” option no longer says what it does: a `preference` of `undefined` means “nothing chosen”. Label it something like “Default” instead.",
 });
 
 export const defaultCsp = message({
-  ja: 'CSPでインラインスクリプトをハッシュで許可しているなら、`colorSchemeScriptHash()`にも同じ既定値を渡します。既定値はスクリプトの文字列に入るので、変えるとハッシュも変わります。詳しくは',
-  en: 'If a CSP allows the inline script by hash, give `colorSchemeScriptHash()` the same default. The default is written into the script, so changing it changes the hash. See ',
+  ja: 'CSPでインラインスクリプトをハッシュで許可しているなら、`colorSchemeScriptHash()`にも同じ定義を渡します。既定値はスクリプトの文字列に入るので、変えるとハッシュも変わります。詳しくは',
+  en: 'If a CSP allows the inline script by hash, give `colorSchemeScriptHash()` the same definition. The default is written into the script, so changing it changes the hash. See ',
 });
 
 export const see = message({

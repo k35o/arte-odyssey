@@ -10,6 +10,11 @@ import styles from '../../../../styles/pages/color-scheme/reference.module.css';
 const t = m.colorSchemeReference;
 const FROM = '@k8ordo/color-scheme';
 
+const DEFINE_EXAMPLE = `export const colorScheme = defineColorScheme({
+  defaultPreference: 'system',
+  themeColor: { light: '#ffffff', dark: '#18181b' },
+});`;
+
 const LAYOUT_EXAMPLE = `export default function RootLayout({
   children,
 }: {
@@ -18,34 +23,40 @@ const LAYOUT_EXAMPLE = `export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <ColorSchemeScript />
+        <ColorSchemeScript scheme={colorScheme} />
       </head>
       <body>
-        <ColorSchemeProvider>{children}</ColorSchemeProvider>
+        <ColorSchemeProvider scheme={colorScheme}>
+          {children}
+        </ColorSchemeProvider>
       </body>
     </html>
   );
 }`;
 
-const HOOK_EXAMPLE = `const { scheme, setPreference } = useColorScheme();
+const HOOK_EXAMPLE = `const scheme = useColorScheme();
+const [, update] = useAppState(colorSchemeState);
 
 <button
   onClick={() => {
-    setPreference(scheme === 'dark' ? 'light' : 'dark');
+    update({ preference: scheme === 'dark' ? 'light' : 'dark' });
   }}
   type="button"
 >
   Toggle
 </button>`;
 
-const STATE_EXAMPLE = `const [{ preference }] = useAppState(colorSchemeState);
-// 'light' | 'dark' | undefined`;
+const STATE_EXAMPLE = `const [{ preference }, update] = useAppState(colorSchemeState);
+// 'light' | 'dark' | undefined
+
+update({ preference: 'dark' });
+update({ preference: undefined });`;
 
 const HASH_EXAMPLE = `framework({
   mode: 'static',
   site: 'https://example.com',
   csp: {
-    'script-src': ["'self'", await colorSchemeScriptHash()],
+    'script-src': ["'self'", await colorSchemeScriptHash(colorScheme)],
   },
 });`;
 
@@ -56,20 +67,49 @@ export default function ColorSchemeReferencePage() {
       path="/:locale/color-scheme/reference"
     >
       <ApiEntry
+        caveats={t.defineCaveats}
+        from={FROM}
+        id="define-color-scheme"
+        name="defineColorScheme"
+        params={[
+          {
+            name: 'options.defaultPreference',
+            type: "ColorSchemePreference = 'system'",
+            description: t.defineDefault,
+          },
+          {
+            name: 'options.themeColor',
+            type: '{ light: string; dark: string } | undefined',
+            description: t.defineThemeColor,
+          },
+        ]}
+        returns={{
+          type: 'ColorSchemeDefinition',
+          description: t.defineReturns,
+        }}
+        signature={`defineColorScheme(options?: {
+  defaultPreference?: ColorSchemePreference;
+  themeColor?: { light: string; dark: string };
+}): ColorSchemeDefinition`}
+        summary={t.defineSummary}
+      >
+        <CodeBlock
+          code={DEFINE_EXAMPLE}
+          lang="ts"
+          title="src/color-scheme.ts"
+        />
+      </ApiEntry>
+
+      <ApiEntry
         caveats={t.scriptCaveats}
         from={FROM}
         id="color-scheme-script"
         name="ColorSchemeScript"
         params={[
           {
-            name: 'defaultPreference',
-            type: "ColorSchemePreference = 'system'",
-            description: t.scriptDefault,
-          },
-          {
-            name: 'themeColor',
-            type: '{ light: string; dark: string } | undefined',
-            description: t.scriptThemeColor,
+            name: 'scheme',
+            type: 'ColorSchemeDefinition',
+            description: t.scriptScheme,
           },
           {
             name: 'nonce',
@@ -95,9 +135,9 @@ export default function ColorSchemeReferencePage() {
         name="ColorSchemeProvider"
         params={[
           {
-            name: 'defaultPreference',
-            type: "ColorSchemePreference = 'system'",
-            description: t.providerDefault,
+            name: 'scheme',
+            type: 'ColorSchemeDefinition',
+            description: t.providerScheme,
           },
           {
             name: 'children',
@@ -118,28 +158,11 @@ export default function ColorSchemeReferencePage() {
 
       <ApiEntry
         caveats={t.hookCaveats}
-        fields={[
-          {
-            name: 'scheme',
-            type: "'light' | 'dark'",
-            description: t.hookScheme,
-          },
-          {
-            name: 'preference',
-            type: "'light' | 'dark' | 'system'",
-            description: t.hookPreference,
-          },
-          {
-            name: 'setPreference',
-            type: '(preference: ColorSchemePreference) => void',
-            description: t.hookSetPreference,
-          },
-        ]}
         from={FROM}
         id="use-color-scheme"
         name="useColorScheme"
-        returns={{ type: 'UseColorScheme', description: t.hookReturns }}
-        signature="useColorScheme(): UseColorScheme"
+        returns={{ type: 'ColorScheme', description: t.hookReturns }}
+        signature="useColorScheme(): ColorScheme"
         summary={t.hookSummary}
       >
         <CodeBlock code={HOOK_EXAMPLE} lang="tsx" title="scheme-toggle.tsx" />
@@ -157,7 +180,11 @@ export default function ColorSchemeReferencePage() {
         fields={[
           { name: 'kind', type: "'local'", description: t.stateKind },
           { name: 'key', type: "'color-scheme'", description: t.stateKey },
-          { name: 'schema', type: 'ZodMiniObject', description: t.stateSchema },
+          {
+            name: 'fields',
+            type: "{ preference: Field<'light' | 'dark' | undefined> }",
+            description: t.stateFields,
+          },
           {
             name: 'storageKey',
             type: "'k8ordo-state:color-scheme'",
@@ -172,10 +199,9 @@ export default function ColorSchemeReferencePage() {
         from={FROM}
         id="color-scheme-state"
         name="colorSchemeState"
-        signature={`const colorSchemeState = defineLocalState(
-  'color-scheme',
-  z.object({ preference: z.optional(z.enum(['light', 'dark'])) }),
-);`}
+        signature={`const colorSchemeState = defineLocalState('color-scheme', {
+  fields: { preference: field.enum(['light', 'dark']) },
+});`}
         summary={t.stateSummary}
       >
         <CodeBlock
@@ -192,19 +218,14 @@ export default function ColorSchemeReferencePage() {
         name="colorSchemeScriptHash"
         params={[
           {
-            name: 'options.defaultPreference',
-            type: "ColorSchemePreference = 'system'",
-            description: t.hashDefault,
-          },
-          {
-            name: 'options.themeColor',
-            type: '{ light: string; dark: string } | undefined',
-            description: t.hashThemeColor,
+            name: 'scheme',
+            type: 'ColorSchemeDefinition',
+            description: t.hashScheme,
           },
         ]}
         returns={{ type: 'Promise<string>', description: t.hashReturns }}
         signature={`colorSchemeScriptHash(
-  options?: ColorSchemeScriptOptions,
+  scheme: ColorSchemeDefinition,
 ): Promise<string>`}
         summary={t.hashSummary}
       >
@@ -236,10 +257,25 @@ export default function ColorSchemeReferencePage() {
 
       <ApiEntry
         from={FROM}
+        id="color-scheme-definition"
+        name="ColorSchemeDefinition"
+        signature={`type ColorSchemeDefinition = {
+  readonly kind: 'color-scheme';
+  readonly defaultPreference: ColorSchemePreference;
+  readonly themeColor?: {
+    readonly light: string;
+    readonly dark: string;
+  };
+};`}
+        summary={t.definitionSummary}
+      />
+
+      <ApiEntry
+        from={FROM}
         id="color-scheme-provider-props"
         name="ColorSchemeProviderProps"
         signature={`type ColorSchemeProviderProps = {
-  readonly defaultPreference?: ColorSchemePreference;
+  readonly scheme: ColorSchemeDefinition;
   readonly children: ReactNode;
 };`}
         summary={t.providerPropsSummary}
@@ -247,38 +283,13 @@ export default function ColorSchemeReferencePage() {
 
       <ApiEntry
         from={FROM}
-        id="color-scheme-script-options"
-        name="ColorSchemeScriptOptions"
-        signature={`type ColorSchemeScriptOptions = {
-  readonly defaultPreference?: ColorSchemePreference;
-  readonly themeColor?: {
-    readonly light: string;
-    readonly dark: string;
-  };
-};`}
-        summary={t.scriptOptionsSummary}
-      />
-
-      <ApiEntry
-        from={FROM}
         id="color-scheme-script-props"
         name="ColorSchemeScriptProps"
-        signature={`type ColorSchemeScriptProps = ColorSchemeScriptOptions & {
+        signature={`type ColorSchemeScriptProps = {
+  readonly scheme: ColorSchemeDefinition;
   readonly nonce?: string;
 };`}
         summary={t.scriptPropsSummary}
-      />
-
-      <ApiEntry
-        from={FROM}
-        id="use-color-scheme-type"
-        name="UseColorScheme"
-        signature={`type UseColorScheme = {
-  readonly scheme: ColorScheme;
-  readonly preference: ColorSchemePreference;
-  readonly setPreference: (preference: ColorSchemePreference) => void;
-};`}
-        summary={t.hookTypeSummary}
       />
     </DocPage>
   );

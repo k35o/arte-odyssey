@@ -12,36 +12,50 @@ import * as m from '../../../../messages';
 
 const t = m.formRules;
 
-const DECLARE = `export const signup = defineForm(
-  z.object({
-    password: z.string().min(8),
-    confirm: z.string(),
-  }),
-  [sameAs('confirm', 'password', 'The passwords do not match')],
-);`;
+const DECLARE = `export const signup = defineForm({
+  fields: {
+    password: field.password({ required: true, minLength: 8 }),
+    confirm: field.password({ required: true }),
+  },
+  rules: [sameAs('confirm', 'password', 'The passwords do not match')],
+});
 
-const KINDS = `defineForm(schema, [
-  sameAs('confirm', 'password', 'The passwords do not match'),
-  requiredWhen('reason', 'status', 'rejected', 'Give a reason'),
-]);`;
+formFields(signup);
+parseForm(signup, formData);`;
 
-const GROUP_COUNT = `z.object({
-  topics: z.array(z.enum(['css', 'react', 'a11y'])).min(2, 'Pick at least two'),
+const KINDS = `defineForm({
+  fields: { … },
+  rules: [
+    sameAs('confirm', 'password', 'The passwords do not match'),
+    requiredWhen('reason', 'status', 'rejected', 'Give a reason'),
+  ],
 });`;
+
+const GROUP_COUNT = `topics: field.list(field.enum(['css', 'react', 'a11y']), {
+  min: 2,
+  messages: { tooFew: 'Pick at least two' },
+}),`;
 
 const LOCALE = `import { companyRequired, mismatch } from '../messages/signup';
 
-export const signup = defineForm(schema, [
-  sameAs('confirm', 'password', mismatch),
-  requiredWhen('company', 'plan', 'business', companyRequired),
-]);`;
-
-const REFINE = `z.object({
-  start: z.iso.date(),
-  end: z.iso.date(),
-}).refine((value) => value.start <= value.end, {
-  message: 'The end comes before the start',
+export const signup = defineForm({
+  fields: { … },
+  rules: [
+    sameAs('confirm', 'password', mismatch),
+    requiredWhen('company', 'plan', 'business', companyRequired),
+  ],
 });`;
+
+const REFINE = `const parsed = parseForm(eventForm, formData);
+if (!parsed.success) return parsed.state;
+
+const { start, end } = parsed.data;
+if (end < start) {
+  return {
+    ...parsed.state,
+    errors: { end: 'The end comes before the start' },
+  };
+}`;
 
 export default function FormRulesPage() {
   // 文言はロケールに従うので、描画のたびに導く
@@ -108,23 +122,23 @@ export default function FormRulesPage() {
         <CodeBlock
           code={LOCALE}
           lang="ts"
-          marks={{ 4: 'highlight', 5: 'highlight' }}
-          title="src/lib/signup-form.ts"
+          marks={{ 6: 'highlight', 7: 'highlight' }}
+          title="src/lib/signup-definition.ts"
         />
         <p>
           <Rich>{t.localeFunction()}</Rich>
         </p>
         <p>
-          <Rich>{t.localeZodBefore()}</Rich>
+          <Rich>{t.localeWordsBefore()}</Rich>
           <LocaleAnchor path="/:locale/form/errors">
             {m.form.navErrors()}
           </LocaleAnchor>
-          <Rich>{t.localeZodAfter()}</Rich>
+          <Rich>{t.localeWordsAfter()}</Rich>
         </p>
       </DocSection>
 
       <DocSection id="refine" title={t.refineTitle}>
-        <CodeBlock code={REFINE} lang="ts" marks={{ 4: 'highlight' }} />
+        <CodeBlock code={REFINE} lang="ts" marks={{ 8: 'highlight' }} />
         <p>
           <Rich>{t.refineServer()}</Rich>
         </p>

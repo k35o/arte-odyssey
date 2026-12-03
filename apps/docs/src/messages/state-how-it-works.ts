@@ -11,8 +11,8 @@ export const shapeTitle = message({
 });
 
 export const shapeDefinition = message({
-  ja: '定義は、スキーマと純粋な関数だけを持つデータです。メモリの状態はスキーマの代わりに初期値を持ちます。モジュールを読み込んでも`navigation`や`localStorage`、`document.cookie`には触れません。定義はサーバーでもテストでもそのままimportできます。',
-  en: 'A definition is plain data: schemas and pure functions, or initial values in place of schemas for memory state. Loading the module touches neither `navigation`, `localStorage` nor `document.cookie`, so a definition imports as is on the server and in tests.',
+  ja: '定義は、フィールドの宣言と純粋な関数だけを持つデータです。メモリの状態はフィールドの代わりに初期値を持ちます。モジュールを読み込んでも`navigation`や`localStorage`、`document.cookie`には触れません。定義はサーバーでもテストでもそのままimportできます。',
+  en: 'A definition is plain data: field declarations and pure functions, or initial values in place of fields for memory state. Loading the module touches neither `navigation`, `localStorage` nor `document.cookie`, so a definition imports as is on the server and in tests.',
 });
 
 export const shapeStore = message({
@@ -71,38 +71,28 @@ export const routerSearchAfter = message({
 });
 
 export const salvageTitle = message({
-  ja: 'スキーマに合わない値',
-  en: 'Values the schema rejects',
+  ja: '宣言に合わない値',
+  en: 'Values a field refuses',
 });
 
 export const salvageInput = message({
-  ja: 'URLや履歴エントリ、Web Storage、Cookieから読み戻した値は入力として扱います。次の順に読みます。',
-  en: 'A value read back from the URL, the history entry, Web Storage or a cookie is treated as input. It is read in these steps.',
-});
-
-export const salvageWhole = message({
-  ja: 'スキーマ全体で読みます。通ればそれで終わりです。',
-  en: 'Parse with the whole schema. If that passes, it is done.',
+  ja: 'URLや履歴エントリ、Web Storage、Cookieから読み戻した値は入力として扱い、次のように読みます。',
+  en: 'A value read back from the URL, the history entry, Web Storage or a cookie is treated as input, and read like this.',
 });
 
 export const salvageFields = message({
-  ja: '通らなければ、各フィールドをそのフィールドのスキーマで読み、読めたものだけを残します。',
-  en: 'If not, read each field with its own schema, and keep the ones that pass.',
+  ja: '各フィールドを、そのフィールドの宣言で読みます。読めたフィールドは値を保ち、読めなかったフィールドだけが既定値に戻ります。',
+  en: 'Each field is read by its own declaration. A field that reads keeps its value, and only a field that does not falls back to its default.',
 });
 
-export const salvageAgain = message({
-  ja: '残したフィールドで、もう一度スキーマ全体を通します。オブジェクト全体の`.refine()`はここで走ります。',
-  en: 'Run what was kept through the whole schema again. An object-level `.refine()` runs here.',
+export const salvageNested = message({
+  ja: '`field.object()`は、中のフィールドを同じように1つずつ読みます。配列は読めた要素だけを残し、配列でない値は既定値に戻します。',
+  en: 'A `field.object()` is read the same way, one field inside it at a time. A list keeps the items it accepts, and a value that is not an array falls back to the default.',
 });
 
-export const salvageDefaults = message({
-  ja: 'それでも通らなければ、すべてを既定値に戻します。すべてが既定値の状態は、定義の時点でスキーマを通ることを確かめてあります。',
-  en: 'If that still fails, everything falls back to the defaults, which the definition already checked against the whole schema.',
-});
-
-export const salvageRaw = message({
-  ja: '2回目の全体の読み込みには、各フィールドの出力でなく、読み戻したときの入力を渡します。`z.stringbool()`のように、出力をもう一度入力にできないフィールドがあるからです。',
-  en: 'The second whole parse is handed the fields as they were read, not their outputs, because a field such as `z.stringbool()` cannot take its own output as input.',
+export const salvageOwnOutput = message({
+  ja: 'どの宣言も、自分が読んだ値をもう一度読むと同じ値になります。真偽値は`true`か`false`、日付は文字列のままなので、JSONに書いて読み戻しても変わりません。',
+  en: 'Every declaration reads its own output back unchanged. A boolean stays `true` or `false` and a date stays a string, so writing them to JSON and reading them back changes nothing.',
 });
 
 export const salvageUrlBefore = message({
@@ -111,8 +101,8 @@ export const salvageUrlBefore = message({
 });
 
 export const salvageUrlAfter = message({
-  ja: '」）。`entry`とWeb Storage、Cookieは、書いた値を文字列にせずそのままスキーマに渡します。そこではスキーマが自分の出力を受け付ける必要があります。',
-  en: '”). `entry`, Web Storage and cookies hand the written values to the schema as they are, without a string in between. There the schema must accept its own output.',
+  ja: '」）。`entry`とWeb Storage、Cookieは、書いた値を文字列にせず、そのままフィールドで読み直します。',
+  en: '”). `entry`, Web Storage and cookies read the written values through the fields again as they are, without a string in between.',
 });
 
 export const changeTitle = message({
@@ -121,8 +111,8 @@ export const changeTitle = message({
 });
 
 export const changeKeys = message({
-  ja: '比べるキーは定義が持っています。スキーマのキーか、メモリの状態なら初期値のキーです。変更の有無はキーごとに判定します。',
-  en: 'The keys to compare come from the definition: the schema’s keys, or a memory state’s initial values. Whether something changed is decided key by key.',
+  ja: '比べるキーは定義が持っています。宣言したフィールドのキーか、メモリの状態なら初期値のキーです。変更の有無はキーごとに判定します。',
+  en: 'The keys to compare come from the definition: the declared fields’ keys, or a memory state’s initial values. Whether something changed is decided key by key.',
 });
 
 export const changeCompare = message({
@@ -156,13 +146,13 @@ export const guaranteesTitle = message({
 });
 
 export const guaranteeRead = message({
-  ja: '置き場所から読み戻した値がスキーマに合わなくても、読むときにエラーにはなりません。合わない値は既定値に戻ります。',
-  en: 'Reading a value back from its place never throws, even when the schema rejects it. A rejected value falls back to its default.',
+  ja: '置き場所から読み戻した値が宣言に合わなくても、読むときにエラーにはなりません。合わない値は既定値に戻ります。',
+  en: 'Reading a value back from its place never throws, even when its field refuses it. A refused value falls back to its default.',
 });
 
 export const guaranteeEcho = message({
-  ja: 'スキーマを持つ置き場所では、`update()`が次の描画に反映する値はスキーマを通った値です。',
-  en: 'In every place with a schema, the values `update()` hands the next render have passed it.',
+  ja: 'フィールドを持つ置き場所では、`update()`が次の描画に反映する値はフィールドを通った値です。',
+  en: 'In every place with fields, the values `update()` hands the next render have passed through them.',
 });
 
 export const guaranteeEntry = message({
@@ -225,14 +215,19 @@ export const nonRouterNextjsAfter = message({
   en: '”.',
 });
 
+export const nonAcross = message({
+  ja: 'フィールドは1つの値を読むだけで、値を変換しません。フィールドをまたいだ組み合わせも確かめないので、`from`の日付が`to`より後でも、それぞれが読めればそのまま返します。',
+  en: 'A field reads one value and never transforms it. Nothing checks a combination across fields either: a `from` date after its `to` comes back as it is, as long as each reads.',
+});
+
 export const nonMutation = message({
   ja: 'その場で書き換えた値は、変更として検出しません。入れ子のオブジェクトを書き換えても、再描画は起きません。',
   en: 'A value mutated in place is not detected as a change. Mutating a nested object re-renders nothing.',
 });
 
 export const nonMemory = message({
-  ja: 'メモリの状態の値は検証しません。スキーマを持たないので、`update()`に渡した値がそのまま入ります。',
-  en: 'Memory state values are not validated. With no schema, whatever `update()` receives goes in as it is.',
+  ja: 'メモリの状態の値は検証しません。フィールドを持たないので、`update()`に渡した値がそのまま入ります。',
+  en: 'Memory state values are not validated. With no fields, whatever `update()` receives goes in as it is.',
 });
 
 export const nonWrite = message({

@@ -111,13 +111,13 @@ export const contextTitle = message({
 });
 
 export const contextPage = message({
-  ja: 'アクションの呼び出しは、画面に出ているページのURLへ送られます。そのリクエストでも、ページとその上のレイアウトの`paramsSchema`が実行されます。',
-  en: 'An action call is posted to the URL of the page on screen. The `paramsSchema`s along the page’s stack (its layouts’ and its own) run for that request too.',
+  ja: 'アクションの呼び出しは、画面に出ているページのURLへ送られます。そのリクエストでも、ページとその上のレイアウトの`paramsSchema`がパラメータを読みます。',
+  en: 'An action call is posted to the URL of the page on screen. The `paramsSchema` declarations along the page’s stack, its layouts’ and its own, read the params for that request too.',
 });
 
 export const contextLocale = message({
-  ja: 'たとえば`/ja/talks/new`から送られたアクションでは、`@k8ordo/i18n`のロケールが`ja`になります。`@k8ordo/form`の`parseForm`が作るzodのエラーも、ページと同じ言語になります。',
-  en: 'An action posted from `/ja/talks/new` runs with `@k8ordo/i18n`’s locale set to `ja`. The zod errors that `parseForm` from `@k8ordo/form` produces are in the page’s language too.',
+  ja: 'たとえば`/ja/talks/new`から送られたアクションでは、`@k8ordo/i18n`のロケールが`ja`になります。`@k8ordo/form`の`parseForm`が返すエラーの文言も、ページと同じ言語になります。',
+  en: 'An action posted from `/ja/talks/new` runs with `@k8ordo/i18n`’s locale set to `ja`. The words `parseForm` from `@k8ordo/form` reports are in the page’s language too.',
 });
 
 export const contextApi = message({
@@ -146,8 +146,8 @@ export const formTitle = message({
 });
 
 export const formParse = message({
-  ja: '`@k8ordo/form`を使うと、入力欄の制約とエラーの文言、サーバーでの検証を1つのzodのスキーマから作れます。アクションでは`parseForm`で検証し、通らなかったときは`parsed.state`を返します。',
-  en: 'With `@k8ordo/form`, the fields’ constraints, the error messages and the server-side validation all come from one zod schema. The action validates with `parseForm` and returns `parsed.state` when validation fails.',
+  ja: '`@k8ordo/form`を使うと、入力欄の制約とエラーの文言、サーバーでの検証を`defineForm`の定義1つから作れます。アクションでは`parseForm`で検証し、通らなかったときは`parsed.state`を返します。',
+  en: 'With `@k8ordo/form`, the fields’ constraints, the error messages and the server-side validation all come from one `defineForm` definition. The action validates with `parseForm` and returns `parsed.state` when validation fails.',
 });
 
 export const formMore = message({

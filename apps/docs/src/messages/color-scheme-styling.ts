@@ -91,8 +91,8 @@ export const themeColorWhat = message({
 });
 
 export const themeColorScript = message({
-  ja: '`ColorSchemeScript`の`themeColor`にライトとダークの色を渡すと、スクリプトがクラスと同時に`theme-color`の`meta`を書きます。ハイドレーションのあとは、`ColorSchemeProvider`が選択に合わせて書き換えます。',
-  en: 'Pass the light and dark colors to `ColorSchemeScript`’s `themeColor`, and the script writes the `theme-color` `<meta>` along with the class. After hydration, `ColorSchemeProvider` updates them as the choice changes.',
+  ja: '`defineColorScheme`の`themeColor`にライトとダークの色を書くと、`ColorSchemeScript`がクラスと同時に`theme-color`の`meta`を書きます。ハイドレーションのあとは、`ColorSchemeProvider`が選択に合わせて書き換えます。',
+  en: 'Give `defineColorScheme`’s `themeColor` the light and dark colors, and `ColorSchemeScript` writes the `theme-color` `<meta>` along with the class. After hydration, `ColorSchemeProvider` updates them as the choice changes.',
 });
 
 export const themeColorPinned = message({
@@ -101,8 +101,8 @@ export const themeColorPinned = message({
 });
 
 export const themeColorHashBefore = message({
-  ja: '色はスクリプトの文字列に入ります。ハッシュで許可するときに渡す値は',
-  en: 'The colors are written into the script. What to pass when allowing it by hash is covered in ',
+  ja: '色はスクリプトの文字列に入ります。ハッシュで許可するときの定義の渡し方は',
+  en: 'The colors are written into the script. How to hand the definition over when allowing it by hash is covered in ',
 });
 
 export const themeColorHashAfter = message({

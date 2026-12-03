@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: 'スキーマの中のオブジェクトを`field()`のパスで、オブジェクトの配列を`array()`の行として扱えるようになります。どちらも、パスがそのまま送信される`name`です。',
-  en: 'Work with an object inside the schema through a `field()` path, and with an array of objects through the rows of `array()`. In both cases the path is the `name` the browser submits.',
+  ja: '定義の中の`field.object()`を`form.field()`のパスで、`field.list()`を`array()`の行として扱えるようになります。どちらも、パスがそのまま送信される`name`です。',
+  en: 'Work with a `field.object()` inside the definition through a `form.field()` path, and with a `field.list()` through the rows of `array()`. In both cases the path is the `name` the browser submits.',
 });
 
 export const nestedTitle = message({
@@ -11,18 +11,18 @@ export const nestedTitle = message({
 });
 
 export const nestedPath = message({
-  ja: '`field()`には、ドットでつないだパスを渡します。送信される`name`も、`state.errors`のキーも同じパスです。',
-  en: 'Pass `field()` a dotted path. The submitted `name` and the key in `state.errors` are that same path.',
+  ja: '`form.field()`には、ドットでつないだパスを渡します。送信される`name`も、`state.errors`のキーも同じパスです。',
+  en: 'Pass `form.field()` a dotted path. The submitted `name` and the key in `state.errors` are that same path.',
 });
 
 export const nestedOptional = message({
-  ja: '`.optional()`や`.default()`の付いたオブジェクトでも、中の入力欄は同じように使えます。',
-  en: 'An object behind `.optional()` or `.default()` keeps its fields, and they are used the same way.',
+  ja: '`field.object()`自体は`required`も`default`も取りません。中の入力欄ごとに宣言します。',
+  en: '`field.object()` itself takes no `required` and no `default`: declare them on the fields inside it.',
 });
 
 export const nestedAlwaysRender = message({
-  ja: 'オブジェクトを省ける場合でも、中の入力欄は必ず描画してください。`name`が`FormData`に無いと、`parseForm`は`parseForm: the submission has no entry for these fields of the schema`というエラーになります。',
-  en: 'Render the fields even when the object may be left out. When a `name` is missing from the `FormData`, `parseForm` throws `parseForm: the submission has no entry for these fields of the schema`.',
+  ja: '中の入力欄は必ず描画してください。`name`が`FormData`に無いと、`parseForm`は`parseForm: the submission has no entry for these fields: user.email`というエラーになります。',
+  en: 'Render every field inside it. When a `name` is missing from the `FormData`, `parseForm` throws `parseForm: the submission has no entry for these fields: user.email`.',
 });
 
 export const rowsTitle = message({
@@ -36,13 +36,13 @@ export const rowsKeyCallout = message({
 });
 
 export const rowsApi = message({
-  ja: 'オブジェクトの配列は`array()`で扱います。行ごとの入力欄は`row.field()`で取り出し、`row.key`を`key`に渡します。',
-  en: 'Use `array()` for an array of objects. Get each row’s fields with `row.field()`, and pass `row.key` to `key`.',
+  ja: '`field.list()`の行は`array()`で扱います。行ごとの入力欄は`row.field()`で取り出し、`row.key`を`key`に渡します。',
+  en: 'Use `array()` for the rows of a `field.list()`. Get each row’s fields with `row.field()`, and pass `row.key` to `key`.',
 });
 
 export const rowsBounds = message({
-  ja: '行数がスキーマの`.max()`に達すると`canAdd`が、`.min()`に達すると`canRemove`が`false`になります。ボタンは、サーバーが受け付ける行数の範囲でだけ出ます。',
-  en: '`canAdd` turns false once the row count reaches the schema’s `.max()`, and `canRemove` once it reaches `.min()`. The buttons only allow counts the server accepts.',
+  ja: '行数が`field.list()`の`max`に達すると`canAdd`が、`min`に達すると`canRemove`が`false`になります。ボタンは、サーバーが受け付ける行数の範囲でだけ出ます。',
+  en: '`canAdd` turns false once the row count reaches the list’s `max`, and `canRemove` once it reaches its `min`. The buttons only allow counts the server accepts.',
 });
 
 export const rowsState = message({
@@ -56,8 +56,8 @@ export const arrayErrorTitle = message({
 });
 
 export const arrayErrorOwner = message({
-  ja: '行数が`.min()`や`.max()`に合わないときのエラーは、どの行にも表示されません。`items.error`に入ります。',
-  en: 'An error for too few or too many rows belongs to no row. It is set on `items.error`.',
+  ja: '行数が`min`や`max`に合わないときのエラーは、どの行にも表示されません。`items.error`に入ります。文言は`field.list()`の`messages`に、`tooFew`と`tooMany`で書きます。',
+  en: 'An error for too few or too many rows belongs to no row. It is set on `items.error`, worded by the list’s `messages` as `tooFew` and `tooMany`.',
 });
 
 export const arrayErrorProps = message({
@@ -96,8 +96,8 @@ export const initialTitle = message({
 });
 
 export const initialCount = message({
-  ja: '最初はスキーマの`.min()`の行数を描画します。`.min()`が無ければ0行です。',
-  en: 'Before any submission, the form renders the schema’s `.min()` rows, or none without one.',
+  ja: '最初は`field.list()`の`min`の行数を描画します。`min`が無ければ0行です。',
+  en: 'Before any submission, the form renders the list’s `min` rows, or none without one.',
 });
 
 export const initialNoJs = message({
@@ -106,8 +106,8 @@ export const initialNoJs = message({
 });
 
 export const initialForged = message({
-  ja: '行数は送信された添字から数えます。ただし`.max()`より多くは数えません。大きな添字を偽って送られても、サーバーが大きな配列を作ることはありません。',
-  en: 'The count is read from the submitted indexes and capped at `.max()`. A forged large index cannot make the server allocate a large array.',
+  ja: '行数は送信された添字から数えます。ただし`max`より多くは数えず、`max`が無くても決まった上限で止めます。大きな添字を偽って送られても、サーバーが大きな配列を作ることはありません。',
+  en: 'The count is read from the submitted indexes and capped at `max`, or at a fixed ceiling without one. A forged large index cannot make the server allocate a large array.',
 });
 
 export const scalarTitle = message({
@@ -116,13 +116,13 @@ export const scalarTitle = message({
 });
 
 export const scalarField = message({
-  ja: '`z.array(z.string())`のような値の配列では、行の中にフィールド名がありません。`row.field()`を引数なしで呼ぶと、`name`は`tags[0]`になります。',
-  en: 'In an array of plain values such as `z.array(z.string())`, a row has no field name of its own. Call `row.field()` with no argument, and its `name` is `tags[0]`.',
+  ja: '`field.list(field.string())`のような値の配列では、行の中にフィールド名がありません。`row.field()`を引数なしで呼ぶと、`name`は`tags[0]`になります。',
+  en: 'In a list of plain values such as `field.list(field.string())`, a row has no field name of its own. Call `row.field()` with no argument, and its `name` is `tags[0]`.',
 });
 
 export const scalarEnumBefore = message({
-  ja: '選択肢の配列（`z.array(z.enum([…]))`）は繰り返し行にはなりません。チェックボックスの集まりを1つのフィールドとして扱います。詳しくは',
-  en: 'An array of enums (`z.array(z.enum([…]))`) does not become rows. It is a checkbox group, handled as one field. See ',
+  ja: '選択肢の配列（`field.list(field.enum([…]))`）は繰り返し行にはなりません。チェックボックスの集まりを1つのフィールドとして扱います。詳しくは',
+  en: 'A list of an enum (`field.list(field.enum([…]))`) does not become rows. It is a checkbox group, handled as one field. See ',
 });
 
 export const scalarEnumAfter = message({
@@ -136,13 +136,13 @@ export const limitsTitle = message({
 });
 
 export const limitsNested = message({
-  ja: '行の中にさらに行を入れる形は、型チェックを通ります。実行時に`formFields`と`parseForm`が`a repeat inside a repeat has no unambiguous index`というエラーになります。',
-  en: 'A repeat inside a repeat passes type checking. At runtime `formFields` and `parseForm` throw `a repeat inside a repeat has no unambiguous index`.',
+  ja: '行の中にさらに行を入れる形は、型チェックを通ります。`defineForm`が`is a list inside a repeated row, which no form can submit`というエラーにします。行の中のチェックボックスの集まりは、行の1つの欄なので使えます。',
+  en: 'A list inside a repeated row passes type checking, and `defineForm` throws on it (`is a list inside a repeated row, which no form can submit`). A checkbox group inside a row is fine: it is one field of the row.',
 });
 
 export const limitsRules = message({
-  ja: '`sameAs`などのルールは、行の中の入力欄には宣言できません。行の入力欄の検証はスキーマの中に書きます。',
-  en: 'Rules such as `sameAs` cannot name a field inside a row. Write a row field’s checks in the schema.',
+  ja: '`sameAs`などのルールは、行の中の入力欄には宣言できません。行の入力欄の検証は、その欄の宣言に書きます。宣言で書けない検証は、Server Actionの中で確かめます。',
+  en: 'Rules such as `sameAs` cannot name a field inside a row. Write a row field’s checks in its declaration, and anything a declaration cannot say in the Server Action.',
 });
 
 export const demoTitle = message({
@@ -157,8 +157,8 @@ export const demoDescription = message({
 
 export const demoSteps = [
   message({
-    ja: '「行を足す」を2回押すと、3行目でボタンが消えます。スキーマの`.max(3)`が効いています。',
-    en: 'Press “Add a row” twice. The button disappears at the third row: that is the schema’s `.max(3)`.',
+    ja: '「行を足す」を2回押すと、3行目でボタンが消えます。`field.list()`の`max: 3`が効いています。',
+    en: 'Press “Add a row” twice. The button disappears at the third row: that is the list’s `max: 3`.',
   }),
   message({
     ja: '2行目を空のまま「送信」を押すと、送信が止まり、その入力欄にフォーカスが移ります。',

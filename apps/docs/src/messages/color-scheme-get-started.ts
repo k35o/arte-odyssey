@@ -11,13 +11,28 @@ export const installTitle = message({
 });
 
 export const installStateBefore = message({
-  ja: 'プロバイダは、選んだ配色を`@k8ordo/state`のローカル状態としてlocalStorageに保存します。`@k8ordo/state`とzodはそのために必要です。保存の形は',
-  en: 'The provider stores the chosen scheme in localStorage as an `@k8ordo/state` local state, which is why `@k8ordo/state` and zod are needed. What is stored is described in ',
+  ja: 'プロバイダは、選んだ配色を`@k8ordo/state`のローカル状態としてlocalStorageに保存します。配色を変えるときも`@k8ordo/state`の`useAppState`を使うので、`@k8ordo/state`が必要です。保存の形は',
+  en: 'The provider stores the chosen scheme in localStorage as an `@k8ordo/state` local state, and a switch changes it with `@k8ordo/state`’s `useAppState`, which is why `@k8ordo/state` is needed. What is stored is described in ',
 });
 
 export const installStateAfter = message({
   ja: 'を見てください。',
   en: '.',
+});
+
+export const defineTitle = message({
+  ja: '配色の定義',
+  en: 'Defining the scheme',
+});
+
+export const defineOnce = message({
+  ja: '配色の設定は、`defineColorScheme`で1つだけ定義します。スクリプトとプロバイダの両方に、この定義を渡します。定義は関数を持たないデータなので、Server Componentのルートレイアウトからpropsで渡せます。',
+  en: 'Define the color scheme once, with `defineColorScheme`, and hand that one definition to both the script and the provider. It is plain data with no functions, so a root layout that is a Server Component passes it as a prop.',
+});
+
+export const defineOptions = message({
+  ja: '何も渡さなければ、訪問者が選ぶまではOSの設定に従います。最初の配色を決める`defaultPreference`と、ブラウザのUIの色を決める`themeColor`も、この定義に書きます。',
+  en: 'With no options, a visitor follows the OS setting until they choose. `defaultPreference`, the scheme to start from, and `themeColor`, the color of the browser’s own UI, go in this definition too.',
 });
 
 export const providerTitle = message({
@@ -41,8 +56,8 @@ export const providerWrapCallout = message({
 });
 
 export const providerPlace = message({
-  ja: 'ルートレイアウトの`<head>`に`<ColorSchemeScript />`を置きます。`<body>`の中には`<ColorSchemeProvider>`を置き、ページ全体を包みます。プロバイダはClient Componentですが、ルートレイアウトはServer Componentのままで構いません。',
-  en: 'Put `<ColorSchemeScript />` in the root layout’s `<head>`, and `<ColorSchemeProvider>` inside its `<body>`, around the whole page. The provider is a Client Component, but the root layout can stay a Server Component.',
+  ja: 'ルートレイアウトの`<head>`に`<ColorSchemeScript>`を置きます。`<body>`の中には`<ColorSchemeProvider>`を置き、ページ全体を包みます。どちらにも、同じ定義を`scheme`として渡します。プロバイダはClient Componentですが、ルートレイアウトはServer Componentのままで構いません。',
+  en: 'Put `<ColorSchemeScript>` in the root layout’s `<head>`, and `<ColorSchemeProvider>` inside its `<body>`, around the whole page. Both take the same definition as `scheme`. The provider is a Client Component, but the root layout can stay a Server Component.',
 });
 
 export const providerScript = message({
@@ -106,8 +121,8 @@ export const switchSetCallout = message({
 });
 
 export const switchHook = message({
-  ja: 'Client Componentで`useColorScheme()`を呼び、返る値のうち`scheme`と`setPreference`を使います。`setPreference`に渡した配色はlocalStorageに保存され、プロバイダが`<html>`のクラスを付け替えます。',
-  en: 'Call `useColorScheme()` in a Client Component to get `scheme` and `setPreference`. A scheme passed to `setPreference` is stored in localStorage, and the provider swaps the class on `<html>`.',
+  ja: 'Client Componentで`useColorScheme()`を呼ぶと、表示中の配色が返ります。配色を変えるときは、`useAppState(colorSchemeState)`が返す`update`で`preference`を保存します。保存した配色はlocalStorageに残り、プロバイダが`<html>`のクラスを付け替えます。',
+  en: 'Call `useColorScheme()` in a Client Component, and it returns the scheme on screen. To change it, store a `preference` with the `update` that `useAppState(colorSchemeState)` returns. The preference is kept in localStorage, and the provider swaps the class on `<html>`.',
 });
 
 export const switchGuessBefore = message({

@@ -9,24 +9,26 @@ import * as m from '../../../messages';
 
 import styles from '../../../styles/pages/form.module.css';
 
-const HERO_SCHEMA = `export const talkSchema = z.object({
-  title: z.string().min(1).max(120),
+const HERO_DEFINITION = `export const talkForm = defineForm({
+  fields: {
+    title: field.string({ required: true, maxLength: 120 }),
+  },
 });`;
 
 const HERO_FORM = `const title = form.field('title');
 
 <input {...title.input} />`;
 
-const HERO_HTML = `<input name="title" required minlength="1" maxlength="120">`;
+const HERO_HTML = `<input name="title" required maxlength="120">`;
 
-const CLAIM_SCHEMA = `export default function NewTalkPage() {
-  const { title } = formFields(talkSchema).fields;
+const CLAIM_DEFINITION = `export default function NewTalkPage() {
+  const { title } = formFields(talkForm).fields;
 
   title.input;
-  // { name: 'title', required: true, minLength: 1, maxLength: 120 }
+  // { name: 'title', required: true, maxLength: 120 }
 
   title.messages.tooLong;
-  // 'Too big: expected string to have <=120 characters'
+  // 'Use 120 characters or fewer.'
   …
 }`;
 
@@ -34,7 +36,7 @@ const CLAIM_SERVER = `export async function createTalk(
   _prev: FormState,
   formData: FormData,
 ) {
-  const parsed = parseForm(talkSchema, formData);
+  const parsed = parseForm(talkForm, formData);
   if (!parsed.success) return parsed.state;
 
   await insertTalk(parsed.data);
@@ -47,13 +49,17 @@ export default function FormPage() {
       <LandingHero
         code={
           <>
-            <CodeBlock code={HERO_SCHEMA} lang="ts" title="schema.ts" />
+            <CodeBlock
+              code={HERO_DEFINITION}
+              lang="ts"
+              title="talk-definition.ts"
+            />
             <CodeBlock code={HERO_FORM} lang="tsx" title="talk-form.tsx" />
             <CodeBlock code={HERO_HTML} lang="html" title="HTML" />
           </>
         }
         directory="form"
-        install="@k8ordo/form zod"
+        install="@k8ordo/form"
         name="@k8ordo/form"
         tagline={m.form.tagline}
       />
@@ -61,7 +67,7 @@ export default function FormPage() {
         body={m.form.claimSchemaBody}
         title={m.form.claimSchemaTitle}
       >
-        <CodeBlock code={CLAIM_SCHEMA} lang="ts" title="page.tsx" />
+        <CodeBlock code={CLAIM_DEFINITION} lang="ts" title="page.tsx" />
       </LandingClaim>
       <LandingClaim body={m.form.claimNoJsBody} title={m.form.claimNoJsTitle}>
         <Playground

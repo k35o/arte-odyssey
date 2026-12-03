@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: 'ブラウザではURLの先頭の区間が、サーバーでは`locales.run`か`paramsSchema`が設定したロケールが、今のロケールになります。`getLocale()`でそのタグを読み、`<html lang>`に書けるようになります。',
-  en: 'In the browser the first segment of the URL is the current locale; on the server it is the one `locales.run` or `paramsSchema` set. You will be able to read its tag with `getLocale()` and write it into `<html lang>`.',
+  ja: 'ブラウザではURLの先頭の区間が、サーバーでは`locales.run`か`[locale]`のルートが設定したロケールが、今のロケールになります。`getLocale()`でそのタグを読み、`<html lang>`に書けるようになります。',
+  en: 'In the browser the first segment of the URL is the current locale; on the server it is the one `locales.run` or a `[locale]` route set. You will be able to read its tag with `getLocale()` and write it into `<html lang>`.',
 });
 
 export const browserTitle = message({
@@ -41,8 +41,8 @@ export const serverRun = message({
 });
 
 export const serverSchema = message({
-  ja: '`locales.paramsSchema`は、`{ locale }`を検証するStandard Schemaです。ロケールを受け付けると、検証を呼んだ非同期コンテキストの残りにそのロケールを設定します。`@k8ordo/framework`では、`[locale]`のレイアウトからexportすると、ページの描画とそのページから送ったServer Actionにロケールが設定されます。詳しくは`@k8ordo/framework`の',
-  en: '`locales.paramsSchema` is a Standard Schema that validates `{ locale }`. When it accepts a locale, it sets that locale for the rest of the async context that called it. In `@k8ordo/framework`, exporting it from the `[locale]` layout sets the locale for the page’s render and for the Server Actions posted from that page. See `@k8ordo/framework`’s ',
+  ja: '`locales.paramsSchema`は、`field.object({ locale: field.enum(…) })`の宣言です。集合に無いロケールを拒むだけで、それ自体はロケールを設定しません。`@k8ordo/framework`では、`[locale]`のレイアウトからexportすると、受け付けたロケールがページの描画と、そのページから送ったServer Actionのロケールになります。詳しくは`@k8ordo/framework`の',
+  en: '`locales.paramsSchema` is a declaration, `field.object({ locale: field.enum(…) })`. It refuses a locale outside the set and sets nothing itself. In `@k8ordo/framework`, export it from the `[locale]` layout, and the locale it accepted becomes the locale of the page’s render and of the Server Actions posted from that page. See `@k8ordo/framework`’s ',
 });
 
 export const serverDefault = message({
@@ -51,8 +51,8 @@ export const serverDefault = message({
 });
 
 export const serverRuntime = message({
-  ja: '`AsyncLocalStorage`の無いランタイムでは、`run`と`paramsSchema`がエラーになります。エラー文は`locales.run: this runtime has no AsyncLocalStorage to scope a locale to`のように、呼んだ関数の名前で始まります。既定のロケールで描画を続けることはありません。',
-  en: 'On a runtime without `AsyncLocalStorage`, `run` and `paramsSchema` throw, with a message that starts with the caller’s name, such as `locales.run: this runtime has no AsyncLocalStorage to scope a locale to`. Neither goes on in the default locale.',
+  ja: '`AsyncLocalStorage`の無いランタイムでは、`run`がエラーになります。`@k8ordo/framework`がロケールを受け付けるときも同じです。エラー文は`locales.run: this runtime has no AsyncLocalStorage to scope a locale to`のように、呼んだ関数の名前で始まります。既定のロケールで描画を続けることはありません。',
+  en: 'On a runtime without `AsyncLocalStorage`, `run` throws, and so does `@k8ordo/framework` as it accepts a locale, with a message that starts with the caller’s name, such as `locales.run: this runtime has no AsyncLocalStorage to scope a locale to`. Neither goes on in the default locale.',
 });
 
 export const getLocaleTitle = message({
@@ -61,8 +61,8 @@ export const getLocaleTitle = message({
 });
 
 export const getLocaleCall = message({
-  ja: 'ロケールのタグそのものが要るときは、`locales.getLocale()`を呼びます。ブラウザではURLの先頭の区間を、サーバーでは`run`か`paramsSchema`が設定したロケールを返します。フックではないので、どこからでも呼べます。',
-  en: 'When you need the locale tag itself, call `locales.getLocale()`. In the browser it returns the first segment of the URL; on the server, the locale `run` or `paramsSchema` set. It is not a hook, so it can be called anywhere.',
+  ja: 'ロケールのタグそのものが要るときは、`locales.getLocale()`を呼びます。ブラウザではURLの先頭の区間を、サーバーでは`run`か`[locale]`のルートが設定したロケールを返します。フックではないので、どこからでも呼べます。',
+  en: 'When you need the locale tag itself, call `locales.getLocale()`. In the browser it returns the first segment of the URL; on the server, the locale `run` or a `[locale]` route set. It is not a hook, so it can be called anywhere.',
 });
 
 export const getLocaleDestructure = message({
