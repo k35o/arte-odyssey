@@ -11,6 +11,11 @@ import { mergeRefs } from './../../../helpers/merge-refs';
 import highContrast from '../../_internal/high-contrast.module.css';
 import styles from './modal.module.css';
 
+export type ModalTriggerProps = {
+  command: 'show-modal';
+  commandfor: string;
+};
+
 const SIDE = {
   center: styles.center,
   bottom: styles.bottom,
@@ -21,6 +26,7 @@ const SIDE = {
 export const Modal: FC<
   PropsWithChildren<{
     ref?: Ref<HTMLDialogElement> | undefined;
+    id?: string | undefined;
     side?: ModalSide;
     role?: 'dialog' | 'alertdialog' | undefined;
     defaultOpen?: boolean | undefined;
@@ -32,6 +38,7 @@ export const Modal: FC<
   }>
 > = ({
   ref,
+  id,
   side = 'center',
   role,
   defaultOpen,
@@ -64,8 +71,8 @@ export const Modal: FC<
     };
   }, [open]);
 
-  // ref の showModal() で開かれたときに、非制御の state を開いた側へそろえる。
-  // 閉じた側は close イベントで受ける
+  // ref の showModal() や起動ボタンの command で開かれたときに、非制御の state を
+  // 開いた側へそろえる。閉じた側は close イベントで受ける
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || isOpen !== undefined) return undefined;
@@ -88,6 +95,7 @@ export const Modal: FC<
       aria-label={label}
       aria-labelledby={ariaLabelledBy}
       className={clsx(styles.root, highContrast.edge, SIDE[side])}
+      id={id}
       onClick={(e) => {
         if (e.target === e.currentTarget && dialogRef.current) {
           dialogRef.current.close();

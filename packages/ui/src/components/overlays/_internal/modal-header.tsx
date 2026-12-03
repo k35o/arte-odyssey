@@ -18,8 +18,8 @@ export const ModalHeader: FC<{
   titleId: string;
   title: ReactNode;
   closeSide: 'left' | 'right';
-  onClose: () => void;
-}> = ({ titleId, title, closeSide, onClose }) => {
+  dialogId: string;
+}> = ({ titleId, title, closeSide, dialogId }) => {
   const messages = getMessages();
   return (
     <div className={styles.header}>
@@ -27,7 +27,12 @@ export const ModalHeader: FC<{
         {title}
       </h2>
       <div className={clsx(styles.close, CLOSE_SIDE[closeSide])}>
-        <IconButton label={messages.close} onClick={onClose} tooltipDisabled>
+        {/* @types/react が command と commandfor を型に持たないので、属性に直接書かず展開で渡す */}
+        <IconButton
+          label={messages.close}
+          tooltipDisabled
+          {...{ command: 'close', commandfor: dialogId }}
+        >
           <XIcon size="sm" />
         </IconButton>
       </div>

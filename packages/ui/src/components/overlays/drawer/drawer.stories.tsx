@@ -1,6 +1,7 @@
 import { expect, fn, waitFor } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
+import { Button } from '../../buttons/button';
 import { Drawer } from './drawer';
 
 import styles from './drawer.stories.module.css';
@@ -145,5 +146,29 @@ export const ClickInside = meta.story({
     await waitFor(() => {
       expect(args.onClose).toHaveBeenCalledOnce();
     });
+  },
+});
+
+export const WithTrigger = meta.story({
+  args: {
+    title: 'フィルター',
+    children: <p>一覧に出す項目を選びます。</p>,
+    onClose: fn(),
+    renderTrigger: (trigger) => <Button {...trigger}>フィルターを開く</Button>,
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: 'フィルターを開く' });
+
+    await userEvent.click(trigger);
+    const dialog = canvas.getByRole('dialog', { name: 'フィルター' });
+    await expect(dialog).toHaveAttribute('open');
+    await expect(dialog.matches(':modal')).toBe(true);
+
+    await userEvent.click(canvas.getByRole('button', { name: '閉じる' }));
+    await expect(dialog).not.toHaveAttribute('open');
+    await waitFor(() => {
+      expect(args.onClose).toHaveBeenCalledOnce();
+    });
+    await expect(trigger).toHaveFocus();
   },
 });
