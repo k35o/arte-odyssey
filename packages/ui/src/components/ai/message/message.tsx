@@ -37,7 +37,7 @@ const ACTIONS = {
 
 const [MessageProvider, useMessageContext] = createSafeContext<{
   from: MessageRole;
-}>('Message.* must be used within <Message.Root>');
+}>('Message: no <Message.Root> above it');
 
 type RootProps = {
   from: MessageRole;

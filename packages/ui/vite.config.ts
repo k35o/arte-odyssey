@@ -353,6 +353,7 @@ export default defineConfig({
             'src/helpers/**/*.test.{ts,tsx}',
             'src/internal/**/*.test.ts',
             'src/components/**/*.test.ts',
+            'src/components/*.test.tsx',
             'src/catalog/**/*.test.{ts,tsx}',
             'src/i18n/**/*.test.ts',
             'src/styles/**/*.test.ts',

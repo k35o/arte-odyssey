@@ -44,7 +44,7 @@ const [PromptInputProvider, usePromptInputContext] = createSafeContext<{
   /** accept に当たるファイルがあれば true（maxFiles で捨てたものも数える） */
   addFiles: (files: Iterable<File>) => boolean;
   removeFile: (id: string) => void;
-}>('PromptInput.* must be used within <PromptInput.Root>');
+}>('PromptInput: no <PromptInput.Root> above it');
 
 const isBusy = (status: ChatStatus) =>
   status === 'submitted' || status === 'streaming';
