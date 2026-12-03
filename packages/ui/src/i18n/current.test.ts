@@ -6,16 +6,6 @@ import { getLocale, getMessages, registerMessages } from './current';
 import { en } from './en';
 import { ja } from './ja';
 
-// このパッケージのテストと story が registerMessages に渡すロケール。登録は
-// コンパイル全体に効くので、ファイルごとではなく、すべての和をここで 1 度だけ
-// 登録する
-declare module '@k8ordo/i18n' {
-  // oxlint-disable-next-line typescript/consistent-type-definitions -- augmentation needs a merge-open interface
-  interface Register {
-    locale: 'ja' | 'en' | 'fr' | 'sv';
-  }
-}
-
 // @k8ordo/i18n の集合も ui の辞書も globalThis に登録されるので、テストごとに
 // 空へ戻し、終わったら元に戻す。
 const messagesSlot = uiMessagesSlot<unknown>();
@@ -67,7 +57,13 @@ describe('getMessages', () => {
   it('refuses a locale nothing has text for, naming how to register it', () => {
     const locales = defineLocales({ ja: tokyo, fr: utc });
     expect(() => locales.run('fr', () => getMessages())).toThrow(
-      /no built-in text for "fr" — register it with registerMessages\("fr", …\)/u,
+      /^getMessages: no built-in text for "fr" — register it with registerMessages\("fr", …\)/u,
     );
+  });
+
+  it('refuses to register a tag that is not BCP 47, naming it', () => {
+    expect(() => {
+      registerMessages('en_US', en);
+    }).toThrow(/^registerMessages: "en_US" is not a BCP 47 language tag$/u);
   });
 });

@@ -2917,13 +2917,13 @@ export const BrandIcon = ({ size = 'md' }: Partial<BaseIconProps>) => (
 
 ## i18n (message dictionary)
 
-The wording components own internally (close, required, loading, …) comes from a dictionary, picked by `@k8ordo/i18n`'s current locale. There is no provider and nothing to pass.
+The wording components own internally (close, required, loading, …) comes from a dictionary, picked by `@k8ordo/i18n`'s current locale when the application has it — an optional peer this package never imports. There is no provider and nothing to pass.
 
 - An application that defines its locale set with `defineLocales` gets the locale its messages render in: the one the URL names, or the set's default.
-- An application that defines no set gets **English**, whatever its URL starts with, so the server and the browser agree.
+- An application without `@k8ordo/i18n`, or that defines no set, gets **English**, whatever its URL starts with, so the server and the browser agree.
 - The module defining the set has to be loaded in the browser as well; where no set is defined the components speak English.
 
-`ja` and `en` ship with the library. Register any other locale — or replace a built-in one — with `registerMessages`, next to where the set is defined:
+`ja` and `en` ship with the library. Register any other locale — or replace a built-in one — with `registerMessages`, next to where the set is defined (with no set, `en` is the one the components read). It takes the tag as the set spells it, and refuses one that is not BCP 47:
 
 ```tsx
 import { en, registerMessages } from '@k8ordo/ui/i18n';

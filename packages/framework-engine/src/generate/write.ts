@@ -210,8 +210,8 @@ export type LocaleSet = {
  * there is no {@link LOCALES_MODULE}.
  */
 export const localeSetOf = async (root: string): Promise<LocaleSet | null> => {
-  // @k8ordo/ui の peer として hoist された @k8ordo/i18n は、アプリが使って
-  // いなくてもルートから解決できる。解決だけでは決めない
+  // ほかのパッケージの依存として hoist された @k8ordo/i18n は、アプリが
+  // 使っていなくてもルートから解決できる。解決だけでは決めない
   if (!(await dependsOn(root, '@k8ordo/i18n'))) return null;
   const module = path.join(root, LOCALES_MODULE);
   let source: string;
