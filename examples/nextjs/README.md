@@ -29,7 +29,7 @@ pnpm install
 pnpm --filter @k8ordo/ui build
 
 # Navigate to this example
-cd examples/ui-nextjs
+cd examples/nextjs
 
 # Start development server (Turbopack)
 pnpm dev
@@ -40,7 +40,7 @@ The application will be available at `http://localhost:3000`.
 ## Project Structure
 
 ```
-examples/ui-nextjs/
+examples/nextjs/
 ├── src/
 │   └── app/
 │       ├── globals.css        # Imports Tailwind, then @k8ordo/ui/tailwind.css

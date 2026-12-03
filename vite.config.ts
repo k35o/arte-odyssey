@@ -69,8 +69,8 @@ export default defineConfig({
       tailwindcss: {
         entryPoint: [
           {
-            files: '**/examples/ui-nextjs/**',
-            use: cssEntry('./examples/ui-nextjs/src/app/globals.css'),
+            files: '**/examples/nextjs/**',
+            use: cssEntry('./examples/nextjs/src/app/globals.css'),
           },
           {
             files: '**',
