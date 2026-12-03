@@ -2314,8 +2314,24 @@ text the dialog is described by: the body — a form, the buttons — is never
 read out as its description. `role="alertdialog"` goes on the `<dialog>`
 itself, for a confirmation that interrupts.
 
+A button opens it through `renderTrigger`: spread its props onto a `<button>`
+(or `Button`), drawn just before the dialog, and the browser opens the dialog
+with `command="show-modal"` — before hydration, and without JavaScript. The
+close button closes it the same way (`command="close"`), and so does Escape.
+Open it from state with `isOpen` instead when something other than a button
+opens it; the two do not go together, since a button cannot wait for the owner
+of `isOpen`. `defaultOpen` needs JavaScript: no markup opens a modal dialog as
+the page loads.
+
 ```tsx
-import { Dialog } from '@k8ordo/ui';
+import { Button, Dialog } from '@k8ordo/ui';
+
+<Dialog
+  renderTrigger={(trigger) => <Button {...trigger}>Confirm</Button>}
+  title="Confirm"
+>
+  Content
+</Dialog>;
 
 <Dialog isOpen={open} onClose={() => setOpen(false)} title="Confirm">
   Content
@@ -2345,6 +2361,7 @@ Props:
 - `label`: `string`
 - `onClose`: `() => void`
 - `ref`: `Ref<HTMLDialogElement>`
+- `renderTrigger`: `(props: DialogTriggerProps) => ReactNode`
 - `role`: `'dialog'` | `'alertdialog'`
 - `side`: `DialogSide` (default: `'center'`)
 - `title`: `ReactNode`
@@ -2418,12 +2435,21 @@ A panel that slides in from the left or right edge of the screen, in a
 `<dialog>` like `Dialog`. `title` is drawn as an `h2` heading with a close
 button and names the drawer, and `description`, drawn above the children, is
 the only text it is described by. The body scrolls on its own below the
-heading. `onClose` and the children follow `Dialog`'s rules: it is called only
-when the drawer closes while it is meant to be open, and the children stay
-mounted while it is closed.
+heading. Opening and closing follow `Dialog`'s rules: `renderTrigger` draws a
+button that opens it without JavaScript, or `isOpen` opens it from state;
+`onClose` is called only when the drawer closes while it is meant to be open,
+and the children stay mounted while it is closed.
 
 ```tsx
-import { Drawer } from '@k8ordo/ui';
+import { Button, Drawer } from '@k8ordo/ui';
+
+<Drawer
+  renderTrigger={(trigger) => <Button {...trigger}>Menu</Button>}
+  side="left"
+  title="Menu"
+>
+  Content
+</Drawer>;
 
 <Drawer isOpen={open} onClose={() => setOpen(false)} side="left" title="Menu">
   Content
@@ -2439,6 +2465,7 @@ Props:
 - `isOpen`: `boolean`
 - `onClose`: `() => void`
 - `ref`: `Ref<HTMLDialogElement>`
+- `renderTrigger`: `(props: DrawerTriggerProps) => ReactNode`
 - `side`: `DrawerSide` (default: `'right'`)
 
 ### Popover

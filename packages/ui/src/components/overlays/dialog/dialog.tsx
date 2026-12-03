@@ -1,14 +1,16 @@
 'use client';
 
-import { useId, useMemo, useRef } from 'react';
+import { useId } from 'react';
 import type { FC, PropsWithChildren, ReactNode, Ref } from 'react';
 
-import { mergeRefs } from '../../../helpers/merge-refs';
 import type { DialogSide } from '../../../types/variables';
 import { ModalHeader } from '../_internal/modal-header';
 import { Modal } from '../modal';
+import type { ModalTriggerProps } from '../modal';
 
 import styles from './dialog.module.css';
+
+export type DialogTriggerProps = ModalTriggerProps;
 
 type Props = PropsWithChildren<
   (
@@ -22,17 +24,32 @@ type Props = PropsWithChildren<
         label: string;
         title?: never;
       }
-  ) & {
-    side?: DialogSide;
-    role?: 'dialog' | 'alertdialog';
-    /** Drawn above the children; the only text the dialog is described by. */
-    description?: ReactNode;
-    isOpen?: boolean;
-    defaultOpen?: boolean;
-    /** Called when the dialog closes while it is meant to be open, never when `isOpen` turns false. */
-    onClose?: () => void;
-    ref?: Ref<HTMLDialogElement>;
-  }
+  ) &
+    (
+      | {
+          isOpen: boolean;
+          renderTrigger?: never;
+        }
+      | {
+          isOpen?: undefined;
+          /**
+           * The button that opens the dialog, drawn just before it. Spread the
+           * props onto a `<button>` (or `Button`): they open the dialog with
+           * `command="show-modal"`, so it opens before hydration and without
+           * JavaScript. Not with `isOpen`, which only its owner changes.
+           */
+          renderTrigger?: (props: DialogTriggerProps) => ReactNode;
+        }
+    ) & {
+      side?: DialogSide;
+      role?: 'dialog' | 'alertdialog';
+      /** Drawn above the children; the only text the dialog is described by. */
+      description?: ReactNode;
+      defaultOpen?: boolean;
+      /** Called when the dialog closes while it is meant to be open, never when `isOpen` turns false. */
+      onClose?: () => void;
+      ref?: Ref<HTMLDialogElement>;
+    }
 >;
 
 export const Dialog: FC<Props> = ({
@@ -42,47 +59,49 @@ export const Dialog: FC<Props> = ({
   role,
   description,
   isOpen,
+  renderTrigger,
   defaultOpen,
   onClose,
   ref,
   children,
 }) => {
   const id = useId();
+  const dialogId = `${id}-dialog`;
   const titleId = `${id}-title`;
   const descriptionId = `${id}-description`;
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const mergedRef = useMemo(() => mergeRefs(dialogRef, ref), [ref]);
 
   return (
-    <Modal
-      aria-describedby={description === undefined ? undefined : descriptionId}
-      aria-labelledby={title === undefined ? undefined : titleId}
-      defaultOpen={defaultOpen}
-      isOpen={isOpen}
-      label={label}
-      onClose={onClose}
-      ref={mergedRef}
-      role={role}
-      side={side}
-    >
-      {title === undefined ? null : (
-        <ModalHeader
-          closeSide="right"
-          onClose={() => {
-            dialogRef.current?.close();
-          }}
-          title={title}
-          titleId={titleId}
-        />
-      )}
-      <div className={styles.content}>
-        {description === undefined ? null : (
-          <div className={styles.description} id={descriptionId}>
-            {description}
-          </div>
+    <>
+      {renderTrigger?.({ command: 'show-modal', commandfor: dialogId })}
+      <Modal
+        aria-describedby={description === undefined ? undefined : descriptionId}
+        aria-labelledby={title === undefined ? undefined : titleId}
+        defaultOpen={defaultOpen}
+        id={dialogId}
+        isOpen={isOpen}
+        label={label}
+        onClose={onClose}
+        ref={ref}
+        role={role}
+        side={side}
+      >
+        {title === undefined ? null : (
+          <ModalHeader
+            closeSide="right"
+            dialogId={dialogId}
+            title={title}
+            titleId={titleId}
+          />
         )}
-        {children}
-      </div>
-    </Modal>
+        <div className={styles.content}>
+          {description === undefined ? null : (
+            <div className={styles.description} id={descriptionId}>
+              {description}
+            </div>
+          )}
+          {children}
+        </div>
+      </Modal>
+    </>
   );
 };
