@@ -1,4 +1,4 @@
-# example-ui-nextjs
+# example-nextjs
 
 ## 0.1.15
 

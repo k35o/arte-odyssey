@@ -87,6 +87,7 @@ code around it:
 | `StackProps` / `GridProps`                    | Every prop of `Stack` / `Grid`, for a component that wraps one                                          |
 | `GapSize` / `PaddingSize`                     | The `none`–`xl` scale of `gap` (Stack, Grid) and `padding` (Stack)                                      |
 | `PopoverTriggerProps` / `TooltipTriggerProps` | What `renderItem` receives on `Popover.Trigger` / `Tooltip.Trigger`                                     |
+| `DialogTriggerProps` / `DrawerTriggerProps`   | What `renderTrigger` receives on `Dialog` / `Drawer`: `command` and `commandfor`                        |
 | `ToolbarItemProps`                            | What `renderItem` receives on `Toolbar.Item`: `ref`, `tabIndex`, `onFocus`                              |
 | `CommandPaletteItem`                          | A command in `CommandPalette`: `id`, `label`, `onAction`, plus `group`, `keywords`, `shortcut`          |
 | `ToastOptions`                                | What a toast takes besides its message: `duration`, and an `action` node                                |
