@@ -41,8 +41,8 @@ export const renderTitle = message({
 });
 
 export const renderWrapper = message({
-  ja: '`useColorScheme()`をプロバイダの外で呼ぶと、`useColorScheme needs <ColorSchemeProvider> above it`で始まるエラーになります。プロバイダを`renderHook`の`wrapper`に渡して描画します。',
-  en: 'Calling `useColorScheme()` outside the provider throws an error starting with `useColorScheme needs <ColorSchemeProvider> above it`. Render it with the provider as `renderHook`’s `wrapper`.',
+  ja: '`useColorScheme()`をプロバイダの外で呼ぶと、`useColorScheme: no <ColorSchemeProvider> above it`で始まるエラーになります。プロバイダを`renderHook`の`wrapper`に渡して描画します。',
+  en: 'Calling `useColorScheme()` outside the provider throws an error starting with `useColorScheme: no <ColorSchemeProvider> above it`. Render it with the provider as `renderHook`’s `wrapper`.',
 });
 
 export const renderStorageKey = message({

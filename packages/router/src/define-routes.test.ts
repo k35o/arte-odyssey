@@ -128,7 +128,7 @@ describe('route groups', () => {
 
   it('rejects a group with no children — it would redeclare the index', () => {
     expect(() => defineRoutes({ '/(oops)': Home })).toThrow(
-      /must have children/u,
+      new TypeError('defineRoutes: route group "/(oops)" must have children'),
     );
   });
 });
@@ -177,7 +177,11 @@ describe('href', () => {
 
   it('refuses a wildcard — matched, never linked', () => {
     // @ts-expect-error a wildcard is not a pattern a link points at
-    expect(() => href('/:locale/*', { locale: 'ja' })).toThrow(/wildcard/u);
+    expect(() => href('/:locale/*', { locale: 'ja' })).toThrow(
+      new TypeError(
+        'href: "/:locale/*" is a wildcard, which matches pathnames but names none',
+      ),
+    );
   });
 
   it('types what it builds as a URL, not as a path in the table', () => {
@@ -206,7 +210,9 @@ describe('defineRoutes', () => {
         '/x': Home,
         '/': { children: { '/x': NotFound } },
       }),
-    ).toThrow(/declared twice/u);
+    ).toThrow(
+      new TypeError('defineRoutes: route pattern "/x" is declared twice'),
+    );
   });
 
   it.each([
@@ -224,7 +230,7 @@ describe('defineRoutes', () => {
     (pattern, segment) => {
       expect(() => defineRoutes({ [pattern]: Home })).toThrow(
         new TypeError(
-          `route pattern "${pattern}" has the segment "${segment}", which is not part of the grammar — a segment is a literal holding none of : * ? + { } ( ) \\, a ":name", or — last — a ":name+" or a "*"`,
+          `defineRoutes: route pattern "${pattern}" has the segment "${segment}", which is not part of the grammar — a segment is a literal holding none of : * ? + { } ( ) \\, a ":name", or — last — a ":name+" or a "*"`,
         ),
       );
     },
@@ -232,17 +238,17 @@ describe('defineRoutes', () => {
 
   it('rejects an empty segment', () => {
     expect(() => defineRoutes({ '/a//b': Home })).toThrow(
-      /route pattern "\/a\/\/b" has an empty segment/u,
+      /^defineRoutes: route pattern "\/a\/\/b" has an empty segment/u,
     );
     expect(() => defineRoutes({ '/a/': Home })).toThrow(
-      /route pattern "\/a\/" has an empty segment/u,
+      /^defineRoutes: route pattern "\/a\/" has an empty segment/u,
     );
   });
 
   it('rejects a rest param anywhere but at the end of the full pattern', () => {
     expect(() => defineRoutes({ '/files/:path+/edit': Home })).toThrow(
       new TypeError(
-        'route pattern "/files/:path+/edit" puts ":path+" before the end — a rest param must be the last segment',
+        'defineRoutes: route pattern "/files/:path+/edit" puts ":path+" before the end — a rest param must be the last segment',
       ),
     );
   });
@@ -256,7 +262,7 @@ describe('defineRoutes', () => {
   it('rejects a wildcard anywhere but at the end of the full pattern', () => {
     expect(() => defineRoutes({ '/*/edit': Home })).toThrow(
       new TypeError(
-        'route pattern "/*/edit" puts "*" before the end — a wildcard must be the last segment',
+        'defineRoutes: route pattern "/*/edit" puts "*" before the end — a wildcard must be the last segment',
       ),
     );
     expect(() =>
@@ -288,11 +294,13 @@ describe('defineRoutes', () => {
     // URLPattern はこれを正規表現グループとして受け取り、/admin/new に
     // 一致してしまう。グループの意味は 1 つだけ
     expect(() => defineRoutes({ '/(admin)/new': Home })).toThrow(
-      /route group/u,
+      new TypeError(
+        'defineRoutes: route group "/(admin)/new" must be "/(name)" and nothing else — a regular expression is not part of the grammar',
+      ),
     );
     expect(() =>
       defineRoutes({ '/x': { children: { '/(a)b': Home } } }),
-    ).toThrow(/route group/u);
+    ).toThrow(/^defineRoutes: route group "\/\(a\)b"/u);
   });
 
   it('takes a lazy component as a leaf, not as a branch', () => {
@@ -341,7 +349,11 @@ describe('href with schema-typed params', () => {
   it('refuses a value that has no URL spelling', () => {
     expect(() =>
       href('/:locale/products/:id', { locale: 'ja', id: { a: 1 } as never }),
-    ).toThrow(/no URL spelling/u);
+    ).toThrow(
+      new TypeError(
+        'href: "/:locale/products/:id" got a value for ":id" that has no URL spelling',
+      ),
+    );
   });
 });
 
@@ -448,29 +460,29 @@ describe('href with a rest param', () => {
 
   it('refuses an empty array — the pattern takes one segment or more', () => {
     expect(() => href('/files/:path+', { path: [] })).toThrow(
-      '"/files/:path+" needs at least one segment for ":path+"',
+      'href: "/files/:path+" needs at least one segment for ":path+"',
     );
   });
 
   it('refuses an empty segment', () => {
     expect(() => href('/files/:path+', { path: ['a', ''] })).toThrow(
-      '"/files/:path+" got an empty segment for ":path+"',
+      'href: "/files/:path+" got an empty segment for ":path+"',
     );
   });
 
   it('refuses a value that is not an array, and a segment with no URL spelling', () => {
     expect(() => href('/files/:path+', { path: 'a/b' as never })).toThrow(
-      '"/files/:path+" takes an array of segments for ":path+"',
+      'href: "/files/:path+" takes an array of segments for ":path+"',
     );
     expect(() => href('/files/:path+', { path: [{ a: 1 }] as never })).toThrow(
-      '"/files/:path+" got a segment for ":path+" that has no URL spelling',
+      'href: "/files/:path+" got a segment for ":path+" that has no URL spelling',
     );
   });
 
   it('refuses a missing value', () => {
     // @ts-expect-error ":path+" is missing
     expect(() => href('/files/:path+')).toThrow(
-      '"/files/:path+" needs a value for ":path+"',
+      'href: "/files/:path+" needs a value for ":path+"',
     );
   });
 

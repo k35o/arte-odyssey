@@ -30,10 +30,17 @@ export type SubMenuProps = PropsWithChildren<{
 }>;
 
 export const SubMenu: FC<SubMenuProps> = ({ label, children }) => {
+  // メニューの外に置かれたとき、共有のポップオーバーの文ではなくメニューの文で
+  // 拒むよう、親のメニューを先に読む
+  const parentMenu = useMenuContext();
   const { isOpen: isParentOpen } = useOpenContext();
   return (
     <PopoverBase.Root placement="right-start" trapFocus={false} role="menu">
-      <SubMenuInner isParentOpen={isParentOpen} label={label}>
+      <SubMenuInner
+        isParentOpen={isParentOpen}
+        label={label}
+        parentMenu={parentMenu}
+      >
         {children}
       </SubMenuInner>
     </PopoverBase.Root>
@@ -44,10 +51,10 @@ const SubMenuInner: FC<
   PropsWithChildren<{
     label: string;
     isParentOpen: boolean;
+    parentMenu: ReturnType<typeof useMenuContext>;
   }>
-> = ({ label, isParentOpen, children }) => {
+> = ({ label, isParentOpen, parentMenu, children }) => {
   const id = useId();
-  const parentMenu = useMenuContext();
   const popover = usePopoverContext();
   const canHover = useCanHover('(hover: hover) and (pointer: fine)');
   const triggerRef = useRef<HTMLButtonElement | null>(null);

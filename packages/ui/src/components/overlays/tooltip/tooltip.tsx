@@ -22,9 +22,7 @@ import { bridgeClass } from './bridge';
 import styles from './tooltip.module.css';
 
 const [TooltipIntentProvider, useTooltipIntent] =
-  createSafeContext<HoverIntent>(
-    'useTooltipIntent must be used within a Tooltip.Root',
-  );
+  createSafeContext<HoverIntent>('Tooltip: no <Tooltip.Root> above it');
 
 export type TooltipTriggerProps = {
   ref: RefCallback<HTMLElement>;
@@ -36,8 +34,10 @@ export type TooltipTriggerProps = {
 };
 
 const useTooltipTriggerProps = (): TooltipTriggerProps => {
-  const popover = usePopoverContext();
+  // Root の外に置かれたとき、共有のポップオーバーの文ではなく Tooltip の文で
+  // 拒むよう、Tooltip 自身の context を先に読む（Content も同じ順）
   const intent = useTooltipIntent();
+  const popover = usePopoverContext();
   return useMemo(
     () => ({
       ref: popover.setTriggerRef,
@@ -120,8 +120,8 @@ export const Trigger: FC<{
 }> = ({ renderItem }) => renderItem(useTooltipTriggerProps());
 
 export const Content: FC<PropsWithChildren> = ({ children }) => {
-  const popover = usePopoverContext();
   const intent = useTooltipIntent();
+  const popover = usePopoverContext();
 
   return (
     <PopoverBase.Content

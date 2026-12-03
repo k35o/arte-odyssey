@@ -93,8 +93,8 @@ export const hookSetPreference = message({
 
 export const hookCaveats = [
   message({
-    ja: 'プロバイダの外で呼ぶと、`useColorScheme needs <ColorSchemeProvider> above it`で始まるエラーになります。既定値は返しません。',
-    en: 'Called outside the provider, it throws an error starting with `useColorScheme needs <ColorSchemeProvider> above it`. It does not return the default.',
+    ja: 'プロバイダの外で呼ぶと、`useColorScheme: no <ColorSchemeProvider> above it`で始まるエラーになります。既定値は返しません。',
+    en: 'Called outside the provider, it throws an error starting with `useColorScheme: no <ColorSchemeProvider> above it`. It does not return the default.',
   }),
   message({
     ja: 'プロバイダが決めた値を読むだけです。`<html>`のクラスもlocalStorageも書き換えません。',

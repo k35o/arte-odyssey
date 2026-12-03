@@ -36,7 +36,7 @@ type ToolbarContext = {
 };
 
 const [ToolbarProvider, useToolbar] = createSafeContext<ToolbarContext>(
-  'useToolbar must be used within a Toolbar.Root',
+  'Toolbar: no <Toolbar.Root> above it',
 );
 
 const isEnabled = (element: HTMLElement) => !element.matches(':disabled');

@@ -18,7 +18,7 @@ type Point = { x: number; y: number };
 
 const [ContextMenuProvider, useContextMenu] = createSafeContext<{
   openAt: (point: Point, returnFocusTo: HTMLElement | null) => void;
-}>('useContextMenu must be used within a ContextMenu.Root');
+}>('ContextMenu: no <ContextMenu.Root> above it');
 
 export const Root: FC<
   PropsWithChildren<{
