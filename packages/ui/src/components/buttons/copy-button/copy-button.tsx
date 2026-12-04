@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import type { FC } from 'react';
 
 import { getMessages } from '../../../i18n/current';
-import { AlertIcon } from '../../icons/alert';
 import { CheckIcon } from '../../icons/check';
+import { CircleAlertIcon } from '../../icons/circle-alert';
 import { CopyIcon } from '../../icons/copy';
 import { Button } from '../button';
 import { IconButton } from '../icon-button';
@@ -67,7 +67,7 @@ export const CopyButton: FC<{
       </span>
     ) : result?.status === 'failed' ? (
       <span className={styles.failed}>
-        <AlertIcon size={iconSize} status="error" />
+        <CircleAlertIcon size={iconSize} />
       </span>
     ) : (
       <CopyIcon size={iconSize} />

@@ -11,17 +11,17 @@ const meta = preview.meta({
 
 const DefaultRender = () => {
   const [page, setPage] = useState(1);
-  return <Pagination currentPage={page} onChange={setPage} totalPages={10} />;
+  return <Pagination onChange={setPage} totalPages={10} value={page} />;
 };
 
 const MiddleRender = () => {
   const [page, setPage] = useState(5);
-  return <Pagination currentPage={page} onChange={setPage} totalPages={10} />;
+  return <Pagination onChange={setPage} totalPages={10} value={page} />;
 };
 
 const LastRender = () => {
   const [page, setPage] = useState(10);
-  return <Pagination currentPage={page} onChange={setPage} totalPages={10} />;
+  return <Pagination onChange={setPage} totalPages={10} value={page} />;
 };
 
 export const Default = meta.story({
@@ -44,14 +44,12 @@ export const Last = meta.story({
 });
 
 export const Disabled = meta.story({
-  render: () => (
-    <Pagination currentPage={3} disabled onChange={() => {}} totalPages={10} />
-  ),
+  render: () => <Pagination defaultValue={3} disabled totalPages={10} />,
 });
 
 export const OnChange = meta.story({
   args: {
-    currentPage: 5,
+    value: 5,
     totalPages: 10,
     onChange: fn(),
   },
@@ -63,11 +61,25 @@ export const OnChange = meta.story({
   },
 });
 
+// value を渡さなければ自分でページを持ち、動いた先を onChange で知らせる
+export const Uncontrolled = meta.story({
+  args: {
+    defaultValue: 3,
+    totalPages: 10,
+    onChange: fn(),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const counter = canvas.getByRole('paragraph');
+    await expect(counter).toHaveTextContent('3/10');
+    await userEvent.click(canvas.getByRole('button', { name: '次へ' }));
+    await expect(counter).toHaveTextContent('4/10');
+    await expect(args.onChange).toHaveBeenCalledWith(4);
+  },
+});
+
 export const Labelled = meta.story({
   args: {
-    currentPage: 1,
     label: '検索結果のページ',
-    onChange: fn(),
     totalPages: 3,
   },
   play: async ({ canvas }) => {

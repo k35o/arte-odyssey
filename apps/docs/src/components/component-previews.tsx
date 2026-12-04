@@ -395,13 +395,13 @@ export const componentPreviews = {
       <Table.Head>
         <Table.Row>
           <Table.HeaderCell>Feature</Table.HeaderCell>
-          <Table.HeaderCell align="right">Coverage</Table.HeaderCell>
+          <Table.HeaderCell align="end">Coverage</Table.HeaderCell>
         </Table.Row>
       </Table.Head>
       <Table.Body>
         <Table.Row>
           <Table.Cell>Switch</Table.Cell>
-          <Table.Cell align="right">100%</Table.Cell>
+          <Table.Cell align="end">100%</Table.Cell>
         </Table.Row>
       </Table.Body>
     </Table.Root>
@@ -604,11 +604,11 @@ function PaginationPreview(): ReactNode {
   return (
     <div className={styles.pagination}>
       <Pagination
-        currentPage={page}
         nextLabel="Next"
         onChange={setPage}
         prevLabel="Prev"
         totalPages={5}
+        value={page}
       />
     </div>
   );

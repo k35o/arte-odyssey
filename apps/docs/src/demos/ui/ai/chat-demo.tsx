@@ -151,7 +151,7 @@ export function ChatDemo() {
 
       <Suggestion.List>
         {suggestions.map((s) => (
-          <Suggestion.Item key={s} onSelect={send} value={s}>
+          <Suggestion.Item key={s} onAction={send} value={s}>
             {s}
           </Suggestion.Item>
         ))}

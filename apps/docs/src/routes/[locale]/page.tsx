@@ -50,10 +50,9 @@ export default function Home() {
             <Button
               color="base"
               href="https://github.com/k35o/k8ordo"
-              rel="noopener noreferrer"
+              openInNewTab
               size="md"
               startIcon={<GitHubIcon />}
-              target="_blank"
               variant="skeleton"
             >
               {m.common.github()}

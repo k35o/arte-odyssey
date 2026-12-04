@@ -35,7 +35,7 @@ const COLUMNS: Array<DataTableColumn<Member>> = [
     id: 'projects',
     header: 'Projects',
     cell: (member) => member.projects,
-    align: 'right',
+    align: 'end',
     sortable: true,
   },
 ];
@@ -133,11 +133,11 @@ export function DataTableUrlStatePreview() {
         sort={current}
       />
       <Pagination
-        currentPage={page}
         onChange={(next) => {
           update({ page: next }, { history: 'push' });
         }}
         totalPages={totalPages}
+        value={page}
       />
     </div>
   );

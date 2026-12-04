@@ -8,7 +8,8 @@ import { getMessages } from '../../../i18n/current';
 import { Button } from '../../buttons/button';
 import { Checkbox } from '../../form/checkbox';
 import { CheckboxGroup } from '../../form/checkbox-group';
-import { ChevronIcon } from '../../icons/chevron';
+import { ChevronDownIcon } from '../../icons/chevron-down';
+import { ChevronUpIcon } from '../../icons/chevron-up';
 import { Popover } from '../../overlays/popover';
 import { Table } from '../table';
 import type { CellAlign } from '../table';
@@ -74,7 +75,7 @@ const SortButton = <Row,>({
     <button
       className={clsx(
         styles.sortButton,
-        column.align === 'right' && styles.alignRight,
+        column.align === 'end' && styles.alignEnd,
         focusRing.ringNoBorder,
       )}
       onClick={() => {
@@ -87,10 +88,11 @@ const SortButton = <Row,>({
         aria-hidden="true"
         className={clsx(styles.sortIcon, direction === null && styles.unsorted)}
       >
-        <ChevronIcon
-          direction={direction === 'descending' ? 'down' : 'up'}
-          size="sm"
-        />
+        {direction === 'descending' ? (
+          <ChevronDownIcon size="sm" />
+        ) : (
+          <ChevronUpIcon size="sm" />
+        )}
       </span>
     </button>
   );

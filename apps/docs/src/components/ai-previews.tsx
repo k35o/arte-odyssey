@@ -2,7 +2,7 @@
 
 import { Button, Code } from '@k8ordo/ui';
 import { Message } from '@k8ordo/ui/ai';
-import { ChevronIcon } from '@k8ordo/ui/icons';
+import { ChevronRightIcon } from '@k8ordo/ui/icons';
 import type { ReactNode } from 'react';
 
 import styles from './ai-previews.module.css';
@@ -22,7 +22,7 @@ export const aiPreviews: Record<string, ReactNode> = {
     <div className={styles.generative}>
       <Code>{`{ type: 'Button' }`}</Code>
       <span aria-hidden className={styles.arrow}>
-        <ChevronIcon direction="right" size="sm" />
+        <ChevronRightIcon size="sm" />
       </span>
       <Button size="sm" variant="solid">
         OK

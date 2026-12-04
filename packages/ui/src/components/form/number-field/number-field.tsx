@@ -6,7 +6,8 @@ import type { ChangeEvent, FC, InputHTMLAttributes, Ref } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { getMessages } from '../../../i18n/current';
-import { ChevronIcon } from '../../icons/chevron';
+import { ChevronDownIcon } from '../../icons/chevron-down';
+import { ChevronUpIcon } from '../../icons/chevron-up';
 import { chain, mergeRefs } from './../../../helpers';
 import { useControllableState } from './../../../hooks/controllable-state';
 import { clamp } from './../../../internal/clamp';
@@ -238,7 +239,7 @@ export const NumberField: FC<Props> = ({
           type="button"
         >
           <span className={srOnly.srOnly}>{messages.numberFieldIncrement}</span>
-          <ChevronIcon direction="up" size="sm" />
+          <ChevronUpIcon size="sm" />
         </button>
         <button
           className={styles.step}
@@ -252,7 +253,7 @@ export const NumberField: FC<Props> = ({
           type="button"
         >
           <span className={srOnly.srOnly}>{messages.numberFieldDecrement}</span>
-          <ChevronIcon direction="down" size="sm" />
+          <ChevronDownIcon size="sm" />
         </button>
       </div>
     </div>

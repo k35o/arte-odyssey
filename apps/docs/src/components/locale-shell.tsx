@@ -136,9 +136,7 @@ function LayoutContent({
           <Footer />
           <Drawer
             isOpen={isDrawerOpen}
-            onClose={() => {
-              setIsDrawerOpen(false);
-            }}
+            onChange={setIsDrawerOpen}
             side="left"
             title={<LocaleAnchor path={pkg.path}>{pkg.name}</LocaleAnchor>}
           >

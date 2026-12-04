@@ -1,7 +1,5 @@
 export type Status = 'success' | 'info' | 'warning' | 'error';
 
-export type Direction = 'up' | 'down' | 'right' | 'left';
-
 /**
  * アンカー要素を基準にしたオーバーレイ（Popover / Tooltip / DropdownMenu /
  * ListBox）の相対配置。物理方向と整列（alignment）の組み合わせ。

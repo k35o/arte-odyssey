@@ -8,7 +8,7 @@ import type { Option, Placement } from '../../../types/variables';
 import { Button } from '../../buttons/button';
 import { IconButton } from '../../buttons/icon-button';
 import { CheckIcon } from '../../icons/check';
-import { ChevronIcon } from '../../icons/chevron';
+import { ChevronDownIcon } from '../../icons/chevron-down';
 import { useListNavigation } from '../_internal/use-list-navigation';
 import { PopoverBase, useOpenContext } from '../popover';
 import {
@@ -201,8 +201,8 @@ const Trigger: FC<{
             {...props}
             aria-labelledby={labelledBy}
             color="base"
-            endIcon={<ChevronIcon direction="down" />}
-            fullWidth
+            endIcon={<ChevronDownIcon />}
+            width="full"
             size={size}
             type="button"
             variant="solid"

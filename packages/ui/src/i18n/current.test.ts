@@ -2,7 +2,7 @@ import { defineLocales } from '@k8ordo/i18n';
 import { resetLocales } from '@k8ordo/i18n/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
-import { resetMessageRegistry } from '../testing';
+import { resetMessages } from '../testing';
 import { getLocale, getMessages, registerMessages } from './current';
 import { en } from './en';
 import { ja } from './ja';
@@ -11,7 +11,7 @@ import { ja } from './ja';
 // 前後でどちらも消す
 const reset = (): void => {
   resetLocales();
-  resetMessageRegistry();
+  resetMessages();
 };
 beforeEach(reset);
 afterEach(reset);
@@ -64,7 +64,7 @@ describe('getMessages', () => {
   it('goes back to the built-in text once the registered dictionaries are reset', () => {
     registerMessages('en', { ...en, close: 'Dismiss' });
     expect(getMessages().close).toBe('Dismiss');
-    resetMessageRegistry();
+    resetMessages();
     expect(getMessages()).toBe(en);
   });
 });

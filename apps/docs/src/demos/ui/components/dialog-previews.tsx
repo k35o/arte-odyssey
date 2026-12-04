@@ -30,9 +30,7 @@ export function AlertDialogPreview() {
       <Dialog
         description="This action cannot be undone."
         isOpen={isOpen}
-        onClose={() => {
-          setIsOpen(false);
-        }}
+        onChange={setIsOpen}
         role="alertdialog"
         title="Delete this item?"
       >

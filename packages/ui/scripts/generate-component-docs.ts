@@ -224,7 +224,7 @@ const renderReadmeCategories = (): string =>
       const bullets =
         category === 'icons'
           ? [
-              '- [Icons](docs/references/components.md#icons) — decorative icons from `@k8ordo/ui/icons` (`XIcon`, `ChevronIcon`, …)',
+              '- [Icons](docs/references/components.md#icons) — decorative icons from `@k8ordo/ui/icons` (`XIcon`, `ChevronDownIcon`, …)',
             ]
           : names.map(
               (name) =>

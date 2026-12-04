@@ -65,7 +65,7 @@ export const messageUsage: Readonly<Record<keyof Messages, readonly string[]>> =
 
     listBoxPlaceholder: ['ListBox'],
 
-    opensInNewTab: ['Anchor', 'Card'],
+    opensInNewTab: ['Anchor', 'Button', 'Card', 'IconButton'],
 
     breadcrumb: ['Breadcrumb'],
     tabList: ['Tabs (generative UI)'],

@@ -58,7 +58,7 @@ export function Chat({ messages, send }: Props) {
       </Conversation.Root>
 
       <Suggestion.List>
-        <Suggestion.Item onSelect={send} value="Tell me about IME support" />
+        <Suggestion.Item onAction={send} value="Tell me about IME support" />
       </Suggestion.List>
 
       <PromptInput.Root accept="image/*,application/pdf" onSubmit={send}>
@@ -145,7 +145,7 @@ const SUGGESTION = `import { Suggestion } from '@k8ordo/ui/ai';
 
 <Suggestion.List>
   {suggestions.map((s) => (
-    <Suggestion.Item key={s} onSelect={send} value={s} />
+    <Suggestion.Item key={s} onAction={send} value={s} />
   ))}
 </Suggestion.List>`;
 
