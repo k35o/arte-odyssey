@@ -24,6 +24,9 @@ vi.mock('next/navigation', () => ({
 vi.mock('../../../contracts/dist/tree-pathname.mjs', () => ({
   TreePathname: null,
 }));
+vi.mock('../../../contracts/dist/request-seed-context.mjs', () => ({
+  RequestSeedContext: null,
+}));
 vi.mock('./client', () => ({
   LocaleScope: ({
     locale,
