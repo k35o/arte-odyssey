@@ -151,6 +151,6 @@ export const besideServerAfter = message({
 });
 
 export const besideCollision = message({
-  ja: "アプリの中で`defineLocalState('color-scheme', …)`をもう1つ定義しないでください。ストアは名前で共有されるので、2つの定義が同じlocalStorageのキーを読み書きします。",
-  en: "Do not define another `defineLocalState('color-scheme', …)` in the application. Stores are shared by name, so both definitions read and write the same localStorage key.",
+  ja: "アプリの中で`defineLocalState('color-scheme', …)`を定義しないでください。`@k8ordo/state`は種類と名前ごとに1つのストアを作るので、`@k8ordo/color-scheme`と同じストアと保存した値を共有します。エラーにはなりません。開発サーバーがモジュールを評価し直したときも同じ名前で定義し直されるため、`@k8ordo/state`には2つ目の定義と見分けられないのです。`defineSessionState`や`defineCookieState`で同じ名前を使うのは構いません。種類が違えば別の置き場所です。",
+  en: "Do not define `defineLocalState('color-scheme', …)` in the application. `@k8ordo/state` keeps one store per kind and name, so it would share `@k8ordo/color-scheme`’s store and stored value, and no error says so: a dev server re-evaluating a module defines the same name again, which `@k8ordo/state` cannot tell from a second definition. `defineSessionState` or `defineCookieState` may use the name; a different kind is a different place.",
 });

@@ -34,7 +34,8 @@ When installed via npm, these docs live under `node_modules/@k8ordo/color-scheme
   allowing the inline script under a Content-Security-Policy (by nonce or by
   hash, and what a blocked script costs), reading the scheme and the
   preference and changing the preference with the one hook (a toggle and a
-  three-way switcher), the stored row, what it guarantees, and testing
+  three-way switcher), the stored row and the `color-scheme` key it takes,
+  what it guarantees, and testing
   (`resetColorScheme()` from `/testing` between tests).
 
 ## Entry points
@@ -69,7 +70,8 @@ When installed via npm, these docs live under `node_modules/@k8ordo/color-scheme
   `color-scheme`, stored as `k8ordo-state:color-scheme`), so
   `update({ preference: 'dark' })` stores a choice and
   `update({ preference: undefined })` clears it, so the default applies
-  again.
+  again. Define no local state of your own under `color-scheme`: it would
+  share this one's store, unrefused.
   Types: `ColorScheme`, `ColorSchemeDefinition`, `ColorSchemePreference`,
   `ColorSchemeProviderProps`, `ColorSchemeScriptProps`, `ColorSchemeValues`
   (`{ scheme, preference }`), `ColorSchemeUpdate`.

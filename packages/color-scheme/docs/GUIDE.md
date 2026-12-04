@@ -335,11 +335,20 @@ one way in.
   system already resolved.
 - **Other preferences beside it.** A display preference of the
   application's own is a `defineLocalState` under another key, in a module
-  without `'use client'`. Never define another `'color-scheme'`: stores are
-  shared by key, and the two definitions would fight over one row. One the
-  server has to act on belongs in a cookie instead; `@k8ordo/framework`'s
-  guide (`node_modules/@k8ordo/framework/docs/GUIDE.md`, "Preferences") sets
-  out which preference goes where.
+  without `'use client'`. One the server has to act on belongs in a cookie
+  instead; `@k8ordo/framework`'s guide
+  (`node_modules/@k8ordo/framework/docs/GUIDE.md`, "Preferences") sets out
+  which preference goes where.
+- **The key `color-scheme` is taken.** `@k8ordo/state` keeps one store per
+  kind and key, so a `defineLocalState('color-scheme', …)` of the
+  application's own shares this package's store and its stored row — its
+  writes move the scheme on screen, and a choice reads back through its
+  fields. Nothing refuses it: a dev server that re-evaluates a module
+  defines the same key again, and `@k8ordo/state` cannot tell that from a
+  second definition. Treat the key as a global name, and give every local
+  state of the application's own another one. A session state, a cookie
+  state or a page state under `color-scheme` is a different kind, and a
+  place of its own.
 
 ## What it guarantees
 

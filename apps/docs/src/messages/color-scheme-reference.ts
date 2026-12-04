@@ -139,8 +139,8 @@ export const hookCaveats = [
     en: 'A direct `localStorage.setItem` in the same tab is not reflected until a reload.',
   }),
   message({
-    ja: "`defineLocalState('color-scheme', …)`をもう1つ定義しないでください。ストアは名前で共有されるので、2つの定義が同じ保存した値を読み書きします。",
-    en: "Do not define another `defineLocalState('color-scheme', …)`. Stores are shared by name, so both definitions would read and write the same stored value.",
+    ja: "アプリの中で`defineLocalState('color-scheme', …)`を定義しないでください。種類と名前が同じなので、選択を保存するストアを共有します。",
+    en: "Do not define `defineLocalState('color-scheme', …)` in the application. With the same kind and name, it would share the store that keeps the choice.",
   }),
 ] as const;
 
