@@ -7,17 +7,15 @@ import * as m from '../../../../messages';
 
 const t = m.stateCookie;
 
-const DEFINE = `import { defineCookieState } from '@k8ordo/state';
-import * as z from 'zod';
+const DEFINE = `import { defineCookieState, field } from '@k8ordo/state';
 
-export const density = defineCookieState(
-  'density',
-  z.object({
-    density: z
-      .enum(['comfortable', 'compact'])
-      .default('comfortable'),
-  }),
-);`;
+export const density = defineCookieState('density', {
+  fields: {
+    density: field.enum(['comfortable', 'compact'], {
+      default: 'comfortable',
+    }),
+  },
+});`;
 
 export default function StateCookiePage() {
   return (

@@ -62,20 +62,15 @@ export default function StateHowItWorksPage() {
         <p>
           <Rich>{t.salvageInput()}</Rich>
         </p>
-        <ol>
-          {[
-            t.salvageWhole,
-            t.salvageFields,
-            t.salvageAgain,
-            t.salvageDefaults,
-          ].map((item) => (
+        <ul>
+          {[t.salvageFields, t.salvageNested].map((item) => (
             <li key={item()}>
               <Rich>{item()}</Rich>
             </li>
           ))}
-        </ol>
+        </ul>
         <p>
-          <Rich>{t.salvageRaw()}</Rich>
+          <Rich>{t.salvageOwnOutput()}</Rich>
         </p>
         <p>
           <Rich>{t.salvageUrlBefore()}</Rich>
@@ -142,6 +137,7 @@ export default function StateHowItWorksPage() {
             <Rich>{t.nonRouterNextjsAfter()}</Rich>
           </li>
           {[
+            t.nonAcross,
             t.nonMutation,
             t.nonMemory,
             t.nonWrite,

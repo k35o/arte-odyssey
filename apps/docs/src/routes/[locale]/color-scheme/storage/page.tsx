@@ -7,13 +7,11 @@ import * as m from '../../../../messages';
 
 const t = m.colorSchemeStorage;
 
-const DEFINITION = `import { defineLocalState } from '@k8ordo/state';
-import * as z from 'zod/mini';
+const DEFINITION = `import { defineLocalState, field } from '@k8ordo/state';
 
-export const colorSchemeState = defineLocalState(
-  'color-scheme',
-  z.object({ preference: z.optional(z.enum(['light', 'dark'])) }),
-);`;
+export const colorSchemeState = defineLocalState('color-scheme', {
+  fields: { preference: field.enum(['light', 'dark']) },
+});`;
 
 const READ = `'use client';
 
@@ -32,12 +30,12 @@ export default function ColorSchemeStoragePage() {
       <DocSection id="definition" title={t.definitionTitle}>
         <CodeBlock
           callouts={{
-            5: t.definitionKeyCallout(),
-            6: t.definitionOptionalCallout(),
+            3: t.definitionKeyCallout(),
+            4: t.definitionOptionalCallout(),
           }}
           code={DEFINITION}
           lang="ts"
-          marks={{ 5: 'highlight', 6: 'highlight' }}
+          marks={{ 3: 'highlight', 4: 'highlight' }}
           title="scheme.ts"
         />
         <p>

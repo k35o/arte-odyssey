@@ -6,20 +6,20 @@ import * as m from '../../../../messages';
 
 const t = m.formHowItWorks;
 
-const SHAPE = `server   formFields(schema)       → { fields, arrays, rules, dropped }
+const SHAPE = `server   formFields(talkForm)       → { fields, arrays, rules }
            ↓ props (JSON)
-client   useForm(fields, state)   → props for <form>, input for each field
+client   useForm(fields, state)     → props for <form>, input for each field
            ↓ submit
-server   parseForm(schema, data)  → typed data, or errors per field`;
+server   parseForm(talkForm, data)  → typed data, or errors per field`;
 
-const EMPTY = `z.object({ bio: z.string() });
-// bio: { name: 'bio' }
+const EMPTY = `bio: field.string(),
+// bio.input → { name: 'bio' }
 
-z.object({ title: z.string().min(1) });
-// title: { name: 'title', required: true, minLength: 1 }
+title: field.string({ required: true, maxLength: 120 }),
+// title.input → { name: 'title', required: true, maxLength: 120 }
 
-z.object({ age: z.coerce.number().optional() });
-// age: { name: 'age', type: 'number', step: 'any' }`;
+age: field.integer(),
+// age.input → { name: 'age', type: 'number', step: 1 }`;
 
 export default function FormHowItWorksPage() {
   return (
@@ -107,14 +107,10 @@ export default function FormHowItWorksPage() {
 
       <DocSection id="dropped" title={t.droppedTitle}>
         <p>
-          <Rich>{t.droppedListBefore()}</Rich>
-          <LocaleAnchor path="/:locale/form/reference/schema">
-            {m.form.navReferenceSchema()}
-          </LocaleAnchor>
-          <Rich>{t.droppedListAfter()}</Rich>
+          <Rich>{t.droppedNone()}</Rich>
         </p>
         <p>
-          <Rich>{t.droppedWarn()}</Rich>
+          <Rich>{t.droppedRowGroup()}</Rich>
         </p>
         <p>
           <Rich>{t.droppedRulesBefore()}</Rich>
@@ -127,30 +123,30 @@ export default function FormHowItWorksPage() {
 
       <DocSection id="refuse" title={t.refuseTitle}>
         <p>
-          <Rich>{t.refuseStrings()}</Rich>
+          <Rich>{t.refuseShapes()}</Rich>
         </p>
         <p>
           <Rich>{t.refuseWhen()}</Rich>
         </p>
         <p>
-          <Rich>{t.refuseSchemaBefore()}</Rich>
+          <Rich>{t.refuseListBefore()}</Rich>
           <LocaleAnchor path="/:locale/form/reference/schema">
             {m.form.navReferenceSchema()}
           </LocaleAnchor>
-          <Rich>{t.refuseSchemaAfter()}</Rich>
+          <Rich>{t.refuseListAfter()}</Rich>
         </p>
       </DocSection>
 
       <DocSection id="guarantees" title={t.guaranteesTitle}>
         <ul>
           {[
-            t.guaranteeNoZod,
+            t.guaranteeClient,
             t.guaranteeTyping,
             t.guaranteeNoJs,
             t.guaranteeEcho,
             t.guaranteeWording,
             t.guaranteeRequired,
-            t.guaranteeDropped,
+            t.guaranteeServerReads,
             t.guaranteeRefuse,
           ].map((item) => (
             <li key={item()}>
@@ -163,9 +159,9 @@ export default function FormHowItWorksPage() {
       <DocSection id="non-guarantees" title={t.nonGuaranteesTitle}>
         <ul>
           {[
-            t.nonGuaranteeDropped,
+            t.nonGuaranteeAction,
             t.nonGuaranteeBeforeJs,
-            t.nonGuaranteeRefine,
+            t.nonGuaranteeFileType,
             t.nonGuaranteeFile,
           ].map((item) => (
             <li key={item()}>

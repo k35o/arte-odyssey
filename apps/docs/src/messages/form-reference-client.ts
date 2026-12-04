@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: 'Client Componentで使う、`@k8ordo/form`のフックとコンポーネント、型の一覧です。サーバーで呼ぶ関数は「サーバーAPI」のページにあります。',
-  en: 'The hooks, components and types of `@k8ordo/form` used in Client Components. The functions called on the server are on the Server API page.',
+  ja: 'Client Componentで使う、`@k8ordo/form`のフックとコンポーネント、型の一覧です。定義を作る関数とサーバーで呼ぶ関数は、「サーバーAPI」のページにあります。',
+  en: 'The hooks, components and types of `@k8ordo/form` used in Client Components. The functions that build the definition and the ones called on the server are on the Server API page.',
 });
 
 export const formHookSummary = message({
@@ -110,8 +110,8 @@ export const fieldViewInvalid = message({
 });
 
 export const fieldViewRequired = message({
-  ja: 'スキーマが空の送信を受け付けないときに`true`。ラベルに必須の印を付けるのに使います。',
-  en: '`true` when the schema rejects an empty submission. Use it for the label’s required marker.',
+  ja: '宣言に`required: true`があるとき、チェックボックスの集まりなら`min`が1以上のときに`true`。ラベルに必須の印を付けるのに使います。',
+  en: '`true` when the declaration has `required: true`, or for a checkbox group when its `min` is 1 or more. Use it for the label’s required marker.',
 });
 
 export const fieldViewCaveats = [
@@ -120,12 +120,12 @@ export const fieldViewCaveats = [
     en: 'A server error stays until the control is edited. An error from the browser’s check takes precedence over it.',
   }),
   message({
-    ja: '`input`の型は、スキーマから導く入力欄の種類で決まります。`z.coerce.number()`は`NumberInput`（`min`と`max`は数）、`z.boolean()`は`CheckboxInput`、`z.stringbool()`は`StringCheckboxInput`、`z.file()`は`FileInput`（`defaultValue`は無い）、`z.array(z.enum())`は`CheckboxGroupInput`（`defaultValue`は選ばれていた値の配列）です。文字列や`z.enum()`、`.nullable()`や`z.union()`を通した欄は`FieldInput`です。',
-    en: 'The type of `input` follows the control the schema derives: `NumberInput` for `z.coerce.number()` (numeric `min` and `max`), `CheckboxInput` for `z.boolean()`, `StringCheckboxInput` for `z.stringbool()`, `FileInput` for `z.file()` (no `defaultValue`), and `CheckboxGroupInput` for `z.array(z.enum())` (`defaultValue` is the array of checked options). A string, a `z.enum()`, and anything read through `.nullable()` or `z.union()` get `FieldInput`.',
+    ja: '`input`の型は、宣言の種類で決まります。`field.number()`と`field.integer()`は`NumberInput`（`min`と`max`は数）、`field.boolean()`は`CheckboxInput`、`field.file()`は`FileInput`（`defaultValue`は無い）、`field.list(field.enum())`は`CheckboxGroupInput`（`defaultValue`は選ばれていた値の配列）です。文字列の種類、`field.enum()`、日付と時刻の欄は`FieldInput`です。',
+    en: 'The type of `input` follows the declaration’s kind: `NumberInput` for `field.number()` and `field.integer()` (numeric `min` and `max`), `CheckboxInput` for `field.boolean()`, `FileInput` for `field.file()` (no `defaultValue`), and `CheckboxGroupInput` for `field.list(field.enum())` (`defaultValue` is the array of checked options). The text kinds, `field.enum()`, and the date and time kinds get `FieldInput`.',
   }),
   message({
-    ja: '`z.stringbool()`の入力欄だけは、`input`に`value`が入ります。チェックしたときに送る文字列です。',
-    en: 'Only a `z.stringbool()` field has `value` in its `input`: the string a checked box submits.',
+    ja: "`CheckboxInput`には、いつも`value: 'true'`が入ります。チェックしたときに送る文字列です。",
+    en: "`CheckboxInput` always carries `value: 'true'`, the string a checked box submits.",
   }),
 ] as const;
 
@@ -145,18 +145,18 @@ export const arrayViewAdd = message({
 });
 
 export const arrayViewCanAdd = message({
-  ja: '行数がスキーマの`.max()`より少なければ`true`。',
-  en: '`true` while there are fewer rows than the schema’s `.max()`.',
+  ja: '行数が`field.list()`の`max`より少なければ`true`。',
+  en: '`true` while there are fewer rows than the list’s `max`.',
 });
 
 export const arrayViewCanRemove = message({
-  ja: '行数がスキーマの`.min()`より多ければ`true`。',
-  en: '`true` while there are more rows than the schema’s `.min()`.',
+  ja: '行数が`field.list()`の`min`より多ければ`true`。',
+  en: '`true` while there are more rows than the list’s `min`.',
 });
 
 export const arrayViewError = message({
-  ja: '配列そのもののエラー。行数が`.min()`や`.max()`に合わないときに入ります。行の入力欄には表示されません。',
-  en: 'The error about the array itself, such as too many or too few rows. No row’s control shows it.',
+  ja: '配列そのもののエラー。行数が`min`や`max`に合わないときに入り、文言はリストの`tooFew`と`tooMany`です。行の入力欄には表示されません。',
+  en: 'The error about the array itself, such as too many or too few rows, worded as the list’s `tooFew` and `tooMany`. No row’s control shows it.',
 });
 
 export const arrayViewErrorProps = message({
@@ -195,14 +195,14 @@ export const rowViewCaveats = [
     en: "A key within a row is checked by the types, like a path: a typo such as `row.field('nmae')` fails the build.",
   }),
   message({
-    ja: "行全体を子のコンポーネントに渡すときは、propsの型を`RowView<typeof orderSchema, 'items'>`と書きます。型引数はスキーマか`defineForm`の定義と、配列のパスです。省くと型のエラーになります。`ArrayView`と`DerivedArray`も同じ型引数を取ります。",
-    en: "A child component that takes a whole row types its prop as `RowView<typeof orderSchema, 'items'>`: the schema or the `defineForm` definition, then the array’s path. Leaving them out is a type error. `ArrayView` and `DerivedArray` take the same type arguments.",
+    ja: "行全体を子のコンポーネントに渡すときは、propsの型を`RowView<typeof orderForm, 'items'>`と書きます。型引数は`defineForm`の定義と、配列のパスです。省くと型のエラーになります。`ArrayView`と`DerivedArray`も同じ型引数を取ります。",
+    en: "A child component that takes a whole row types its prop as `RowView<typeof orderForm, 'items'>`: the `defineForm` definition, then the array’s path. Leaving them out is a type error. `ArrayView` and `DerivedArray` take the same type arguments.",
   }),
 ] as const;
 
 export const formErrorViewSummary = message({
-  ja: '`form.formError`の型です。スキーマ全体の`.refine()`のエラーのように、どの入力欄にも属さないエラーを持ちます。',
-  en: 'The type of `form.formError`: an error that belongs to no field, such as one from a `.refine()` on the whole schema.',
+  ja: '`form.formError`の型です。Server Actionが返した`formError`のように、どの入力欄にも属さないエラーを持ちます。',
+  en: 'The type of `form.formError`: an error that belongs to no field, such as the `formError` a Server Action returned.',
 });
 
 export const formErrorViewMessage = message({
@@ -266,8 +266,8 @@ export const hiddenValueSummary = message({
 });
 
 export const hiddenValueName = message({
-  ja: '送信するときの名前。スキーマでのパスと同じにします。',
-  en: 'The name to submit under. Use the field’s path in the schema.',
+  ja: '送信するときの名前。定義でのパスと同じにします。',
+  en: 'The name to submit under. Use the field’s path in the definition.',
 });
 
 export const hiddenValueValue = message({
@@ -302,22 +302,17 @@ export const formFieldsTypeArrays = message({
 });
 
 export const formFieldsTypeRules = message({
-  ja: '`defineForm`で宣言した、複数の入力欄にまたがるルールと、チェックボックスの集まりの`.min()`と`.max()`から作るルール。文言は`formFields`を呼んだ時点で決まっています。',
-  en: 'The cross-field rules declared with `defineForm`, and the rules derived from a checkbox group’s `.min()` and `.max()`. Their messages are fixed when `formFields` runs.',
-});
-
-export const formFieldsTypeDropped = message({
-  ja: 'ブラウザでは確かめない検証の一覧。HTMLの属性で表せないものが入ります。サーバーでは確かめます。',
-  en: 'The checks no HTML attribute can express, which the browser skips. The server still runs them.',
+  ja: '`defineForm`で宣言した、複数の入力欄にまたがるルールと、チェックボックスの集まりの`min`と`max`から作るルール。文言は`formFields`を呼んだ時点で決まっています。',
+  en: 'The cross-field rules declared with `defineForm`, and the rules derived from a checkbox group’s `min` and `max`. Their messages are fixed when `formFields` runs.',
 });
 
 export const formFieldsTypeCaveats = [
   message({
-    ja: '型引数は、スキーマか`defineForm`の定義を1つ取ります。propsの型は`FormFields<typeof talkSchema>`と書き、パスと各欄の`input`の型はスキーマから決まります。`useForm`の戻り値の型も、同じく`UseFormReturn<typeof talkSchema>`と書きます。',
-    en: 'Its one type argument is the schema or the `defineForm` definition. Type a prop as `FormFields<typeof talkSchema>`, and the paths and each field’s `input` type follow the schema. `useForm`’s return type is written the same way: `UseFormReturn<typeof talkSchema>`.',
+    ja: '型引数は、`defineForm`の定義を1つ取ります。propsの型は`FormFields<typeof talkForm>`と書き、パスと各欄の`input`の型は定義から決まります。`useForm`の戻り値の型も、同じく`UseFormReturn<typeof talkForm>`と書きます。',
+    en: 'Its one type argument is the `defineForm` definition. Type a prop as `FormFields<typeof talkForm>`, and the paths and each field’s `input` type follow the definition. `useForm`’s return type is written the same way: `UseFormReturn<typeof talkForm>`.',
   }),
   message({
-    ja: '`@k8ordo/form`と`@k8ordo/form/server`のどちらからもimportできます。',
-    en: 'It can be imported from either `@k8ordo/form` or `@k8ordo/form/server`.',
+    ja: 'フォームの定義をまたいで使うコードは、型引数を`<Definition extends FormDefinition>`と書き、`FormFields<Definition>`と`UseFormReturn<Definition>`を使います。',
+    en: 'Code generic over the form takes `<Definition extends FormDefinition>` and uses `FormFields<Definition>` and `UseFormReturn<Definition>`.',
   }),
 ] as const;

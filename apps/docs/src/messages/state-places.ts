@@ -160,37 +160,22 @@ export const keyColorScheme = message({
   en: '`@k8ordo/color-scheme` keeps its preference in a `defineLocalState` keyed `color-scheme`. In the same app, do not give a local state that key.',
 });
 
-export const schemaTitle = message({
-  ja: 'スキーマの要る置き場所',
-  en: 'Where schemas go',
+export const fieldsTitle = message({
+  ja: 'フィールドの要る置き場所',
+  en: 'Where fields go',
 });
 
-export const schemaInput = message({
-  ja: 'スキーマを持つのは、URLやストレージ、履歴エントリから値を読み戻す置き場所です。読み戻す値には、利用者が書き換えたURLや古いスキーマが書いたストレージ、セッションの復元で戻った履歴エントリの状態があります。こうした値は入力として扱われ、読むたびにスキーマを通ります。',
-  en: 'A schema belongs to the places that read values back from the URL, storage or the history entry. Such values include a URL a visitor edited, Web Storage or a cookie an older schema wrote, and entry state a session restore revived. They are treated as input and pass the schema on every read.',
+export const fieldsInput = message({
+  ja: 'フィールドを宣言するのは、URLやストレージ、履歴エントリから値を読み戻す置き場所です。読み戻す値には、利用者が書き換えたURLや古いコードが書いたストレージ、セッションの復元で戻った履歴エントリの状態があります。こうした値は入力として扱われ、読むたびにフィールドを通ります。',
+  en: 'Fields belong to the places that read values back from the URL, storage or the history entry. Such values include a URL a visitor edited, Web Storage or a cookie older code wrote, and entry state a session restore revived. They are treated as input and pass through the fields on every read.',
 });
 
-export const schemaAbsence = message({
-  ja: 'どのフィールドも、値が無くても読めるようにします。ハイライトした`page`のように`.default()`も`.optional()`も無いフィールドがあると、モジュールの読み込みの時点でエラーになります。エラー文は`url fields must tolerate absence — add .default() or .optional() to: page`のように、フィールド名を挙げます。',
-  en: 'Every field must accept a missing value. A field with neither `.default()` nor `.optional()`, like the highlighted `page`, makes the definition throw as the module loads. The error names the field: `url fields must tolerate absence — add .default() or .optional() to: page`.',
+export const fieldsAbsence = message({
+  ja: 'どのフィールドも、値が無くても読めます。無い値は`default`に書いた値を読み、`default`が無ければ種類ごとの空の値を読みます。ハイライトした`pageSize`のように空の値の無い種類は`undefined`を読み、型にも`undefined`が入ります。',
+  en: 'Every field reads a missing value. It reads as the `default` the field declares, or else as its kind’s empty value. A kind with no empty value, like the highlighted `pageSize`, reads as `undefined`, and its type includes `undefined`.',
 });
 
-export const schemaMemory = message({
-  ja: 'メモリだけはスキーマを持ちません。値が実行環境の外へ出ず、型の付いた`update()`だけが書き込むので、確かめ直すものがありません。',
-  en: 'Memory alone has no schema. Its values never leave the runtime and the typed `update()` is their only writer, so there is nothing to check again.',
-});
-
-export const miniTitle = message({
-  ja: 'zod/mini',
-  en: 'zod/mini',
-});
-
-export const miniBundle = message({
-  ja: 'スキーマは`zod`と`zod/mini`のどちらで書いても動きます。ブラウザがスキーマで値を読み書きするので、スキーマはバンドルに入ります。アプリがほかで`zod`を使っていなければ、`zod/mini`を選んでください。ふつうの定義のモジュールなら、gzipした大きさは`zod`のおよそ3分の1で済みます。',
-  en: 'A schema written with `zod` or `zod/mini` works the same. The browser reads and writes values with the schema, so the schema ends up in the bundle. Unless the app already uses `zod` elsewhere, pick `zod/mini`: a typical definition module gzips to about a third of the size.',
-});
-
-export const miniSpelling = message({
-  ja: '`zod/mini`では、`.default()`を`z._default()`と、`.int().min(1)`を`.check(z.int(), z.gte(1))`と書きます。どちらで書いても、URLに書かれる値も読み方も変わりません。',
-  en: 'In `zod/mini`, `.default()` is spelled `z._default()` and `.int().min(1)` is `.check(z.int(), z.gte(1))`. Either way the URL holds the same values and reads them back the same way.',
+export const fieldsMemory = message({
+  ja: 'メモリだけはフィールドを持ちません。値が実行環境の外へ出ず、型の付いた`update()`だけが書き込むので、確かめ直すものがありません。',
+  en: 'Memory alone has no fields. Its values never leave the runtime and the typed `update()` is their only writer, so there is nothing to check again.',
 });

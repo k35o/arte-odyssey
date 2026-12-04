@@ -65,8 +65,8 @@ export const defaultUsedList = [
     en: 'negotiation matches no locale',
   }),
   message({
-    ja: 'サーバーで、`run`も`paramsSchema`もロケールを設定していないとき',
-    en: 'on the server, neither `run` nor `paramsSchema` has set a locale',
+    ja: 'サーバーで、`run`も`[locale]`のルートもロケールを設定していないとき',
+    en: 'on the server, neither `run` nor a `[locale]` route has set a locale',
   }),
 ] as const;
 
@@ -129,14 +129,14 @@ export const addSteps = [
     en: '`@k8ordo/ui` ships text for `ja` and `en` only. For another locale, hand a dictionary to `registerMessages` next to the set. Typed as `Messages`, a missing key is a type error. Spreading `en` keeps English for the keys not translated yet.',
   }),
   message({
-    ja: 'zodの既定の文言をロケールごとに出しているなら、その表も型エラーになります。',
-    en: 'If the app words zod’s default messages per locale, that table becomes a type error too.',
+    ja: '`@k8ordo/form`が組み込みで持つ文言も、`ja`と`en`だけです。ほかのロケールで文言が要ると、`registerMessages`を名指すエラーになります。集合の隣で、`@k8ordo/form/i18n`の`registerMessages`に辞書を渡します。',
+    en: '`@k8ordo/form` ships words for `ja` and `en` only too, and fails the first time it needs one in another locale, naming `registerMessages`. Hand a dictionary to `registerMessages` from `@k8ordo/form/i18n` next to the set.',
   }),
 ] as const;
 
 export const addRest = message({
-  ja: '`[locale]`のスキーマ、言語の選択、`localize`、静的ビルドの`paths.ts`、`<html lang dir>`は集合から読むので、書き足すものはありません。',
-  en: 'The `[locale]` schema, negotiation, `localize`, the static build’s `paths.ts` and `<html lang dir>` read the set, so nothing is added there.',
+  ja: '`[locale]`の宣言、言語の選択、`localize`、静的ビルドの`paths.ts`、`<html lang dir>`は集合から読むので、書き足すものはありません。',
+  en: 'The `[locale]` declaration, negotiation, `localize`, the static build’s `paths.ts` and `<html lang dir>` read the set, so nothing is added there.',
 });
 
 export const errorsTitle = message({
@@ -218,8 +218,8 @@ export const membersLocalize = message({
 });
 
 export const membersParams = message({
-  ja: '`paramsSchema`と`run`、`getLocale`：今のロケールを設定して読むためのもの。詳しくは',
-  en: '`paramsSchema`, `run` and `getLocale`: set the current locale and read it. See ',
+  ja: '`paramsSchema`と`run`、`getLocale`：`[locale]`の宣言と、今のロケールを設定して読むためのもの。詳しくは',
+  en: '`paramsSchema`, `run` and `getLocale`: the `[locale]` declaration, and setting and reading the current locale. See ',
 });
 
 export const membersStatic = message({

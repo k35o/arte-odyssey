@@ -172,8 +172,8 @@ export const pageNotFoundCallout = message({
 });
 
 export const pageNotFoundSchema = message({
-  ja: 'スキーマが決めるのはパラメータの形までです。そのデータがあるかどうかはページだけが知っているので、無いときは`notFound()`を呼びます。ページの代わりに、いちばん近い上の`not-found.tsx`が404として描画されます。描画される場所は、それより上のレイアウトの内側です。',
-  en: 'A schema decides only the shape of a parameter. Only the page knows whether the data exists, so when it does not, the page calls `notFound()`. In place of the page, the nearest `not-found.tsx` above renders under a 404, inside the layouts above it.',
+  ja: '宣言が決めるのはパラメータの形までです。そのデータがあるかどうかはページだけが知っているので、無いときは`notFound()`を呼びます。ページの代わりに、いちばん近い上の`not-found.tsx`が404として描画されます。描画される場所は、それより上のレイアウトの内側です。',
+  en: 'A declaration decides only the shape of a parameter. Only the page knows whether the data exists, so when it does not, the page calls `notFound()`. In place of the page, the nearest `not-found.tsx` above renders under a 404, inside the layouts above it.',
 });
 
 export const pageNotFoundStatic = message({

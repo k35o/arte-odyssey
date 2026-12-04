@@ -6,15 +6,22 @@ import * as m from '../../../../messages';
 const t = m.stateReference;
 const FROM = '@k8ordo/state';
 
-const PAGE_HREF = `<U extends string>(url: U, values?) => U | \`\${U}?\${string}\``;
+const PAGE_HREF = `<U extends string>(url: U, values?) =>
+  U | \`\${U}?\${string}\` | \`\${U}#\${string}\``;
+
+const FIELD_EXAMPLE = `import { field } from '@k8ordo/state';
+
+field.integer({ min: 1, default: 1 });
+field.list(field.enum(['sale', 'new']));
+field.date({ min: '2026-01-01' });`;
 
 const PAGE_EXAMPLE = `export const listState = definePageState('product-list', {
-  url: z.object({
-    page: z.coerce.number().int().min(1).default(1),
-  }),
-  entry: z.object({
-    expanded: z.array(z.string()).default([]),
-  }),
+  url: {
+    page: field.integer({ min: 1, default: 1 }),
+  },
+  entry: {
+    expanded: field.list(field.string()),
+  },
 });`;
 
 const APP_STATE_EXAMPLE = `const [{ page }, update] = useAppState(listState, ['page']);
@@ -25,15 +32,58 @@ export default function StateReferencePage() {
   return (
     <DocPage introduction={t.introduction} path="/:locale/state/reference">
       <ApiEntry
+        caveats={t.fieldCaveats}
+        fields={[
+          {
+            name: 'string, email, url, tel',
+            type: 'string',
+            description: t.fieldText,
+          },
+          {
+            name: 'number, integer',
+            type: 'number',
+            description: t.fieldNumber,
+          },
+          { name: 'boolean', type: 'boolean', description: t.fieldBoolean },
+          { name: 'enum', type: 'values[number]', description: t.fieldEnum },
+          {
+            name: 'date, time, datetime',
+            type: 'string',
+            description: t.fieldTime,
+          },
+          { name: 'list', type: 'Value[]', description: t.fieldList },
+          {
+            name: 'object',
+            type: 'ValuesOf<Fields>',
+            description: t.fieldObject,
+          },
+        ]}
+        from={FROM}
+        id="field"
+        name="field"
+        signature={`field.string({ default?, minLength?, maxLength?, pattern? })
+field.number({ default?, min?, max?, step? })
+field.boolean({ default? })
+field.enum(values, { default? })
+field.date({ default?, min?, max? })
+field.list(item, { default?, min?, max? })
+field.object(fields)`}
+        summary={t.fieldSummary}
+      >
+        <CodeBlock code={FIELD_EXAMPLE} lang="ts" />
+      </ApiEntry>
+
+      <ApiEntry
         caveats={t.pageCaveats}
         fields={[
           { name: 'kind', type: "'page'", description: t.fieldKind },
           { name: 'key', type: 'string', description: t.fieldKey },
           { name: 'url', type: 'Url', description: t.pageUrl },
           { name: 'entry', type: 'Entry', description: t.pageEntry },
+          { name: 'hash', type: 'Hash', description: t.pageHash },
           {
             name: 'parseUrl',
-            type: '(input: UrlInput) => OutputOf<Url>',
+            type: '(input: UrlInput) => ValuesOf<Url>',
             description: t.pageParseUrl,
           },
           {
@@ -49,15 +99,18 @@ export default function StateReferencePage() {
           { name: 'key', type: 'string', description: t.pageKeyParam },
           {
             name: 'config',
-            type: '{ url?: StateSchema; entry?: StateSchema }',
+            type: '{ url?: UrlFields; entry?: StoredFields; hash?: HashField }',
             description: t.pageConfig,
           },
         ]}
-        returns={{ type: 'PageState<Url, Entry>', description: t.pageReturns }}
-        signature={`definePageState<Url, Entry>(
+        returns={{
+          type: 'PageState<Url, Entry, Hash>',
+          description: t.pageReturns,
+        }}
+        signature={`definePageState<Url, Entry, Hash>(
   key: string,
-  config: { url?: Url; entry?: Entry },
-): PageState<Url, Entry>`}
+  config: { url?: Url; entry?: Entry; hash?: Hash },
+): PageState<Url, Entry, Hash>`}
         summary={t.pageSummary}
       >
         <CodeBlock code={PAGE_EXAMPLE} lang="ts" title="src/state.ts" />
@@ -69,15 +122,15 @@ export default function StateReferencePage() {
         id="url-reader"
         name="urlReader"
         params={[
-          { name: 'schema', type: 'StateSchema', description: t.readerSchema },
+          { name: 'fields', type: 'UrlFields', description: t.readerFields },
         ]}
         returns={{
-          type: '(input: UrlInput) => output<Url>',
+          type: '(input: UrlInput) => ValuesOf<Url>',
           description: t.readerReturns,
         }}
-        signature={`urlReader<Url extends StateSchema>(
-  schema: Url,
-): (input: UrlInput) => output<Url>`}
+        signature={`urlReader<Url extends UrlFields>(
+  fields: Url,
+): (input: UrlInput) => ValuesOf<Url>`}
         summary={t.readerSummary}
       />
 
@@ -86,7 +139,7 @@ export default function StateReferencePage() {
         fields={[
           { name: 'kind', type: "'local'", description: t.fieldKind },
           { name: 'key', type: 'string', description: t.fieldKey },
-          { name: 'schema', type: 'Schema', description: t.fieldSchema },
+          { name: 'fields', type: 'Fields', description: t.fieldFields },
           {
             name: 'storageKey',
             type: 'string',
@@ -103,19 +156,17 @@ export default function StateReferencePage() {
         name="defineLocalState"
         params={[
           { name: 'key', type: 'string', description: t.localKeyParam },
-          { name: 'schema', type: 'StateSchema', description: t.schemaParam },
           {
-            name: 'versioning',
-            type: 'Versioning',
-            description: t.versioningParam,
+            name: 'options',
+            type: 'VersionedOptions<Fields>',
+            description: t.versionedOptionsParam,
           },
         ]}
-        returns={{ type: 'LocalState<Schema>', description: t.localReturns }}
-        signature={`defineLocalState<Schema>(
+        returns={{ type: 'LocalState<Fields>', description: t.localReturns }}
+        signature={`defineLocalState<Fields extends StoredFields>(
   key: string,
-  schema: Schema,
-  versioning?: Versioning<Schema>,
-): LocalState<Schema>`}
+  options: { fields: Fields; version?; migrate? },
+): LocalState<Fields>`}
         summary={t.localSummary}
       />
 
@@ -124,7 +175,7 @@ export default function StateReferencePage() {
         fields={[
           { name: 'kind', type: "'session'", description: t.fieldKind },
           { name: 'key', type: 'string', description: t.fieldKey },
-          { name: 'schema', type: 'Schema', description: t.fieldSchema },
+          { name: 'fields', type: 'Fields', description: t.fieldFields },
           {
             name: 'storageKey',
             type: 'string',
@@ -141,16 +192,20 @@ export default function StateReferencePage() {
         name="defineSessionState"
         params={[
           { name: 'key', type: 'string', description: t.sessionKeyParam },
-          { name: 'schema', type: 'StateSchema', description: t.schemaParam },
+          {
+            name: 'options',
+            type: '{ fields: Fields }',
+            description: t.fieldsParam,
+          },
         ]}
         returns={{
-          type: 'SessionState<Schema>',
+          type: 'SessionState<Fields>',
           description: t.sessionReturns,
         }}
-        signature={`defineSessionState<Schema>(
+        signature={`defineSessionState<Fields extends StoredFields>(
   key: string,
-  schema: Schema,
-): SessionState<Schema>`}
+  options: { fields: Fields },
+): SessionState<Fields>`}
         summary={t.sessionSummary}
       />
 
@@ -159,7 +214,7 @@ export default function StateReferencePage() {
         fields={[
           { name: 'kind', type: "'cookie'", description: t.fieldKind },
           { name: 'key', type: 'string', description: t.fieldKey },
-          { name: 'schema', type: 'Schema', description: t.fieldSchema },
+          { name: 'fields', type: 'Fields', description: t.fieldFields },
           {
             name: 'cookieName',
             type: 'string',
@@ -167,7 +222,7 @@ export default function StateReferencePage() {
           },
           {
             name: 'parseCookies',
-            type: '(cookies: { get(name) }) => output<Schema>',
+            type: '(cookies: { get(name) }) => ValuesOf<Fields>',
             description: t.cookieParse,
           },
           {
@@ -181,19 +236,17 @@ export default function StateReferencePage() {
         name="defineCookieState"
         params={[
           { name: 'key', type: 'string', description: t.cookieKeyParam },
-          { name: 'schema', type: 'StateSchema', description: t.schemaParam },
           {
-            name: 'versioning',
-            type: 'Versioning',
-            description: t.versioningParam,
+            name: 'options',
+            type: 'VersionedOptions<Fields>',
+            description: t.versionedOptionsParam,
           },
         ]}
-        returns={{ type: 'CookieState<Schema>', description: t.cookieReturns }}
-        signature={`defineCookieState<Schema>(
+        returns={{ type: 'CookieState<Fields>', description: t.cookieReturns }}
+        signature={`defineCookieState<Fields extends StoredFields>(
   key: string,
-  schema: Schema,
-  versioning?: Versioning<Schema>,
-): CookieState<Schema>`}
+  options: { fields: Fields; version?; migrate? },
+): CookieState<Fields>`}
         summary={t.cookieSummary}
       />
 
@@ -213,7 +266,11 @@ export default function StateReferencePage() {
         name="defineMemoryState"
         params={[
           { name: 'key', type: 'string', description: t.memoryKeyParam },
-          { name: 'initial', type: 'Values', description: t.memoryInitial },
+          {
+            name: 'options',
+            type: '{ initial: Values }',
+            description: t.memoryInitial,
+          },
         ]}
         returns={{
           type: 'MemoryState<Values>',
@@ -221,7 +278,7 @@ export default function StateReferencePage() {
         }}
         signature={`defineMemoryState<Values>(
   key: string,
-  initial: Values,
+  options: { initial: Values },
 ): MemoryState<Values>`}
         summary={t.memorySummary}
       />
@@ -310,12 +367,12 @@ useAppState(def, keys, options?): [Pick<state, Key>, update]`}
         from={FROM}
         id="versioning"
         name="Versioning"
-        signature={`type Versioning<Schema> = {
+        signature={`type Versioning<Fields> = {
   version: number;
   migrate: (
     old: Readonly<Record<string, unknown>>,
     fromVersion: number,
-  ) => { readonly [Key in keyof input<Schema>]?: unknown };
+  ) => { readonly [Key in keyof Fields]?: unknown };
 };`}
         summary={t.versioningSummary}
       />
@@ -330,23 +387,34 @@ useAppState(def, keys, options?): [Pick<state, Key>, update]`}
       />
 
       <ApiEntry
-        caveats={t.outputOfCaveats}
+        caveats={t.valuesOfCaveats}
         from={FROM}
-        id="output-of"
-        name="OutputOf"
-        signature={`type OutputOf<Schema> = Schema extends StateSchema
-  ? output<Schema>
-  : Record<never, never>;`}
-        summary={t.outputOfSummary}
+        id="values-of"
+        name="ValuesOf"
+        signature={`type ValuesOf<Fields> = {
+  -readonly [Key in keyof Fields]: ValueOf<Fields[Key]>;
+};`}
+        summary={t.valuesOfSummary}
       />
 
       <ApiEntry
         from={FROM}
-        id="state-schema"
-        name="StateSchema"
-        signature={`type StateSchema<Shape extends $ZodShape = $ZodShape> =
-  $ZodObject<Shape> & { shape: Shape };`}
-        summary={t.stateSchemaSummary}
+        id="url-fields"
+        name="UrlFields"
+        signature={`type UrlFields = Readonly<Record<string, UrlField>>;
+type UrlField =
+  | Field<unknown, ScalarData>
+  | Field<unknown, ListData & { item: ScalarData }>;
+type HashField = Field<unknown, ScalarData>;`}
+        summary={t.urlFieldsSummary}
+      />
+
+      <ApiEntry
+        from={FROM}
+        id="stored-fields"
+        name="StoredFields"
+        signature="type StoredFields = Readonly<Record<string, Field>>;"
+        summary={t.storedFieldsSummary}
       />
 
       <ApiEntry

@@ -11,13 +11,13 @@ export const localTitle = message({
 });
 
 export const localRow = message({
-  ja: '`defineLocalState`は、状態をlocalStorageに置きます。`useAppState`で読み、`update()`で書きます。値は消すまで残り、同じブラウザのすべてのタブで同じ値が見えます。保存先は`k8ordo-state:prefs`というキーで、定義の`storageKey`で読めます。入るのは`{"view":"table","pageSize":20}`のような、スキーマに書いたフィールドだけのJSONです。',
+  ja: '`defineLocalState`は、状態をlocalStorageに置きます。`useAppState`で読み、`update()`で書きます。値は消すまで残り、同じブラウザのすべてのタブで同じ値が見えます。保存先は`k8ordo-state:prefs`というキーで、定義の`storageKey`で読めます。入るのは`{"view":"table","pageSize":20}`のような、宣言したフィールドだけのJSONです。',
   en: '`defineLocalState` keeps state in localStorage. `useAppState` reads it and `update()` writes it. The values stay until deleted, and every tab of the same browser sees the same ones. They are saved under the key `k8ordo-state:prefs`, which the definition exposes as `storageKey`. The saved value is the JSON of the declared fields alone, such as `{"view":"table","pageSize":20}`.',
 });
 
 export const localJson = message({
-  ja: 'フィールドはJSONで表せる型にします。`z.date()`の値は、書いた直後は表示されますが、次に読み込んだときに既定値に戻ります。スキーマは自分が書いた値も読む必要があるので、真偽値は`z.boolean()`で書きます。`z.stringbool()`は使えません。',
-  en: 'Keep the fields to what JSON can hold: a `z.date()` value shows right after the write and falls back to its default on the next load. The schema also has to read what it wrote, so a boolean is `z.boolean()`; `z.stringbool()` does not work here.',
+  ja: "どのフィールドの値も、JSONのまま保存できます。`field.date()`の値も`Date`ではなく`'2026-12-03'`のような文字列なので、読み込み直しても同じ値です。`Date`や`Map`のようなJSONで表せない値は、宣言できません。",
+  en: "Every field holds a value JSON keeps as it is. A `field.date()` value is a string such as `'2026-12-03'`, not a `Date`, so it reads back the same after a reload. A value JSON cannot hold, such as a `Date` or a `Map`, cannot be declared.",
 });
 
 export const localServer = message({
@@ -75,9 +75,9 @@ export const memoryTitle = message({
   en: 'Memory',
 });
 
-export const memoryNoSchema = message({
-  ja: '`defineMemoryState`は、状態をJavaScriptの実行環境に置きます。離れたコンポーネントどうしで同じ値を読み書きでき、再読み込みで初期値に戻ります。スキーマは無く、型は初期値から推論されます。unionのように初期値から推論できない型は、型引数で書きます。',
-  en: '`defineMemoryState` keeps state in the JavaScript runtime. Components far apart read and write the same values, and a reload puts them back to the initial ones. There is no schema: the type is inferred from the initial values. A type they cannot infer, such as a union, goes in the type argument.',
+export const memoryNoFields = message({
+  ja: '`defineMemoryState`は、状態をJavaScriptの実行環境に置きます。離れたコンポーネントどうしで同じ値を読み書きでき、再読み込みで初期値に戻ります。フィールドは無く、型は`initial`に渡した初期値から推論されます。unionのように初期値から推論できない型は、型引数で書きます。',
+  en: '`defineMemoryState` keeps state in the JavaScript runtime. Components far apart read and write the same values, and a reload puts them back to the initial ones. There are no fields: the type is inferred from the initial values passed as `initial`. A type they cannot infer, such as a union, goes in the type argument.',
 });
 
 export const memoryEach = message({

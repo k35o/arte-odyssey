@@ -17,8 +17,8 @@ export const claimServerTitle = message({
 
 export const claimServerBody = [
   message({
-    ja: '文言はただの関数で、呼ばれた場所でロケールを読みます。ブラウザではURLの先頭にあるロケール（`/en/…`の`en`）を、サーバーでは`locales.run`か`locales.paramsSchema`が設定したロケールを読みます。',
-    en: 'A message is a plain function that reads the locale where it is called. In the browser that is the locale at the start of the URL, such as `en` in `/en/…`; on the server it is the one `locales.run` or `locales.paramsSchema` set.',
+    ja: '文言はただの関数で、呼ばれた場所でロケールを読みます。ブラウザではURLの先頭にあるロケール（`/en/…`の`en`）を、サーバーでは`locales.run`か、`@k8ordo/framework`の`[locale]`のルートが受け付けたロケールを読みます。',
+    en: 'A message is a plain function that reads the locale where it is called. In the browser that is the locale at the start of the URL, such as `en` in `/en/…`; on the server it is the one `locales.run` set, or the one a `[locale]` route accepted under `@k8ordo/framework`.',
   }),
   message({
     ja: '言語を切り替えるときは、別のロケールのURL（`/ja/…`から`/en/…`）へ移動するだけです。',

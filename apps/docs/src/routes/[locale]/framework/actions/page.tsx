@@ -75,16 +75,16 @@ export default function NewTalkPage() {
 const WITH_FORM = `'use server';
 
 import { parseForm } from '@k8ordo/form/server';
-import type { FormState } from '@k8ordo/form/server';
+import type { FormState } from '@k8ordo/form';
 
-import { talkSchema } from './talk-schema';
+import { talkForm } from './talk-form';
 import { insertTalk } from './talks.server';
 
 export async function createTalk(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const parsed = parseForm(talkSchema, formData);
+  const parsed = parseForm(talkForm, formData);
   if (!parsed.success) return parsed.state;
   await insertTalk(parsed.data);
   return {};

@@ -93,8 +93,8 @@ export const restLink = message({
 });
 
 export const restSchemaBefore = message({
-  ja: '`paramsSchema`にも配列が渡ります。書き方は',
-  en: 'A `paramsSchema` receives the array too. See ',
+  ja: '`paramsSchema`は、この配列を`field.list()`で読みます。書き方は',
+  en: 'A `paramsSchema` reads the array with `field.list()`. See ',
 });
 
 export const restStatic = message({
@@ -159,8 +159,8 @@ export const pathsFile = message({
 });
 
 export const filesOther = message({
-  ja: '`src/routes/`に置くのは、ルートのファイルとディレクトリだけです。部品は`src/components/`に、それ以外のモジュールは`src/lib/`に置きます。Server Actionもスキーマも状態の定義も、データやヘルパーも`src/lib/`です。',
-  en: '`src/routes/` holds route files and directories, nothing else. Components go in `src/components/`, and every other module — Server Actions, schemas, state definitions, data, helpers — in `src/lib/`.',
+  ja: '`src/routes/`に置くのは、ルートのファイルとディレクトリだけです。部品は`src/components/`に、それ以外のモジュールは`src/lib/`に置きます。Server Actionもフォームや状態の定義も、データやヘルパーも`src/lib/`です。',
+  en: '`src/routes/` holds route files and directories, nothing else. Components go in `src/components/`, and every other module — Server Actions, form and state definitions, data, helpers — in `src/lib/`.',
 });
 
 export const propsTitle = message({
@@ -204,8 +204,8 @@ export const localeTitle = message({
 });
 
 export const localeSchema = message({
-  ja: '`[locale]`のレイアウトから、`defineLocales`で作った`locales`の`paramsSchema`をexportします。このスキーマは、`locales`にあるロケールだけを受け付けます。受け付けたロケールがどこで読まれるかは',
-  en: 'From the `[locale]` layout, export the `paramsSchema` of the `locales` you defined with `defineLocales`. The schema accepts only the locales in the set. Where the accepted locale is read is covered in ',
+  ja: '`[locale]`のレイアウトから、`defineLocales`で作った`locales`の`paramsSchema`をexportします。この宣言は、`locales`にあるロケールだけを受け付けます。受け付けたロケールがどこで読まれるかは',
+  en: 'From the `[locale]` layout, export the `paramsSchema` of the `locales` you defined with `defineLocales`. The declaration accepts only the locales in the set. Where the accepted locale is read is covered in ',
 });
 
 export const see = message({
@@ -214,8 +214,8 @@ export const see = message({
 });
 
 export const localeRuns = message({
-  ja: 'フレームワークは、ほかの`paramsSchema`と同じようにこのスキーマでパラメータを検証します。受け付けたロケールで、その下のページを描きます。`/`にはロケールが無いので、アプリが`/`で言語を選び、ロケール付きのURLへリダイレクトします。選び方は',
-  en: 'The framework validates the parameter with this schema as it does with any `paramsSchema`, and renders the pages below in the accepted locale. `/` has no locale, so the application itself picks a language at `/` and redirects to a URL that has one. Picking it is covered in ',
+  ja: 'フレームワークは、ほかの`paramsSchema`と同じようにこの宣言でパラメータを読み、受け付けたロケールでその下のページを描きます。`/`にはロケールが無いので、アプリが`/`で言語を選び、ロケール付きのURLへリダイレクトします。選び方は',
+  en: 'The framework reads the parameter with this declaration as it does any `paramsSchema`, and renders the pages below in the locale it accepted. `/` has no locale, so the application itself picks a language at `/` and redirects to a URL that has one. Picking it is covered in ',
 });
 
 export const localeStatic = message({
@@ -289,13 +289,13 @@ export const htmlTitle = message({
 });
 
 export const htmlGetLocale = message({
-  ja: 'ルートレイアウトは`[locale]`より上にありますが、`locales.getLocale()`で今のロケールを読めます。描画は、スキーマがパラメータを検証したあとに始まるからです。読んだロケールを、`<html>`の`lang`と`dir`に書きます。',
-  en: 'The root layout sits above `[locale]`, but `locales.getLocale()` reads the current locale there, because rendering starts after the schemas have validated the params. Write it into `lang` and `dir` on `<html>`.',
+  ja: 'ルートレイアウトは`[locale]`より上にありますが、`locales.getLocale()`で今のロケールを読めます。描画は、宣言がパラメータを読んだあとに始まるからです。読んだロケールを、`<html>`の`lang`と`dir`に書きます。',
+  en: 'The root layout sits above `[locale]`, but `locales.getLocale()` reads the current locale there, because rendering starts after the declarations have read the params. Write it into `lang` and `dir` on `<html>`.',
 });
 
 export const htmlDefault = message({
-  ja: '`[locale]`の外のページでは、既定のロケールが返ります。404では、`not-found.tsx`より上のレイアウトのスキーマが受け付けたロケールが返ります。どちらも、そのページの文言が使うロケールと同じです。',
-  en: 'Outside `[locale]`, it returns the default locale. On a 404, it returns the locale the schemas of the layouts above `not-found.tsx` accepted. Either way, it is the locale the page’s messages use.',
+  ja: '`[locale]`の外のページでは、既定のロケールが返ります。404では、`not-found.tsx`より上のレイアウトの宣言が受け付けたロケールが返ります。どちらも、そのページの文言が使うロケールと同じです。',
+  en: 'Outside `[locale]`, it returns the default locale. On a 404, it returns the locale the declarations of the layouts above `not-found.tsx` accepted. Either way, it is the locale the page’s messages use.',
 });
 
 export const orderTitle = message({
@@ -428,8 +428,8 @@ export const routeTitle = message({
 });
 
 export const routeLead = message({
-  ja: 'RSSのフィードやJSONのように、ページでないものを返すURLには`route.ts`を置きます。扱うHTTPメソッドの名前で関数をexportし、その関数が`Response`を返します。関数は`{ request, params }`を受け取り、型は`RouteContext`です。`params`には、ページと同じくスキーマで型が付きます。',
-  en: 'A URL that returns something other than a page, such as an RSS feed or JSON, gets a `route.ts`. It exports a function named after each HTTP method it handles, and that function returns a `Response`. The function receives `{ request, params }`, typed `RouteContext`. Its `params` are typed by the schemas, as a page’s are.',
+  ja: 'RSSのフィードやJSONのように、ページでないものを返すURLには`route.ts`を置きます。扱うHTTPメソッドの名前で関数をexportし、その関数が`Response`を返します。関数は`{ request, params }`を受け取り、型は`RouteContext`です。`params`には、ページと同じく宣言で型が付きます。',
+  en: 'A URL that returns something other than a page, such as an RSS feed or JSON, gets a `route.ts`. It exports a function named after each HTTP method it handles, and that function returns a `Response`. The function receives `{ request, params }`, typed `RouteContext`. Its `params` are typed by the declarations, as a page’s are.',
 });
 
 export const routeName = message({

@@ -21,19 +21,19 @@ export const claimPlacesBody = [
   }),
 ] as const;
 
-export const claimSchemaTitle = message({
-  ja: 'zodのスキーマで型付けした値',
-  en: 'Values typed by a zod schema',
+export const claimFieldsTitle = message({
+  ja: '`field`で宣言した値',
+  en: 'Values declared with `field`',
 });
 
-export const claimSchemaBody = [
+export const claimFieldsBody = [
   message({
-    ja: 'URLやストレージから読み戻した値はスキーマを通ります。合わないフィールドだけが既定値に戻り、ほかのフィールドはそのまま残ります。',
-    en: 'Values read back from the URL or storage pass the schema. A field that does not fit falls back to its default, and the other fields keep theirs.',
+    ja: 'URLやストレージから読み戻した値は、宣言したフィールドを通ります。合わないフィールドだけが既定値に戻り、ほかのフィールドはそのまま残ります。',
+    en: 'Values read back from the URL or storage pass through the declared fields. A field that does not fit falls back to its default, and the other fields keep theirs.',
   }),
   message({
-    ja: '`update()`で書く値も同じスキーマで検証されます。TypeScriptの型もスキーマから作られるので、型を別に書くことはありません。',
-    en: '`update()` runs the values it writes through the same schema. The TypeScript types come from the schema too, so nothing is written twice.',
+    ja: '`update()`で書く値も同じ宣言で検証されます。TypeScriptの型も宣言から作られるので、型を別に書くことはありません。',
+    en: '`update()` runs the values it writes through the same fields. The TypeScript types come from the declaration too, so nothing is written twice.',
   }),
 ] as const;
 

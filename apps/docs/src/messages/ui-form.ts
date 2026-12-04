@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: '`@k8ordo/form`の`form.field(name).input`を、`@k8ordo/ui`の入力コンポーネントにそのまま展開できるようになります。スキーマごとにどのコンポーネントを使い、何を足して渡すかが分かります。',
-  en: 'Spread the `input` that `@k8ordo/form` derives for a field straight onto `@k8ordo/ui`’s inputs. You also learn which component fits each schema and what else to pass.',
+  ja: '`@k8ordo/form`の`form.field(name).input`を、`@k8ordo/ui`の入力コンポーネントにそのまま展開できるようになります。宣言の種類ごとにどのコンポーネントを使い、何を足して渡すかが分かります。',
+  en: 'Spread the `input` that `@k8ordo/form` derives for a field straight onto `@k8ordo/ui`’s inputs. You also learn which component fits each kind of field and what else to pass.',
 });
 
 export const basicTitle = message({
@@ -11,8 +11,8 @@ export const basicTitle = message({
 });
 
 export const basicForm = message({
-  ja: '`form.field(name).input`には、`@k8ordo/form`がスキーマから導いた`type`や`required`などの属性が入っています。`useForm`の使い方は、`@k8ordo/form`の',
-  en: '`form.field(name).input` holds the attributes `@k8ordo/form` derives from the schema, such as `type` and `required`. How `useForm` works is covered in `@k8ordo/form`’s ',
+  ja: '`form.field(name).input`には、`@k8ordo/form`が宣言から導いた`type`や`required`などの属性が入っています。`useForm`の使い方は、`@k8ordo/form`の',
+  en: '`form.field(name).input` holds the attributes `@k8ordo/form` derives from the declaration, such as `type` and `required`. How `useForm` works is covered in `@k8ordo/form`’s ',
 });
 
 export const see = message({
@@ -31,48 +31,48 @@ export const basicDom = message({
 });
 
 export const mapTitle = message({
-  ja: 'スキーマ別のコンポーネント',
-  en: 'Components by schema',
+  ja: '宣言の種類別のコンポーネント',
+  en: 'Components by kind',
 });
 
 export const mapLead = message({
-  ja: 'スキーマの型ごとに、使えるコンポーネントと`{...props} {...input}`のほかに渡すものは次のとおりです。',
-  en: 'For each schema type, the components that fit and what to pass besides `{...props} {...input}`.',
+  ja: '宣言の種類ごとに、使えるコンポーネントと`{...props} {...input}`のほかに渡すものは次のとおりです。',
+  en: 'For each kind of field, the components that fit and what to pass besides `{...props} {...input}`.',
 });
 
 export const mapText = message({
-  ja: '`z.string()`と`z.email()`、`z.url()`、`z.iso.*()`：`TextField`。ほかに渡すものはありません。`Textarea`に展開できるのは、`type`の付かない`z.string()`だけです。',
-  en: '`z.string()`, `z.email()`, `z.url()`, `z.iso.*()`: `TextField`, with nothing else to pass. Only `z.string()`, which derives no `type`, spreads onto `Textarea` too.',
+  ja: '`field.string()`と`field.email()`、`field.url()`、`field.tel()`、日付と時刻の種類：`TextField`。ほかに渡すものはありません。`Textarea`に展開できるのは、`type`の付かない`field.string()`だけです。',
+  en: '`field.string()`, `field.email()`, `field.url()`, `field.tel()` and the date and time kinds: `TextField`, with nothing else to pass. Only `field.string()`, which derives no `type`, spreads onto `Textarea` too.',
 });
 
 export const mapPassword = message({
-  ja: 'パスワード：`PasswordInput`。`type`を展開しても、表示を切り替えるボタンはそのまま働きます。',
-  en: 'A password: `PasswordInput`. Its show/hide toggle still works after `type` is spread.',
+  ja: '`field.password()`：`PasswordInput`。`type`を展開しても、表示を切り替えるボタンはそのまま働きます。',
+  en: '`field.password()`: `PasswordInput`. Its show/hide toggle still works after `type` is spread.',
 });
 
 export const mapNumber = message({
-  ja: '`z.coerce.number()`：`NumberField`か`Slider`。`step="any"`と、文字列で戻る`defaultValue`もそのまま受け取ります。',
-  en: '`z.coerce.number()`: `NumberField` or `Slider`. They take `step="any"` and the `defaultValue` echoed as a string.',
+  ja: '`field.number()`、`field.integer()`：`NumberField`か`Slider`。`step="any"`と、文字列で戻る`defaultValue`もそのまま受け取ります。',
+  en: '`field.number()`, `field.integer()`: `NumberField` or `Slider`. They take `step="any"` and the `defaultValue` echoed as a string.',
 });
 
 export const mapEnum = message({
-  ja: '`z.enum([…])`：`Select`、`Radio`、`RadioCard`。`options`を渡し、ラジオボタンでは`FormControl`に`labelAs="group"`を付けます。',
-  en: '`z.enum([…])`: `Select`, `Radio` or `RadioCard`. Pass `options`, and `labelAs="group"` on `FormControl` for radios.',
+  ja: '`field.enum([…])`：`Select`、`Radio`、`RadioCard`。`options`を渡し、ラジオボタンでは`FormControl`に`labelAs="group"`を付けます。',
+  en: '`field.enum([…])`: `Select`, `Radio` or `RadioCard`. Pass `options`, and `labelAs="group"` on `FormControl` for radios.',
 });
 
 export const mapBoolean = message({
-  ja: '`z.boolean()`、`z.literal(true)`、`z.stringbool()`：`Checkbox`か`Switch`。`label`と`errorText`を渡し、`FormControl`は使いません。エラーの文は`Checkbox`と`Switch`が自分で表示します。`z.stringbool()`の`input`に入る`value`も、そのまま`<input>`に渡ります。',
-  en: '`z.boolean()`, `z.literal(true)`, `z.stringbool()`: `Checkbox` or `Switch`. Pass `label` and `errorText`; they need no `FormControl` and draw the error text themselves. The `value` in a `z.stringbool()` field’s `input` reaches the `<input>` as well.',
+  ja: '`field.boolean()`：`Checkbox`か`Switch`。`label`と`errorText`を渡し、`FormControl`は使いません。エラーの文は`Checkbox`と`Switch`が自分で表示します。`input`に入る`value="true"`も、そのまま`<input>`に渡ります。',
+  en: '`field.boolean()`: `Checkbox` or `Switch`. Pass `label` and `errorText`; they need no `FormControl` and draw the error text themselves. The `value="true"` in `input` reaches the `<input>` as well.',
 });
 
 export const mapGroup = message({
-  ja: '`z.array(z.enum([…]))`：`CheckboxGroup`、`CheckboxCard`、`Autocomplete`。`options`を渡し、`CheckboxGroup`と`CheckboxCard`では`FormControl`に`labelAs="group"`を付けます。',
-  en: '`z.array(z.enum([…]))`: `CheckboxGroup`, `CheckboxCard` or `Autocomplete`. Pass `options`, and `labelAs="group"` on `FormControl` for `CheckboxGroup` and `CheckboxCard`.',
+  ja: '`field.list(field.enum([…]))`：`CheckboxGroup`、`CheckboxCard`、`Autocomplete`。`options`を渡し、`CheckboxGroup`と`CheckboxCard`では`FormControl`に`labelAs="group"`を付けます。',
+  en: '`field.list(field.enum([…]))`: `CheckboxGroup`, `CheckboxCard` or `Autocomplete`. Pass `options`, and `labelAs="group"` on `FormControl` for `CheckboxGroup` and `CheckboxCard`.',
 });
 
 export const mapFile = message({
-  ja: '`z.file()`：`FileField.Root`。`FileField.Trigger`と`FileField.ItemList`を中に置き、`FormControl`には`labelAs="group"`を付けます。',
-  en: '`z.file()`: `FileField.Root`, with a `FileField.Trigger` and a `FileField.ItemList` inside, and `labelAs="group"` on `FormControl`.',
+  ja: '`field.file()`：`FileField.Root`。`FileField.Trigger`と`FileField.ItemList`を中に置き、`FormControl`には`labelAs="group"`を付けます。',
+  en: '`field.file()`: `FileField.Root`, with a `FileField.Trigger` and a `FileField.ItemList` inside, and `labelAs="group"` on `FormControl`.',
 });
 
 export const choiceTitle = message({
@@ -81,8 +81,8 @@ export const choiceTitle = message({
 });
 
 export const choiceGroup = message({
-  ja: 'チェックボックスの集まりでは、送信後にチェックされていた値が`input.defaultValue`へ配列で入ります。`CheckboxGroup`、`CheckboxCard`、`Autocomplete`は`defaultValue`に配列を受け取るので、`input`を展開するだけで戻ります。スキーマの`.min()`と`.max()`から導く個数のルールは、`Autocomplete`にも効きます。`Autocomplete`は、何も選んでいなくても残る隠れた`<select multiple>`で値を送り、エラーはこの要素に付きます。失敗したあとのフォーカスは、この要素から入力欄へ移ります。',
-  en: 'For a checkbox group, what was checked comes back on `input.defaultValue` as an array after a submission. `CheckboxGroup`, `CheckboxCard` and `Autocomplete` take an array as `defaultValue`, so spreading `input` restores it. The count rule derived from the schema’s `.min()` and `.max()` applies to `Autocomplete` too. It submits through a hidden `<select multiple>` that stays even with nothing selected, and the error is attached to that element. Focus sent there after a failure moves on to the text input.',
+  ja: 'チェックボックスの集まりでは、送信後にチェックされていた値が`input.defaultValue`へ配列で入ります。`CheckboxGroup`、`CheckboxCard`、`Autocomplete`は`defaultValue`に配列を受け取るので、`input`を展開するだけで戻ります。`field.list()`の`min`と`max`から導く個数のルールは、`Autocomplete`にも効きます。`Autocomplete`は、何も選んでいなくても残る隠れた`<select multiple>`で値を送り、エラーはこの要素に付きます。失敗したあとのフォーカスは、この要素から入力欄へ移ります。',
+  en: 'For a checkbox group, what was checked comes back on `input.defaultValue` as an array after a submission. `CheckboxGroup`, `CheckboxCard` and `Autocomplete` take an array as `defaultValue`, so spreading `input` restores it. The count rule derived from the list’s `min` and `max` applies to `Autocomplete` too. It submits through a hidden `<select multiple>` that stays even with nothing selected, and the error is attached to that element. Focus sent there after a failure moves on to the text input.',
 });
 
 export const choiceRadio = message({
@@ -101,13 +101,13 @@ export const exceptionsTitle = message({
 });
 
 export const exceptionNumber = message({
-  ja: '`NumberField`は値の整形と増減のために`type="text"`で描画します。そのためブラウザは`min`と`max`を確かめません。範囲の外の値は、フォーカスを外したときと`Enter`を押したときに`NumberField`が範囲に収めます。範囲の外の値がそのまま送られるのは、JavaScriptが無いときだけです。そのときはサーバーがzodの文言でエラーを返します。',
-  en: '`NumberField` renders `type="text"` so it can format and step the value, and the browser does not check `min` and `max` on a text input. Instead, `NumberField` clamps an out-of-range value into range when the field is left and when `Enter` is pressed in it. An out-of-range value is submitted only without JavaScript, and then the server returns zod’s message.',
+  ja: '`NumberField`は値の整形と増減のために`type="text"`で描画します。そのためブラウザは`min`と`max`を確かめません。範囲の外の値は、フォーカスを外したときと`Enter`を押したときに`NumberField`が範囲に収めます。範囲の外の値がそのまま送られるのは、JavaScriptが無いときだけです。そのときはサーバーが、その欄の`rangeUnderflow`か`rangeOverflow`の文言でエラーを返します。',
+  en: '`NumberField` renders `type="text"` so it can format and step the value, and the browser does not check `min` and `max` on a text input. Instead, `NumberField` clamps an out-of-range value into range when the field is left and when `Enter` is pressed in it. An out-of-range value is submitted only without JavaScript, and then the server answers with the field’s `rangeUnderflow` or `rangeOverflow` message.',
 });
 
 export const exceptionTextarea = message({
-  ja: '`Textarea`で描画するフィールドの正規表現は`pattern`属性になりますが、`<textarea>`はこの属性を無視します。この検証はサーバーでだけ行われます。`formFields`はどの要素で描画するかを知らないので、`dropped`にも載りません。',
-  en: 'A regex on a field rendered as a `Textarea` reaches the markup as `pattern`, but a `<textarea>` ignores that attribute. The check runs on the server only. `formFields` does not know which element renders the field, so `dropped` cannot list it either.',
+  ja: '`Textarea`で描画するフィールドの正規表現は`pattern`属性になりますが、`<textarea>`はこの属性を無視します。この検証はサーバーでだけ行われます。`formFields`は、どの要素で描画するかを知りません。',
+  en: 'A regex on a field rendered as a `Textarea` reaches the markup as `pattern`, but a `<textarea>` ignores that attribute. The check runs on the server only: `formFields` does not know which element renders the field.',
 });
 
 export const exceptionFile = message({

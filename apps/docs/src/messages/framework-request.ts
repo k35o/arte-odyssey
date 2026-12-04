@@ -152,8 +152,8 @@ export const prefsList = [
     en: 'A preference the server answers by goes in `defineCookieState`, under server mode: a guard, a form without JavaScript, or HTML that differs with it. The density the next section reads and writes only changes the look, but a form without JavaScript sets it, and the Server Action receiving that form can write a cookie, not localStorage, so it belongs here.',
   }),
   message({
-    ja: '言語の選択は、アプリが名前を決めた素のCookieに置きます。言語の切り替えが`cookieStore.set`で書き、`/`のguardが`negotiateRequest`の`chosen`に渡します。タグは集合と照らして確かめるので、スキーマは要りません。',
-    en: 'The language choice goes in a plain cookie the app names. The language switcher writes it with `cookieStore.set`, and the guard of `/` passes it to `negotiateRequest` as `chosen`. The tag is checked against the set, so it needs no schema.',
+    ja: '言語の選択は、アプリが名前を決めた素のCookieに置きます。言語の切り替えが`cookieStore.set`で書き、`/`のguardが`negotiateRequest`の`chosen`に渡します。タグは集合と照らして確かめるので、宣言は要りません。',
+    en: 'The language choice goes in a plain cookie the app names. The language switcher writes it with `cookieStore.set`, and the guard of `/` passes it to `negotiateRequest` as `chosen`. The tag is checked against the set, so it needs no declaration.',
   }),
 ] as const;
 
@@ -173,8 +173,8 @@ export const stateTitle = message({
 });
 
 export const stateReadCallout = message({
-  ja: 'スキーマを通した値を1回だけ読む',
-  en: 'Reads the values through the schema, once',
+  ja: '宣言で読んだ値を1回だけ読む',
+  en: 'Reads the values through the declaration, once',
 });
 
 export const stateRead = message({
@@ -193,8 +193,8 @@ export const stateWriteCallout = message({
 });
 
 export const stateWrite = message({
-  ja: '同じCookieを`cookies()`で書くときは、定義の`cookie()`が返す名前と値と属性を`set`に展開します。`cookie()`は1つ目の引数を、2つ目の引数から読んだ今の値に重ねてからスキーマに通します。渡さなかったフィールドは、訪問者が保存した値のままです。',
-  en: 'To write the same cookie with `cookies()`, spread the name, value and attributes the definition’s `cookie()` returns into `set`. `cookie()` lays its first argument over the values it reads from the second, then runs them through the schema. A field you leave out keeps what the visitor saved.',
+  ja: '同じCookieを`cookies()`で書くときは、定義の`cookie()`が返す名前と値と属性を`set`に展開します。`cookie()`は1つ目の引数を、2つ目の引数から読んだ今の値に重ねてから宣言で読み直します。渡さなかったフィールドは、訪問者が保存した値のままです。',
+  en: 'To write the same cookie with `cookies()`, spread the name, value and attributes the definition’s `cookie()` returns into `set`. `cookie()` lays its first argument over the values it reads from the second, then reads them through the declaration again. A field you leave out keeps what the visitor saved.',
 });
 
 export const stateAttributes = message({

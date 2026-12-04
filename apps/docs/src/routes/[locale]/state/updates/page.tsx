@@ -94,7 +94,7 @@ export default function StateUpdatesPage() {
           lang="tsx"
         />
         <p>
-          <Rich>{t.validateSchema()}</Rich>
+          <Rich>{t.validateFields()}</Rich>
         </p>
         <p>
           <Rich>{t.validateThrow()}</Rich>

@@ -21,8 +21,8 @@ export const serverTitle = message({
 });
 
 export const serverStorage = message({
-  ja: 'サーバーでは、`run`に渡したロケールと`paramsSchema`が受け付けたロケールを`AsyncLocalStorage`に置きます。同時に描画しているリクエストがいくつあっても、ロケールは混ざりません。`AsyncLocalStorage`は`process.getBuiltinModule`で取り出し、`node:async_hooks`はimportしません。そのため、同じビルドをブラウザでもそのまま読み込めます。',
-  en: 'On the server, the locale passed to `run` and the locale `paramsSchema` accepted are kept in `AsyncLocalStorage`, so concurrent renders never mix their locales. `AsyncLocalStorage` is reached through `process.getBuiltinModule`, with no import of `node:async_hooks`. So the same build loads in a browser unchanged.',
+  ja: 'サーバーでは、`run`に渡したロケールと、`[locale]`のルートが受け付けたロケールを`AsyncLocalStorage`に置きます。同時に描画しているリクエストがいくつあっても、ロケールは混ざりません。`AsyncLocalStorage`は`process.getBuiltinModule`で取り出し、`node:async_hooks`はimportしません。そのため、同じビルドをブラウザでもそのまま読み込めます。',
+  en: 'On the server, the locale passed to `run` and the locale a `[locale]` route accepted are kept in `AsyncLocalStorage`, so concurrent renders never mix their locales. `AsyncLocalStorage` is reached through `process.getBuiltinModule`, with no import of `node:async_hooks`. So the same build loads in a browser unchanged.',
 });
 
 export const serverGlobal = message({
@@ -31,8 +31,8 @@ export const serverGlobal = message({
 });
 
 export const serverScope = message({
-  ja: '`run`は、`fn`とそこから始まる処理だけにロケールを設定します。`paramsSchema`は、検証を呼んだ非同期コンテキストの残り全体に設定します。どの描画がそのコンテキストで動くかは、スキーマを走らせる側が決めます。`@k8ordo/framework`がスキーマを走らせる順番は、`@k8ordo/framework`の',
-  en: '`run` sets the locale for `fn` and whatever it starts, and nothing else. `paramsSchema` sets it for the rest of the async context that called its validation. Whatever runs the schema decides which render runs in that context. For the order `@k8ordo/framework` runs schemas in, see `@k8ordo/framework`’s ',
+  ja: '`run`は、`fn`とそこから始まる処理だけにロケールを設定します。`locales.paramsSchema`はデータで、それ自体はロケールを設定しません。ルートのパラメータを読んで、受け付けたロケールを今のロケールにするのは`@k8ordo/framework`です。どの描画がそのロケールで動くかは、`@k8ordo/framework`の',
+  en: '`run` sets the locale for `fn` and whatever it starts, and nothing else. `locales.paramsSchema` is data and sets nothing itself: `@k8ordo/framework` reads a route’s params and makes the locale accepted there the current one. For which renders run in that locale, see `@k8ordo/framework`’s ',
 });
 
 export const browserTitle = message({
@@ -129,8 +129,8 @@ export const guarantees = [
     en: 'A locale `run` set is read only inside `fn` and whatever it starts. It is never used for another request being handled at the same time.',
   }),
   message({
-    ja: '`AsyncLocalStorage`の無いサーバーのランタイムでは、`paramsSchema`と`run`がエラーになります。既定のロケールで描画を続けることはありません。',
-    en: 'On a server runtime without `AsyncLocalStorage`, `paramsSchema` and `run` throw. They never go on to render in the default locale.',
+    ja: '`AsyncLocalStorage`の無いサーバーのランタイムでは、`run`がエラーになります。`@k8ordo/framework`がロケールを受け付けるときも同じです。既定のロケールで描画を続けることはありません。',
+    en: 'On a server runtime without `AsyncLocalStorage`, `run` throws, and so does `@k8ordo/framework` as it accepts a locale. Neither goes on to render in the default locale.',
   }),
   message({
     ja: '文言と`getLocale()`はフックではありません。Server ComponentとClient Componentのどちらでも、イベントハンドラやほかの文言の関数の中でも呼べます。',
@@ -165,12 +165,12 @@ export const nonGuarantees = [
     en: 'A string a message returned does not change when the locale does. Called at the top level of a module, it stays in the locale of the moment the module loaded.',
   }),
   message({
-    ja: 'サーバーでは、`paramsSchema`も`run`もロケールを設定していない処理の文言は、既定のロケールの文を返します。リクエストのURLやヘッダーは読みません。',
-    en: 'On the server, a message called where neither `paramsSchema` nor `run` has set a locale returns the default locale’s text. It does not read the request’s URL or headers.',
+    ja: 'サーバーでは、`[locale]`のルートも`run`もロケールを設定していない処理の文言は、既定のロケールの文を返します。リクエストのURLやヘッダーは読みません。',
+    en: 'On the server, a message called where neither a `[locale]` route nor `run` has set a locale returns the default locale’s text. It does not read the request’s URL or headers.',
   }),
   message({
-    ja: '`paramsSchema`は、検証を呼んだ非同期コンテキストの残りにロケールを設定します。リクエストごとにコンテキストを分けるのは、スキーマを呼ぶ側です。',
-    en: '`paramsSchema` sets the locale for the rest of the async context that called its validation. Keeping each request in a context of its own is up to whatever calls the schema.',
+    ja: '`locales.paramsSchema`は、読んでもロケールを設定しません。`@k8ordo/framework`の外で`[locale]`のルートを作るときは、`run`でロケールを設定します。',
+    en: '`locales.paramsSchema` sets no locale when it is read. A `[locale]` route made outside `@k8ordo/framework` sets its locale with `run`.',
   }),
   message({
     ja: 'Client Componentが使う文言は、すべてのロケールの文を持ってブラウザのバンドルに入ります。ロケールごとにバンドルを分けません。',

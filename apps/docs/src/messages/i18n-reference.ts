@@ -21,8 +21,8 @@ export const defineLocalesOptions = message({
 });
 
 export const defineLocalesReturns = message({
-  ja: 'ロケールの一覧と、一覧から作った関数やスキーマをまとめた集合。',
-  en: 'The set: the list of locales and the functions and schema built from it.',
+  ja: 'ロケールの一覧と、一覧から作った関数や宣言をまとめた集合。',
+  en: 'The set: the list of locales and the functions and declaration built from it.',
 });
 
 export const defineLocalesCaveats = [
@@ -86,13 +86,13 @@ export const localesDelocalize = message({
 });
 
 export const localesParamsSchema = message({
-  ja: '`{ locale }`を検証するStandard Schema。サーバーでは、受け付けたロケールを、検証を呼んだ非同期コンテキストの残りに設定します。',
-  en: 'A Standard Schema that validates `{ locale }`. On the server, an accepted locale is set for the rest of the async context that called it.',
+  ja: '`[locale]`の区間の宣言。`field.object({ locale: field.enum(all, { required: true }) })`で、集合に無いロケールを拒みます。データなので、それ自体はロケールを設定しません。',
+  en: 'The `[locale]` segment’s declaration, `field.object({ locale: field.enum(all, { required: true }) })`, which refuses a locale outside the set. It is data, and sets no locale itself.',
 });
 
 export const localesGetLocale = message({
-  ja: '今のロケール。ブラウザではURLの先頭の区間、サーバーでは`paramsSchema`が受け付けたか`run`に渡したロケールです。どちらも無ければ既定のロケールです。',
-  en: 'The current locale: in the browser, the first segment of the URL; on the server, the locale `paramsSchema` accepted or `run` was given. When neither names one, the default.',
+  ja: '今のロケール。ブラウザではURLの先頭の区間、サーバーでは`[locale]`のルートが受け付けたか`run`に渡したロケールです。どちらも無ければ既定のロケールです。',
+  en: 'The current locale: in the browser, the first segment of the URL; on the server, the locale a `[locale]` route accepted or `run` was given. When neither names one, the default.',
 });
 
 export const localesRun = message({
@@ -115,8 +115,8 @@ export const localesCaveats = [
     en: 'Called in a browser, `run` throws `locales.run: in the browser the URL is the locale — navigate instead`.',
   }),
   message({
-    ja: '`AsyncLocalStorage`を取り出せない（`process.getBuiltinModule`が無い）サーバーのランタイムでは、`run`とロケールを受け付けるときの`paramsSchema`がエラーになります。エラー文は`this runtime has no AsyncLocalStorage to scope a locale to`を含みます。',
-    en: 'On a server runtime that cannot reach `AsyncLocalStorage` (through `process.getBuiltinModule`), `run` throws, and so does `paramsSchema` when it accepts a locale. The message includes `this runtime has no AsyncLocalStorage to scope a locale to`.',
+    ja: '`AsyncLocalStorage`を取り出せない（`process.getBuiltinModule`が無い）サーバーのランタイムでは、`run`がエラーになります。`@k8ordo/framework`がロケールを受け付けるときも同じです。エラー文は`this runtime has no AsyncLocalStorage to scope a locale to`を含みます。',
+    en: 'On a server runtime that cannot reach `AsyncLocalStorage` (through `process.getBuiltinModule`), `run` throws, and so does `@k8ordo/framework` as it accepts a locale. The message includes `this runtime has no AsyncLocalStorage to scope a locale to`.',
   }),
 ] as const;
 
@@ -351,22 +351,6 @@ export const delocalizedPathname = message({
   ja: '区間を外した残りのpathname。ロケールの区間しか無いときは`/`です。',
   en: 'The pathname with the segment taken off. `/` when there was nothing else.',
 });
-
-export const paramsSchemaSummary = message({
-  ja: '`paramsSchema`の型です。Standard Schemaの形をこのパッケージ自身が宣言しているので、スキーマのライブラリは要りません。',
-  en: 'The type of `paramsSchema`. The package declares the Standard Schema shape itself, so no schema library is needed.',
-});
-
-export const paramsSchemaCaveats = [
-  message({
-    ja: "検証は同期的です。一覧に無いロケールには、`path: ['locale']`のissueを返します。",
-    en: "Validation is synchronous. A locale outside the list gets an issue at `path: ['locale']`.",
-  }),
-  message({
-    ja: '受け付けた値は`{ locale }`だけで、ほかのキーは含みません。',
-    en: 'The accepted value is `{ locale }` alone; other keys are left out.',
-  }),
-] as const;
 
 export const dateTimeOptionsSummary = message({
   ja: '`dateTimeFormat`のオプションの型です。`Intl.DateTimeFormatOptions`から`timeZone`だけを除いた型です。',

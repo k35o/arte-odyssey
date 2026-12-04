@@ -98,7 +98,7 @@ export default function I18nReferencePage() {
           },
           {
             name: 'paramsSchema',
-            type: 'LocaleParamsSchema<L>',
+            type: 'Field<{ locale: L }, ObjectData>',
             description: t.localesParamsSchema,
           },
           {
@@ -135,7 +135,7 @@ export default function I18nReferencePage() {
     ) => L;
     localize: (pathname: string, locale: L) => string;
     delocalize: (pathname: string) => Delocalized<L>;
-    paramsSchema: LocaleParamsSchema<L>;
+    paramsSchema: Field<{ locale: L }, ObjectData>;
     getLocale: () => L;
     run: <T>(locale: L, fn: () => T) => T;
   };`}
@@ -383,23 +383,6 @@ function message<A extends readonly unknown[]>(
   pathname: string;
 };`}
         summary={t.delocalizedSummary}
-      />
-
-      <ApiEntry
-        caveats={t.paramsSchemaCaveats}
-        from={FROM}
-        id="locale-params-schema"
-        name="LocaleParamsSchema"
-        signature={`type LocaleParamsSchema<L extends string> = {
-  '~standard': {
-    version: 1;
-    vendor: '@k8ordo/i18n';
-    validate: (value: unknown) =>
-      | { value: { locale: L } }
-      | { issues: { message: string; path: ['locale'] }[] };
-  };
-};`}
-        summary={t.paramsSchemaSummary}
       />
 
       <ApiEntry

@@ -30,7 +30,12 @@ const SYMPTOMS: readonly Symptom[] = [
     cause: t.optionalCause,
     fix: t.optionalFix,
   },
-  { id: 'mini', title: t.miniTitle, cause: t.miniCause, fix: t.miniFix },
+  {
+    id: 'no-words',
+    title: t.noWordsTitle,
+    cause: t.noWordsCause,
+    fix: t.noWordsFix,
+  },
   { id: 'radio', title: t.radioTitle, cause: t.radioCause, fix: t.radioFix },
   { id: 'focus', title: t.focusTitle, cause: t.focusCause, fix: t.focusFix },
   {

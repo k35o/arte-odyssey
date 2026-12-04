@@ -840,24 +840,11 @@ export default function RouterReferencePage() {
       />
 
       <ApiEntry
-        caveats={[t.generatedTypesNote]}
-        from={FROM}
-        id="standard-schema-like"
-        name="StandardSchemaLike"
-        signature={`type StandardSchemaLike<Output = unknown> = {
-  readonly '~standard': {
-    readonly types?: { readonly output: Output } | undefined;
-  };
-};`}
-        summary={t.standardSchemaLikeSummary}
-      />
-
-      <ApiEntry
+        caveats={[t.generatedTypesNote, t.declarationTypesNote]}
         from={FROM}
         id="schema-output"
         name="SchemaOutput"
-        signature={`type SchemaOutput<Schema> =
-  Schema extends StandardSchemaLike<infer Output> ? Output : never;`}
+        signature="type SchemaOutput<Schema> = ValueOf<Schema>;"
         summary={t.schemaOutputSummary}
       />
 
@@ -865,8 +852,9 @@ export default function RouterReferencePage() {
         from={FROM}
         id="params-schema-for"
         name="ParamsSchemaFor"
-        signature={`type ParamsSchemaFor<Pattern extends string> = StandardSchemaLike<
-  Partial<Record<keyof ParamsOf<Pattern> & string, unknown>>
+        signature={`type ParamsSchemaFor<Pattern extends string> = Field<
+  Partial<Record<keyof ParamsOf<Pattern> & string, unknown>>,
+  ObjectData
 >;`}
         summary={t.paramsSchemaForSummary}
       />

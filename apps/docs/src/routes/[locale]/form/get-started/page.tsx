@@ -13,39 +13,44 @@ import * as m from '../../../../messages';
 
 const t = m.formGetStarted;
 
-const SCHEMA = `import * as z from 'zod';
+const DEFINITION = `import { defineForm, field } from '@k8ordo/form';
 
-export const talkSchema = z.object({
-  title: z.string().min(1, 'Enter a title').max(120),
-  eventUrl: z.url('Enter the event URL'),
-  minutes: z.coerce.number().int().min(5).max(60),
+export const talkForm = defineForm({
+  fields: {
+    title: field.string({ required: true, maxLength: 120 }),
+    eventUrl: field.url({
+      required: true,
+      messages: { typeMismatch: 'Enter the event URL' },
+    }),
+    minutes: field.integer({ required: true, min: 5, max: 60 }),
+  },
 });`;
 
 const PAGE = `import { formFields } from '@k8ordo/form/server';
 
 import { TalkForm } from '../../../components/talk-form';
 import { createTalk } from '../../../lib/actions';
-import { talkSchema } from '../../../lib/schema';
+import { talkForm } from '../../../lib/talk-definition';
 
 export default function NewTalkPage() {
-  return <TalkForm action={createTalk} fields={formFields(talkSchema)} />;
+  return <TalkForm action={createTalk} fields={formFields(talkForm)} />;
 }`;
 
 const ACTION = `'use server';
 
+import type { FormState } from '@k8ordo/form';
 import { parseForm } from '@k8ordo/form/server';
-import type { FormState } from '@k8ordo/form/server';
 import { href } from '@k8ordo/framework';
 import { redirect } from '@k8ordo/framework/server';
 
-import { talkSchema } from './schema';
+import { talkForm } from './talk-definition';
 import { saveTalk } from './talks.server';
 
 export async function createTalk(
   _prev: FormState,
   formData: FormData,
 ) {
-  const parsed = parseForm(talkSchema, formData);
+  const parsed = parseForm(talkForm, formData);
   if (!parsed.success) return parsed.state;
 
   await saveTalk(parsed.data);
@@ -58,11 +63,11 @@ import { useForm } from '@k8ordo/form';
 import type { FormFields, FormState } from '@k8ordo/form';
 import { useActionState } from 'react';
 
-import type { talkSchema } from '../lib/schema';
+import type { talkForm } from '../lib/talk-definition';
 
 type Props = {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
-  fields: FormFields<typeof talkSchema>;
+  fields: FormFields<typeof talkForm>;
 };
 
 export function TalkForm({ action, fields }: Props) {
@@ -104,23 +109,26 @@ export default function FormGetStartedPage() {
         </p>
         <Note>
           <p>
-            <Rich>{t.zodMini()}</Rich>
+            <Rich>{t.localeNote()}</Rich>
           </p>
         </Note>
       </DocSection>
 
       <DocSection id="schema" title={t.schemaTitle}>
         <CodeBlock
-          code={SCHEMA}
+          code={DEFINITION}
           lang="ts"
-          marks={{ 6: 'highlight' }}
-          title="src/lib/schema.ts"
+          marks={{ 8: 'highlight', 10: 'highlight' }}
+          title="src/lib/talk-definition.ts"
         />
         <p>
           <Rich>{t.schemaFields()}</Rich>
         </p>
         <p>
-          <Rich>{t.schemaCoerce()}</Rich>
+          <Rich>{t.schemaNumbers()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.schemaMessages()}</Rich>
         </p>
       </DocSection>
 

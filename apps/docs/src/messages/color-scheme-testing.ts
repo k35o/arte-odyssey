@@ -41,8 +41,13 @@ export const renderTitle = message({
 });
 
 export const renderWrapper = message({
-  ja: '`useColorScheme()`をプロバイダの外で呼ぶと、`useColorScheme: no <ColorSchemeProvider> above it`で始まるエラーになります。プロバイダを`renderHook`の`wrapper`に渡して描画します。',
-  en: 'Calling `useColorScheme()` outside the provider throws an error starting with `useColorScheme: no <ColorSchemeProvider> above it`. Render it with the provider as `renderHook`’s `wrapper`.',
+  ja: '`useColorScheme()`をプロバイダの外で呼ぶと、`useColorScheme: no <ColorSchemeProvider> above it`で始まるエラーになります。`defineColorScheme()`の定義を渡したプロバイダを、`renderHook`の`wrapper`にして描画します。',
+  en: 'Calling `useColorScheme()` outside the provider throws an error starting with `useColorScheme: no <ColorSchemeProvider> above it`. Render it with a provider given a `defineColorScheme()` definition as `renderHook`’s `wrapper`.',
+});
+
+export const renderChoice = message({
+  ja: '選んだ値は`useAppState(colorSchemeState)`で読み書きします。コンポーネントと同じく、2つのフックを1つにまとめた`useChoice`を描画します。',
+  en: 'The preference is read and changed with `useAppState(colorSchemeState)`. As in a component, render the two hooks together, here as `useChoice`.',
 });
 
 export const renderStorageKey = message({
@@ -56,8 +61,8 @@ export const changeTitle = message({
 });
 
 export const changeWait = message({
-  ja: '`setPreference`を呼んでも、その場では再描画されません。localStorageへの書き込みも同じタスクの終わりにまとめて行われ、再描画までには終わっています。',
-  en: 'Calling `setPreference` does not re-render on the spot. The write to localStorage is batched to the end of the same task, and is done before the re-render.',
+  ja: '`update`を呼んでも、その場では再描画されません。localStorageへの書き込みも同じタスクの終わりにまとめて行われ、再描画までには終わっています。',
+  en: 'Calling `update` does not re-render on the spot. The write to localStorage is batched to the end of the same task, and is done before the re-render.',
 });
 
 export const changeCheck = message({
@@ -66,8 +71,8 @@ export const changeCheck = message({
 });
 
 export const changeSystemBefore = message({
-  ja: "`'system'`に戻すと、保存した値は`{}`になります。`setPreference`に渡す値ごとの保存した値は",
-  en: "Going back to `'system'` leaves `{}` as the stored value. What each `setPreference` value stores is listed in ",
+  ja: '`update({ preference: undefined })`で選択を消すと、保存した値は`{}`になります。`update`に渡す値ごとの保存した値は',
+  en: 'Clearing the choice with `update({ preference: undefined })` leaves `{}` as the stored value. What each `update` stores is listed in ',
 });
 
 export const changeSystemAfter = message({
@@ -86,8 +91,8 @@ export const systemResolve = message({
 });
 
 export const systemScope = message({
-  ja: 'この設定は、そのブラウザで動くすべてのテストにかかります。既定値から始まることだけを確かめるなら、`defaultPreference="dark"`を渡したプロバイダを`wrapper`にすれば足ります。',
-  en: 'The setting applies to every test that runs in that browser. To check only that the hook starts from the default, a `wrapper` whose provider gets `defaultPreference="dark"` is enough.',
+  ja: "この設定は、そのブラウザで動くすべてのテストにかかります。既定値から始まることだけを確かめるなら、`defineColorScheme({ defaultPreference: 'dark' })`を渡したプロバイダを`wrapper`にすれば足ります。",
+  en: "The setting applies to every test that runs in that browser. To check only that the hook starts from the default, a `wrapper` whose provider gets `defineColorScheme({ defaultPreference: 'dark' })` is enough.",
 });
 
 export const scriptTitle = message({

@@ -23,7 +23,7 @@ export function FormDemo({ fields }: Props) {
   const q = form.field('q');
   const min = form.field('min');
   const inStock = form.field('inStock');
-  // フォームが GET で書いた URL を、同じスキーマの state が読み返す
+  // フォームが GET で書いた URL を、同じ宣言の state が読み返す
   const [current] = useAppState(demoState);
   const search = demoState.href('', current);
 

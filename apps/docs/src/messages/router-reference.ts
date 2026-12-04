@@ -668,13 +668,13 @@ export const registeredNavigablePatternSummary = message({
 });
 
 export const registeredParamsSummary = message({
-  ja: 'パターン`P`へのリンクが受け取るparamの型です。スキーマが型を決めたparamはその型で、ほかは`ParamValue`か文字列です。',
-  en: 'The params a link to pattern `P` takes. A param a schema typed takes that type, and the others take a `ParamValue` or a string.',
+  ja: 'パターン`P`へのリンクが受け取るparamの型です。宣言が型を決めたparamはその型で、ほかは`ParamValue`か文字列です。',
+  en: 'The params a link to pattern `P` takes. A param a declaration typed takes that type, and the others take a `ParamValue` or a string.',
 });
 
 export const registeredPageParamsSummary = message({
-  ja: 'パターン`P`のページが受け取るparamの型です。スキーマを通したparamはその出力で、ほかは文字列です。',
-  en: 'The params the page at pattern `P` receives. A param a schema ran on is that schema’s output, and the others are strings.',
+  ja: 'パターン`P`のページが受け取るparamの型です。宣言が読んだparamはその値の型で、ほかは文字列です。',
+  en: 'The params the page at pattern `P` receives. A param a declaration read is the type it read, and the others are strings.',
 });
 
 export const pagePropsSummary = message({
@@ -683,8 +683,8 @@ export const pagePropsSummary = message({
 });
 
 export const pagePropsParams = message({
-  ja: 'スキーマが決めた型のparam。',
-  en: 'The params, typed by the schemas.',
+  ja: '宣言が決めた型のparam。',
+  en: 'The params, typed by the declarations.',
 });
 
 export const pagePropsPathname = message({
@@ -708,8 +708,8 @@ export const layoutPropsSummary = message({
 });
 
 export const layoutPropsParams = message({
-  ja: 'param。スキーマを書いていても、型は文字列です。',
-  en: 'The params, typed as strings even when a schema is declared.',
+  ja: 'param。宣言を書いていても、型は文字列です。',
+  en: 'The params, typed as strings even when a declaration is written.',
 });
 
 export const layoutPropsChildren = message({
@@ -728,8 +728,8 @@ export const routeContextRequest = message({
 });
 
 export const routeContextParams = message({
-  ja: 'ページと同じく、スキーマが決めた型のparam。',
-  en: 'The params, typed by the schemas as a page’s are.',
+  ja: 'ページと同じく、宣言が決めた型のparam。',
+  en: 'The params, typed by the declarations as a page’s are.',
 });
 
 export const patternOfSummary = message({
@@ -757,32 +757,32 @@ export const paramValueSummary = message({
   en: 'The values with exactly one URL spelling. A link’s params take them.',
 });
 
-export const standardSchemaLikeSummary = message({
-  ja: 'Standard Schemaの形の型です。zodやzod/miniなど、Standard Schemaを実装したライブラリのスキーマが当てはまります。',
-  en: 'The Standard Schema shape. A schema from any library implementing it fits, zod and zod/mini included.',
-});
-
 export const schemaOutputSummary = message({
-  ja: 'スキーマが作る値の型です。',
-  en: 'The type of the value a schema produces.',
+  ja: '`field.object({ … })`の宣言が読む値の型です。',
+  en: 'The type of the value a `field.object({ … })` declaration reads.',
 });
 
 export const paramsSchemaForSummary = message({
-  ja: 'パターン`P`の`paramsSchema`として書けるスキーマの型です。出力のキーは、パターンのparamの一部です。',
-  en: 'A schema that can be pattern `P`’s `paramsSchema`. Its output’s keys are some of the pattern’s params.',
+  ja: 'パターン`P`の`paramsSchema`として書ける宣言の型です。`field.object({ … })`で、キーはパターンのparamの一部です。',
+  en: 'A declaration that can be pattern `P`’s `paramsSchema`: a `field.object({ … })` whose keys are some of the pattern’s params.',
 });
 
 export const parsedParamsSummary = message({
-  ja: 'パターンのparamに、スキーマの並びの出力を重ねた型です。並びは外側のレイアウトから順に、ページが最後です。スキーマが扱わないparamは文字列のままです。',
-  en: 'A pattern’s params with the output of a list of schemas applied on top. The list runs outermost layout first and the page last. A param no schema covers stays a string.',
+  ja: 'パターンのparamに、宣言の並びが読んだ値を重ねた型です。並びは外側のレイアウトから順に、ページが最後です。2つの宣言が同じparamを読むときは、後の宣言の型が残ります。パターンのparamは`undefined`になりません。宣言が扱わないparamは文字列のままです。',
+  en: 'A pattern’s params with what a list of declarations reads laid on top. The list runs outermost layout first and the page last, and of two that read one param, the later one’s type stands. A param of the pattern is never `undefined`, and a param no declaration covers stays a string.',
 });
 
 export const parsedParamsMapSummary = message({
-  ja: 'パターンごとのスキーマの並びを、パターンごとの`ParsedParams`にした型です。生成される`Register`の`params`に使います。',
-  en: 'Turns each pattern’s list of schemas into its `ParsedParams`. The generated `Register`’s `params` is one.',
+  ja: 'パターンごとの宣言の並びを、パターンごとの`ParsedParams`にした型です。生成される`Register`の`params`に使います。',
+  en: 'Turns each pattern’s list of declarations into its `ParsedParams`. The generated `Register`’s `params` is one.',
 });
 
 export const generatedTypesNote = message({
-  ja: 'スキーマにかかわる型は、主に生成されるコードが使います。アプリが自分で書く型は`PageProps`と`LayoutProps`で足ります。',
-  en: 'The schema types are mostly used by generated code. For the types an app writes by hand, `PageProps` and `LayoutProps` are enough.',
+  ja: '宣言にかかわる型は、主に生成されるコードが使います。アプリが自分で書く型は`PageProps`と`LayoutProps`で足ります。',
+  en: 'The declaration types are mostly used by generated code. For the types an app writes by hand, `PageProps` and `LayoutProps` are enough.',
+});
+
+export const declarationTypesNote = message({
+  ja: '`ValueOf`と`Field`、`ObjectData`は宣言の型で、`@k8ordo/framework`がexportします。',
+  en: '`ValueOf`, `Field` and `ObjectData` are the declaration types `@k8ordo/framework` exports.',
 });

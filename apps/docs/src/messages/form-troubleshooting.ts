@@ -6,48 +6,48 @@ export const introduction = message({
 });
 
 export const missingTitle = message({
-  ja: '`parseForm: the submission has no entry for these fields of the schema`',
-  en: '`parseForm: the submission has no entry for these fields of the schema`',
+  ja: '`parseForm: the submission has no entry for these fields`',
+  en: '`parseForm: the submission has no entry for these fields`',
 });
 
 export const missingCause = message({
-  ja: 'スキーマにあるフィールドの名前が送信された`FormData`に無いと、`parseForm`がこのエラーになります。多くの場合、その入力欄に`input`を展開していないか、条件によって入力欄を描画していないのが原因です。',
-  en: '`parseForm` throws this error when a field in the schema is not in the submitted `FormData`. Usually its `input` was not spread, or the field is not rendered under some condition.',
+  ja: '定義にある入力欄の名前が送信された`FormData`に無いと、`parseForm`がこのエラーになります。多くの場合、その入力欄に`input`を展開していないか、条件によって入力欄を描画していないのが原因です。',
+  en: '`parseForm` throws this error when a field in the definition is not in the submitted `FormData`. Usually its `input` was not spread, or the field is not rendered under some condition.',
 });
 
 export const missingFix = message({
-  ja: 'すべての入力欄に`input`を展開します。`.optional()`の付いたオブジェクトの中の入力欄も描画します。何も選んでいないラジオボタンと、プレースホルダーのままの`<select>`は、値が無いものとして読まれます。チェックしていないチェックボックスは`false`として読まれます。どれもこのエラーにはなりません。',
-  en: 'Spread `input` onto every field, and render the fields inside an `.optional()` object too. A radio group with nothing selected and a `<select>` on its placeholder are read as no value, and an unchecked checkbox as `false`. None of them raises this error.',
+  ja: 'すべての入力欄に`input`を展開します。チェックしていないチェックボックスは`false`、何も選んでいないラジオボタンは値が無いもの、何もチェックしていないチェックボックスの集まりは`[]`として読みます。どれもこのエラーにはなりません。',
+  en: 'Spread `input` onto every field. An unchecked checkbox reads as `false`, a radio group with nothing selected as no value, and a checkbox group with nothing checked as `[]`. None of them raises this error.',
 });
 
 export const optionalTitle = message({
-  ja: '`.optional()`でも通らない空欄',
-  en: 'Empty field rejected despite `.optional()`',
+  ja: '`minLength`があっても通る空欄',
+  en: 'Empty field accepted despite `minLength`',
 });
 
 export const optionalCause = message({
-  ja: '空のテキスト欄は`""`を送ります。`.optional()`が許すのは値が無い場合だけなので、`.min(1)`のような検証は`""`にもそのまま適用されます。',
-  en: 'An empty text field submits `""`. `.optional()` only allows a missing value, so a check such as `.min(1)` still runs against `""`.',
+  ja: '空のテキスト欄は`""`を送ります。`minLength`は、ブラウザの`minlength`属性と同じく空欄には当てはまりません。`parseForm`も同じ判定をします。',
+  en: 'An empty text field submits `""`. Like the browser’s `minlength` attribute, `minLength` does not apply to a blank, and `parseForm` agrees.',
 });
 
 export const optionalFix = message({
-  ja: '空欄を許すには、`z.union([z.literal(\'\'), z.string().min(3)])`のように`""`を受け付けるスキーマを書きます。この`.min(3)`はunionの中にあるため、ブラウザでは検証されず`dropped`に入ります。',
-  en: 'To allow an empty field, write a schema that accepts `""`, such as `z.union([z.literal(\'\'), z.string().min(3)])`. The `.min(3)` is inside a union, so the browser does not check it and it is listed in `dropped`.',
+  ja: '空欄を拒むときは`required: true`を付けます。空欄は許し、入力したときだけ長さを求めるなら、`minLength`だけで足ります。',
+  en: 'To refuse a blank, add `required: true`. To allow a blank and ask for a length only once something is typed, `minLength` alone is enough.',
 });
 
-export const miniTitle = message({
-  ja: '`Invalid input`',
-  en: '`Invalid input`',
+export const noWordsTitle = message({
+  ja: '`formFields: no words for "fr"`',
+  en: '`formFields: no words for "fr"`',
 });
 
-export const miniCause = message({
-  ja: '`zod/mini`はエラーメッセージのロケールを自動では読み込みません。ロケールが無いと、どのエラーも`Invalid input`になります。',
-  en: '`zod/mini` does not load a message locale on its own. Without one, every error reads `Invalid input`.',
+export const noWordsCause = message({
+  ja: '今のロケールの文言が、組み込みにも登録した辞書にもありません。組み込みの文言は日本語と英語だけです。`en-US`のような地域付きのタグは`en`の文言を使います。',
+  en: 'Neither the built-in messages nor a registered dictionary cover the current locale. The built-in ones are Japanese and English only; a regional tag such as `en-US` uses `en`’s.',
 });
 
-export const miniFix = message({
-  ja: 'サーバーで最初に読み込まれるモジュールで、`z.config(z.locales.ja())`のようにロケールを読み込みます。または、スキーマの検証ごとに文言を書きます。',
-  en: 'Load a locale with `z.config(z.locales.en())` in a module the server loads first. Or write a message on each check in the schema.',
+export const noWordsFix = message({
+  ja: 'そのロケールの辞書（`Messages`）を、`@k8ordo/form/i18n`の`registerMessages`で登録します。サーバーとブラウザの両方が読み込むモジュールで呼びます。',
+  en: 'Register a dictionary (`Messages`) for that locale with `registerMessages` from `@k8ordo/form/i18n`, in a module both the server and the browser import.',
 });
 
 export const radioTitle = message({

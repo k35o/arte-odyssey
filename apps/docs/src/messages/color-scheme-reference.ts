@@ -1,23 +1,53 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: '`@k8ordo/color-scheme`がexportするコンポーネントとフック、値、型の一覧です。',
-  en: 'Everything `@k8ordo/color-scheme` exports: the components, the hook, values and types.',
+  ja: '`@k8ordo/color-scheme`がexportする関数とコンポーネント、フック、値、型の一覧です。',
+  en: 'Everything `@k8ordo/color-scheme` exports: the functions, the components, the hook, values and types.',
 });
+
+export const defineSummary = message({
+  ja: 'アプリの配色の設定を1つだけ定義します。`ColorSchemeScript`と`ColorSchemeProvider`、`colorSchemeScriptHash()`のすべてに、この定義を渡します。',
+  en: 'Defines the application’s color scheme once. `ColorSchemeScript`, `ColorSchemeProvider` and `colorSchemeScriptHash()` all take this one definition.',
+});
+
+export const defineDefault = message({
+  ja: "何も選んでいない訪問者に適用する値です。`'system'`ならOSの設定に従います。`'light'`か`'dark'`なら、訪問者が選ぶまでその配色になります。",
+  en: "What applies to a visitor who has chosen nothing. `'system'` follows the OS setting. `'light'` or `'dark'` keeps every visitor on that scheme until they choose.",
+});
+
+export const defineThemeColor = message({
+  ja: 'アドレスバーなど、ブラウザのUIに使うライトとダークの色です。あると、スクリプトが画面の配色に合った`theme-color`の`meta`を書きます。ページでは`theme-color`の`meta`を書きません。',
+  en: 'The light and dark colors for the browser’s own UI, such as the address bar. With them, the script writes `theme-color` `<meta>` that match the scheme on screen. Render no `theme-color` `<meta>` of your own.',
+});
+
+export const defineReturns = message({
+  ja: '関数を持たない、凍結したオブジェクトです。',
+  en: 'A frozen object with no functions in it.',
+});
+
+export const defineCaveats = [
+  message({
+    ja: '定義はデータなので、Server Componentのルートレイアウトから、Client Componentの`ColorSchemeScript`と`ColorSchemeProvider`へpropsで渡せます。',
+    en: 'The definition is plain data, so a root layout that is a Server Component passes it as a prop to `ColorSchemeScript` and `ColorSchemeProvider`, which are Client Components.',
+  }),
+  message({
+    ja: "使えない値は、定義を作った時点でエラーになります。エラー文は`defineColorScheme: defaultPreference is 'light', 'dark' or 'system'`や`defineColorScheme: themeColor needs a colour for both light and dark`で始まります。",
+    en: "A value it cannot use throws where the definition is made, with an error beginning `defineColorScheme: defaultPreference is 'light', 'dark' or 'system'` or `defineColorScheme: themeColor needs a colour for both light and dark`.",
+  }),
+  message({
+    ja: 'Storybookのデコレーターのように既定値を変えて描くときは、その場で定義を作って渡せます。',
+    en: 'Where the default has to vary, as in a Storybook decorator, make a definition on the spot and pass it.',
+  }),
+] as const;
 
 export const scriptSummary = message({
-  ja: '最初の描画の前に`<html>`へ`dark`クラスを付けるインラインスクリプトです。`themeColor`を渡すと、`theme-color`の`meta`も書きます。ルートレイアウトの`<head>`に置きます。',
-  en: 'The inline script that puts `dark` on `<html>` before the first paint, and writes the `theme-color` `<meta>` when given `themeColor`. It goes in the root layout’s `<head>`.',
+  ja: '最初の描画の前に`<html>`へ`dark`クラスを付けるインラインスクリプトです。定義に`themeColor`があると、`theme-color`の`meta`も書きます。ルートレイアウトの`<head>`に置きます。',
+  en: 'The inline script that puts `dark` on `<html>` before the first paint, and writes the `theme-color` `<meta>` when the definition has `themeColor`. It goes in the root layout’s `<head>`.',
 });
 
-export const scriptDefault = message({
-  ja: '何も選んでいない訪問者に、最初の描画で適用する値です。プロバイダの`defaultPreference`と同じ値を渡します。',
-  en: 'What applies to a visitor who has chosen nothing, at the first paint. Pass the same value as the provider’s `defaultPreference`.',
-});
-
-export const scriptThemeColor = message({
-  ja: 'アドレスバーなど、ブラウザのUIに使うライトとダークの色です。渡すと、スクリプトが画面の配色に合った`theme-color`の`meta`を書きます。ページでは`theme-color`の`meta`を書きません。',
-  en: 'The light and dark colors for the browser’s own UI, such as the address bar. Given them, the script writes `theme-color` `<meta>` that match the scheme on screen. Render no `theme-color` `<meta>` of your own.',
+export const scriptScheme = message({
+  ja: '`defineColorScheme`が返す定義です。既定値と`themeColor`の色は、ここから読みます。`ColorSchemeProvider`にも同じ定義を渡します。',
+  en: 'The definition `defineColorScheme` returns, which the default and the `themeColor` colors are read from. Give `ColorSchemeProvider` the same definition.',
 });
 
 export const scriptNonce = message({
@@ -41,9 +71,9 @@ export const providerSummary = message({
   en: 'The provider that wraps the whole page. It goes in the root layout, inside `<body>`. After hydration it updates `dark` on `<html>` whenever the stored choice or the OS setting changes, and the `theme-color` `<meta>` the script wrote along with it.',
 });
 
-export const providerDefault = message({
-  ja: "何も選んでいない訪問者に適用する値です。`'system'`ならOSの設定に従います。`'light'`か`'dark'`なら、訪問者が選ぶまでその配色になります。`ColorSchemeScript`にも同じ値を渡します。",
-  en: "What applies to a visitor who has chosen nothing. `'system'` follows the OS setting. `'light'` or `'dark'` keeps every visitor on that scheme until they choose. Give `ColorSchemeScript` the same value.",
+export const providerScheme = message({
+  ja: '`ColorSchemeScript`に渡すのと同じ定義です。何も選んでいない訪問者には、この定義の`defaultPreference`を適用します。',
+  en: 'The same definition `ColorSchemeScript` is given. A visitor who has chosen nothing gets its `defaultPreference`.',
 });
 
 export const providerChildren = message({
@@ -67,28 +97,13 @@ export const providerCaveats = [
 ] as const;
 
 export const hookSummary = message({
-  ja: '画面に出ている配色と訪問者の選択、選択を変える関数を返します。Client Componentで使います。',
-  en: 'Returns the scheme on screen, the visitor’s choice, and a function that changes it. Use it in a Client Component.',
+  ja: '画面に出ている配色を返します。Client Componentで使います。訪問者の選択は、`colorSchemeState`で読み書きします。',
+  en: 'Returns the scheme on screen. Use it in a Client Component. The visitor’s choice is read and changed through `colorSchemeState`.',
 });
 
 export const hookReturns = message({
-  ja: '`scheme`と`preference`、`setPreference`をまとめたオブジェクトです。',
-  en: 'An object holding `scheme`, `preference` and `setPreference`.',
-});
-
-export const hookScheme = message({
-  ja: '画面に出ている配色です。訪問者の選択、プロバイダの既定値、OSの設定の順で決まります。',
-  en: 'What is on screen. It is decided by the visitor’s choice, then the provider’s default, then the OS setting.',
-});
-
-export const hookPreference = message({
-  ja: "訪問者の選択です。何も選んでいないときは`'system'`です。",
-  en: "What the visitor chose. `'system'` while nothing is chosen.",
-});
-
-export const hookSetPreference = message({
-  ja: "選択を保存します。`'system'`を渡すと保存した選択を消し、プロバイダの既定値に戻ります。",
-  en: "Stores a choice. `'system'` clears the stored choice, so the provider’s default applies again.",
+  ja: "`'light'`か`'dark'`です。訪問者の選択、定義の既定値、OSの設定の順で決まります。",
+  en: "`'light'` or `'dark'`, decided by the visitor’s choice, then the definition’s default, then the OS setting.",
 });
 
 export const hookCaveats = [
@@ -117,8 +132,8 @@ export const hookExampleAfter = message({
 });
 
 export const stateSummary = message({
-  ja: '設定の保存先を表す、`@k8ordo/state`の`defineLocalState`の定義です。localStorageの`k8ordo-state:color-scheme`に、`preference`だけを持つオブジェクトとして保存します。',
-  en: 'The `@k8ordo/state` `defineLocalState` definition that says where the preference is stored. It is saved in localStorage under `k8ordo-state:color-scheme`, as an object with one field, `preference`.',
+  ja: '訪問者の選択の保存先を表す、`@k8ordo/state`の`defineLocalState`の定義です。localStorageの`k8ordo-state:color-scheme`に、`preference`だけを持つオブジェクトとして保存します。',
+  en: 'The `@k8ordo/state` `defineLocalState` definition that says where the visitor’s choice is stored. It is saved in localStorage under `k8ordo-state:color-scheme`, as an object with one field, `preference`.',
 });
 
 export const stateKind = message({
@@ -131,9 +146,9 @@ export const stateKey = message({
   en: 'Its name within `@k8ordo/state`. There is one store per name.',
 });
 
-export const stateSchema = message({
-  ja: '定義に渡したスキーマです。',
-  en: 'The schema the definition was given.',
+export const stateFields = message({
+  ja: '定義に渡したフィールドです。`preference`には`default`が無いので、何も選んでいないときは`undefined`を読みます。',
+  en: 'The fields the definition was given. `preference` has no `default`, so it reads `undefined` while nothing is chosen.',
 });
 
 export const stateStorageKey = message({
@@ -148,12 +163,12 @@ export const stateInlineRead = message({
 
 export const stateCaveats = [
   message({
-    ja: "`useAppState(colorSchemeState)`で、保存した`preference`をフックを通さずに読めます。値は`'light' | 'dark' | undefined`で、解決した`scheme`ではありません。",
-    en: "`useAppState(colorSchemeState)` reads the stored `preference` without the hook. Its value is `'light' | 'dark' | undefined`, not the resolved `scheme`.",
+    ja: "`useAppState(colorSchemeState)`で、保存した`preference`を読み、`update`で変えます。値は`'light' | 'dark' | undefined`で、解決した`scheme`ではありません。`update({ preference: undefined })`で選択を消します。",
+    en: "`useAppState(colorSchemeState)` reads the stored `preference`, and its `update` changes it. The value is `'light' | 'dark' | undefined`, not the resolved `scheme`. `update({ preference: undefined })` clears the choice.",
   }),
   message({
-    ja: '選択は`setPreference`で変えます。同じタブで`localStorage.setItem`を直接呼んだ値は、再読み込みまで画面に反映されません。',
-    en: 'Change the choice through `setPreference`. A direct `localStorage.setItem` in the same tab is not reflected until a reload.',
+    ja: '同じタブで`localStorage.setItem`を直接呼んだ値は、再読み込みまで画面に反映されません。',
+    en: 'A direct `localStorage.setItem` in the same tab is not reflected until a reload.',
   }),
   message({
     ja: "`defineLocalState('color-scheme', …)`をもう1つ定義しないでください。ストアは名前で共有されるので、2つの定義が同じ保存した値を読み書きします。",
@@ -166,14 +181,9 @@ export const hashSummary = message({
   en: "Resolves to the SHA-256 of `ColorSchemeScript`’s inline script as a CSP source, `'sha256-…'`. Put it in a policy that allows the script without a nonce.",
 });
 
-export const hashDefault = message({
-  ja: '`ColorSchemeScript`に渡している`defaultPreference`です。既定値はスクリプトの文字列に入るので、この値でハッシュが変わります。',
-  en: 'The `defaultPreference` `ColorSchemeScript` is given. The default is written into the script, so the hash depends on it.',
-});
-
-export const hashThemeColor = message({
-  ja: '`ColorSchemeScript`に渡している`themeColor`です。色もスクリプトの文字列に入るので、この値でハッシュが変わります。キーを書く順はハッシュに影響しません。',
-  en: 'The `themeColor` `ColorSchemeScript` is given. The colors are written into the script too, so the hash depends on them. The order of the keys does not.',
+export const hashScheme = message({
+  ja: '`ColorSchemeScript`に渡している定義です。既定値と色はスクリプトの文字列に入るので、ハッシュは定義で変わります。`themeColor`のキーを書く順は、ハッシュに影響しません。',
+  en: 'The definition `ColorSchemeScript` is given. The default and the colors are written into the script, so the hash depends on the definition. The order of `themeColor`’s keys does not.',
 });
 
 export const hashReturns = message({
@@ -203,13 +213,18 @@ export const hashExampleAfter = message({
 });
 
 export const colorSchemeSummary = message({
-  ja: '画面に出せる配色です。`scheme`の型です。',
-  en: 'A scheme that can be on screen. The type of `scheme`.',
+  ja: '画面に出せる配色です。`useColorScheme()`が返す値の型です。',
+  en: 'A scheme that can be on screen. The type of what `useColorScheme()` returns.',
 });
 
 export const preferenceSummary = message({
-  ja: "配色か`'system'`です。訪問者の選択としての`'system'`は「何も選んでいない」を表し、プロバイダの既定値に従います。既定値としての`'system'`はOSの設定に従います。",
-  en: "A scheme, or `'system'`. As a visitor’s choice, `'system'` means nothing chosen, so the provider’s default applies. As that default, it follows the OS setting.",
+  ja: "配色か`'system'`です。`defaultPreference`としての`'system'`は、OSの設定に従います。3択の選択肢としての`'system'`は「何も選んでいない」を表し、`update({ preference: undefined })`で保存します。",
+  en: "A scheme, or `'system'`. As a `defaultPreference`, `'system'` follows the OS setting. As an option of a three-way choice, it means nothing chosen, stored with `update({ preference: undefined })`.",
+});
+
+export const definitionSummary = message({
+  ja: '`defineColorScheme`が返す定義の型です。`ColorSchemeScript`と`ColorSchemeProvider`の`scheme`と、`colorSchemeScriptHash()`の引数の型です。',
+  en: 'The definition `defineColorScheme` returns. The type of the `scheme` that `ColorSchemeScript` and `ColorSchemeProvider` take, and of `colorSchemeScriptHash()`’s argument.',
 });
 
 export const providerPropsSummary = message({
@@ -217,17 +232,7 @@ export const providerPropsSummary = message({
   en: 'The props of `ColorSchemeProvider`. Use it for a component of your own that wraps the provider.',
 });
 
-export const scriptOptionsSummary = message({
-  ja: '`ColorSchemeScript`のpropsのうち、スクリプトの文字列に入るものの型です。`colorSchemeScriptHash()`の引数の型です。',
-  en: 'The props of `ColorSchemeScript` that are written into the script. The type of `colorSchemeScriptHash()`’s argument.',
-});
-
 export const scriptPropsSummary = message({
   ja: '`ColorSchemeScript`のpropsの型です。スクリプトを包むコンポーネントを自分で作るときに使います。',
   en: 'The props of `ColorSchemeScript`. Use it for a component of your own that wraps the script.',
-});
-
-export const hookTypeSummary = message({
-  ja: '`useColorScheme()`の戻り値の型です。フックの値をpropsで受け取るコンポーネントに使います。',
-  en: 'What `useColorScheme()` returns. Use it for a component that receives the hook’s value as props.',
 });

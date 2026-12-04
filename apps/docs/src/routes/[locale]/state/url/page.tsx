@@ -1,6 +1,5 @@
 import { CodeBlock } from '../../../../components/code-block';
 import { DocPage, DocSection } from '../../../../components/doc-page';
-import { LocaleAnchor } from '../../../../components/locale-anchor';
 import { Playground } from '../../../../components/playground';
 import { Rich } from '../../../../components/rich';
 import { QueryDemo } from '../../../../demos/state/url/query-demo';
@@ -8,26 +7,26 @@ import * as m from '../../../../messages';
 
 const t = m.stateUrl;
 
-const ABSENCE = `page: z.coerce.number().int().min(1).default(1),
-sort: z.enum(['price', 'name']).optional(),`;
+const ABSENCE = `page: field.integer({ min: 1, default: 1 }),
+sort: field.enum(['price', 'name']),`;
 
-const CATALOG = `import { definePageState } from '@k8ordo/state';
-import * as z from 'zod';
+const CATALOG = `import { definePageState, field } from '@k8ordo/state';
 
 export const catalogState = definePageState('catalog', {
-  url: z.object({
-    q: z.string().default(''),
-    page: z.coerce.number().int().min(1).default(1),
-    inStock: z.stringbool().default(false),
-    tags: z.array(z.enum(['sale', 'new'])).default([]),
-  }),
+  url: {
+    q: field.string(),
+    page: field.integer({ min: 1, default: 1 }),
+    inStock: field.boolean(),
+    tags: field.list(field.enum(['sale', 'new'])),
+  },
 });`;
 
-const BOOLEAN = `inStock: z.boolean().default(false),
-inStock: z.stringbool().default(false),`;
+const LIST = `tags: field.list(field.string(), { default: ['sale'] }),
+tags: field.list(field.string()),`;
 
-const ARRAY = `tags: z.array(z.string()).optional(),
-tags: z.array(z.string()).default([]),`;
+const OBJECT = `price: field.object({ min: field.number(), max: field.number() }),
+min: field.number(),
+max: field.number(),`;
 
 const SALVAGE = `const read = (query: string) =>
   catalogState.parseUrl(new URLSearchParams(query));
@@ -38,26 +37,24 @@ read('q=lamp&page=0');
 read('page=abc&inStock=true');
 // { q: '', page: 1, inStock: true, tags: [] }
 
-read('tags=sale&tags=new');
-// { q: '', page: 1, inStock: false, tags: ['sale', 'new'] }
+read('inStock=yes');
+// { q: '', page: 1, inStock: false, tags: [] }
 
 read('tags=sale&tags=old');
-// { q: '', page: 1, inStock: false, tags: [] }
+// { q: '', page: 1, inStock: false, tags: ['sale'] }
 
 read('q=red&q=blue');
 // { q: 'red', page: 1, inStock: false, tags: [] }`;
 
-const REFINE = `export const priceState = definePageState('price', {
-  url: z
-    .object({
-      min: z.coerce.number().min(0).default(0),
-      max: z.coerce.number().min(0).default(1000),
-    })
-    .refine((range) => range.min <= range.max),
+const COMBINATION = `export const priceState = definePageState('price', {
+  url: {
+    min: field.number({ min: 0, default: 0 }),
+    max: field.number({ min: 0, default: 1000 }),
+  },
 });
 
 priceState.parseUrl(new URLSearchParams('min=500&max=100'));
-// { min: 0, max: 1000 }`;
+// { min: 500, max: 100 }`;
 
 const CANONICAL = `catalogState.href('', { page: 1, tags: ['sale'] });
 // '?tags=sale'
@@ -72,13 +69,9 @@ export default function StateUrlPage() {
         <CodeBlock code={ABSENCE} lang="ts" />
         <p>
           <Rich>{t.absenceDefault()}</Rich>
-          <LocaleAnchor path="/:locale/state/places">
-            {m.state.navPlaces()}
-          </LocaleAnchor>
-          <Rich>{t.see()}</Rich>
         </p>
         <p>
-          <Rich>{t.absenceOptional()}</Rich>
+          <Rich>{t.absenceEmpty()}</Rich>
         </p>
       </DocSection>
 
@@ -88,13 +81,17 @@ export default function StateUrlPage() {
           <Rich>{t.typesLead()}</Rich>
         </p>
         <ul>
-          {[t.typesString, t.typesNumber, t.typesBoolean, t.typesArray].map(
-            (item) => (
-              <li key={item()}>
-                <Rich>{item()}</Rich>
-              </li>
-            ),
-          )}
+          {[
+            t.typesString,
+            t.typesNumber,
+            t.typesBoolean,
+            t.typesDate,
+            t.typesList,
+          ].map((item) => (
+            <li key={item()}>
+              <Rich>{item()}</Rich>
+            </li>
+          ))}
         </ul>
         <p>
           <Rich>{t.typesRepeated()}</Rich>
@@ -102,16 +99,20 @@ export default function StateUrlPage() {
       </DocSection>
 
       <DocSection id="refused" title={t.refusedTitle}>
-        <CodeBlock code={BOOLEAN} lang="ts" marks={{ 1: 'remove', 2: 'add' }} />
+        <CodeBlock code={LIST} lang="ts" marks={{ 1: 'remove', 2: 'add' }} />
         <p>
-          <Rich>{t.refusedBoolean()}</Rich>
+          <Rich>{t.refusedList()}</Rich>
         </p>
-        <CodeBlock code={ARRAY} lang="ts" marks={{ 1: 'remove', 2: 'add' }} />
+        <CodeBlock
+          code={OBJECT}
+          lang="ts"
+          marks={{ 1: 'remove', 2: 'add', 3: 'add' }}
+        />
         <p>
-          <Rich>{t.refusedArray()}</Rich>
+          <Rich>{t.refusedObject()}</Rich>
         </p>
         <p>
-          <Rich>{t.refusedDate()}</Rich>
+          <Rich>{t.refusedWrite()}</Rich>
         </p>
       </DocSection>
 
@@ -121,16 +122,16 @@ export default function StateUrlPage() {
           <Rich>{t.salvageField()}</Rich>
         </p>
         <p>
-          <Rich>{t.salvageArray()}</Rich>
+          <Rich>{t.salvageList()}</Rich>
         </p>
         <CodeBlock
-          code={REFINE}
+          code={COMBINATION}
           lang="ts"
-          marks={{ 7: 'highlight' }}
+          marks={{ 9: 'highlight' }}
           title="price-state.ts"
         />
         <p>
-          <Rich>{t.salvageRefine()}</Rich>
+          <Rich>{t.salvageCombination()}</Rich>
         </p>
       </DocSection>
 

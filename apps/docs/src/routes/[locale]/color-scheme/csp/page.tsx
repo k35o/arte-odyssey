@@ -14,6 +14,8 @@ const LAYOUT = `import {
 import { nonce } from '@k8ordo/framework/server';
 import type { ReactNode } from 'react';
 
+import { colorScheme } from '../color-scheme';
+
 export default function RootLayout({
   children,
 }: {
@@ -22,10 +24,12 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <ColorSchemeScript nonce={nonce()} />
+        <ColorSchemeScript nonce={nonce()} scheme={colorScheme} />
       </head>
       <body>
-        <ColorSchemeProvider>{children}</ColorSchemeProvider>
+        <ColorSchemeProvider scheme={colorScheme}>
+          {children}
+        </ColorSchemeProvider>
       </body>
     </html>
   );
@@ -33,25 +37,15 @@ export default function RootLayout({
 
 const HASH = `import { colorSchemeScriptHash } from '@k8ordo/color-scheme';
 
-const policy = \`script-src 'self' \${await colorSchemeScriptHash()}\`;`;
+import { colorScheme } from './src/color-scheme';
 
-const DEFAULT_LAYOUT = `<head>
-  <ColorSchemeScript
-    defaultPreference="dark"
-    themeColor={themeColor}
-  />
-</head>
-<body>
-  <ColorSchemeProvider defaultPreference="dark">
-    {children}
-  </ColorSchemeProvider>
-</body>`;
-
-const DEFAULT_HASH = `const hash = await colorSchemeScriptHash({
-  defaultPreference: 'dark',
-  themeColor,
-});
+const hash = await colorSchemeScriptHash(colorScheme);
 const policy = \`script-src 'self' \${hash}\`;`;
+
+const DEFINITION = `export const colorScheme = defineColorScheme({
+  defaultPreference: 'dark',
+  themeColor: { light: '#ffffff', dark: '#18181b' },
+});`;
 
 export default function ColorSchemeCspPage() {
   return (
@@ -72,10 +66,10 @@ export default function ColorSchemeCspPage() {
 
       <DocSection id="nonce" title={t.nonceTitle}>
         <CodeBlock
-          callouts={{ 16: t.nonceCallout() }}
+          callouts={{ 18: t.nonceCallout() }}
           code={LAYOUT}
           lang="tsx"
-          marks={{ 16: 'highlight' }}
+          marks={{ 18: 'highlight' }}
           title="src/routes/layout.tsx"
         />
         <p>
@@ -91,7 +85,12 @@ export default function ColorSchemeCspPage() {
       </DocSection>
 
       <DocSection id="hash" title={t.hashTitle}>
-        <CodeBlock code={HASH} lang="ts" marks={{ 3: 'highlight' }} />
+        <CodeBlock
+          code={HASH}
+          lang="ts"
+          marks={{ 5: 'highlight' }}
+          title="vite.config.ts"
+        />
         <p>
           <Rich>{t.hashFunction()}</Rich>
         </p>
@@ -109,18 +108,16 @@ export default function ColorSchemeCspPage() {
 
       <DocSection id="default" title={t.defaultTitle}>
         <CodeBlock
-          code={DEFAULT_LAYOUT}
-          lang="tsx"
-          marks={{ 3: 'highlight', 4: 'highlight', 8: 'highlight' }}
-          title="src/routes/layout.tsx"
-        />
-        <CodeBlock
-          code={DEFAULT_HASH}
+          code={DEFINITION}
           lang="ts"
           marks={{ 2: 'highlight', 3: 'highlight' }}
+          title="src/color-scheme.ts"
         />
         <p>
           <Rich>{t.defaultSame()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.defaultModule()}</Rich>
         </p>
         <p>
           <Rich>{t.defaultNonce()}</Rich>

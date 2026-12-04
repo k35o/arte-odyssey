@@ -15,16 +15,6 @@ export const navigationApi = message({
   en: 'In the browser, the URL is rewritten through the Navigation API. There is no polyfill and no fallback.',
 });
 
-export const zodMiniBefore = message({
-  ja: 'このページの例は`zod`で書いていますが、`zod/mini`でも動きます。選び方は',
-  en: 'The examples on this page use `zod`, and `zod/mini` works the same. See the zod/mini section of ',
-});
-
-export const zodMiniAfter = message({
-  ja: 'の「zod/mini」の節を見てください。',
-  en: ' to choose between them.',
-});
-
 export const defineTitle = message({
   ja: '状態の定義',
   en: 'Defining the state',
@@ -36,13 +26,18 @@ export const defineKeyCallout = message({
 });
 
 export const definePlace = message({
-  ja: 'リンクを共有したときに同じ一覧が開くように、絞り込みはURLに置きます。URLに置く状態は、`definePageState`の`url`にスキーマで書きます。',
-  en: 'A shared link should open the same list, so the filters go in the URL. State kept in the URL is described with a schema in the `url` slot of `definePageState`.',
+  ja: 'リンクを共有したときに同じ一覧が開くように、絞り込みはURLに置きます。URLに置く状態は、`definePageState`の`url`に`field`で宣言します。',
+  en: 'A shared link should open the same list, so the filters go in the URL. State kept in the URL is declared with `field` in the `url` slot of `definePageState`.',
 });
 
 export const defineFields = message({
-  ja: 'URLのパラメータは欠けることがあるので、どのフィールドにも`.default()`を付けます。パラメータの値は文字列です。数値は`z.coerce.number()`で、真偽値は`z.stringbool()`で受けます。',
-  en: 'A URL parameter can be missing, so every field gets a `.default()`. A URL carries only strings: read the number with `z.coerce.number()` and the boolean with `z.stringbool()`.',
+  ja: 'URLのパラメータは欠けることがあります。欠けたフィールドは`default`の値を読み、`default`が無ければ種類ごとの空の値を読みます。`field.boolean()`なら`false`です。',
+  en: 'A URL parameter can be missing. A missing field reads as its `default`, or, without one, as its kind’s empty value: `false` for `field.boolean()`.',
+});
+
+export const defineKinds = message({
+  ja: 'パラメータの値は文字列です。`field.integer()`は`?page=2`の`2`を数として読み、`field.boolean()`は`true`と`false`だけを真偽値として読みます。',
+  en: 'A URL carries only strings. `field.integer()` reads the `2` in `?page=2` as a number, and `field.boolean()` reads only `true` and `false` as a boolean.',
 });
 
 export const defineModule = message({

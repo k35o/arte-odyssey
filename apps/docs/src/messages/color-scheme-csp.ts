@@ -16,8 +16,8 @@ export const blockedEffect = message({
 });
 
 export const blockedFlash = message({
-  ja: 'それまでは`<html>`に`dark`クラスが付かないので、ライトの配色で描かれます。ダークになる訪問者には、ライトの画面が一瞬見えます。`themeColor`を渡していても、`theme-color`の`meta`は書かれません。',
-  en: 'Until then `<html>` has no `dark` class, so the page is painted light. A visitor who gets dark briefly sees the light scheme. Even with `themeColor`, no `theme-color` `<meta>` is written.',
+  ja: 'それまでは`<html>`に`dark`クラスが付かないので、ライトの配色で描かれます。ダークになる訪問者には、ライトの画面が一瞬見えます。定義に`themeColor`があっても、`theme-color`の`meta`は書かれません。',
+  en: 'Until then `<html>` has no `dark` class, so the page is painted light. A visitor who gets dark briefly sees the light scheme. Even with `themeColor` in the definition, no `theme-color` `<meta>` is written.',
 });
 
 export const blockedUnsafe = message({
@@ -61,8 +61,8 @@ export const hashTitle = message({
 });
 
 export const hashFunction = message({
-  ja: "`colorSchemeScriptHash()`は、スクリプトのSHA-256をCSPのソースの形（`'sha256-…'`）で返します。戻り値はPromiseなので`await`します。静的なファイルとして配信するページのように応答ごとのnonceが無いときは、この値を`script-src`に書きます。",
-  en: "`colorSchemeScriptHash()` returns the script’s SHA-256 as a CSP source, `'sha256-…'`. The return value is a Promise, so `await` it. When a page has no per-response nonce, such as a page served as a static file, put this value in `script-src`.",
+  ja: "`colorSchemeScriptHash()`は、渡した定義で描くスクリプトのSHA-256を、CSPのソースの形（`'sha256-…'`）で返します。戻り値はPromiseなので`await`します。静的なファイルとして配信するページのように応答ごとのnonceが無いときは、この値を`script-src`に書きます。",
+  en: "`colorSchemeScriptHash()` returns the SHA-256 of the script the given definition renders, as a CSP source, `'sha256-…'`. The return value is a Promise, so `await` it. When a page has no per-response nonce, such as a page served as a static file, put this value in `script-src`.",
 });
 
 export const hashComputed = message({
@@ -76,13 +76,18 @@ export const hashStaticBefore = message({
 });
 
 export const defaultTitle = message({
-  ja: '渡す値とハッシュ',
-  en: 'Props and the hash',
+  ja: '定義とハッシュ',
+  en: 'The definition and the hash',
 });
 
 export const defaultSame = message({
-  ja: 'スクリプトの文字列には、既定値と`themeColor`の色が入ります。そのため、ハッシュは渡した値ごとに違います。`ColorSchemeScript`に`defaultPreference`や`themeColor`を渡しているなら、`colorSchemeScriptHash()`にも同じ値を渡します。',
-  en: 'The default and the `themeColor` colors are written into the script, so each value gives a different hash. When `ColorSchemeScript` is given a `defaultPreference` or a `themeColor`, give `colorSchemeScriptHash()` the same values.',
+  ja: 'スクリプトの文字列には、定義の既定値と`themeColor`の色が入ります。そのため、ハッシュは定義ごとに違います。`colorSchemeScriptHash()`には、`ColorSchemeScript`に渡すのと同じ定義を渡します。',
+  en: 'The definition’s default and `themeColor` colors are written into the script, so each definition gives a different hash. Give `colorSchemeScriptHash()` the same definition `ColorSchemeScript` is given.',
+});
+
+export const defaultModule = message({
+  ja: '定義を1つのモジュールに置き、ルートレイアウトと`vite.config.ts`の両方からimportします。こうすると、スクリプトとハッシュが食い違うことはありません。',
+  en: 'Keep the definition in one module that both the root layout and `vite.config.ts` import, and the script and the hash cannot drift apart.',
 });
 
 export const defaultNonce = message({

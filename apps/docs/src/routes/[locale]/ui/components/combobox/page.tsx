@@ -35,9 +35,13 @@ const ASYNC_EXAMPLE = `<Combobox
   }}
 />`;
 
-const FORM_EXAMPLE = `// schema.ts
-export const addressSchema = z.object({
-  prefecture: z.enum(['hokkaido', 'tokyo', 'osaka']),
+const FORM_EXAMPLE = `// address-definition.ts
+export const addressForm = defineForm({
+  fields: {
+    prefecture: field.enum(['hokkaido', 'tokyo', 'osaka'], {
+      required: true,
+    }),
+  },
 });
 
 // address-form.tsx

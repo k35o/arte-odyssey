@@ -6,18 +6,18 @@ export const introduction = message({
 });
 
 export const defineTitle = message({
-  ja: '`entry`のスキーマ',
-  en: 'The `entry` schema',
+  ja: '`entry`のフィールド',
+  en: 'The `entry` fields',
 });
 
 export const defineWhere = message({
-  ja: '`definePageState`に`entry`のスキーマを渡します。値はURLには含まれません。Navigation APIが履歴エントリごとに持つ状態の、定義のキーの下に保存されます。',
-  en: 'Pass `definePageState` an `entry` schema. The values never appear in the URL. They are stored in the state the Navigation API keeps for each history entry, under the definition’s key.',
+  ja: '`definePageState`の`entry`にフィールドを宣言します。値はURLには含まれません。Navigation APIが履歴エントリごとに持つ状態の、定義のキーの下に保存されます。',
+  en: 'Declare fields in the `entry` slot of `definePageState`. The values never appear in the URL. They are stored in the state the Navigation API keeps for each history entry, under the definition’s key.',
 });
 
 export const defineTyped = message({
-  ja: '値は文字列にされず、型の付いたまま保存されます。真偽値は`z.boolean()`で、数値は`z.number()`で受けます。書いた値はそのままの型でもう一度スキーマで検証されます。`z.stringbool()`や型を変える`transform`は、書くたびに既定値に戻ります。',
-  en: 'The values are stored typed, never turned into strings: a boolean is `z.boolean()` and a number is `z.number()`. A written value is validated by the schema again as the typed value it is. `z.stringbool()` or a type-changing `transform` lands on its default on every write.',
+  ja: '値は文字列にされず、型の付いたまま保存されます。`field.boolean()`は`true`か`false`を、`field.integer()`は数をそのまま保存します。`url`と違って、`field.object()`や`default`を付けた`field.list()`も置けます。',
+  en: 'The values are stored typed, never turned into strings: `field.boolean()` keeps `true` or `false`, and `field.integer()` keeps the number. Unlike `url`, `entry` also holds a `field.object()` and a `field.list()` with a `default`.',
 });
 
 export const defineServer = message({
@@ -36,13 +36,13 @@ export const bothFlat = message({
 });
 
 export const bothMove = message({
-  ja: 'フィールドを`url`から`entry`へ移しても、呼び出す側のコードはそのまま動きます。ただし真偽値の書き方は変わります。`url`で`z.stringbool()`だった真偽値は、`entry`では`z.boolean()`にします。',
-  en: 'Moving a field from `url` to `entry` changes nothing at the call sites. The spelling of a boolean does change: `z.stringbool()` in `url` becomes `z.boolean()` in `entry`.',
+  ja: 'フィールドを`url`から`entry`へ移しても、宣言も呼び出す側のコードもそのまま動きます。逆に`entry`から`url`へ移せるのは、URLに書ける種類のフィールドだけです。',
+  en: 'Moving a field from `url` to `entry` changes neither its declaration nor the call sites. The other way round, only a field of a kind a URL can spell moves into `url`.',
 });
 
 export const bothDisjoint = message({
-  ja: '同じ名前のフィールドを両方に書くと、型エラーになります。実行時にも、`status`を両方に書けば`"orders" declares in both url and entry: status`というエラーになります。',
-  en: 'Declaring the same field in both is a type error. At runtime, declaring `status` in both fails with `"orders" declares in both url and entry: status`.',
+  ja: '同じ名前のフィールドを両方に書くと、型エラーになります。実行時にも、`status`を両方に書けば`definePageState: "orders" declares in both url and entry: status`というエラーになります。',
+  en: 'Declaring the same field in both is a type error. At runtime, declaring `status` in both fails with `definePageState: "orders" declares in both url and entry: status`.',
 });
 
 export const atomicTitle = message({
@@ -111,8 +111,8 @@ export const restoreLink = message({
 });
 
 export const restoreSession = message({
-  ja: 'セッションの復元：古いスキーマが書いた値が戻ることがあります。スキーマに合わない値は、そのフィールドだけが既定値に戻ります。',
-  en: 'Session restore: values an older schema wrote may come back. A value the schema rejects falls back to that field’s default alone.',
+  ja: 'セッションの復元：古いコードが書いた値が戻ることがあります。宣言に合わない値は、そのフィールドだけが既定値に戻ります。',
+  en: 'Session restore: values older code wrote may come back. A value its field refuses falls back to that field’s default alone.',
 });
 
 export const demoTitle = message({

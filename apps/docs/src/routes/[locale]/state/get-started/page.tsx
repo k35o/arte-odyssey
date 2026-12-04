@@ -1,4 +1,3 @@
-import { Note } from '../../../../components/callout';
 import { CodeBlock } from '../../../../components/code-block';
 import { DocPage, DocSection } from '../../../../components/doc-page';
 import { PackageInstall } from '../../../../components/install';
@@ -10,14 +9,13 @@ import * as m from '../../../../messages';
 
 const t = m.stateGetStarted;
 
-const STATE = `import { definePageState } from '@k8ordo/state';
-import * as z from 'zod';
+const STATE = `import { definePageState, field } from '@k8ordo/state';
 
 export const listState = definePageState('product-list', {
-  url: z.object({
-    inStock: z.stringbool().default(false),
-    page: z.coerce.number().int().min(1).default(1),
-  }),
+  url: {
+    inStock: field.boolean(),
+    page: field.integer({ min: 1, default: 1 }),
+  },
 });`;
 
 const FILTERS = `'use client';
@@ -61,23 +59,14 @@ export default function StateGetStartedPage() {
         <p>
           <Rich>{t.navigationApi()}</Rich>
         </p>
-        <Note>
-          <p>
-            <Rich>{t.zodMiniBefore()}</Rich>
-            <LocaleAnchor path="/:locale/state/places">
-              {m.state.navPlaces()}
-            </LocaleAnchor>
-            <Rich>{t.zodMiniAfter()}</Rich>
-          </p>
-        </Note>
       </DocSection>
 
       <DocSection id="define" title={t.defineTitle}>
         <CodeBlock
-          callouts={{ 4: t.defineKeyCallout() }}
+          callouts={{ 3: t.defineKeyCallout() }}
           code={STATE}
           lang="ts"
-          marks={{ 4: 'highlight', 6: 'highlight', 7: 'highlight' }}
+          marks={{ 3: 'highlight', 5: 'highlight', 6: 'highlight' }}
           title="src/state.ts"
         />
         <p>
@@ -85,6 +74,9 @@ export default function StateGetStartedPage() {
         </p>
         <p>
           <Rich>{t.defineFields()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.defineKinds()}</Rich>
         </p>
         <p>
           <Rich>{t.defineModule()}</Rich>

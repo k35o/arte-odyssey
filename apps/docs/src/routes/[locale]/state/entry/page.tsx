@@ -7,23 +7,24 @@ import * as m from '../../../../messages';
 
 const t = m.stateEntry;
 
-const ENTRY = `import { definePageState } from '@k8ordo/state';
-import * as z from 'zod';
+const ENTRY = `import { definePageState, field } from '@k8ordo/state';
 
 export const ordersState = definePageState('orders', {
-  entry: z.object({
-    expanded: z.array(z.string()).default([]),
-    showNotes: z.boolean().default(false),
-  }),
+  entry: {
+    expanded: field.list(field.string()),
+    showNotes: field.boolean(),
+  },
 });`;
 
 const BOTH = `export const ordersState = definePageState('orders', {
-  url: z.object({
-    status: z.enum(['all', 'pending', 'shipped']).default('all'),
-  }),
-  entry: z.object({
-    expanded: z.array(z.string()).default([]),
-  }),
+  url: {
+    status: field.enum(['all', 'pending', 'shipped'], {
+      default: 'all',
+    }),
+  },
+  entry: {
+    expanded: field.list(field.string()),
+  },
 });
 
 const [{ status, expanded }, update] = useAppState(ordersState);`;
@@ -39,7 +40,7 @@ export default function StateEntryPage() {
         <CodeBlock
           code={ENTRY}
           lang="ts"
-          marks={{ 5: 'highlight', 7: 'highlight' }}
+          marks={{ 4: 'highlight', 6: 'highlight' }}
           title="orders-state.ts"
         />
         <p>
@@ -54,7 +55,7 @@ export default function StateEntryPage() {
       </DocSection>
 
       <DocSection id="both" title={t.bothTitle}>
-        <CodeBlock code={BOTH} lang="tsx" marks={{ 10: 'highlight' }} />
+        <CodeBlock code={BOTH} lang="tsx" marks={{ 12: 'highlight' }} />
         <p>
           <Rich>{t.bothFlat()}</Rich>
         </p>

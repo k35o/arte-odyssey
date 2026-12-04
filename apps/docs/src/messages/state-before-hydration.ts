@@ -91,13 +91,13 @@ export const nullVersion = message({
 });
 
 export const rawTitle = message({
-  ja: 'スキーマを通る前の値',
-  en: 'Value before the schema runs',
+  ja: 'フィールドを通る前の値',
+  en: 'Value before the fields run',
 });
 
-export const rawSchema = message({
-  ja: 'スクリプトが動く時点では、まだモジュールが読み込まれていません。スキーマも`migrate`も走らず、保存された値がそのまま返ってきます。`useAppState`が返す、スキーマに合わないフィールドだけを既定値に戻した値とは違います。',
-  en: 'When the script runs, no module has loaded yet. Neither the schema nor `migrate` runs, and what comes back is the stored value as it is. It is not the value `useAppState` returns, where only a field the schema rejects falls back to its default.',
+export const rawModule = message({
+  ja: 'スクリプトが動く時点では、まだモジュールが読み込まれていません。フィールドも`migrate`も走らず、保存された値がそのまま返ってきます。`useAppState`が返す、宣言に合わないフィールドだけを既定値に戻した値とは違います。',
+  en: 'When the script runs, no module has loaded yet. Neither the fields nor `migrate` run, and what comes back is the stored value as it is. It is not the value `useAppState` returns, where only a field that does not fit falls back to its default.',
 });
 
 export const rawFields = message({

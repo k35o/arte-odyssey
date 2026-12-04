@@ -31,23 +31,23 @@ export const validateTitle = message({
 });
 
 export const validateCallout = message({
-  ja: '`page`が`.min(1)`なら、既定値の`1`になる',
-  en: 'With `page` at `.min(1)`, lands on the default `1`',
+  ja: '`page`が`min: 1`なら、既定値の`1`になる',
+  en: 'With `page` at `min: 1`, lands on the default `1`',
 });
 
-export const validateSchema = message({
-  ja: '`update()`は、まとめた状態をスキーマに通してから次の描画に反映します。`url`のフィールドはURLから読むときと同じ手順で検証されるので、`update({ page: 0 })`は`?page=0`を開いたときと同じ結果になります。',
-  en: '`update()` runs the merged state through the schema before the next render. A `url` field is validated the same way as a value read from the URL, so `update({ page: 0 })` ends up where opening `?page=0` would.',
+export const validateFields = message({
+  ja: '`update()`は、まとめた状態をフィールドに通してから次の描画に反映します。`url`のフィールドはURLから読むときと同じ手順で検証されるので、`update({ page: 0 })`は`?page=0`を開いたときと同じ結果になります。',
+  en: '`update()` runs the merged state through the fields before the next render. A `url` field is validated the same way as a value read from the URL, so `update({ page: 0 })` ends up where opening `?page=0` would.',
 });
 
 export const validateThrow = message({
-  ja: 'URLで表せない値を渡すと、`update()`の呼び出しそのものが`has no URL serialization`で終わる`TypeError`になります。何も書き込まれません。',
-  en: 'A value no URL can carry makes the `update()` call itself fail with a `TypeError` ending in `has no URL serialization`. Nothing is written.',
+  ja: 'URLに書けない値を渡すと、`update()`の呼び出しそのものが`TypeError`になります。エラー文は`update: url field "page" holds a string`のように、フィールドと値の型を挙げます。何も書き込まれません。',
+  en: 'A value no URL can carry makes the `update()` call itself throw a `TypeError` naming the field and the value’s type, such as `update: url field "page" holds a string`. Nothing is written.',
 });
 
 export const validateMemory = message({
-  ja: 'メモリの状態にはスキーマが無いので、渡した値がそのまま入ります。',
-  en: 'A memory state has no schema, so whatever you pass goes in as it is.',
+  ja: 'メモリの状態にはフィールドが無いので、渡した値がそのまま入ります。',
+  en: 'A memory state has no fields, so whatever you pass goes in as it is.',
 });
 
 export const historyTitle = message({
@@ -166,8 +166,8 @@ export const handleAbort = message({
 });
 
 export const handleFail = message({
-  ja: 'localStorage、sessionStorage、Cookieへの書き込みの失敗：その書き込みのエラーでrejectします。容量の上限やサイトのデータの保存を止めたブラウザ、4KBを超えるCookie、書き込む値でスキーマが例外を出したときです。描画した値はそのまま残ります。',
-  en: 'A failed localStorage, sessionStorage or cookie write: the handle rejects with that error. A full quota, blocked site data, a cookie over 4 KB, or a schema that throws on the values about to be written. The rendered value stays.',
+  ja: 'localStorage、sessionStorage、Cookieへの書き込みの失敗：その書き込みのエラーでrejectします。容量の上限やサイトのデータの保存を止めたブラウザ、4KBを超えるCookie、保存した値を`migrate`が読めなかったときです。描画した値はそのまま残ります。',
+  en: 'A failed localStorage, sessionStorage or cookie write: the handle rejects with that error. A full quota, blocked site data, a cookie over 4 KB, or a stored value `migrate` could not read. The rendered value stays.',
 });
 
 export const handleAction = message({
@@ -304,8 +304,8 @@ export const demoSteps = [
     en: "Press “b + 1”. The render count of the `['a']` subscription stays the same, and only the other two go up.",
   }),
   message({
-    ja: '「a = -1」を押すと、`a`は既定値の`0`になります。スキーマが負の数を拒むからです。',
-    en: 'Press “a = -1”. `a` becomes its default `0`, because the schema rejects negative numbers.',
+    ja: '「a = -1」を押すと、`a`は既定値の`0`になります。`a`のフィールドが負の数を拒むからです。',
+    en: 'Press “a = -1”. `a` becomes its default `0`, because its field refuses negative numbers.',
   }),
   message({
     ja: '「a + 1（push）」を押してから、ブラウザの戻るを押します。`a`が1つ前の値に戻ります。',

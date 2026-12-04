@@ -6,18 +6,18 @@ export const introduction = message({
 });
 
 export const defineTitle = message({
-  ja: '`hash`のスキーマ',
-  en: 'The `hash` schema',
+  ja: '`hash`のフィールド',
+  en: 'The `hash` field',
 });
 
 export const defineOne = message({
-  ja: 'フラグメントは1本の文字列なので、`hash`にはフィールドのオブジェクトではなく、値1つ分のスキーマを渡します。値は状態の`hash`というフィールドになり、`url`や`entry`の値と一緒に`useAppState`から返ります。',
-  en: 'A fragment is one string, so `hash` takes a schema for one value, not an object of fields. The value is the field `hash` of the state, returned by `useAppState` beside the `url` and `entry` values.',
+  ja: 'フラグメントは1本の文字列なので、`hash`にはフィールドの並びではなく、フィールドを1つだけ渡します。値は状態の`hash`というフィールドになり、`url`や`entry`の値と一緒に`useAppState`から返ります。',
+  en: 'A fragment is one string, so `hash` takes one field, not an object of fields. The value is the field `hash` of the state, returned by `useAppState` beside the `url` and `entry` values.',
 });
 
 export const defineRules = message({
-  ja: 'スキーマの決まりは`url`と同じです。値が無いときのために`.default()`か`.optional()`を付け、真偽値は`z.stringbool()`で書きます。`url`か`entry`に`hash`という名前のフィールドがあると、定義の時点でエラーになります。',
-  en: 'The schema follows the rules of `url`: give it `.default()` or `.optional()` for when there is no value, and write a boolean as `z.stringbool()`. A `url` or `entry` field named `hash` beside it is an error when the definition is made.',
+  ja: '置ける種類は`url`と同じで、文字列で書けるものだけです。配列と`field.object()`は置けません。`url`か`entry`に`hash`という名前のフィールドがあると、定義の時点でエラーになります。',
+  en: 'It takes the kinds `url` takes, the ones a string can spell, never a list or a `field.object()`. A `url` or `entry` field named `hash` beside it is an error when the definition is made.',
 });
 
 export const defineServer = message({
@@ -51,8 +51,8 @@ export const anchorTitle = message({
 });
 
 export const anchorRead = message({
-  ja: 'スキーマが受け付けないフラグメントは、この状態の値として扱いません。上のスキーマなら、`#main`は既定値の`1`と読まれ、URLにはそのまま残ります。',
-  en: 'A fragment the schema rejects is not treated as this state’s value. Under the schema above, `#main` reads as the default, `1`, and stays in the URL as it is.',
+  ja: 'フィールドが受け付けないフラグメントは、この状態の値として扱いません。上の宣言なら、`#main`は既定値の`1`と読まれ、URLにはそのまま残ります。',
+  en: 'A fragment the field refuses is not treated as this state’s value. Under the field above, `#main` reads as the default, `1`, and stays in the URL as it is.',
 });
 
 export const anchorKeep = message({

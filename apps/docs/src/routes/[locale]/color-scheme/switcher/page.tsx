@@ -13,20 +13,23 @@ import * as m from '../../../../messages';
 
 const t = m.colorSchemeSwitcher;
 
-const HOOK = `const { scheme, preference, setPreference } = useColorScheme();`;
+const HOOK = `const scheme = useColorScheme();
+const [{ preference }, update] = useAppState(colorSchemeState);`;
 
 const TOGGLE = `'use client';
 
-import { useColorScheme } from '@k8ordo/color-scheme';
+import { colorSchemeState, useColorScheme } from '@k8ordo/color-scheme';
+import { useAppState } from '@k8ordo/state';
 
 export function SchemeToggle() {
-  const { scheme, setPreference } = useColorScheme();
+  const scheme = useColorScheme();
+  const [, update] = useAppState(colorSchemeState);
   const next = scheme === 'dark' ? 'light' : 'dark';
 
   return (
     <button
       onClick={() => {
-        setPreference(next);
+        update({ preference: next });
       }}
       type="button"
     >
@@ -37,20 +40,23 @@ export function SchemeToggle() {
 
 const CHOICE = `'use client';
 
-import { useColorScheme } from '@k8ordo/color-scheme';
-import type { ColorSchemePreference } from '@k8ordo/color-scheme';
+import { colorSchemeState, useColorScheme } from '@k8ordo/color-scheme';
+import { useAppState } from '@k8ordo/state';
 
 export function SchemeSelect() {
-  const { scheme, preference, setPreference } = useColorScheme();
+  const scheme = useColorScheme();
+  const [{ preference }, update] = useAppState(colorSchemeState);
 
   return (
     <select
       onChange={(event) => {
-        setPreference(
-          event.currentTarget.value as ColorSchemePreference,
-        );
+        const next = event.currentTarget.value;
+        update({
+          preference:
+            next === 'light' || next === 'dark' ? next : undefined,
+        });
       }}
-      value={preference}
+      value={preference ?? 'system'}
     >
       <option value="system">System ({scheme})</option>
       <option value="light">Light</option>
@@ -59,22 +65,18 @@ export function SchemeSelect() {
   );
 }`;
 
-const DEFAULT = `<head>
-  <ColorSchemeScript defaultPreference="dark" />
-</head>
-<body>
-  <ColorSchemeProvider defaultPreference="dark">
-    {children}
-  </ColorSchemeProvider>
-</body>`;
+const DEFAULT = `export const colorScheme = defineColorScheme({
+  defaultPreference: 'dark',
+});`;
 
 const BOTH = `export function SchemeToggle() {
-  const { scheme, setPreference } = useColorScheme();
+  const scheme = useColorScheme();
+  const [, update] = useAppState(colorSchemeState);
 
   return (
     <button
       onClick={() => {
-        setPreference(scheme === 'dark' ? 'light' : 'dark');
+        update({ preference: scheme === 'dark' ? 'light' : 'dark' });
       }}
       type="button"
     >
@@ -86,7 +88,8 @@ const BOTH = `export function SchemeToggle() {
 
 const BROWSER = `'use client';
 
-import { useColorScheme } from '@k8ordo/color-scheme';
+import { colorSchemeState, useColorScheme } from '@k8ordo/color-scheme';
+import { useAppState } from '@k8ordo/state';
 import { Suspense, use } from 'react';
 import { browser } from 'react-dom';
 
@@ -94,18 +97,19 @@ import { MoonIcon, SunIcon } from './icons';
 
 function SchemeIcon() {
   use(browser('the stored preference is in localStorage'));
-  const { scheme } = useColorScheme();
+  const scheme = useColorScheme();
   return scheme === 'dark' ? <MoonIcon /> : <SunIcon />;
 }
 
 export function SchemeToggle() {
-  const { scheme, setPreference } = useColorScheme();
+  const scheme = useColorScheme();
+  const [, update] = useAppState(colorSchemeState);
 
   return (
     <button
       aria-label="Toggle color scheme"
       onClick={() => {
-        setPreference(scheme === 'dark' ? 'light' : 'dark');
+        update({ preference: scheme === 'dark' ? 'light' : 'dark' });
       }}
       type="button"
     >
@@ -125,10 +129,10 @@ export default function ColorSchemeSwitcherPage() {
       <DocSection id="hook" title={t.hookTitle}>
         <CodeBlock code={HOOK} lang="tsx" />
         <p>
-          <Rich>{t.hookThree()}</Rich>
+          <Rich>{t.hookTwo()}</Rich>
         </p>
         <ul>
-          {[t.hookScheme, t.hookPreference, t.hookSetPreference].map((item) => (
+          {[t.hookScheme, t.hookPreference, t.hookUpdate].map((item) => (
             <li key={item()}>
               <Rich>{item()}</Rich>
             </li>
@@ -141,10 +145,10 @@ export default function ColorSchemeSwitcherPage() {
 
       <DocSection id="toggle" title={t.toggleTitle}>
         <CodeBlock
-          callouts={{ 7: t.toggleNextCallout() }}
+          callouts={{ 9: t.toggleNextCallout() }}
           code={TOGGLE}
           lang="tsx"
-          marks={{ 7: 'highlight' }}
+          marks={{ 9: 'highlight' }}
           title="scheme-toggle.tsx"
         />
         <p>
@@ -162,7 +166,7 @@ export default function ColorSchemeSwitcherPage() {
         <CodeBlock
           code={CHOICE}
           lang="tsx"
-          marks={{ 16: 'highlight', 18: 'highlight' }}
+          marks={{ 16: 'highlight', 19: 'highlight', 21: 'highlight' }}
           title="scheme-select.tsx"
         />
         <p>
@@ -179,9 +183,9 @@ export default function ColorSchemeSwitcherPage() {
       <DocSection id="default" title={t.defaultTitle}>
         <CodeBlock
           code={DEFAULT}
-          lang="tsx"
-          marks={{ 2: 'highlight', 5: 'highlight' }}
-          title="layout.tsx"
+          lang="ts"
+          marks={{ 2: 'highlight' }}
+          title="src/color-scheme.ts"
         />
         <p>
           <Rich>{t.defaultProp()}</Rich>
@@ -214,7 +218,7 @@ export default function ColorSchemeSwitcherPage() {
           <CodeBlock
             code={BOTH}
             lang="tsx"
-            marks={{ 11: 'highlight', 12: 'highlight' }}
+            marks={{ 12: 'highlight', 13: 'highlight' }}
             title="scheme-toggle.tsx"
           />
           <p>
@@ -235,10 +239,10 @@ export default function ColorSchemeSwitcherPage() {
             code={BROWSER}
             lang="tsx"
             marks={{
-              10: 'highlight',
-              26: 'highlight',
-              27: 'highlight',
+              11: 'highlight',
               28: 'highlight',
+              29: 'highlight',
+              30: 'highlight',
             }}
             title="scheme-toggle.tsx"
           />

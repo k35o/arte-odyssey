@@ -1,21 +1,25 @@
 import { Note, Pitfall } from '../../../../components/callout';
 import { CodeBlock } from '../../../../components/code-block';
-import { DocPage, DocSection } from '../../../../components/doc-page';
+import {
+  DocPage,
+  DocSection,
+  DocSubsection,
+} from '../../../../components/doc-page';
 import { LocaleAnchor } from '../../../../components/locale-anchor';
 import { Rich } from '../../../../components/rich';
 import * as m from '../../../../messages';
 
 const t = m.frameworkEnv;
 
-const SCHEMAS = `import { z } from 'zod';
+const DECLARATIONS = `import { field } from '@k8ordo/framework';
 
-export const server = z.object({
-  DATABASE_URL: z.url(),
-  DATABASE_TOKEN: z.string().min(1),
+export const server = field.object({
+  DATABASE_URL: field.url({ required: true }),
+  DATABASE_TOKEN: field.string({ required: true }),
 });
 
-export const client = z.object({
-  VITE_PAGE_SIZE: z.coerce.number().int().positive(),
+export const client = field.object({
+  VITE_PAGE_SIZE: field.integer({ min: 1, default: 20 }),
 });`;
 
 const SERVER = `import 'server-only';
@@ -58,7 +62,7 @@ export default function FrameworkEnvPage() {
   return (
     <DocPage introduction={t.introduction} path="/:locale/framework/env">
       <DocSection id="schemas" title={t.declareTitle}>
-        <CodeBlock code={SCHEMAS} lang="ts" title="src/env.ts" />
+        <CodeBlock code={DECLARATIONS} lang="ts" title="src/env.ts" />
         <p>
           <Rich>{t.declareSchemas()}</Rich>
         </p>
@@ -70,6 +74,17 @@ export default function FrameworkEnvPage() {
             <Rich>{t.declarePrefix()}</Rich>
           </p>
         </Note>
+        <DocSubsection id="reading" title={t.readTitle}>
+          <p>
+            <Rich>{t.readKinds()}</Rich>
+          </p>
+          <p>
+            <Rich>{t.readUnset()}</Rich>
+          </p>
+          <p>
+            <Rich>{t.readEmpty()}</Rich>
+          </p>
+        </DocSubsection>
       </DocSection>
 
       <DocSection id="server" title={t.serverTitle}>
@@ -109,9 +124,6 @@ export default function FrameworkEnvPage() {
         <p>
           <Rich>{t.publicVite()}</Rich>
         </p>
-        <p>
-          <Rich>{t.publicJson()}</Rich>
-        </p>
         <Pitfall>
           <p>
             <Rich>{t.publicSecret()}</Rich>
@@ -123,6 +135,9 @@ export default function FrameworkEnvPage() {
         <CodeBlock code={TYPES} lang="ts" title=".k8ordo/register.gen.ts" />
         <p>
           <Rich>{t.typesGenerated()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.typesUndefined()}</Rich>
         </p>
         <p>
           <Rich>{t.typesStrict()}</Rich>

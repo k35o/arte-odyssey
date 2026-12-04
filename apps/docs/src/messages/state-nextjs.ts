@@ -26,8 +26,8 @@ export const serverTitle = message({
 });
 
 export const serverParse = message({
-  ja: 'App Routerのページは`searchParams`を受け取ります。`parseUrl`に渡すと、`url`のスキーマで読んだ値が返ります。欠けたパラメータには既定値が入り、スキーマに合わない値はそのフィールドだけが既定値に戻ります。',
-  en: 'An App Router page receives `searchParams`. Hand it to `parseUrl` to get the values read with the `url` schema: a missing parameter takes its default, and a value the schema rejects sends only that field back to its default.',
+  ja: 'App Routerのページは`searchParams`を受け取ります。`parseUrl`に渡すと、`url`のフィールドで読んだ値が返ります。欠けたパラメータには既定値が入り、宣言に合わない値はそのフィールドだけが既定値に戻ります。',
+  en: 'An App Router page receives `searchParams`. Hand it to `parseUrl` to get the values read through the `url` fields: a missing parameter takes its default, and a value its field refuses sends only that field back to its default.',
 });
 
 export const serverInput = message({

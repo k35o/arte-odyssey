@@ -36,23 +36,28 @@ export const nodeAsync = message({
 });
 
 export const schemaTitle = message({
-  ja: '`paramsSchema`のテスト',
-  en: 'Testing `paramsSchema`',
+  ja: '`[locale]`の下のテスト',
+  en: 'Code under `[locale]`',
 });
 
 export const schemaContext = message({
-  ja: '`paramsSchema`がロケールを受け付けると、呼び出し元の非同期コンテキストの残り全体に、そのロケールが設定されます。テストから直接呼ぶと、後のテストにもロケールが残ります。',
-  en: 'When `paramsSchema` accepts a locale, it sets that locale for the rest of the caller’s async context. Called directly from a test, it leaves that locale set for the tests that follow.',
+  ja: '`locales.paramsSchema`は`field.object({ … })`のデータで、読んでもロケールは設定されません。受け付けたロケールを今のロケールにするのは、ルートのパラメータを読む`@k8ordo/framework`です。',
+  en: '`locales.paramsSchema` is a `field.object({ … })` declaration: data, which sets no locale when it is read. What makes an accepted locale the current one is `@k8ordo/framework`, as it reads a route’s params.',
 });
 
 export const schemaRun = message({
-  ja: 'ロケールを受け付ける検証は`run`の中で呼びます。`run`を抜けるとロケールは元に戻り、後のテストには残りません。',
-  en: 'Validate a locale that should be accepted inside `run`. The locale is restored when `run` returns, so it does not reach the tests after it.',
+  ja: 'そのため、`[locale]`の下で描画するコードのテストでは、URLが名指すロケールを`run`で渡します。`run`を抜けるとロケールは元に戻るので、後のテストには残りません。',
+  en: 'So a test of code that renders under `[locale]` puts the locale its URL would name with `run`. The locale is restored when `run` returns, so it does not reach the tests after it.',
 });
 
-export const schemaRefused = message({
-  ja: '一覧に無いロケールは受け付けず、ロケールも設定されません。そのため`run`で囲まなくてかまいません。',
-  en: 'A locale outside the list is refused and sets nothing, so that call needs no `run`.',
+export const schemaBuild = message({
+  ja: 'URLからロケールが決まることは、`@k8ordo/framework`のビルドを通して確かめます。書き方は`@k8ordo/framework`の',
+  en: 'That a URL renders in its locale is tested through `@k8ordo/framework`’s build. See `@k8ordo/framework`’s ',
+});
+
+export const see = message({
+  ja: 'を見てください。',
+  en: '.',
 });
 
 export const browserTitle = message({

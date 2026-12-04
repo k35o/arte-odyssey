@@ -34,6 +34,12 @@ const SYMPTOMS: readonly Symptom[] = [
     fix: t.urlArrayFix,
   },
   {
+    id: 'url-object',
+    title: t.urlObjectTitle,
+    cause: t.urlObjectCause,
+    fix: t.urlObjectFix,
+  },
+  {
     id: 'client-module',
     title: t.clientModuleTitle,
     cause: t.clientModuleCause,
@@ -52,12 +58,18 @@ const SYMPTOMS: readonly Symptom[] = [
     fix: t.fullLoadFix,
   },
   {
-    id: 'stringbool',
-    title: t.stringboolTitle,
-    cause: t.stringboolCause,
-    fix: t.stringboolFix,
+    id: 'write-resets',
+    title: t.writeResetsTitle,
+    cause: t.writeResetsCause,
+    fix: t.writeResetsFix,
   },
   { id: 'date', title: t.dateTitle, cause: t.dateCause, fix: t.dateFix },
+  {
+    id: 'limits',
+    title: t.limitsTitle,
+    cause: t.limitsCause,
+    fix: t.limitsFix,
+  },
   {
     id: 'shared-key',
     title: t.sharedKeyTitle,

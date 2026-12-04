@@ -8,12 +8,13 @@ internal and has no page: an application installs `@k8ordo/framework`, never
 the engine. The site also dogfoods
 `@k8ordo/state`, `@k8ordo/form`, `@k8ordo/i18n`, and `@k8ordo/color-scheme`:
 the writing-mode preference is a `defineLocalState` (`src/theme/state.ts`),
-the colour scheme is `@k8ordo/color-scheme`'s (`<ColorSchemeScript />` in
-the root layout's `<head>`, `<ColorSchemeProvider>` in its `<body>`,
+the colour scheme is `@k8ordo/color-scheme`'s (one `defineColorScheme` in
+`src/theme/color-scheme.ts`, handed to `<ColorSchemeScript>` in the root
+layout's `<head>` and `<ColorSchemeProvider>` in its `<body>`,
 `useColorScheme()` in the header's switcher),
 `/state`'s live demo is a real `definePageState` on the page's own URL,
-`/form`'s live demo is a GET filter form whose constraints and URL state come
-from one schema (`src/demos/form/`), and every word on the
+`/form`'s live demo is a GET filter form whose fields are a page state's url
+declaration (`defineForm({ fields: … .url })`, `src/demos/form/`), and every word on the
 site is a `message()` under `src/messages/` — the locale set in `src/i18n.ts`
 is what the `[locale]` layout's `paramsSchema`, the root layout's `<html
 lang>`, `vite.config.ts`'s path expansion, the `/` redirect, and every
@@ -89,7 +90,7 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
 - **Unmatched routes**: `src/routes/[locale]/not-found.tsx` is rendered into a
   single `404.html`, which a static host serves for anything it does not have.
   One file for every locale, so the `:locale` it was rendered with is the build's
-  sentinel, not a language — and the schema above `not-found.tsx` refuses it
+  sentinel, not a language — and the declaration above `not-found.tsx` refuses it
   (a catch-all still answers; it only renders in no locale). Every message in
   the file therefore renders in `locales.default`, so it is Japanese as
   served, whichever `/en/…` pages the build rendered alongside it. The browser
@@ -101,7 +102,7 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   has none either. The file becomes English the moment it is rendered again
   on an `/en/…` URL. A visitor with JavaScript off keeps the Japanese one; one
   file cannot be both. Under the dev server (and `mode: 'server'`) a 404 is
-  rendered at the visitor's URL, where the schema accepts `en`, so it is
+  rendered at the visitor's URL, where the declaration accepts `en`, so it is
   English from the server's HTML on.
 - **An unknown locale is a 404.** `src/routes/[locale]/layout.tsx` exports
   `const { paramsSchema } = locales` — the generator parses the file for the
@@ -110,13 +111,13 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   `not-found.tsx` under a real 404, under `mode: 'server'` as much as on the
   static host (where `404.html` was already what got served). The layout
   still receives `params.locale` as a string — a layout's params are never
-  typed by its schema, because `not-found.tsx` renders under it whether or not
-  the schema accepted —
+  typed by its declaration, because `not-found.tsx` renders under it whether
+  or not the declaration accepted —
   and `[locale]/paths.ts` only ever returns the listed locales, so the build never asks
-  for a pathname the schema would refuse. The schema lives in a Server
+  for a pathname the declaration would refuse. The declaration lives in a Server
   Component on purpose: a value exported from a `'use client'` module reaches
-  the RSC side as a client reference, not a schema, which is why the layout
-  is split into `layout.tsx` (schema, Server Component) and
+  the RSC side as a client reference, not a declaration, which is why the
+  layout is split into `layout.tsx` (declaration, Server Component) and
   `src/components/locale-shell.tsx` (providers, header, hooks — the client
   part).
   Accepting the locale there is also what makes it the locale of that
@@ -162,7 +163,8 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   `vite.config.ts` makes the build write `dist/client/sitemap.xml` listing
   every page it rendered. Nothing here maintains a page list by hand.
 - **The colour scheme is `@k8ordo/color-scheme`'s.** The root layout puts
-  `<ColorSchemeScript />`, the pre-paint inline script, in `<head>` — the
+  `<ColorSchemeScript scheme={colorScheme} />`, the pre-paint inline script,
+  in `<head>` — the
   framework writes it ahead of the stylesheets — and wraps everything
   inside `<body>` in `<ColorSchemeProvider>`; `src/components/theme-switcher.tsx`
   calls `useColorScheme()`. There is no theme context and no hand-written
@@ -372,7 +374,7 @@ export default function RouterLinksPage() {
 - A sample that shows a framework application's files places them as
   `examples/static-basic` and `examples/server-basic` do: route files in
   `src/routes/`, components in `src/components/`, and every other module —
-  Server Actions, schemas, state definitions, data, helpers — in `src/lib/`,
+  Server Actions, form definitions, state definitions, data, helpers — in `src/lib/`,
   both flat. Two files that would collide in one sample are named by their
   feature (`talk-actions.ts`). What a package's docs give a place of its own
   keeps it: `src/i18n.ts` and `src/state.ts` at the root, and messages in
@@ -443,7 +445,7 @@ which were rewritten to this standard. Concretely:
   characters; split a sentence rather than joining three things with 、. Do
   not stack short assertions either — a sentence says one thing in full.
 - Say it with the API's names and the ordinary technical words, never a
-  metaphor or a paraphrase: not 型の付いた箱 but スキーマを持たない状態, not
+  metaphor or a paraphrase: not 型の付いた箱 but フィールドを持たない状態, not
   受け持つ but 扱う (or what it does), not 残り方 but いつまで残るか, not
   〜がそこから決まる but a sentence with its subject (〜から作る), not
   隠れた面／2つの面 but `url`と`entry`, not 境界を越える but
@@ -459,11 +461,11 @@ which were rewritten to this standard. Concretely:
   fits. Prefer the words a Japanese developer would say: 展開する (spread),
   作る (derive), 入力欄 (a form field), 検証する／確かめる (validate, check).
 - The same word for the same thing on every page: 既定値 (never デフォルト;
-  初期値 only for memory state's `initial`), スキーマに合わない値,
+  初期値 only for memory state's `initial`), 宣言に合わない値,
   フィールドごとに既定値に戻る, 履歴エントリ, 購読する／再描画,
   クエリ／パラメータ, Server Component／Client Component.
 - No space between Japanese and Latin letters, digits, or inline code:
-  `zodのスキーマ1つで`, `` `useForm`が返す ``. Keep the spaces inside code.
+  `field`の宣言1つで`, `` `useForm`が返す ``. Keep the spaces inside code.
 - List words with 、 or と, never 中黒 (・). Define a term with a full-width
   colon (`用語：説明`), never a dash. No bold, tables or dashes in prose; no
   runs of seven or more kanji; none of the stock phrases (重要なのは、

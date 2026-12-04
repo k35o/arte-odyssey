@@ -37,8 +37,8 @@ export const claimCspBody = [
     en: "A CSP can allow the inline script by the `nonce` you pass to `ColorSchemeScript` or by the script’s hash. No `'unsafe-inline'` is needed.",
   }),
   message({
-    ja: '`colorSchemeScriptHash()`は、インストールしたバージョンのスクリプトからハッシュを計算します。ポリシーを書く場所で毎回呼べば、更新しても古い値が残りません。',
-    en: '`colorSchemeScriptHash()` computes the hash from the installed version’s script. Call it where the policy is written, and an update never leaves a stale value behind.',
+    ja: '`colorSchemeScriptHash()`は、スクリプトに渡すのと同じ定義から、インストールしたバージョンのスクリプトのハッシュを計算します。ポリシーを書く場所で毎回呼べば、更新しても古い値が残りません。',
+    en: '`colorSchemeScriptHash()` computes the hash of the installed version’s script from the same definition the script is given. Call it where the policy is written, and an update never leaves a stale value behind.',
   }),
 ] as const;
 
@@ -53,8 +53,8 @@ export const claimStorageBody = [
     en: 'The choice is stored in localStorage through `@k8ordo/state`’s `defineLocalState`. Nothing is stored until the visitor chooses.',
   }),
   message({
-    ja: 'あとから`defaultPreference`を変えると、まだ選んでいない訪問者全員の表示が変わります。複数のタブを開いていても、選択は1つにそろいます。',
-    en: 'Change `defaultPreference` later, and every visitor who has not chosen follows it. A choice made in one tab applies to every open tab.',
+    ja: 'あとから`defineColorScheme`の`defaultPreference`を変えると、まだ選んでいない訪問者全員の表示が変わります。複数のタブを開いていても、選択は1つにそろいます。',
+    en: 'Change the `defaultPreference` of `defineColorScheme` later, and every visitor who has not chosen follows it. A choice made in one tab applies to every open tab.',
   }),
 ] as const;
 
@@ -64,8 +64,8 @@ export const demoTitle = message({
 });
 
 export const demoDescription = message({
-  ja: 'ヘッダーの切り替えボタンと同じ`useColorScheme()`を使っています。',
-  en: 'It uses the same `useColorScheme()` as the switch in the header.',
+  ja: 'ヘッダーの切り替えボタンと同じく、`useColorScheme()`と`useAppState(colorSchemeState)`を使っています。',
+  en: 'Like the switch in the header, it uses `useColorScheme()` and `useAppState(colorSchemeState)`.',
 });
 
 export const demoSteps = [

@@ -11,8 +11,8 @@ export const placeTitle = message({
 });
 
 export const placeState = message({
-  ja: 'コンポーネントの値はstateに持ち、同じ値を`HiddenValue`に渡します。`name`にはスキーマでのパスを書きます。',
-  en: 'Keep the component’s value in state and pass the same value to `HiddenValue`. Its `name` is the field’s path in the schema.',
+  ja: 'コンポーネントの値はstateに持ち、同じ値を`HiddenValue`に渡します。`name`には定義でのパスを書きます。',
+  en: 'Keep the component’s value in state and pass the same value to `HiddenValue`. Its `name` is the field’s path in the definition.',
 });
 
 export const placeSubmit = message({

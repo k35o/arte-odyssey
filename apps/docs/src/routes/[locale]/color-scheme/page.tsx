@@ -6,24 +6,32 @@ import * as m from '../../../messages';
 
 import styles from '../../../styles/pages/color-scheme.module.css';
 
+const HERO_DEFINE = `export const colorScheme = defineColorScheme();`;
+
 const HERO_LAYOUT = `<html lang="ja" suppressHydrationWarning>
   <head>
-    <ColorSchemeScript />
+    <ColorSchemeScript scheme={colorScheme} />
   </head>
   <body>
-    <ColorSchemeProvider>{children}</ColorSchemeProvider>
+    <ColorSchemeProvider scheme={colorScheme}>
+      {children}
+    </ColorSchemeProvider>
   </body>
 </html>`;
 
-const HERO_TOGGLE = `const { scheme, setPreference } = useColorScheme();
+const HERO_TOGGLE = `const scheme = useColorScheme();
+const [, update] = useAppState(colorSchemeState);
 
-setPreference(scheme === 'dark' ? 'light' : 'dark');`;
+update({ preference: scheme === 'dark' ? 'light' : 'dark' });`;
 
 const CLAIM_CSP_NONCE = `<head>
-  <ColorSchemeScript nonce={nonce()} />
+  <ColorSchemeScript nonce={nonce()} scheme={colorScheme} />
 </head>`;
 
-const CLAIM_CSP_HASH = `const scriptSrc = ["'self'", await colorSchemeScriptHash()];`;
+const CLAIM_CSP_HASH = `const scriptSrc = [
+  "'self'",
+  await colorSchemeScriptHash(colorScheme),
+];`;
 
 const CLAIM_STORAGE = `colorSchemeState.storageKey;
 // 'k8ordo-state:color-scheme'
@@ -40,6 +48,11 @@ export default function ColorSchemePage() {
         code={
           <>
             <CodeBlock
+              code={HERO_DEFINE}
+              lang="ts"
+              title="src/color-scheme.ts"
+            />
+            <CodeBlock
               code={HERO_LAYOUT}
               lang="tsx"
               title="src/routes/layout.tsx"
@@ -48,7 +61,7 @@ export default function ColorSchemePage() {
           </>
         }
         directory="color-scheme"
-        install="@k8ordo/color-scheme @k8ordo/state zod"
+        install="@k8ordo/color-scheme @k8ordo/state"
         name="@k8ordo/color-scheme"
         tagline={m.colorScheme.tagline}
       />

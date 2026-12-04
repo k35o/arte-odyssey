@@ -1,18 +1,18 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: '検索や絞り込みの条件をURLに残すGETのフォームを書けるようになります。フォームと`@k8ordo/state`が1つのスキーマを共有します。',
-  en: 'Build a GET form that keeps search and filter conditions in the URL. The form and `@k8ordo/state` share one schema.',
+  ja: '検索や絞り込みの条件をURLに残すGETのフォームを書けるようになります。フォームと`@k8ordo/state`は、同じ宣言を読みます。',
+  en: 'Build a GET form that keeps search and filter conditions in the URL. The form and `@k8ordo/state` read one declaration.',
 });
 
 export const shareTitle = message({
-  ja: 'スキーマの共有',
-  en: 'Sharing the schema',
+  ja: '宣言の共有',
+  en: 'Sharing the declaration',
 });
 
 export const sharePageState = message({
-  ja: 'URLに置く状態は、`@k8ordo/state`の`definePageState`に`url`スキーマとして書きます。スキーマの書き方は',
-  en: 'Describe URL state as the `url` schema of `definePageState` from `@k8ordo/state`. How to write that schema is covered in ',
+  ja: 'URLに置く状態は、`@k8ordo/state`の`definePageState`に`url`の宣言として書きます。宣言の書き方は',
+  en: 'Declare URL state as the `url` of `definePageState` from `@k8ordo/state`. How to write that declaration is covered in ',
 });
 
 export const see = message({
@@ -21,13 +21,23 @@ export const see = message({
 });
 
 export const shareFields = message({
-  ja: 'そのスキーマをそのまま`formFields`に渡します。',
-  en: 'Pass that same schema to `formFields`.',
+  ja: 'その宣言をそのまま`defineForm`の`fields`にして、できたフォームを`formFields`に渡します。フォームが送る名前と綴りは、stateが読み返すものと同じです。',
+  en: 'Make that declaration the `fields` of `defineForm` as it is, and pass the form to `formFields`. The form submits the names and spellings the state reads back.',
+});
+
+export const shareWords = message({
+  ja: 'stateの宣言は`messages`を持たないので、エラーは組み込みの文言で表示します。欄ごとに文言を変えることはできません。言い回しを変えるときは、`registerMessages`でそのロケールの文言を差し替えます。',
+  en: 'A state’s declaration carries no `messages`, so the errors show the built-in messages, and one field’s wording cannot be changed. To change the wording, replace that locale’s messages with `registerMessages`.',
+});
+
+export const shareLists = message({
+  ja: '`field.list(field.enum([…]))`はチェックボックスの集まりになり、URLと同じ繰り返しのパラメータを送ります。`field.list(field.string())`のような選択肢以外のリストは、フォームでは繰り返し行になります。GETで送ると`q[0]=…`になり、stateが読む`q`と名前が合いません。',
+  en: 'A `field.list(field.enum([…]))` becomes a checkbox group and submits the repeated param the URL holds. A list of anything else, such as `field.list(field.string())`, becomes repeated rows in a form: a GET submission sends `q[0]=…`, which is not the `q` the state reads.',
 });
 
 export const shareServer = message({
-  ja: '`@k8ordo/framework`のserverモードでは、同じスキーマを`search`としてexportすると、ページが検証済みの条件を受け取ります。詳しくは',
-  en: 'In `@k8ordo/framework`’s server mode, a page that exports the same schema as `search` receives the validated conditions. See ',
+  ja: '`@k8ordo/framework`のserverモードでは、同じ`url`の宣言を`search`としてexportすると、ページが検証済みの条件を受け取ります。詳しくは',
+  en: 'In `@k8ordo/framework`’s server mode, a page that exports the same `url` declaration as `search` receives the validated conditions. See ',
 });
 
 export const formTitle = message({
@@ -36,8 +46,8 @@ export const formTitle = message({
 });
 
 export const formNoState = message({
-  ja: '送信を受け取るServer Actionが無いので、`useForm`には`fields`だけを渡します。第2引数（Server Actionが返す`state`）が無くても、送信のときの検証は行われます。スキーマに合わない条件はURLに書かれません。',
-  en: 'There is no Server Action to receive the submission, so `useForm` takes `fields` alone. Without the second argument (the `state` an action returns), the form is still checked on submit. A condition that does not match the schema is never written to the URL.',
+  ja: '送信を受け取るServer Actionが無いので、`useForm`には`fields`だけを渡します。第2引数（Server Actionが返す`state`）が無くても、送信のときの検証は行われます。宣言に合わない条件はURLに書かれません。',
+  en: 'There is no Server Action to receive the submission, so `useForm` takes `fields` alone. Without the second argument (the `state` an action returns), the form is still checked on submit. A condition the declaration refuses is never written to the URL.',
 });
 
 export const formDefault = message({
@@ -81,13 +91,13 @@ export const demoSteps = [
 ] as const;
 
 export const booleanTitle = message({
-  ja: '文字列のチェックボックス',
-  en: 'Checkbox that submits a string',
+  ja: '`true`を送るチェックボックス',
+  en: 'A checkbox that submits `true`',
 });
 
 export const boolean = message({
-  ja: 'URLに置く真偽値は`z.stringbool()`で書きます。チェックボックスは、`update()`が`true`を書くときと同じ文字列を送ります。そのため、送信でできるURLと`update()`が書くURLは一致します。',
-  en: 'A boolean in the URL is a `z.stringbool()`. Its checkbox submits the same string `update()` writes for `true`, so a submission produces the same URL as `update()`.',
+  ja: 'URLに置く真偽値は`field.boolean()`で宣言します。チェックボックスは、`update()`が`true`を書くときと同じ`true`を送ります。チェックが無ければ何も送らず、既定値の`false`として読みます。そのため、送信でできるURLと`update()`が書くURLは一致します。',
+  en: 'A boolean in the URL is a `field.boolean()`. Its checkbox submits `true`, the string `update()` writes for `true`, and nothing when unchecked, which reads as the default, `false`. A submission produces the same URL as `update()`.',
 });
 
 export const booleanUi = message({

@@ -9,43 +9,37 @@ const t = m.stateMigrate;
 const SALVAGE = `{"layout":"list","pageSize":50}
 {"view":"grid","pageSize":50}`;
 
-const V1 = `export const prefs = defineLocalState(
-  'prefs',
-  z.object({
-    view: z.enum(['grid', 'table']).default('grid'),
-    pageSize: z.number().default(20),
-  }),
-  {
-    version: 1,
-    migrate: (old) => ({
-      view: old['layout'] === 'list' ? 'table' : 'grid',
-      pageSize: old['pageSize'],
-    }),
+const V1 = `export const prefs = defineLocalState('prefs', {
+  fields: {
+    view: field.enum(['grid', 'table'], { default: 'grid' }),
+    pageSize: field.integer({ min: 1, default: 20 }),
   },
-);`;
+  version: 1,
+  migrate: (old) => ({
+    view: old['layout'] === 'list' ? 'table' : 'grid',
+    pageSize: old['pageSize'],
+  }),
+});`;
 
 const ROWS = `{"layout":"list","pageSize":50}
 [1,{"view":"table","pageSize":50}]`;
 
-const V2 = `export const prefs = defineLocalState(
-  'prefs',
-  z.object({
-    view: z.enum(['grid', 'table']).default('grid'),
-    perPage: z.number().default(20),
-  }),
-  {
-    version: 2,
-    migrate: (old, fromVersion) => {
-      if (fromVersion === 0) {
-        return {
-          view: old['layout'] === 'list' ? 'table' : 'grid',
-          perPage: old['pageSize'],
-        };
-      }
-      return { view: old['view'], perPage: old['pageSize'] };
-    },
+const V2 = `export const prefs = defineLocalState('prefs', {
+  fields: {
+    view: field.enum(['grid', 'table'], { default: 'grid' }),
+    perPage: field.integer({ min: 1, default: 20 }),
   },
-);`;
+  version: 2,
+  migrate: (old, fromVersion) => {
+    if (fromVersion === 0) {
+      return {
+        view: old['layout'] === 'list' ? 'table' : 'grid',
+        perPage: old['pageSize'],
+      };
+    }
+    return { view: old['view'], perPage: old['pageSize'] };
+  },
+});`;
 
 export default function StateMigratePage() {
   return (
@@ -84,11 +78,11 @@ export default function StateMigratePage() {
           code={V1}
           lang="ts"
           marks={{
+            6: 'highlight',
+            7: 'highlight',
             8: 'highlight',
             9: 'highlight',
             10: 'highlight',
-            11: 'highlight',
-            12: 'highlight',
           }}
           title="prefs.ts"
         />
@@ -132,7 +126,7 @@ export default function StateMigratePage() {
         <CodeBlock
           code={V2}
           lang="ts"
-          marks={{ 5: 'highlight', 8: 'highlight', 10: 'highlight' }}
+          marks={{ 4: 'highlight', 6: 'highlight', 8: 'highlight' }}
           title="prefs.ts"
         />
         <p>

@@ -641,8 +641,8 @@ export const testingTitle = message({
 });
 
 export const testingPlain = message({
-  ja: '`paramsSchema`や`src/lib/`のモジュール、クライアントコンポーネントのように、リクエストの要らないものは普通のモジュールとしてテストします。リクエストに答えるものは、ビルドが書いたハンドラを呼んでテストします。ホストが呼ぶのと同じ関数です。',
-  en: 'What needs no request, such as a `paramsSchema`, a module under `src/lib/` or a client component, is an ordinary module and is tested as one. What answers a request is tested by calling the handler the build wrote, the same function a host calls.',
+  ja: '`src/lib/`のモジュールやクライアントコンポーネントのように、リクエストの要らないものは普通のモジュールとしてテストします。リクエストに答えるものは、ビルドが書いたハンドラを呼んでテストします。ホストが呼ぶのと同じ関数です。',
+  en: 'What needs no request, such as a module under `src/lib/` or a client component, is an ordinary module and is tested as one. What answers a request is tested by calling the handler the build wrote, the same function a host calls.',
 });
 
 export const testingHandler = message({

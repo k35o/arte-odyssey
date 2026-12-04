@@ -241,7 +241,12 @@ const SYMPTOMS: readonly Symptom[] = [
     cause: t.fallbackGrammarCause,
     fix: t.fallbackGrammarFix,
   },
-  { id: 'sync-schema', title: t.syncTitle, cause: t.syncCause, fix: t.syncFix },
+  {
+    id: 'sync-schema',
+    title: t.paramsKindTitle,
+    cause: t.paramsKindCause,
+    fix: t.paramsKindFix,
+  },
   {
     id: 'server-only',
     title: t.serverOnlyTitle,

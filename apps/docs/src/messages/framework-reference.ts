@@ -17,8 +17,8 @@ export const entriesDescription = message({
 
 export const entriesList = [
   message({
-    ja: '`@k8ordo/framework`：アプリのコードがimportする型と関数です。',
-    en: '`@k8ordo/framework`: the types and functions the application’s code imports.',
+    ja: '`@k8ordo/framework`：アプリのコードがimportする型と関数です。`paramsSchema`と`src/env.ts`を書く`field`も、ここからimportします。',
+    en: '`@k8ordo/framework`: the types and functions the application’s code imports, `field` included, which a `paramsSchema` and `src/env.ts` are written with.',
   }),
   message({
     ja: '`@k8ordo/framework/vite`：`vite.config.ts`で使うプラグイン`framework()`と、インラインスクリプトのハッシュを作る`scriptHash()`です。Viteを読み込みます。',
@@ -29,8 +29,8 @@ export const entriesList = [
     en: '`@k8ordo/framework/server`: server mode only. The functions and types that code inside the handler imports. In static mode, a module that imports a value from it fails the build. It needs nothing from Node.js but `AsyncLocalStorage`, so it runs wherever the handler does.',
   }),
   message({
-    ja: '`@k8ordo/framework/env`：両モードで使えます。`src/env.ts`の`server`スキーマが作った、サーバーの環境変数`env`です。ハンドラが動かすコードから読みます。ブラウザが読み込むモジュールからimportすると、ビルドがエラーになります。',
-    en: '`@k8ordo/framework/env`: either mode. `env`, the server’s environment as the `server` schema in `src/env.ts` produced it, for code the handler runs. A module the browser loads that imports it fails the build.',
+    ja: '`@k8ordo/framework/env`：両モードで使えます。`src/env.ts`の`server`の宣言が読んだ、サーバーの環境変数`env`です。ハンドラが動かすコードから読みます。ブラウザが読み込むモジュールからimportすると、ビルドがエラーになります。',
+    en: '`@k8ordo/framework/env`: either mode. `env`, the server’s environment as the `server` declaration in `src/env.ts` read it, for code the handler runs. A module the browser loads that imports it fails the build.',
   }),
   message({
     ja: '`@k8ordo/framework/serve`：ビルドをNode.jsで動かす`serve()`です。serverモードの`dist/server.js`が呼ぶ関数で、自前のサーバーからも使えます。staticモードのビルドは、静的ホスティングと同じように配信します。',
@@ -155,13 +155,13 @@ export const pageRequest = message({
 });
 
 export const pageSchema = message({
-  ja: '`paramsSchema`：パラメータを検証するスキーマです。Standard Schemaを実装したものを渡します。省略できます。',
-  en: '`paramsSchema`: a schema that validates the parameters. Anything that implements Standard Schema works. Optional.',
+  ja: '`paramsSchema`：パラメータを読む宣言です。`field.object({ … })`を渡します。省略できます。',
+  en: '`paramsSchema`: the declaration that reads the parameters, a `field.object({ … })`. Optional.',
 });
 
 export const pageSearch = message({
-  ja: '`search`：serverモードだけ。ページが読むクエリのスキーマで、`@k8ordo/state`の定義の`url`を渡します。exportしたページは、読んだ値を`search`として受け取ります。',
-  en: '`search`: server mode only. The schema of the query the page reads, the `url` of a `@k8ordo/state` definition. A page that exports it receives the parsed values as `search`.',
+  ja: '`search`：serverモードだけ。ページが読むクエリの宣言で、`@k8ordo/state`の定義の`url`を渡します。exportしたページは、読んだ値を`search`として受け取ります。',
+  en: '`search`: server mode only. The declaration of the query the page reads, the `url` of a `@k8ordo/state` definition. A page that exports it receives the values read as `search`.',
 });
 
 export const layoutDefault = message({
@@ -170,8 +170,8 @@ export const layoutDefault = message({
 });
 
 export const layoutSchema = message({
-  ja: '`paramsSchema`：その下のすべてのページで、ページ自身のスキーマより先に実行されます。',
-  en: '`paramsSchema`: runs for every page below, before the page’s own schema.',
+  ja: '`paramsSchema`：その下のすべてのページで、ページ自身の宣言より先に読まれます。',
+  en: '`paramsSchema`: read for every page below, before the page’s own declaration.',
 });
 
 export const notFoundDefault = message({
@@ -245,8 +245,8 @@ export const routeMethods = message({
 });
 
 export const routeSchema = message({
-  ja: '`paramsSchema`：ページと同じく、パラメータを検証します。',
-  en: '`paramsSchema`: validates the parameters, as a page’s does.',
+  ja: '`paramsSchema`：ページと同じく、パラメータを読む宣言です。',
+  en: '`paramsSchema`: a declaration that reads the parameters, as a page’s does.',
 });
 
 export const routeNote = message({
@@ -265,14 +265,69 @@ export const rootTitle = message({
 });
 
 export const rootDescription = message({
-  ja: 'どれも`@k8ordo/router`のexportを、名前で再exportしています。`paths.ts`のdefault exportの型`Paths`と、`redirect.ts`のdefault exportの型`RedirectTarget`だけは、フレームワーク自身のものです。`useParams`と`useRoute`は、フレームワークが描画しない`<Router>`を読むので含みません。ページは`params`をpropsで受け取ります。それぞれの説明は`@k8ordo/router`の',
-  en: 'Each is an export of `@k8ordo/router`, re-exported by name, except `Paths` and `RedirectTarget`: the framework’s own types for the default export of a `paths.ts` and of a `redirect.ts`. `useParams` and `useRoute` are not among them: they read a `<Router>` the framework never renders. A page receives `params` as a prop instead. Each one is described on the ',
+  ja: 'ほとんどは`@k8ordo/router`のexportを、名前で再exportしたものです。フレームワーク自身のものは、`paths.ts`と`redirect.ts`のdefault exportの型`Paths`と`RedirectTarget`、宣言を作る`field`とその型です。`useParams`と`useRoute`は、フレームワークが描画しない`<Router>`を読むので含みません。ページは`params`をpropsで受け取ります。ルーターのものの説明は`@k8ordo/router`の',
+  en: 'Most are exports of `@k8ordo/router`, re-exported by name. The framework’s own are `Paths` and `RedirectTarget`, the types of a `paths.ts`’s and a `redirect.ts`’s default export, and `field` with the types of a declaration. `useParams` and `useRoute` are not among them: they read a `<Router>` the framework never renders. A page receives `params` as a prop instead. The router’s are described on the ',
 });
 
 export const rootLinkTail = message({
   ja: 'にあります。',
   en: ' page of `@k8ordo/router`.',
 });
+
+export const fieldSummary = message({
+  ja: 'ルートの`paramsSchema`と、`src/env.ts`の`server`と`client`を宣言する関数をまとめたものです。どの種類も1つの文字列を、同じ型のHTMLの入力欄と同じ規則で読みます。',
+  en: 'The builders of what an application declares to the framework: a route’s `paramsSchema`, and the `server` and `client` that `src/env.ts` exports. Each kind reads one string by the rules of the HTML input of that type.',
+});
+
+export const fieldText = message({
+  ja: '文字列。`minLength`と`maxLength`、値全体に合わせる`pattern`を取ります。`email`と`url`は、HTMLの入力欄が受け付ける形だけを読みます。',
+  en: 'A string, with `minLength`, `maxLength` and a `pattern` matched against the whole value. `email` and `url` read only what the HTML input accepts.',
+});
+
+export const fieldNumber = message({
+  ja: '数。HTMLの数の入力欄が送る綴りだけを読み、`min`と`max`、`step`を取ります。',
+  en: 'A number, read only in the spelling an HTML number input submits, with `min`, `max` and `step`.',
+});
+
+export const fieldBoolean = message({
+  ja: '真偽値。`true`か`false`の綴りだけを読みます。',
+  en: 'A boolean, read only from `true` or `false`.',
+});
+
+export const fieldEnum = message({
+  ja: '`values`のどれか1つ。',
+  en: 'One of `values`.',
+});
+
+export const fieldTime = message({
+  ja: '`YYYY-MM-DD`、`HH:MM`、`YYYY-MM-DDTHH:MM`の文字列。`Date`にはせず、文字列のまま読みます。`min`と`max`を取ります。',
+  en: 'A `YYYY-MM-DD`, `HH:MM` or `YYYY-MM-DDTHH:MM` string, read as the string, never a `Date`, with `min` and `max`.',
+});
+
+export const fieldList = message({
+  ja: '`[...name]`のパラメータの区間を、1つずつ`item`で読みます。`min`と`max`は区間の数です。`src/env.ts`では使えません。',
+  en: 'The segments of a `[...name]` parameter, each read as `item`; `min` and `max` count them. Not in `src/env.ts`.',
+});
+
+export const fieldObject = message({
+  ja: '`paramsSchema`と`server`、`client`に渡す形です。キーごとに上の種類を書きます。',
+  en: 'What `paramsSchema`, `server` and `client` take: a kind per key.',
+});
+
+export const fieldCaveats = [
+  message({
+    ja: 'どの種類も`default`と`required`を取ります。値が無いときは`default`を読み、`required`は値が無いことを拒みます。',
+    en: 'Every kind takes `default` and `required`. An absent value reads as the `default`, and `required` refuses one.',
+  }),
+  message({
+    ja: '宣言はデータです。読んだ値を変換することも、関数や非同期の検査を書くこともできません。',
+    en: 'A declaration is data: it transforms nothing it reads, and holds no check written as a function or run asynchronously.',
+  }),
+  message({
+    ja: '拒んだときの文言を渡す`messages`はありません。拒まれたパラメータは答えないパターンに、拒まれた環境変数は名前を挙げたエラーになります。',
+    en: 'There are no `messages` to word a refusal: a refused parameter is a pattern that does not answer, and a refused variable an error naming it.',
+  }),
+] as const;
 
 export const cookiesSummary = message({
   ja: 'serverモードだけ。リクエストのCookieを読み書きします。`guard.ts`と`route.ts`、Server Actionの中で呼びます。',
@@ -478,8 +533,8 @@ export const guardRequest = message({
 });
 
 export const guardParams = message({
-  ja: 'そのディレクトリのパターンのパラメータです。`guard.ts`はスキーマより前に実行されるので、URLの文字列のままです。',
-  en: 'The parameters of the directory’s pattern. A `guard.ts` runs before any schema, so they are the URL’s strings.',
+  ja: 'そのディレクトリのパターンのパラメータで、URLの文字列のままです。`guard.ts`はどのレイアウトよりも上で動くので、宣言の型は付きません。',
+  en: 'The parameters of the directory’s pattern, as the URL’s strings: a `guard.ts` runs above every layout, where no declaration has typed them.',
 });
 
 export const routeRequestSummary = message({

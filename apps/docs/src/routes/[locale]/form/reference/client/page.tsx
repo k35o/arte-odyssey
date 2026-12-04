@@ -67,7 +67,7 @@ export default function FormReferenceClientPage() {
           },
           {
             name: 'array',
-            type: '(path) => ArrayView<Source, path>',
+            type: '(path) => ArrayView<Definition, path>',
             description: t.formHookArray,
           },
           {
@@ -88,16 +88,16 @@ export default function FormReferenceClientPage() {
         params={[
           {
             name: 'fields',
-            type: 'FormFields<Source>',
+            type: 'FormFields<Definition>',
             description: t.formHookFields,
           },
           { name: 'state', type: 'FormState', description: t.formHookState },
         ]}
         returns={{
-          type: 'UseFormReturn<Source>',
+          type: 'UseFormReturn<Definition>',
           description: t.formHookReturns,
         }}
-        signature="useForm(fields: FormFields<Source>, state?: FormState): UseFormReturn<Source>"
+        signature="useForm(fields: FormFields<Definition>, state?: FormState): UseFormReturn<Definition>"
         summary={t.formHookSummary}
       >
         <CodeBlock code={USE_FORM_EXAMPLE} lang="tsx" title="talk-form.tsx" />
@@ -146,7 +146,7 @@ export default function FormReferenceClientPage() {
         fields={[
           {
             name: 'rows',
-            type: 'RowView<Source, Path>[]',
+            type: 'RowView<Definition, Path>[]',
             description: t.arrayViewRows,
           },
           { name: 'add', type: '() => void', description: t.arrayViewAdd },
@@ -171,10 +171,10 @@ export default function FormReferenceClientPage() {
         id="array-view"
         name="ArrayView"
         signature={`type ArrayView<
-  Source extends ObjectSchema | FormDefinition,
-  Path extends array paths of Source,
+  Definition extends FormDefinition,
+  Path extends array paths of Definition,
 > = {
-  rows: RowView<Source, Path>[];
+  rows: RowView<Definition, Path>[];
   add: () => void;
   canAdd: boolean;
   canRemove: boolean;
@@ -202,8 +202,8 @@ export default function FormReferenceClientPage() {
         id="row-view"
         name="RowView"
         signature={`type RowView<
-  Source extends ObjectSchema | FormDefinition,
-  Path extends array paths of Source,
+  Definition extends FormDefinition,
+  Path extends array paths of Definition,
 > = {
   key: string;
   index: number;
@@ -302,7 +302,7 @@ export default function FormReferenceClientPage() {
           },
           {
             name: 'arrays',
-            type: '{ [path]: DerivedArray<Source, path> }',
+            type: '{ [path]: DerivedArray<Definition, path> }',
             description: t.formFieldsTypeArrays,
           },
           {
@@ -310,20 +310,14 @@ export default function FormReferenceClientPage() {
             type: 'DerivedRule[]',
             description: t.formFieldsTypeRules,
           },
-          {
-            name: 'dropped',
-            type: 'DroppedCheck[]',
-            description: t.formFieldsTypeDropped,
-          },
         ]}
         from={FROM}
         id="form-fields"
         name="FormFields"
-        signature={`type FormFields<Source extends ObjectSchema | FormDefinition> = {
-  fields: { [Path in field paths of Source]: DerivedField<input of Path> };
-  arrays: { [Path in array paths of Source]: DerivedArray<Source, Path> };
+        signature={`type FormFields<Definition extends FormDefinition> = {
+  fields: { [Path in field paths of Definition]: DerivedField<input of Path> };
+  arrays: { [Path in array paths of Definition]: DerivedArray<Definition, Path> };
   rules: DerivedRule[];
-  dropped: DroppedCheck[];
 };`}
         summary={t.formFieldsTypeSummary}
       />

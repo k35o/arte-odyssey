@@ -11,8 +11,10 @@ import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';
 
-const FORM_EXAMPLE = `// schema.ts
-export const eventSchema = z.object({ eventDate: z.iso.date() });
+const FORM_EXAMPLE = `// event-definition.ts
+export const eventForm = defineForm({
+  fields: { eventDate: field.date({ required: true }) },
+});
 
 // event-form.tsx
 const eventDate = form.field('eventDate');

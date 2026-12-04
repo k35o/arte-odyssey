@@ -6,48 +6,63 @@ export const introduction = message({
 });
 
 export const absenceTitle = message({
-  ja: '`fields must tolerate absence`',
-  en: '`fields must tolerate absence`',
+  ja: '`a state reads an absent value as its default`',
+  en: '`a state reads an absent value as its default`',
 });
 
 export const absenceCause = message({
-  ja: 'スキーマのフィールドに`.default()`も`.optional()`も付いていません。URLのパラメータやストレージの値はいつでも欠けうるので、定義はモジュールの読み込みの時点でエラーになります。',
-  en: 'A field has neither `.default()` nor `.optional()`. A URL parameter or a stored value can always be missing, so the definition throws as the module loads.',
+  ja: '`@k8ordo/form`の`field`で`required: true`を付けた宣言を、状態の定義に渡しています。状態は無い値を既定値として読むので、必須のフィールドを持てません。定義は作った時点でエラーになり、エラー文はフィールドの名前を挙げます。',
+  en: 'A declaration made with `@k8ordo/form`’s `field` and `required: true` is handed to a state definition. A state reads an absent value as its default, so it holds no required field. The definition throws as it is made, and the error names the field.',
 });
 
 export const absenceFix = message({
-  ja: 'エラーに挙がったフィールドに、`.default()`か`.optional()`を付けます。`zod/mini`なら`z._default()`か`z.optional()`です。エラー文が`rejects its own defaults`なら、オブジェクト全体の`.refine()`がすべて既定値の状態を受け付けるようにします。',
-  en: 'Add `.default()` or `.optional()` to the fields the error names (`z._default()` or `z.optional()` in `zod/mini`). If the error says `rejects its own defaults`, make the object-level `.refine()` accept the all-defaults value.',
+  ja: '状態に渡す宣言から`required`を外します。`@k8ordo/state`の`field`には、`required`がありません。',
+  en: 'Drop `required` from the declaration the state is given. `@k8ordo/state`’s `field` has no `required` at all.',
 });
 
 export const urlBooleanTitle = message({
-  ja: '`url boolean fields must use z.stringbool()`',
-  en: '`url boolean fields must use z.stringbool()`',
+  ja: 'URLの`yes`や`1`を読まない真偽値',
+  en: 'A boolean that does not read `yes` or `1` from the URL',
 });
 
 export const urlBooleanCause = message({
-  ja: '`url`のフィールドか配列の要素に、`z.boolean()`か`z.coerce.boolean()`を書いています。どちらもURLの`"false"`を`false`として読めないので、定義はモジュールの読み込みの時点でエラーになります。',
-  en: 'A `url` field or array item is `z.boolean()` or `z.coerce.boolean()`. Neither reads the URL’s `"false"` as `false`, so the definition throws as the module loads.',
+  ja: '`field.boolean()`は`true`と`false`だけを読みます。`?inStock=yes`や`?inStock=1`は読めないので、既定値の`false`になります。ほかの綴りを読ませる方法はありません。',
+  en: '`field.boolean()` reads only `true` and `false`. `?inStock=yes` and `?inStock=1` do not read, so the value is the default, `false`. There is no way to accept another spelling.',
 });
 
 export const urlBooleanFix = message({
-  ja: '`z.stringbool()`に書き換えます。',
-  en: 'Use `z.stringbool()`.',
+  ja: "リンクやフォームが`true`で書くようにします。チェックボックスなら`value=\"true\"`です。古いリンクの綴りも読むなら、`field.enum(['yes', 'no'])`のように綴りを宣言し、読んだ値をアプリで真偽値に直します。",
+  en: "Make links and forms write `true`; for a checkbox, `value=\"true\"`. To read the spelling old links carry as well, declare the spelling itself, such as `field.enum(['yes', 'no'])`, and turn the value into a boolean in the app.",
 });
 
 export const urlArrayTitle = message({
-  ja: '`url array fields must default to []`',
-  en: '`url array fields must default to []`',
+  ja: '`is a list with a default`',
+  en: '`is a list with a default`',
 });
 
 export const urlArrayCause = message({
-  ja: '`url`の配列が`.optional()`か、`[]`以外の既定値を持っています。パラメータの無いURLと、空の配列を書いたURLは同じです。既定値が`[]`でないと、空の配列を書けません。',
-  en: 'A `url` array is `.optional()` or defaults to something other than `[]`. A URL without the parameter and a URL written with an empty array are the same. Unless the default is `[]`, an empty array can never be written.',
+  ja: '`url`の`field.list()`に`default`を付けています。パラメータの無いURLと、空の配列を書いたURLは同じです。既定値があると、空の配列を書けません。',
+  en: 'A `field.list()` in `url` has a `default`. A URL without the parameter and a URL written with an empty array are the same. With a default, an empty array could never be written.',
 });
 
 export const urlArrayFix = message({
-  ja: '`.default([])`にします。',
-  en: 'Give it `.default([])`.',
+  ja: '`default`を外します。`url`の配列は、パラメータが無ければ`[]`を読みます。空のときに何を表示するかは、読んだあとでアプリが決めます。',
+  en: 'Drop the `default`. A list in `url` reads `[]` when its parameter is absent; what an empty list shows is the app’s decision after reading it.',
+});
+
+export const urlObjectTitle = message({
+  ja: '`which a URL param cannot spell`',
+  en: '`which a URL param cannot spell`',
+});
+
+export const urlObjectCause = message({
+  ja: '`url`に`field.object()`か、文字列で書けない要素の配列を宣言しています。URLのパラメータは、1つの文字列かその繰り返しです。',
+  en: 'A `field.object()`, or a list of items no string can spell, is declared in `url`. A URL parameter is one string, or that string repeated.',
+});
+
+export const urlObjectFix = message({
+  ja: 'オブジェクトの中のフィールドを、`url`のフィールドとして1つずつ並べます。URLに要らない値なら、`entry`に置きます。',
+  en: 'List the fields inside the object one by one as `url` fields. If the value does not need to be in the URL, keep it in `entry`.',
 });
 
 export const clientModuleTitle = message({
@@ -66,18 +81,18 @@ export const clientModuleFix = message({
 });
 
 export const serializationTitle = message({
-  ja: '`has no URL serialization`',
-  en: '`has no URL serialization`',
+  ja: '`cannot write to a URL`',
+  en: '`cannot write to a URL`',
 });
 
 export const serializationCause = message({
-  ja: '`url`のフィールドに、`Date`のようにURLで表せない値を書いています。',
-  en: 'A value no URL can hold, such as a `Date`, is being written to a `url` field.',
+  ja: '`url`のフィールドに、その種類で書けない値を`update()`や`href`へ渡しています。`field.date()`に`Date`を渡したときなどです。',
+  en: 'A value the field’s kind cannot write is handed to `update()` or `href` for a `url` field, such as a `Date` for a `field.date()`.',
 });
 
 export const serializationFix = message({
-  ja: 'URLに置けるのは文字列と数値と真偽値、およびそれらの配列だけです。日付は文字列で持ちます。',
-  en: 'Keep `url` fields to strings, numbers, booleans and arrays of them. Hold a date as a string.',
+  ja: "フィールドの種類が読む値を渡します。`field.date()`なら`'2026-12-03'`のような文字列です。",
+  en: "Hand over the value the field’s kind reads: for a `field.date()`, a string such as `'2026-12-03'`.",
 });
 
 export const fullLoadTitle = message({
@@ -95,34 +110,49 @@ export const fullLoadFix = message({
   en: 'Under that router, change the URL with links and GET forms. `@k8ordo/framework` runs on `@k8ordo/router`, where it is never a full page load.',
 });
 
-export const stringboolTitle = message({
-  ja: '書くたびに既定値に戻る真偽値',
-  en: 'A boolean that resets on every write',
+export const writeResetsTitle = message({
+  ja: '書くと既定値に戻る値',
+  en: 'A value that resets when written',
 });
 
-export const stringboolCause = message({
-  ja: '`entry`やWeb Storage、Cookieのスキーマに`z.stringbool()`を書いています。これらの置き場所では、書いた`true`が真偽値のままスキーマに渡ります。`z.stringbool()`は文字列しか受け付けないので、その`true`を拒み、フィールドは既定値に戻ります。',
-  en: 'The schema of `entry`, Web Storage or a cookie uses `z.stringbool()`. In those places the written `true` reaches the schema as a boolean. `z.stringbool()` accepts only a string, so it rejects that `true` and the field falls back to its default.',
+export const writeResetsCause = message({
+  ja: '`update()`は、まとめた値をフィールドで読み直してから反映します。`min: 1`の`page`に`0`を書くと、`?page=0`を開いたときと同じく既定値の`1`になります。`field.enum()`に無い値も同じです。',
+  en: '`update()` reads the merged values through the fields before applying them. Writing `0` to a `page` with `min: 1` lands on the default `1`, as opening `?page=0` would. So does a value a `field.enum()` does not list.',
 });
 
-export const stringboolFix = message({
-  ja: '`z.boolean()`に書き換えます。`url`から`entry`へ移したフィールドも、同じように書き換えます。',
-  en: 'Use `z.boolean()`. A field moved from `url` to `entry` needs the same change.',
+export const writeResetsFix = message({
+  ja: 'フィールドの制約に合う値を書きます。範囲の外の値を端に寄せたいなら、書く前にアプリで寄せます。',
+  en: 'Write a value the field’s constraints accept. To clamp a value that falls outside the range, clamp it in the app before writing.',
 });
 
 export const dateTitle = message({
-  ja: '再読み込みで既定値に戻る日付',
-  en: 'A date that resets after a reload',
+  ja: '`Date`にならない日付',
+  en: 'A date that is not a `Date`',
 });
 
 export const dateCause = message({
-  ja: 'Web StorageとCookieの値はJSONで保存されます。読み戻した`Date`は文字列になり、`z.date()`はその文字列を拒みます。フィールドは既定値に戻ります。`update()`はJSONを経由せずに値を反映するため、書いた直後だけ`Date`のまま表示されます。',
-  en: 'Web Storage and cookie values are stored as JSON. A `Date` comes back as a string, which `z.date()` rejects, so the field falls back to its default. The `Date` shows right after the write because `update()` applies the value without going through JSON.',
+  ja: "`field.date()`の値は、`'2026-12-03'`のような文字列です。URLにもJSONにもそのまま書けるように、`Date`にはしません。",
+  en: "A `field.date()` value is a string such as `'2026-12-03'`. It stays a string so that a URL and JSON keep it as it is, never a `Date`.",
 });
 
 export const dateFix = message({
-  ja: 'フィールドをJSONで表せる型にします。日付は文字列で持ちます。',
-  en: 'Keep the field to a type JSON can hold. Hold a date as a string.',
+  ja: '日付を計算する場所で、文字列から変換します。比べるだけなら、`YYYY-MM-DD`の文字列のまま比べられます。',
+  en: 'Convert the string where the date is calculated with. To compare two dates, compare the `YYYY-MM-DD` strings as they are.',
+});
+
+export const limitsTitle = message({
+  ja: 'フィールドで書けない制約',
+  en: 'Constraints a field cannot declare',
+});
+
+export const limitsCause = message({
+  ja: 'フィールドが宣言するのは、1つの値の種類と`min`や`pattern`のような制約だけです。値の変換、種類のunion、`null`、フィールドをまたいだ検証はありません。',
+  en: 'A field declares one value’s kind and constraints such as `min` and `pattern`, nothing more. There is no transform, no union of kinds, no `null`, and no check across fields.',
+});
+
+export const limitsFix = message({
+  ja: '変換と組み合わせの検証は、読んだあとでアプリが行います。値が無いことは、`null`の代わりに`default`の無いフィールドが読む`undefined`で表します。',
+  en: 'Transform values and check combinations in the app after reading them. Represent a missing value with the `undefined` a field without a `default` reads, in place of `null`.',
 });
 
 export const sharedKeyTitle = message({
@@ -181,8 +211,8 @@ export const testNavigatesCause = message({
 });
 
 export const testNavigatesFix = message({
-  ja: 'ルーターの代わりに、テストの中で`navigate`イベントを受け取って`event.intercept()`を呼びます。',
-  en: 'Intercept the `navigate` event in the test itself, calling `event.intercept()` as a router would.',
+  ja: '`beforeEach`で`@k8ordo/state/testing`の`mountPageUrl()`を呼びます。ルーターの代わりに`navigate`イベントを`intercept()`します。',
+  en: 'Call `mountPageUrl()` from `@k8ordo/state/testing` in `beforeEach`. It intercepts the `navigate` event in a router’s place.',
 });
 
 export const causeLabel = message({

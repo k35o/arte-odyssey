@@ -116,8 +116,8 @@ export const typesBefore = message({
 });
 
 export const typesSchemaBefore = message({
-  ja: '`@k8ordo/framework`では、`paramsSchema`を書いたページへのリンクとそのページは、paramをスキーマが作った型で扱います。詳しくは',
-  en: 'Under `@k8ordo/framework`, links to a page with a `paramsSchema`, and the page itself, take its params as the type the schema produces. See ',
+  ja: '`@k8ordo/framework`では、`paramsSchema`を書いたページへのリンクとそのページは、paramを宣言が読む値の型で扱います。詳しくは',
+  en: 'Under `@k8ordo/framework`, links to a page with a `paramsSchema`, and the page itself, take its params as the type the declaration reads. See ',
 });
 
 export const typesSchemaAfter = message({
