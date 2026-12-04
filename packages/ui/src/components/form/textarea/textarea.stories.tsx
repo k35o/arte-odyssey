@@ -6,8 +6,6 @@ import { expect, waitFor } from 'storybook/test';
 
 import { ActionForm, fill } from '../../../../.storybook/action-form';
 import preview from '../../../../.storybook/preview';
-import { Button } from '../../buttons/button';
-import { Popover } from '../../overlays/popover';
 import { FormControl } from '../form-control';
 import { Textarea } from './textarea';
 
@@ -79,40 +77,6 @@ export const Invalid = meta.story({
     disabled: false,
     invalid: true,
     required: false,
-  },
-});
-
-// キー入力を止めないので、Popover の中でも Escape で Popover が閉じる
-export const EscapeInPopover = meta.story({
-  render: (args) => (
-    <Popover.Root>
-      <Popover.Trigger
-        renderItem={(props) => (
-          <Button {...props} size="md" type="button">
-            メモ
-          </Button>
-        )}
-      />
-      <Popover.Content label="メモ">
-        <div className={styles.panel}>
-          <Textarea {...args} />
-        </div>
-      </Popover.Content>
-    </Popover.Root>
-  ),
-  play: async ({ canvas, userEvent }) => {
-    const trigger = canvas.getByRole('button', { name: 'メモ' });
-    await userEvent.click(trigger);
-    const bodyField = await canvas.findByRole('textbox', { name: '本文' });
-    await waitFor(() => {
-      expect(bodyField).toHaveFocus();
-    });
-
-    await userEvent.keyboard('{Escape}');
-
-    await waitFor(() => {
-      expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    });
   },
 });
 

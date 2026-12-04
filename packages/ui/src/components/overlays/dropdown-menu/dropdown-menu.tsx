@@ -15,7 +15,12 @@ import { Button } from '../../buttons/button';
 import { IconButton } from '../../buttons/icon-button';
 import { ChevronDownIcon } from '../../icons/chevron-down';
 import { useListNavigation } from '../_internal';
-import { PopoverBase, useOpenContext } from '../popover';
+import { PopoverBase } from '../popover';
+import {
+  useMenuButton,
+  usePopoverContext,
+  usePopoverToggle,
+} from '../popover/hooks';
 import { MenuContextProvider, useMenuContent, useMenuItem } from './hooks';
 import { itemClass, panelClass } from './shared';
 
@@ -45,18 +50,24 @@ export const Root: FC<
 );
 
 const MenuProvider: FC<PropsWithChildren> = ({ children }) => {
-  const { isOpen, onClose } = useOpenContext();
+  const { hide } = usePopoverContext();
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const nav = useListNavigation({
-    open: isOpen,
     activeId,
     setActiveId,
     loop: true,
   });
+  usePopoverToggle((open) => {
+    if (open) {
+      nav.activateInitial();
+    } else {
+      nav.reset();
+    }
+  });
 
   return (
-    <MenuContextProvider value={{ ...nav, closeRoot: onClose }}>
+    <MenuContextProvider value={{ ...nav, closeRoot: hide }}>
       {children}
     </MenuContextProvider>
   );
@@ -157,22 +168,22 @@ export const Trigger: FC<{
   size?: ComponentProps<typeof Button>['size'];
   variant?: ComponentProps<typeof Button>['variant'];
   color?: ComponentProps<typeof Button>['color'];
-}> = ({ label, size = 'md', variant = 'solid', color = 'base' }) => (
-  <PopoverBase.Trigger
-    renderItem={(props) => (
-      <Button
-        {...props}
-        color={color}
-        endIcon={<ChevronDownIcon />}
-        size={size}
-        type="button"
-        variant={variant}
-      >
-        {label}
-      </Button>
-    )}
-  />
-);
+}> = ({ label, size = 'md', variant = 'solid', color = 'base' }) => {
+  const props = useMenuButton();
+  return (
+    <Button
+      {...props}
+      aria-haspopup="menu"
+      color={color}
+      endIcon={<ChevronDownIcon />}
+      size={size}
+      type="button"
+      variant={variant}
+    >
+      {label}
+    </Button>
+  );
+};
 
 export const IconTrigger: FC<{
   icon: ReactNode;
@@ -180,19 +191,19 @@ export const IconTrigger: FC<{
   size?: ComponentProps<typeof IconButton>['size'];
   variant?: ComponentProps<typeof IconButton>['variant'];
   color?: ComponentProps<typeof IconButton>['color'];
-}> = ({ icon, label, size = 'md', variant = 'solid', color = 'base' }) => (
-  <PopoverBase.Trigger
-    renderItem={(props) => (
-      <IconButton
-        {...props}
-        color={color}
-        label={label}
-        size={size}
-        tooltipDisabled
-        variant={variant}
-      >
-        {icon}
-      </IconButton>
-    )}
-  />
-);
+}> = ({ icon, label, size = 'md', variant = 'solid', color = 'base' }) => {
+  const props = useMenuButton();
+  return (
+    <IconButton
+      {...props}
+      aria-haspopup="menu"
+      color={color}
+      label={label}
+      size={size}
+      tooltipDisabled
+      variant={variant}
+    >
+      {icon}
+    </IconButton>
+  );
+};

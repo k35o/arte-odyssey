@@ -6,6 +6,7 @@ import type { FC, InputHTMLAttributes, Ref } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { mergeRefs } from '../../../helpers/merge-refs';
+import { useHydrated } from '../../../hooks/hydrated';
 import { getMessages } from '../../../i18n/current';
 import { commitInputValue } from '../../../internal/commit-input-value';
 import { CalendarIcon } from '../../icons/calendar';
@@ -56,6 +57,7 @@ export const DatePicker: FC<Props> = ({
   // 開いた時点の入力値。カレンダーは開くたびに作り直し、その値の月から始める
   const [openedWith, setOpenedWith] = useState('');
   const locked = disabled || readOnly || pending;
+  const hydrated = useHydrated();
 
   return (
     <div
@@ -100,7 +102,7 @@ export const DatePicker: FC<Props> = ({
             <button
               {...props}
               aria-label={messages.datePickerOpen}
-              popoverTarget={undefined}
+              popoverTarget={hydrated ? props.popoverTarget : undefined}
               className={clsx(
                 styles.trigger,
                 focusRing.ringNoBorder,
