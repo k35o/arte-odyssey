@@ -6,6 +6,9 @@ workflows:
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.3.0'
+    '.github/workflows/docs.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'jdx/mise-action@v5.3.0'
     '.github/workflows/pavo.yml': []
     '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
