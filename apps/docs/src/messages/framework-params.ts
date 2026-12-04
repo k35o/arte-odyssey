@@ -21,23 +21,23 @@ export const schemaTitle = message({
 });
 
 export const schemaNameCallout = message({
-  ja: 'ページのpropがparamsなので、exportの名前はparamsSchema',
-  en: 'The page’s prop is params, so the export is paramsSchema',
+  ja: 'exportの名前は、型を付けるpropと同じparams',
+  en: 'The export is named params, after the prop it types',
 });
 
 export const schemaExport = message({
-  ja: "`page.tsx`から`paramsSchema`をexportすると、ページを描画する前に宣言がパラメータを読みます。`field.integer()`は区間を数として読むので、`PageProps<'/products/:id'>`の`params.id`は`number`になります。型は生成されたルート表から引くので、`params`の型を手で書く必要はありません。",
-  en: "Export `paramsSchema` from `page.tsx`, and the declaration reads the parameter before the page renders. `field.integer()` reads the segment as a number, so `params.id` in `PageProps<'/products/:id'>` is a `number`. The type comes from the generated route table, so you never write the type of `params` by hand.",
+  ja: "`page.tsx`から`params`をexportすると、ページを描画する前に宣言がパラメータを読みます。`field.integer()`は区間を数として読むので、`PageProps<'/products/:id'>`の`params.id`は`number`になります。型は生成されたルート表から引くので、`params`の型を手で書く必要はありません。",
+  en: "Export `params` from `page.tsx`, and the declaration reads the parameter before the page renders. `field.integer()` reads the segment as a number, so `params.id` in `PageProps<'/products/:id'>` is a `number`. The type comes from the generated route table, so you never write the type of `params` by hand.",
 });
 
 export const schemaKinds = message({
-  ja: '`paramsSchema`には`field.object({ … })`を渡し、パラメータごとに値の種類を書きます。種類には`string`や`integer`、`enum`などがあり、それぞれ同じ型のHTMLの入力欄と同じ規則で区間を読みます。`field.object()`でないものをexportすると、`paramsSchema: a route file exports … as paramsSchema`で始まるエラーになります。',
-  en: '`paramsSchema` takes `field.object({ … })`, with a kind per parameter. The kinds, such as `string`, `integer` and `enum`, each read the segment by the rules of the HTML input of that type. Exporting anything but `field.object()` fails with an error that begins `paramsSchema: a route file exports … as paramsSchema`.',
+  ja: '`params`には`field.object({ … })`を渡し、パラメータごとに値の種類を書きます。種類には`string`や`integer`、`enum`などがあり、それぞれ同じ型のHTMLの入力欄と同じ規則で区間を読みます。`field.object()`でないものをexportすると、`params: a route file exports … as params`で始まるエラーになります。',
+  en: '`params` takes `field.object({ … })`, with a kind per parameter. The kinds, such as `string`, `integer` and `enum`, each read the segment by the rules of the HTML input of that type. Exporting anything but `field.object()` fails with an error that begins `params: a route file exports … as params`.',
 });
 
 export const schemaParse = message({
-  ja: '`field`は`@k8ordo/framework`からimportします。`@k8ordo/i18n`の`locales.paramsSchema`も、同じ形の宣言です。exportはファイルの構文解析で見つけるので、`export const { paramsSchema } = locales`のような分割代入でも構いません。',
-  en: 'Import `field` from `@k8ordo/framework`. `locales.paramsSchema` from `@k8ordo/i18n` is a declaration of the same kind. The export is found by parsing the file, so a destructured `export const { paramsSchema } = locales` works too.',
+  ja: '`field`は`@k8ordo/framework`からimportします。`@k8ordo/i18n`の`locales.paramsSchema`も、同じ形の宣言です。exportはファイルの構文解析で見つけるので、`export const params = locales.paramsSchema`のように、ほかで作った宣言をそのまま渡せます。',
+  en: 'Import `field` from `@k8ordo/framework`. `locales.paramsSchema` from `@k8ordo/i18n` is a declaration of the same kind. The export is found by parsing the file, so `export const params = locales.paramsSchema` hands over a declaration made elsewhere.',
 });
 
 export const schemaLimits = message({
@@ -46,8 +46,8 @@ export const schemaLimits = message({
 });
 
 export const schemaServerFile = message({
-  ja: "`paramsSchema`は`'use client'`の無いファイルからexportします。`'use client'`のモジュールからexportした値は、サーバー側にはクライアントの参照として渡り、宣言として読めません。",
-  en: "Export `paramsSchema` from a file without `'use client'`. A value exported from a `'use client'` module reaches the server as a client reference, which cannot be read as a declaration.",
+  ja: "`params`は`'use client'`の無いファイルからexportします。`'use client'`のモジュールからexportした値は、サーバー側にはクライアントの参照として渡り、宣言として読めません。",
+  en: "Export `params` from a file without `'use client'`. A value exported from a `'use client'` module reaches the server as a client reference, which cannot be read as a declaration.",
 });
 
 export const stackTitle = message({
@@ -56,8 +56,8 @@ export const stackTitle = message({
 });
 
 export const stackRuns = message({
-  ja: '`layout.tsx`も`paramsSchema`をexportできます。ページを描画する前に、上のレイアウトの宣言から順にパラメータを読み、最後にページ自身の宣言が読みます。',
-  en: 'A `layout.tsx` can export `paramsSchema` too. Before the page renders, the declarations read the params from the outermost layout down, and the page’s own reads last.',
+  ja: '`layout.tsx`も`params`をexportできます。ページを描画する前に、上のレイアウトの宣言から順にパラメータを読み、最後にページ自身の宣言が読みます。',
+  en: 'A `layout.tsx` can export `params` too. Before the page renders, the declarations read the params from the outermost layout down, and the page’s own reads last.',
 });
 
 export const stackEach = message({
@@ -226,8 +226,8 @@ export const aboveTitle = message({
 });
 
 export const aboveParams = message({
-  ja: "`paths.ts`の関数は、上のディレクトリのパラメータを、上のディレクトリのレイアウトが読んだ形で受け取ります。上の`paths.ts`が返した値をURLの綴りにしてから、このディレクトリより上にあるレイアウトの`paramsSchema`で外側から順に読み直したものです。隣のページの宣言と、同じディレクトリのレイアウトの宣言は、まだ値の無いこのディレクトリのパラメータを読むことがあるので使いません。`[locale]/layout.tsx`の宣言がロケールを読むなら、`locale`はそのロケールです。`[year]`のレイアウトが`field.integer()`で読むなら、上の`paths.ts`が`'2024'`を返しても、`year`は数値の`2024`で届きます。どの宣言も読まないパラメータは文字列のままです。ビルドは、上の値の組み合わせごとに関数を1回呼びます。この例では、`ja`と`en`のそれぞれについて記事のidを返します。",
-  en: "The function receives the parameters of the directories above it as the layouts above read them: each value the `paths.ts` above returned, spelled as the URL carries it, then read again by the `paramsSchema` exports of the layouts in the directories above this one, outer first. The page beside it and a layout in its own directory take no part, since they may read this directory’s parameter, which has no value yet. When `[locale]/layout.tsx`’s declaration reads the locale, `locale` is that locale. When `[year]`’s layout reads it with `field.integer()`, `year` arrives as the number `2024` even if the `paths.ts` above returned `'2024'`. A parameter no such declaration reads stays a string. The build calls it once per combination of their values. Here it returns the post ids for `ja`, and again for `en`.",
+  ja: "`paths.ts`の関数は、上のディレクトリのパラメータを、上のディレクトリのレイアウトが読んだ形で受け取ります。上の`paths.ts`が返した値をURLの綴りにしてから、このディレクトリより上にあるレイアウトの`params`で外側から順に読み直したものです。隣のページの宣言と、同じディレクトリのレイアウトの宣言は、まだ値の無いこのディレクトリのパラメータを読むことがあるので使いません。`[locale]/layout.tsx`の宣言がロケールを読むなら、`locale`はそのロケールです。`[year]`のレイアウトが`field.integer()`で読むなら、上の`paths.ts`が`'2024'`を返しても、`year`は数値の`2024`で届きます。どの宣言も読まないパラメータは文字列のままです。ビルドは、上の値の組み合わせごとに関数を1回呼びます。この例では、`ja`と`en`のそれぞれについて記事のidを返します。",
+  en: "The function receives the parameters of the directories above it as the layouts above read them: each value the `paths.ts` above returned, spelled as the URL carries it, then read again by the `params` exports of the layouts in the directories above this one, outer first. The page beside it and a layout in its own directory take no part, since they may read this directory’s parameter, which has no value yet. When `[locale]/layout.tsx`’s declaration reads the locale, `locale` is that locale. When `[year]`’s layout reads it with `field.integer()`, `year` arrives as the number `2024` even if the `paths.ts` above returned `'2024'`. A parameter no such declaration reads stays a string. The build calls it once per combination of their values. Here it returns the post ids for `ja`, and again for `en`.",
 });
 
 export const aboveMissing = message({
@@ -259,12 +259,12 @@ export const stopsList = [
     en: 'A `paths.ts` below a parameter that has none: `[locale]/posts/[id]/paths.ts is asked for its values once per value of the parameters above it, and /:locale/posts still holds one — …`',
   }),
   message({
-    ja: 'レイアウトの宣言が拒んだ値の下の`paths.ts`：`the paths.ts files stand where a params schema refuses the values above them, so they were not asked: /last/:slug ([year]/[slug]/paths.ts)`',
-    en: 'A `paths.ts` below a value a layout’s declaration refuses: `the paths.ts files stand where a params schema refuses the values above them, so they were not asked: /last/:slug ([year]/[slug]/paths.ts)`',
+    ja: 'レイアウトの宣言が拒んだ値の下の`paths.ts`：`the paths.ts files stand where a params declaration refuses the values above them, so they were not asked: /last/:slug ([year]/[slug]/paths.ts)`',
+    en: 'A `paths.ts` below a value a layout’s declaration refuses: `the paths.ts files stand where a params declaration refuses the values above them, so they were not asked: /last/:slug ([year]/[slug]/paths.ts)`',
   }),
   message({
-    ja: '宣言に合わない値：`a paths.ts returned values a params schema refused: /products/shoes`',
-    en: 'A value a declaration refuses: `a paths.ts returned values a params schema refused: /products/shoes`',
+    ja: '宣言に合わない値：`a paths.ts returned values a params declaration refused: /products/shoes`',
+    en: 'A value a declaration refuses: `a paths.ts returned values a params declaration refused: /products/shoes`',
   }),
   message({
     ja: 'ページが`notFound()`を呼ぶ値：`a paths.ts returned values whose page called notFound(): /products/3`',
@@ -325,8 +325,8 @@ export const fallbackBrowser = message({
 });
 
 export const fallbackSchemas = message({
-  ja: 'ページの`paramsSchema`は、シェルでは読まれません。ホスティングはパターンに合うURLならどれにもシェルを返すので、シェルは`/posts/abc`にも答えます。記事はURLの綴りのまま`String(post.id) === match.id`で探し、見つからなければ`notFound()`を呼びます。一方でレイアウトの`paramsSchema`は、シェルが埋めたパラメータを読みます。そのためロケールの宣言は、ページでなくレイアウトに置きます。',
-  en: 'A page’s `paramsSchema` is not read for a shell. The host answers every URL that fits the pattern with the shell, `/posts/abc` as much as `/posts/3`, so look the post up by the URL’s spelling, `String(post.id) === match.id`, and call `notFound()` when there is none. A layout’s `paramsSchema` is read, over the parameters the shell fills, which is why the locale’s declaration belongs on a layout rather than a page.',
+  ja: 'ページの`params`は、シェルでは読まれません。ホスティングはパターンに合うURLならどれにもシェルを返すので、シェルは`/posts/abc`にも答えます。記事はURLの綴りのまま`String(post.id) === match.id`で探し、見つからなければ`notFound()`を呼びます。一方でレイアウトの`params`は、シェルが埋めたパラメータを読みます。そのためロケールの宣言は、ページでなくレイアウトに置きます。',
+  en: 'A page’s `params` is not read for a shell. The host answers every URL that fits the pattern with the shell, `/posts/abc` as much as `/posts/3`, so look the post up by the URL’s spelling, `String(post.id) === match.id`, and call `notFound()` when there is none. A layout’s `params` is read, over the parameters the shell fills, which is why the locale’s declaration belongs on a layout rather than a page.',
 });
 
 export const shellPathsTitle = message({
@@ -395,8 +395,8 @@ export const shellErrorsList = [
     en: 'A shell under a parameter that a layout above receives and no `paths.ts` gives values for: `these shells leave out a parameter a layout above their fallback.tsx receives, so its directory needs a paths.ts: /:locale/posts/:id (…)`',
   }),
   message({
-    ja: 'レイアウトの宣言が拒んだ値の下のシェル：`the shells stand where a params schema refuses the values above them: /xx/posts/:id`',
-    en: 'A shell below a value a layout’s declaration refuses: `the shells stand where a params schema refuses the values above them: /xx/posts/:id`',
+    ja: 'レイアウトの宣言が拒んだ値の下のシェル：`the shells stand where a params declaration refuses the values above them: /xx/posts/:id`',
+    en: 'A shell below a value a layout’s declaration refuses: `the shells stand where a params declaration refuses the values above them: /xx/posts/:id`',
   }),
   message({
     ja: '先に宣言したルートのURLにも答えるシェル：`the shell for /ja/posts/:id ([locale]/posts/[id]/fallback.tsx) would also answer …`',

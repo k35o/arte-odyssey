@@ -93,8 +93,8 @@ export const restLink = message({
 });
 
 export const restSchemaBefore = message({
-  ja: '`paramsSchema`は、この配列を`field.list()`で読みます。書き方は',
-  en: 'A `paramsSchema` reads the array with `field.list()`. See ',
+  ja: '`params`は、この配列を`field.list()`で読みます。書き方は',
+  en: 'A `params` reads the array with `field.list()`. See ',
 });
 
 export const restStatic = message({
@@ -204,8 +204,8 @@ export const localeTitle = message({
 });
 
 export const localeSchema = message({
-  ja: '`[locale]`のレイアウトから、`defineLocales`で作った`locales`の`paramsSchema`をexportします。この宣言は、`locales`にあるロケールだけを受け付けます。受け付けたロケールがどこで読まれるかは',
-  en: 'From the `[locale]` layout, export the `paramsSchema` of the `locales` you defined with `defineLocales`. The declaration accepts only the locales in the set. Where the accepted locale is read is covered in ',
+  ja: '`[locale]`のレイアウトから、`defineLocales`で作った`locales`の`params`をexportします。この宣言は、`locales`にあるロケールだけを受け付けます。受け付けたロケールがどこで読まれるかは',
+  en: 'From the `[locale]` layout, export the `params` of the `locales` you defined with `defineLocales`. The declaration accepts only the locales in the set. Where the accepted locale is read is covered in ',
 });
 
 export const see = message({
@@ -214,8 +214,8 @@ export const see = message({
 });
 
 export const localeRuns = message({
-  ja: 'フレームワークは、ほかの`paramsSchema`と同じようにこの宣言でパラメータを読み、受け付けたロケールでその下のページを描きます。`/`にはロケールが無いので、アプリが`/`で言語を選び、ロケール付きのURLへリダイレクトします。選び方は',
-  en: 'The framework reads the parameter with this declaration as it does any `paramsSchema`, and renders the pages below in the locale it accepted. `/` has no locale, so the application itself picks a language at `/` and redirects to a URL that has one. Picking it is covered in ',
+  ja: 'フレームワークは、ほかの`params`と同じようにこの宣言でパラメータを読み、受け付けたロケールでその下のページを描きます。`/`にはロケールが無いので、アプリが`/`で言語を選び、ロケール付きのURLへリダイレクトします。選び方は',
+  en: 'The framework reads the parameter with this declaration as it does any `params`, and renders the pages below in the locale it accepted. `/` has no locale, so the application itself picks a language at `/` and redirects to a URL that has one. Picking it is covered in ',
 });
 
 export const localeStatic = message({

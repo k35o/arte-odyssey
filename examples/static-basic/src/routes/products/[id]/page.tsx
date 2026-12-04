@@ -4,7 +4,7 @@ import type { PageProps } from '@k8ordo/framework';
 import { findProduct } from '../../../lib/catalog.server';
 
 // [id] が受け取る値の形。合わないパスはこのルートが答えない（404）
-export const paramsSchema = field.object({ id: field.integer({ min: 1 }) });
+export const params = field.object({ id: field.integer({ min: 1 }) });
 
 // params は宣言が読む値の型: Register 経由で number になる
 export default async function ProductPage({

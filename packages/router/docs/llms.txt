@@ -37,7 +37,7 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   `foo-:bar` are refused), and returns a table that answers
   `match(pathname)`, the first pattern that fits, and `matchAll(pathname)`,
   every one in declaration order — the framework walks the second and passes
-  over a fit whose param a `paramsSchema` declaration refused; `<Router routes>` mounts it on the Navigation API and
+  over a fit whose param a `params` declaration refused; `<Router routes>` mounts it on the Navigation API and
   `<Outlet />` renders the rest of the matched stack; a branch's `error`
   component (props `ErrorProps`, `{ error, reset }`; type `ErrorComponent`)
   renders in the layout's hole when what is below throws; the next
@@ -60,9 +60,9 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   `useParams(pattern)` returns
   typed params and throws if rendered under a different pattern; under the
   framework `Register` also carries `params` — the type each pattern's
-  `paramsSchema` declaration (`field.object({ … })`) reads, a param the
+  `params` declaration (`field.object({ … })`) reads, a param the
   pattern names never `undefined` — so `href` takes a param as the page receives it
-  (`ParsedParams` / `ParsedParamsMap` / `ParamsSchemaFor` / `ParamsOf` /
+  (`ParsedParams` / `ParsedParamsMap` / `ParamsDeclarationFor` / `ParamsOf` /
   `ErrorComponent` are the types the generated code imports); a component
   several pages share asks `useMatch` instead. `@k8ordo/state` builds on the URL `href` returns
   (`listState.href(href('/products'), { page: 2 })`), with no `Register` of
@@ -121,8 +121,8 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   `RegisteredNavigablePattern`, `RegisteredParams` (what a link takes),
   `RegisteredPageParams` (what a page receives), `PageProps`, `LayoutProps`;
   paths and params declarations: `ParamsOf`, `PathFor`, `ParamValue`,
-  `SchemaOutput` (what a declaration reads), `ParamsSchemaFor` (the
-  `field.object({ … })` a pattern's route file may declare), `ParsedParams`,
+  `ParamsDeclarationFor` (the `field.object({ … })` a pattern's route file
+  may export as `params`), `ParsedParams`,
   `ParsedParamsMap`; options and handlers: `MatchOptions`
   (`{ inclusive? }`), `BoundParams` (what `bindParams`'s source returns),
   `PageView` (`{ url, navigationType }`, what `usePageView`'s callback

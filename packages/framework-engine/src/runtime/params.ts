@@ -19,23 +19,23 @@ const kindOf = (value: unknown): string => {
 
 // 生成した表の型検査は route ファイルの export を見るが、型エラーのままでも
 // dev は動くので、ここで読む前に確かめる
-const declarationOf = (schema: unknown): ObjectData => {
+const declarationOf = (declaration: unknown): ObjectData => {
   if (
-    typeof schema === 'object' &&
-    schema !== null &&
-    '~kind' in schema &&
-    schema['~kind'] === 'object'
+    typeof declaration === 'object' &&
+    declaration !== null &&
+    '~kind' in declaration &&
+    declaration['~kind'] === 'object'
   ) {
-    return schema as ObjectData;
+    return declaration as ObjectData;
   }
   throw new TypeError(
-    `paramsSchema: a route file exports ${kindOf(schema)} as paramsSchema, which takes field.object({ … }) from '@k8ordo/framework'`,
+    `params: a route file exports ${kindOf(declaration)} as params, which takes field.object({ … }) from '@k8ordo/framework'`,
   );
 };
 
 /**
  * Reads the params (a string each, a rest param its segments) through the
- * `paramsSchema` declarations along a matched stack — outer layouts first,
+ * `params` declarations along a matched stack — outer layouts first,
  * the page last. Each reads the strings the pathname carried, and what it
  * read replaces them, so of two that declare one param the later one's
  * value stands. `null` means some declaration refused, which is the
@@ -48,13 +48,13 @@ const declarationOf = (schema: unknown): ObjectData => {
  * static build calls the handler for every page from one context.
  */
 export const parseParams = (
-  schemas: readonly unknown[],
+  declarations: readonly unknown[],
   raw: Match['params'],
 ): ParsedParams | null =>
   new AsyncResource('k8ordo.params').runInAsyncScope(() => {
     const current: Record<string, unknown> = { ...raw };
-    for (const schema of schemas) {
-      const { value, issues } = read(declarationOf(schema), raw);
+    for (const declaration of declarations) {
+      const { value, issues } = read(declarationOf(declaration), raw);
       if (issues.length > 0) return null;
       // 宣言は自分の名前の params だけを読むので、宣言の無い params は文字のまま残る
       const declared = value as Readonly<Record<string, unknown>>;
@@ -74,9 +74,9 @@ export const parseParams = (
  * either way, which is what a not-found's type says.
  */
 export const parseCatchAllParams = (
-  schemas: readonly unknown[],
+  declarations: readonly unknown[],
   raw: Match['params'],
 ): ParsedParams => ({
   params: raw,
-  enter: parseParams(schemas, raw)?.enter ?? ((fn) => fn()),
+  enter: parseParams(declarations, raw)?.enter ?? ((fn) => fn()),
 });

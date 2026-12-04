@@ -99,7 +99,7 @@ locale it accepts the locale of that render:
 // src/routes/[locale]/layout.tsx
 import { locales } from '../../i18n';
 
-export const { paramsSchema } = locales; // /fr/… is a 404
+export const params = locales.paramsSchema; // /fr/… is a 404
 ```
 
 And a message is called the same way everywhere:

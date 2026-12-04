@@ -16,7 +16,7 @@ layout's `<head>` and `<ColorSchemeProvider>` in its `<body>`,
 `/form`'s live demo is a GET filter form whose fields are a page state's url
 declaration (`defineForm({ fields: … .url })`, `src/demos/form/`), and every word on the
 site is a `message()` under `src/messages/` — the locale set in `src/i18n.ts`
-is what the `[locale]` layout's `paramsSchema`, the root layout's `<html
+is what the `[locale]` layout's `params`, the root layout's `<html
 lang>`, `vite.config.ts`'s path expansion, the `/` redirect, and every
 message's type all read.
 
@@ -105,7 +105,7 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   rendered at the visitor's URL, where the declaration accepts `en`, so it is
   English from the server's HTML on.
 - **An unknown locale is a 404.** `src/routes/[locale]/layout.tsx` exports
-  `const { paramsSchema } = locales` — the generator parses the file for the
+  `const params = locales.paramsSchema` — the generator parses the file for the
   export, so any spelling of it counts — so `/fr/ui` is a
   pathname the `/:locale/…` patterns do not answer: the walk falls through to
   `not-found.tsx` under a real 404, under `mode: 'server'` as much as on the
@@ -240,7 +240,7 @@ src/
     llms.txt/route.ts  # /llms.txt — every shipped docs/llms.txt, one file at build
     design.md/route.ts # /design.md — @k8ordo/ui's design spec, from the tokens
     [locale]/
-      layout.tsx       # paramsSchema (locale) — a Server Component
+      layout.tsx       # params (locale) — a Server Component
       error.tsx        # a page threw: ErrorFallback inside the shell
       page.tsx         # /:locale
       not-found.tsx    # /:locale/* — becomes 404.html

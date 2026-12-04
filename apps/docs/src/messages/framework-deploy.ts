@@ -127,8 +127,8 @@ export const notFoundOnce = message({
 });
 
 export const notFoundLocale = message({
-  ja: '`[locale]`の下の`not-found.tsx`では、ロケールの`paramsSchema`がこの区間を拒むので、ロケールは設定されません。`404.html`の文言は、既定のロケールで書かれます。JavaScriptが動かない訪問者には、どのURLでもこの文言が出ます。',
-  en: 'For a `not-found.tsx` under `[locale]`, the locale’s `paramsSchema` refuses that segment, so no locale is set. The messages in `404.html` are written in the default locale, and that is what a visitor without JavaScript sees at any URL.',
+  ja: '`[locale]`の下の`not-found.tsx`では、ロケールの`params`がこの区間を拒むので、ロケールは設定されません。`404.html`の文言は、既定のロケールで書かれます。JavaScriptが動かない訪問者には、どのURLでもこの文言が出ます。',
+  en: 'For a `not-found.tsx` under `[locale]`, the locale’s `params` refuses that segment, so no locale is set. The messages in `404.html` are written in the default locale, and that is what a visitor without JavaScript sees at any URL.',
 });
 
 export const notFoundHydrate = message({

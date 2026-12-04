@@ -17,8 +17,8 @@ export const entriesDescription = message({
 
 export const entriesList = [
   message({
-    ja: '`@k8ordo/framework`：アプリのコードがimportする型と関数です。`paramsSchema`と`src/env.ts`を書く`field`も、ここからimportします。',
-    en: '`@k8ordo/framework`: the types and functions the application’s code imports, `field` included, which a `paramsSchema` and `src/env.ts` are written with.',
+    ja: '`@k8ordo/framework`：アプリのコードがimportする型と関数です。`params`と`src/env.ts`を書く`field`も、ここからimportします。',
+    en: '`@k8ordo/framework`: the types and functions the application’s code imports, `field` included, which a `params` and `src/env.ts` are written with.',
   }),
   message({
     ja: '`@k8ordo/framework/vite`：`vite.config.ts`で使うプラグイン`framework()`と、インラインスクリプトのハッシュを作る`scriptHash()`です。Viteを読み込みます。',
@@ -155,8 +155,8 @@ export const pageRequest = message({
 });
 
 export const pageSchema = message({
-  ja: '`paramsSchema`：パラメータを読む宣言です。`field.object({ … })`を渡します。省略できます。',
-  en: '`paramsSchema`: the declaration that reads the parameters, a `field.object({ … })`. Optional.',
+  ja: '`params`：パラメータを読む宣言です。`field.object({ … })`を渡します。省略できます。',
+  en: '`params`: the declaration that reads the parameters, a `field.object({ … })`. Optional.',
 });
 
 export const pageSearch = message({
@@ -170,8 +170,8 @@ export const layoutDefault = message({
 });
 
 export const layoutSchema = message({
-  ja: '`paramsSchema`：その下のすべてのページで、ページ自身の宣言より先に読まれます。',
-  en: '`paramsSchema`: read for every page below, before the page’s own declaration.',
+  ja: '`params`：その下のすべてのページで、ページ自身の宣言より先に読まれます。',
+  en: '`params`: read for every page below, before the page’s own declaration.',
 });
 
 export const notFoundDefault = message({
@@ -215,8 +215,8 @@ export const fallbackNote = message({
 });
 
 export const pathsDefault = message({
-  ja: "default export：そのディレクトリのパラメータの値を、配列かそのPromiseで返す関数です。値の型はリンクの`href()`が受け取る型と同じです。上のディレクトリのパラメータを、そのディレクトリより上にあるレイアウトの`paramsSchema`が読んだ形で引数として受け取ります。型は`Paths<'/:locale/posts/:id'>`のように、そのディレクトリまでのパターンで付けます。",
-  en: "Default export: a function that returns the values of its directory’s parameter, as an array or a promise of one, typed as a link’s `href()` takes them. It receives the parameters of the directories above it as the `paramsSchema` exports of the layouts above its directory read them. Type it by the pattern down to its directory, as in `Paths<'/:locale/posts/:id'>`.",
+  ja: "default export：そのディレクトリのパラメータの値を、配列かそのPromiseで返す関数です。値の型はリンクの`href()`が受け取る型と同じです。上のディレクトリのパラメータを、そのディレクトリより上にあるレイアウトの`params`が読んだ形で引数として受け取ります。型は`Paths<'/:locale/posts/:id'>`のように、そのディレクトリまでのパターンで付けます。",
+  en: "Default export: a function that returns the values of its directory’s parameter, as an array or a promise of one, typed as a link’s `href()` takes them. It receives the parameters of the directories above it as the `params` exports of the layouts above its directory read them. Type it by the pattern down to its directory, as in `Paths<'/:locale/posts/:id'>`.",
 });
 
 export const pathsPlace = message({
@@ -245,8 +245,8 @@ export const routeMethods = message({
 });
 
 export const routeSchema = message({
-  ja: '`paramsSchema`：ページと同じく、パラメータを読む宣言です。',
-  en: '`paramsSchema`: a declaration that reads the parameters, as a page’s does.',
+  ja: '`params`：ページと同じく、パラメータを読む宣言です。',
+  en: '`params`: a declaration that reads the parameters, as a page’s does.',
 });
 
 export const routeNote = message({
@@ -275,8 +275,8 @@ export const rootLinkTail = message({
 });
 
 export const fieldSummary = message({
-  ja: 'ルートの`paramsSchema`と、`src/env.ts`の`server`と`client`を宣言する関数をまとめたものです。どの種類も1つの文字列を、同じ型のHTMLの入力欄と同じ規則で読みます。',
-  en: 'The builders of what an application declares to the framework: a route’s `paramsSchema`, and the `server` and `client` that `src/env.ts` exports. Each kind reads one string by the rules of the HTML input of that type.',
+  ja: 'ルートの`params`と、`src/env.ts`の`server`と`client`を宣言する関数をまとめたものです。どの種類も1つの文字列を、同じ型のHTMLの入力欄と同じ規則で読みます。',
+  en: 'The builders of what an application declares to the framework: a route’s `params`, and the `server` and `client` that `src/env.ts` exports. Each kind reads one string by the rules of the HTML input of that type.',
 });
 
 export const fieldText = message({
@@ -310,8 +310,8 @@ export const fieldList = message({
 });
 
 export const fieldObject = message({
-  ja: '`paramsSchema`と`server`、`client`に渡す形です。キーごとに上の種類を書きます。',
-  en: 'What `paramsSchema`, `server` and `client` take: a kind per key.',
+  ja: '`params`と`server`、`client`に渡す形です。キーごとに上の種類を書きます。',
+  en: 'What `params`, `server` and `client` take: a kind per key.',
 });
 
 export const fieldCaveats = [

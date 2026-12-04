@@ -261,9 +261,9 @@ pnpm check         # check:write to auto-fix
   for the router with the same rule) says no before
   the table is consulted — and to anything the platform reports it cannot
   intercept (`canIntercept`); a GET form (no `formData`) still comes through.
-- **Params declarations are typed here, read elsewhere.** `ParamsSchemaFor`
+- **Params declarations are typed here, read elsewhere.** `ParamsDeclarationFor`
   (a `field.object({ … })` declaration, `Field` from `@k8ordo/field`) /
-  `SchemaOutput` (its `ValueOf`) / `ParsedParams` / `RegisteredParams`
+  `ParsedParams` (each declaration's `ValueOf`, merged) / `RegisteredParams`
   describe what a route file's declaration reads so `href` can take it;
   `ParsedParams` strips `undefined` from a param the pattern names, since a
   segment is never empty. The framework walks `matchAll` and reads the

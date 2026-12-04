@@ -744,14 +744,9 @@ export const paramValueSummary = message({
   en: 'The values with exactly one URL spelling. A link’s params take them.',
 });
 
-export const schemaOutputSummary = message({
-  ja: '`field.object({ … })`の宣言が読む値の型です。',
-  en: 'The type of the value a `field.object({ … })` declaration reads.',
-});
-
-export const paramsSchemaForSummary = message({
-  ja: 'パターン`P`の`paramsSchema`として書ける宣言の型です。`field.object({ … })`で、キーはパターンのparamの一部です。',
-  en: 'A declaration that can be pattern `P`’s `paramsSchema`: a `field.object({ … })` whose keys are some of the pattern’s params.',
+export const paramsDeclarationForSummary = message({
+  ja: 'パターン`P`の`params`として書ける宣言の型です。`field.object({ … })`で、キーはパターンのparamの一部です。',
+  en: 'A declaration that can be pattern `P`’s `params`: a `field.object({ … })` whose keys are some of the pattern’s params.',
 });
 
 export const parsedParamsSummary = message({

@@ -156,7 +156,7 @@ src/
 - `paramsSchema` is built with `field` from `@k8ordo/field`, a private
   package bundled at pack time (`deps.alwaysBundle`) beside
   `@k8ordo/contracts`, so the package has no peer for it; it is typed
-  `Field<{ locale: L }, ObjectData>`, which the router's `ParamsSchemaFor`
+  `Field<{ locale: L }, ObjectData>`, which the router's `ParamsDeclarationFor`
   accepts.
 - Tests read the declaration with `read(locales.paramsSchema, …)` from
   `@k8ordo/field`, and stand in for the framework with `acceptLocale` from

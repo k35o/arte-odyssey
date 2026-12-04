@@ -452,7 +452,7 @@ writing a second answer to a question already answered. Hand-write it in a clien
 that mounts `<Router>` itself.
 
 The framework's generated `Register` also carries `params`: per pattern, the
-type the route file's `paramsSchema` declaration (`field.object({ … })`)
+type the route file's `params` declaration (`field.object({ … })`)
 reads. With it, `href` takes a param as the page receives it — `{ id: 42 }`
 for a declaration that said integer — and spells it the one way the
 declaration reads back. A value with no URL spelling (an object) is refused.
@@ -756,7 +756,7 @@ runtime is a host built on `@k8ordo/router/host`, as `<Router>` is
 The table itself stays on the server, generated from `routes/`, and the
 framework walks it with `matchAll(pathname)`: every pattern that fits, in
 declaration order, where `match(pathname)` is only the first. A fit whose
-params a `paramsSchema` along its stack refused is passed over as if the
+params a `params` along its stack refused is passed over as if the
 pattern had not fit, so the walk goes on to the next pattern, the catch-all
 included.
 

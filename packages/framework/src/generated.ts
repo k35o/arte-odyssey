@@ -10,7 +10,7 @@ export { defineRoutes } from '@k8ordo/router';
 export type {
   ErrorComponent,
   ParamsOf,
-  ParamsSchemaFor,
+  ParamsDeclarationFor,
   ParsedParams,
   ParsedParamsMap,
   Register,

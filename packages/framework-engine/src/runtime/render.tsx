@@ -8,8 +8,8 @@ import type { RouteRequest } from './request';
 
 export type PageProps = {
   /**
-   * The pattern's params: for the page, after the schemas the route files
-   * declared have run — a number where a schema said number, a string where
+   * The pattern's params: for the page, after the declarations the route files
+   * declared have run — a number where a declaration said number, a string where
    * none spoke — and for a layout, the strings the pathname carried.
    */
   readonly params: Readonly<Record<string, unknown>>;
@@ -68,9 +68,9 @@ const requestFor = (
  * server boundary. The client router's `<Outlet />` is the same idea for an
  * application that renders entirely in the browser.
  *
- * `params` are the page's — what the schemas along its stack produced. Only
+ * `params` are the page's — what the declarations along its stack produced. Only
  * the leaf gets them: a layout does not know which page is below it, and a
- * `not-found.tsx` renders under it whether or not its schemas accepted, so a
+ * `not-found.tsx` renders under it whether or not its declarations accepted, so a
  * layout receives the strings the pathname carried, which is what its type
  * says.
  *

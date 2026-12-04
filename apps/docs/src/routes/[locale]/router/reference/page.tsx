@@ -827,21 +827,13 @@ export default function RouterReferencePage() {
       <ApiEntry
         caveats={[t.generatedTypesNote, t.declarationTypesNote]}
         from={FROM}
-        id="schema-output"
-        name="SchemaOutput"
-        signature="type SchemaOutput<Schema> = ValueOf<Schema>;"
-        summary={t.schemaOutputSummary}
-      />
-
-      <ApiEntry
-        from={FROM}
-        id="params-schema-for"
-        name="ParamsSchemaFor"
-        signature={`type ParamsSchemaFor<Pattern extends string> = Field<
+        id="params-declaration-for"
+        name="ParamsDeclarationFor"
+        signature={`type ParamsDeclarationFor<Pattern extends string> = Field<
   Partial<Record<keyof ParamsOf<Pattern> & string, unknown>>,
   ObjectData
 >;`}
-        summary={t.paramsSchemaForSummary}
+        summary={t.paramsDeclarationForSummary}
       />
 
       <ApiEntry
@@ -850,7 +842,7 @@ export default function RouterReferencePage() {
         name="ParsedParams"
         signature={`type ParsedParams<
   Pattern extends string,
-  Schemas extends readonly unknown[],
+  Declarations extends readonly unknown[],
 >`}
         summary={t.parsedParamsSummary}
       />
@@ -860,7 +852,7 @@ export default function RouterReferencePage() {
         id="parsed-params-map"
         name="ParsedParamsMap"
         signature={`type ParsedParamsMap<
-  Schemas extends Record<string, readonly unknown[]>,
+  Declarations extends Record<string, readonly unknown[]>,
 >`}
         summary={t.parsedParamsMapSummary}
       />

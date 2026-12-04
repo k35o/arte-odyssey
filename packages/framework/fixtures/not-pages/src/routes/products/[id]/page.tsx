@@ -1,7 +1,7 @@
 import { field } from '@k8ordo/field';
 import { notFound } from '@k8ordo/router';
 
-export const paramsSchema = field.object({ id: field.integer() });
+export const params = field.object({ id: field.integer() });
 
 const PRODUCTS = new Map([[1, 'first product']]);
 

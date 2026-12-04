@@ -121,15 +121,15 @@ pnpm check         # check:write to auto-fix
   declarations read where they declare one — and is spelled as `href` does
   (`String(value)`), which `segmentOf` escapes. The params above are what
   the layouts above the file's directory read — the shells' rule: their
-  `paramsSchema` exports, outer first, never the page beside the file or a
+  `params` exports, outer first, never the page beside the file or a
   layout in its own directory, which may read the parameter being asked
   for — and `Paths` types them as exactly that, from the generated
-  `pathsParams` the router's `Register` carries (`PathsSchemas`), with the
+  `pathsParams` the router's `Register` carries (`PathsDeclarations`), with the
   string for a parameter none of them reads. Two `paths.ts` in sibling
   route groups share a pattern and so one type: the union of what each
   receives, never narrower than one of them. `suppliedFrom` hands
   `valuesOf` the spellings, and the engine's `pathValues` reads them with
-  those declarations (`paths[file].schemas`) through `parseParams`; when one
+  those declarations (`paths[file].declarations`) through `parseParams`; when one
   refuses it answers `null` instead of asking the file, and `suppliedFrom`
   names every such place in one problem, as the build names the shells
   standing under a refused value. `paths-above.test.ts` holds a `[year]`
@@ -165,7 +165,7 @@ pnpm check         # check:write to auto-fix
   `redirect.ts` are written against — route files of either mode, so
   neither type is on `./server`, which static mode refuses — and `field`
   (`src/field.ts`), `@k8ordo/field`'s builders typed `TextBuilders`
-  (`required`, no `messages`), which a route's `paramsSchema` and
+  (`required`, no `messages`), which a route's `params` and
   `src/env.ts`'s `server` and `client` are built with, beside the
   declaration types (`Field`, `ValueOf`, `ObjectData`, …) so a declaration
   inferred from them can be named in a `.d.ts`. `@k8ordo/field` is private
@@ -594,7 +594,7 @@ src/
   index.ts          the root: the router's application-facing names, re-exported,
                     the Paths and RedirectTarget types, and field with its types
   field.ts          field: @k8ordo/field's builders, typed TextBuilders, for
-                    paramsSchema and src/env.ts
+                    params and src/env.ts
   generated.ts      ./generated: what .k8ordo/ imports (defineRoutes, Register, …)
   vite.ts           ./vite: framework() — the engine, plus static mode or server mode —
                     and scriptHash, re-exported from documents.ts

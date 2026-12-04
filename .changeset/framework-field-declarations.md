@@ -4,13 +4,13 @@
 '@k8ordo/i18n': major
 ---
 
-ルートの`paramsSchema`と`src/env.ts`の宣言を、Standard Schema（zodなど）から`@k8ordo/framework`の`field`に替えました。`@k8ordo/state`と`@k8ordo/form`と同じ語彙で、値の種類と制約を書きます。
+ルートの`paramsSchema`（名前は`params`に変わりました）と`src/env.ts`の宣言を、Standard Schema（zodなど）から`@k8ordo/framework`の`field`に替えました。`@k8ordo/state`と`@k8ordo/form`と同じ語彙で、値の種類と制約を書きます。
 
 ```ts
 // src/routes/products/[id]/page.tsx
 import { field } from '@k8ordo/framework';
 
-export const paramsSchema = field.object({ id: field.integer({ min: 1 }) });
+export const params = field.object({ id: field.integer({ min: 1 }) });
 ```
 
 ```ts
@@ -26,7 +26,7 @@ export const client = field.object({
 });
 ```
 
-- `paramsSchema`は`field.object(…)`だけを受け取ります。それ以外をexportすると、読む時に`paramsSchema: …`で投げます。
+- `params`は`field.object(…)`だけを受け取ります。それ以外をexportすると、読む時に`params: …`で投げます。
 - 並んだ宣言は、どれもパス名の文字を読みます。前の宣言の出力は読みません。2つが同じparamを宣言したときは、後の宣言の値がページに届きます。
 - パターンのparamは空にならないので、宣言したparamの型から`undefined`が外れます。
 - `[...path]`は`field.list(field.integer())`のように、区間の並びとして読みます。1つでも読めない区間があれば、そのパターンは答えません。
@@ -40,11 +40,11 @@ zodでできた次のことは、宣言ではできません。
 - 関数による検査
 - 非同期の検査
 
-日付は`'YYYY-MM-DD'`の文字のまま読みます。`fallback.tsx`の殻ではページの`paramsSchema`が走りません。ブラウザでURLの値を確かめるときは、同じスキーマで読み直す代わりに、記事をURLの綴りで引きます。
+日付は`'YYYY-MM-DD'`の文字のまま読みます。`fallback.tsx`の殻ではページの`params`が走りません。ブラウザでURLの値を確かめるときは、同じスキーマで読み直す代わりに、記事をURLの綴りで引きます。
 
 移行:
 
 - `z.object({ id: z.coerce.number().int().positive() })`は`field.object({ id: field.integer({ min: 1 }) })`です。
 - 環境変数が無いときは`default`を、無ければ種類の空の値（文字は`''`、真偽は`false`、ほかは`undefined`）を読みます。止めたいときは`required: true`を付けます。
 - 文字の種類（`string`、`url`など）では、空の変数（`NAME=`）を空の文字として読みます。空を拒むのは`required: true`だけで、`minLength`は空の文字を拒みません（HTMLの`minlength`と同じです）。数や真偽の種類では、空の変数は無いものとして読みます。
-- `export const paramsSchema = locales.paramsSchema`はそのまま使えます。
+- `export const paramsSchema = locales.paramsSchema`は、`export const params = locales.paramsSchema`と書きます。

@@ -73,7 +73,7 @@ const LAYOUT = `import type { ReactNode } from 'react';
 import { LocaleShell } from '../../components/locale-shell';
 import { locales } from '../../i18n';
 
-export const { paramsSchema } = locales;
+export const params = locales.paramsSchema;
 
 export default function LocaleLayout({
   children,

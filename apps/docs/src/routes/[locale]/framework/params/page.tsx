@@ -24,7 +24,7 @@ export default function ProductPage({
 const SCHEMA = `import { field } from '@k8ordo/framework';
 import type { PageProps } from '@k8ordo/framework';
 
-export const paramsSchema = field.object({
+export const params = field.object({
   id: field.integer({ min: 1 }),
 });
 
@@ -38,7 +38,7 @@ const STACK_LAYOUT = `import type { ReactNode } from 'react';
 
 import { locales } from '../../i18n';
 
-export const { paramsSchema } = locales;
+export const params = locales.paramsSchema;
 
 export default function LocaleLayout({
   children,
@@ -51,7 +51,7 @@ export default function LocaleLayout({
 const STACK_PAGE = `import { field } from '@k8ordo/framework';
 import type { PageProps } from '@k8ordo/framework';
 
-export const paramsSchema = field.object({
+export const params = field.object({
   id: field.integer({ min: 1 }),
 });
 
@@ -66,7 +66,7 @@ import type { PageProps } from '@k8ordo/framework';
 
 import { findProduct } from '../../../lib/catalog.server';
 
-export const paramsSchema = field.object({
+export const params = field.object({
   id: field.integer({ min: 1 }),
 });
 
@@ -97,7 +97,7 @@ export default function ProductsPage() {
 const REST = `import { field } from '@k8ordo/framework';
 import type { PageProps } from '@k8ordo/framework';
 
-export const paramsSchema = field.object({
+export const params = field.object({
   path: field.list(
     field.string({ pattern: '[a-z0-9]+(?:-[a-z0-9]+)*' }),
     { max: 4 },

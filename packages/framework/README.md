@@ -71,7 +71,7 @@ src/routes/
   not-found.tsx         static: 404.html — server: a real 404
   error.tsx             shown in place of what is below when it throws
   products/[id]/
-    page.tsx            /products/:id — `export const paramsSchema` types :id
+    page.tsx            /products/:id — `export const params` types :id
     paths.ts            static: the ids the build writes
     fallback.tsx        static: the shell for the ids paths.ts does not return
   old/redirect.ts       /old sends the visitor elsewhere
@@ -85,7 +85,7 @@ import { field, notFound } from '@k8ordo/framework';
 import type { PageProps } from '@k8ordo/framework';
 
 // /products/shoes is not this page: the walk goes on to not-found.tsx
-export const paramsSchema = field.object({ id: field.integer({ min: 1 }) });
+export const params = field.object({ id: field.integer({ min: 1 }) });
 
 export default async function ProductPage({
   params,

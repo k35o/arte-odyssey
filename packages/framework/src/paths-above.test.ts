@@ -24,7 +24,7 @@ describe('the params a paths.ts below another receives', () => {
     const { said } = await failedBuild('paths-above-refused');
 
     expect(said).toContain(
-      'the paths.ts files stand where a params schema refuses the values above them, so they were not asked: /last/:slug ([year]/[slug]/paths.ts)',
+      'the paths.ts files stand where a params declaration refuses the values above them, so they were not asked: /last/:slug ([year]/[slug]/paths.ts)',
     );
     expect(said).not.toContain('was asked under');
   }, 120_000);

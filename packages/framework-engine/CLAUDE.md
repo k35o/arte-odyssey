@@ -188,7 +188,7 @@ pnpm check         # check:write to auto-fix
   its own: the router hands the param over as its segments, each decoded, and
   `Match['params']` is the type everything between the match and the route
   file carries (the declarations, a guard, a shell's known params) — a
-  `paramsSchema` reads the array with `field.list(…)`, one refused segment
+  `params` reads the array with `field.list(…)`, one refused segment
   refusing the pattern, and may replace it. A `redirect.ts`
   target moves one with the same spelling, `:name+`, every segment as the URL
   spelled it; `:name` there has no value. Mode-free here: what refuses it
@@ -733,7 +733,7 @@ pnpm check         # check:write to auto-fix
   hoisted (a `<title>`) stays behind. The cost is the page responding later
   than its shell paints, and a background tab hydrating when it is shown.
   It then waits for the client components the page renders (see above).
-- **A `paramsSchema` export is found by parsing, read before render.**
+- **A `params` export is found by parsing, read before render.**
   It is a `field.object({ … })` declaration (`@k8ordo/field`, bundled; the
   application imports `field` from `@k8ordo/framework`).
   `generate/write.ts` reads each page/layout and asks Vite's parser
@@ -741,10 +741,10 @@ pnpm check         # check:write to auto-fix
   the page before anything is compiled, and a regex over the text mistook a
   code sample for the export and missed a destructured one; `emit.ts`
   imports a layout's beside the layout, checks each against
-  `ParamsSchemaFor<pattern>` (`Checked` in `SchemaChecks`, since a page's is
+  `ParamsDeclarationFor<pattern>` (`Checked` in `ParamsChecks`, since a page's is
   a type off the module it reads), lists per page pattern the declarations
-  along its stack in `paramSchemas` — a function of the page's module, which
-  reads the page's own off it — and types the page by them (`ParamSchemas`).
+  along its stack in `paramDeclarations` — a function of the page's module, which
+  reads the page's own off it — and types the page by them (`ParamDeclarations`).
   The handler's `find` walks `routes.matchAll`, every pattern that fits, and
   for each in turn reads the page (or `route.ts`) and reads the stack
   through `runtime/params.ts`'s `parseParams`: outer first, each
@@ -753,13 +753,13 @@ pnpm check         # check:write to auto-fix
   value stands for a param two declare. Any issue is a pattern that did not
   match, and the catch-all answers under 404; a rest param is read by a
   `field.list(…)`, and one refused segment refuses it. A route file exporting
-  anything but a `~kind: 'object'` declaration throws `paramsSchema: a route
-  file exports <kind> as paramsSchema, which takes field.object({ … }) from
+  anything but a `~kind: 'object'` declaration throws `params: a route
+  file exports <kind> as params, which takes field.object({ … }) from
   '@k8ordo/framework'` — the generated table's type check does not stop
   `vite dev`. There is nothing asynchronous to wait on and no transform: a
   declaration is data.
   A catch-all is never refused: the declarations of the layouts above its
-  not-found (`catchAllSchemas`, apart from `paramSchemas` because the router
+  not-found (`catchAllDeclarations`, apart from `paramDeclarations` because the router
   types pages and links by those) are read through `parseCatchAllParams` for
   the locale they accept, and the not-found renders in their context when
   all accept, in none when one refuses. It and every layout receive strings.
@@ -774,7 +774,7 @@ pnpm check         # check:write to auto-fix
   handler's caller, which under static mode is one context for every page.
 - **Only a page that declared it reads the search.** A page exporting
   `search` (a `@k8ordo/state` url declaration) is found by parsing, like
-  `paramsSchema`; the generated table reads it through state's
+  `params`; the generated table reads it through state's
   `urlReader` in `searchReaders`, made from the page's module (the handler
   keeps one per module), types the page's `search` by what that returns
   (`SearchReads`), and the generated `Register` carries it for `PageProps` — which is
@@ -1014,12 +1014,12 @@ pnpm check         # check:write to auto-fix
   `pathsFiles(tree)` lists them, outermost first, each with its directory's
   pattern. Under `'static'` the generated table lists `paths`, keyed by the
   file, each a late `() => import()` (`load`) with the declarations of the
-  layouts in the directories above the file's (`schemas` — the shells'
+  layouts in the directories above the file's (`declarations` — the shells'
   rule: not a layout in its own directory, nor the page beside it, since
   either may read the parameter being asked for), and checks every default
   export against `Paths<pattern>` in a `PathsChecks` type; under `'server'`
   it is `{}` and no paths.ts is compiled in. Under either mode the table
-  types what each receives by its directory's pattern in `PathsSchemas`
+  types what each receives by its directory's pattern in `PathsDeclarations`
   (those layouts' `*_params`, imported with the table in both modes), which
   the register writes into the router's `Register` as `pathsParams` for
   `Paths` to read, so a paths.ts type-checks the same under both modes.
@@ -1063,7 +1063,7 @@ pnpm check         # check:write to auto-fix
   `locale_layout satisfies Layout<'/:locale'>` per file, so a mistyped param
   name is a type error without any route file importing a helper — the
   layout's pattern is the prefix every route below it shares. What the table
-  holds no value of (a page's `paramsSchema`, a `route.ts`, a
+  holds no value of (a page's `params`, a `route.ts`, a
   `fallback.tsx`, a `paths.ts`) is checked as a type, `Checked<T, U>`. `tsc` reports it in
   the generated file; `vite build` does not type-check, so the build itself
   still passes.
@@ -1117,7 +1117,7 @@ src/
   runtime/client-ready.ts    when the client components a payload's trees name have loaded, each element walked handed on
   runtime/recover.tsx        a failed client render falls back to a document load
   runtime/reload.ts          location.reload, the one seam a test can watch
-  runtime/params.ts          reads the paramsSchema declarations along a matched stack, and above a not-found; hands acceptLocale what each read
+  runtime/params.ts          reads the params declarations along a matched stack, and above a not-found; hands acceptLocale what each read
   runtime/mount.tsx          hydrate the HTML as rendered; renderedHere, whether it was rendered where the browser is
   runtime/hydrating-pathname.ts  the pathname @k8ordo/i18n reads while HTML rendered elsewhere is hydrated, and when it is
   runtime/pathname.ts        decodePathname, before a pathname may name a file

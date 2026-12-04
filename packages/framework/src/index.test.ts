@@ -23,8 +23,8 @@ const WITHHELD: Readonly<Record<string, string>> = {
     'what the generated table checks error.tsx against; the component itself takes ErrorProps',
   ParamsOf:
     'what the generated table types layouts and guards by; a route file reads PageProps or LayoutProps, which take its pattern whether or not a page is there',
-  ParamsSchemaFor:
-    'what the generated table checks a paramsSchema export against',
+  ParamsDeclarationFor:
+    'what the generated table checks a params export against',
   ParsedParams: 'what the generated table types pages by',
   ParsedParamsMap: 'what the generated Register types links by',
   Register:
@@ -42,7 +42,6 @@ const WITHHELD: Readonly<Record<string, string>> = {
     'the path type a pattern spells; a link is written through href, against RegisteredNavigablePattern',
   ParamValue:
     'a building block of BoundParams and RegisteredParams, which are re-exported',
-  SchemaOutput: 'a building block of ParsedParams',
 };
 
 /** The names a module exports, types included, by the module they come from. */

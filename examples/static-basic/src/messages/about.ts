@@ -1,6 +1,6 @@
 import { message } from '@k8ordo/i18n';
 
-// 描いた時点のロケールの文になる。ビルドではページごとに、paramsSchema が
+// 描いた時点のロケールの文になる。ビルドではページごとに、params が
 // 受理したロケール。ブラウザでは URL が名指すロケール
 export const aboutTitle = message({
   en: 'about the shop',

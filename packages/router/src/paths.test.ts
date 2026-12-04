@@ -15,7 +15,7 @@ type Archive = ParsedParams<
 >;
 
 describe('ParsedParams', () => {
-  it('types a param two schemas name by the later one, which runs last', () => {
+  it('types a param two declarations name by the later one, which runs last', () => {
     expectTypeOf<
       Archive['year']
     >().toEqualTypeOf<`${number}-${number}-${number}`>();
@@ -25,11 +25,11 @@ describe('ParsedParams', () => {
     expectTypeOf<Archive['locale']>().toEqualTypeOf<'en' | 'ja'>();
   });
 
-  it('keeps the type of a param only an outer schema names', () => {
+  it('keeps the type of a param only an outer declaration names', () => {
     expectTypeOf<Archive['locale']>().toEqualTypeOf<'en' | 'ja'>();
   });
 
-  it('leaves a param no schema names a string', () => {
+  it('leaves a param no declaration names a string', () => {
     expectTypeOf<Archive['slug']>().toEqualTypeOf<string>();
     expectTypeOf<keyof Archive>().toEqualTypeOf<'locale' | 'year' | 'slug'>();
   });

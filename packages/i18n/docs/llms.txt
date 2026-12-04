@@ -46,7 +46,7 @@ When installed via npm, these docs live under `node_modules/@k8ordo/i18n/docs/`.
   `paramsSchema` is the `[locale]` segment's declaration,
   `field.object({ locale: field.enum(all, { required: true }) })` (plain
   data, typed `Field<{ locale: L }, ObjectData>`), which a `[locale]` layout
-  exports (`export const { paramsSchema } = locales`) — `@k8ordo/framework`
+  exports as `params` (`export const params = locales.paramsSchema`) — `@k8ordo/framework`
   reads it and makes the locale it accepted current for that pattern's
   render, guards and Server Actions; the last five
   return the `Intl` object for the current locale, cached per locale and

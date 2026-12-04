@@ -90,8 +90,8 @@ export const shellSchemaCallout = message({
 });
 
 export const shellWhy = message({
-  ja: "`paramsSchema`は、`'use client'`の無いファイルからしかexportできません。一方、フックやプロバイダを使うレイアウトはClient Componentです。両方が要るときは、宣言を持つ`layout.tsx`と、それが描画するClient Componentに分けます。",
-  en: "`paramsSchema` can only be exported from a file without `'use client'`, while a layout that uses hooks or providers is a Client Component. When you need both, split the layout into a `layout.tsx` that holds the declaration and a Client Component it renders.",
+  ja: "`params`は、`'use client'`の無いファイルからしかexportできません。一方、フックやプロバイダを使うレイアウトはClient Componentです。両方が要るときは、宣言を持つ`layout.tsx`と、それが描画するClient Componentに分けます。",
+  en: "`params` can only be exported from a file without `'use client'`, while a layout that uses hooks or providers is a Client Component. When you need both, split the layout into a `layout.tsx` that holds the declaration and a Client Component it renders.",
 });
 
 export const shellChildren = message({

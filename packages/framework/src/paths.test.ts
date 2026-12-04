@@ -684,7 +684,7 @@ describe('suppliedFrom', () => {
     expect(paths).toStrictEqual(['/2026/true', '/2026/false']);
   });
 
-  it('names the paths.ts files below values a schema above them refuses, and writes nothing under those values', async () => {
+  it('names the paths.ts files below values a declaration above them refuses, and writes nothing under those values', async () => {
     const tree = treeOf([
       'page.tsx',
       '[year]/paths.ts',
@@ -705,7 +705,7 @@ describe('suppliedFrom', () => {
 
     expect(paths).toStrictEqual(['/2024/entry']);
     expect(problems).toStrictEqual([
-      'the paths.ts files stand where a params schema refuses the values above them, so they were not asked: /last/:slug ([year]/[slug]/paths.ts)',
+      'the paths.ts files stand where a params declaration refuses the values above them, so they were not asked: /last/:slug ([year]/[slug]/paths.ts)',
     ]);
   });
 

@@ -7,7 +7,7 @@ import { TimeZone } from '../../../../components/time-zone';
 import { findPost } from '../../../../lib/posts.server';
 
 // [id] が受け取る値。合わないパスはこのページが答えない（404）
-export const paramsSchema = field.object({ id: field.integer({ min: 1 }) });
+export const params = field.object({ id: field.integer({ min: 1 }) });
 
 // paths が並べた id（1 と 2）だけを、ビルドがこのページで書く
 export default async function PostPage({

@@ -64,15 +64,15 @@ describe('parseParams', () => {
     expect(parseParams([], { id: '42' })?.params).toStrictEqual({ id: '42' });
   });
 
-  it('refuses an export that is not field.object, naming paramsSchema', () => {
+  it('refuses an export that is not field.object, naming params', () => {
     expect(() =>
       parseParams([{ '~standard': { validate: () => ({ value: {} }) } }], {}),
     ).toThrow(
-      /^paramsSchema: a route file exports an object as paramsSchema, which takes field\.object/u,
+      /^params: a route file exports an object as params, which takes field\.object/u,
     );
-    expect(() => parseParams([field.string()], {})).toThrow(/^paramsSchema: /u);
+    expect(() => parseParams([field.string()], {})).toThrow(/^params: /u);
     expect(() => parseParams([undefined], {})).toThrow(
-      /exports a undefined as paramsSchema/u,
+      /exports a undefined as params/u,
     );
   });
 

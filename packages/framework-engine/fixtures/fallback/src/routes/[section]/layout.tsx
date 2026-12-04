@@ -2,7 +2,7 @@ import { field } from '@k8ordo/field';
 import type { ReactNode } from 'react';
 
 // closed という区分だけを拒む
-export const paramsSchema = field.object({
+export const params = field.object({
   section: field.string({ pattern: '(?!closed$).*' }),
 });
 

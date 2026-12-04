@@ -20,13 +20,12 @@ export { isNotFound, notFound } from './not-found';
 export type { MatchablePattern, MatchOptions } from './match';
 export { usePendingPathname } from './navigation';
 export type {
+  ParamsDeclarationFor,
   ParamsOf,
-  ParamsSchemaFor,
   ParamValue,
   ParsedParams,
   ParsedParamsMap,
   PathFor,
-  SchemaOutput,
 } from './paths';
 export type {
   LayoutProps,

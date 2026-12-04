@@ -9,7 +9,7 @@ import { locales } from '../../i18n';
 // paths.ts が返す locales.all の分だけなので、静的化でここが拒む pathname は
 // 生成されない。
 // 受理したロケールは、フレームワークがこの描画の間の文言のロケールにする。
-export const { paramsSchema } = locales;
+export const params = locales.paramsSchema;
 
 // 宣言を export するファイルは Server Component でなければならない。
 // `'use client'` のモジュールから export した値は、RSC 側には client reference

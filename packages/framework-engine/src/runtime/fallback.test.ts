@@ -82,7 +82,7 @@ describe('a shell, under a build into files', () => {
     expect(response.headers.has('x-k8ordo-shell')).toBe(false);
   });
 
-  it('is refused, as a page is, by a layout’s schema over the params it fills', async () => {
+  it('is refused, as a page is, by a layout’s declaration over the params it fills', async () => {
     const response = await answer('/closed/posts/!fallback');
 
     expect(response.status).toBe(404);
@@ -121,7 +121,7 @@ describe('a shell, under a build into files', () => {
 });
 
 describe('the same application under a running server', () => {
-  it('renders no shell: the reserved segment is a value its page’s schema refuses', async () => {
+  it('renders no shell: the reserved segment is a value its page’s declaration refuses', async () => {
     const response = await answerFromServer('/news/posts/!fallback');
 
     expect(response.status).toBe(404);
