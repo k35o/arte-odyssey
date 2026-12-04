@@ -13,7 +13,8 @@ import * as m from '../../../../messages';
 const t = m.formSearch;
 
 const SHARE = `import { defineForm } from '@k8ordo/form';
-import { definePageState, field } from '@k8ordo/state';
+import { field } from '@k8ordo/field';
+import { definePageState } from '@k8ordo/state';
 
 export const listState = definePageState('product-list', {
   url: {

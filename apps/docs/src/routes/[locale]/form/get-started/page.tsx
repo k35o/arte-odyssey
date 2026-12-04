@@ -13,7 +13,8 @@ import * as m from '../../../../messages';
 
 const t = m.formGetStarted;
 
-const DEFINITION = `import { defineForm, field } from '@k8ordo/form';
+const DEFINITION = `import { field } from '@k8ordo/field';
+import { defineForm } from '@k8ordo/form';
 
 export const talkForm = defineForm({
   fields: {
