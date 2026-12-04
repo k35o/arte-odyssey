@@ -113,11 +113,18 @@ When installed via npm, these docs live under `node_modules/@k8ordo/state/docs/`
   (`cookies().set` percent-encodes it), the options are `{ path: '/', sameSite: 'lax',
   maxAge: 34560000, httpOnly: false }`, and a cookie whose `migrate` throws
   makes it throw rather than be written over.
-  `useAppState(definition, keys?, { initialUrl? } |
-  { initialCookie? })` (client) works on any kind and returns
+  `<StateSeed search? cookies?>` (render it in a Server Component) seeds the
+  first render of the states below it — the server's, and the hydration of
+  it — with the request: `search` is the page's (`await searchParams` in
+  Next.js, or a `URLSearchParams`), `cookies` anything listing the request's
+  cookies as `getAll()` (Next.js's `await cookies()`), of which only the ones
+  a cookie state writes (`k8ordo-state.…`) reach the page; a page's seed lays
+  its search over a layout's cookies. `@k8ordo/framework`'s server mode seeds
+  every page itself, and without a seed (static mode) the url slot and a
+  cookie state render their defaults until hydration.
+  `useAppState(definition, keys?)` (client) works on any kind and returns
   `[state, update]` — state is the flat merge of a page definition's slots;
-  `initialUrl` / `initialCookie` seed the server and hydration renders with
-  what the server read; `update(patch)` applies synchronously, batches the
+  `update(patch)` applies synchronously, batches the
   calls a handler makes with no `await` between them into one write
   (url+entry changes atomically via `navigation.navigate()`, entry-only
   changes via `updateCurrentEntry()`, local and session via one `setItem`,

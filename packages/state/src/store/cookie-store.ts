@@ -217,19 +217,15 @@ export const cookieStoreOf = (def: Cookie, codec: RowCodec): Store =>
   getOrCreateStore('cookie', def.key, () => createCookieStore(def, codec));
 
 /**
- * What SSR and the hydration render see: the values the server read from the
- * request's cookies when the caller passed them down; the defaults otherwise.
- * Pure on purpose: the server must never touch `document` or create a store.
+ * What SSR and the hydration render see: the cookie the request carried,
+ * read as `parseCookies` reads it, when something seeded the tree with it;
+ * the defaults otherwise. Pure on purpose: the server must never touch
+ * `document` or create a store.
  */
 export const cookieInitialSnapshot = (
   codec: RowCodec,
-  initialCookie: Readonly<StateValues> | undefined,
-): StateValues => {
-  const base: StateValues = { ...codec.defaults };
-  if (initialCookie !== undefined) {
-    for (const key of codec.keys) {
-      if (key in initialCookie) base[key] = initialCookie[key];
-    }
-  }
-  return base;
-};
+  seeded: string | undefined,
+): StateValues =>
+  seeded === undefined
+    ? { ...codec.defaults }
+    : codec.read(parseCookieText(seeded)).values;

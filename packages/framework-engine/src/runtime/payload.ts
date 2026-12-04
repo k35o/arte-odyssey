@@ -1,3 +1,4 @@
+import type { RequestSeed } from '@k8ordo/contracts';
 import type { ReactNode } from 'react';
 
 /**
@@ -19,6 +20,13 @@ export type Payload = {
    * the same whatever the search holds, and has none.
    */
   search?: string;
+  /**
+   * Under server mode, the request's search and the cookies a
+   * `@k8ordo/state` cookie state wrote, which seed a state's first render:
+   * the HTML's, and the browser's hydration of it. A file has no request
+   * and carries none, so a state renders its defaults there.
+   */
+  seed?: RequestSeed;
   /**
    * The client this payload was rendered for: the URL of the script its
    * page's HTML loads. A document running another script cannot be trusted

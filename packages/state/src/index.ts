@@ -14,6 +14,8 @@ export { defineCookieState } from './cookie-state';
 export type { CookieState } from './cookie-state';
 export { defineMemoryState } from './memory-state';
 export type { MemoryState } from './memory-state';
+export { StateSeed } from './state-seed';
+export type { CookieList, StateSeedProps } from './state-seed';
 export { useAppState } from './use-app-state';
 export type { AnyState, UpdateFn } from './use-app-state';
 export type { UpdateHandle } from './store/core';

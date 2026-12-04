@@ -379,6 +379,20 @@ pnpm check         # check:write to auto-fix
   `examples/static-basic`'s `build.test.ts` that the built site links a
   page's files while its payload is held back, and shows a page only once
   its Server Component's stylesheet, held back, has loaded.
+- **Under a server, a page's request seeds its states' first render.**
+  `@k8ordo/state` renders its defaults on the server and in the hydration
+  that follows unless something hands it the request, and the framework
+  does that for the application: under `mode: 'server'` the handler puts
+  `Payload.seed` on every payload — the request's search, and of its
+  cookies (the jar as the guards and the action left it, as the page's
+  render reads it) only the ones a cookie state writes (`stateCookies`) —
+  and `AppRouter` provides the hydration payload's under
+  `RequestSeedContext`, both `@k8ordo/contracts`', since this package cannot
+  import the optional peer. Every other cookie stays out: a seed is written
+  into the HTML and the payload, and a session cookie there is one any
+  script reads. Under `mode: 'static'` there is no request and no seed, so a
+  file shows the defaults, as before. `runtime/request-seed.test.ts` builds
+  `fixtures/request-seed/` in both modes.
 - **A tree carries the pathname it is the page of.** `Applied` holds it
   beside the tree (normalized, in the URL's terms; `null` in the HTML
   render), and `AppRouter` provides the deferred one under the router's
@@ -1248,6 +1262,9 @@ fixtures/
                              from a Server and a client component, which
                              runtime/env-handler.test.ts builds in both modes
                              and serves under vite dev
+  request-seed/src/          a client component printing the seed it renders
+                             with, which runtime/request-seed.test.ts builds
+                             in both modes and asks with a search and cookies
   locales-first/src/         an i18n.ts that counts its evaluations, and a
                              layout, a page and a client component that never
                              import it and record the count as they load,

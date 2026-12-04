@@ -328,14 +328,15 @@ export const pageStoreOf = (def: PageState, page: PageInternals): Store =>
   getOrCreateStore('page', def.key, () => createPageStore(def, page));
 
 /**
- * What SSR and the hydration render see: the RSC-parsed url when the caller
- * passed one down; defaults for everything else — the entry slot never
- * reaches the server. Pure on purpose: the server must never touch
- * `navigation` or create a store.
+ * What SSR and the hydration render see: the url slot read from the
+ * request's search when something seeded the tree with it; defaults for
+ * everything else — neither the entry slot nor the fragment reaches the
+ * server. Pure on purpose: the server must never touch `navigation` or
+ * create a store.
  */
 export const pageInitialSnapshot = (
   page: PageInternals,
-  initialUrl: Readonly<StateValues> | undefined,
+  search: string | undefined,
 ): StateValues => {
   const base: StateValues = {};
   for (const codec of [page.url, page.entry]) {
@@ -344,10 +345,8 @@ export const pageInitialSnapshot = (
     }
   }
   if (page.hash !== null) base.hash = page.hash.fallback;
-  if (page.url !== null && initialUrl !== undefined) {
-    for (const key of page.url.keys) {
-      if (key in initialUrl) base[key] = initialUrl[key];
-    }
+  if (page.url !== null && search !== undefined) {
+    Object.assign(base, page.url.parse(new URLSearchParams(search)));
   }
   return base;
 };

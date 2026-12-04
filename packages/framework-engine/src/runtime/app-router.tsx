@@ -1,5 +1,6 @@
 'use client';
 
+import { RequestSeedContext } from '@k8ordo/contracts';
 import {
   normalizePathname,
   usePendingPathname,
@@ -589,7 +590,9 @@ export function AppRouter({
                 <ShowNotFound
                   value={current.notFound === undefined ? null : show}
                 >
-                  {current.tree}
+                  <RequestSeedContext value={arrived.seed ?? null}>
+                    {current.tree}
+                  </RequestSeedContext>
                 </ShowNotFound>
               </Recover>
             </TreePathname>

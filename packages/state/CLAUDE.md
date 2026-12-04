@@ -46,6 +46,22 @@ pnpm check         # check:write to auto-fix
   `definePageState` with its URL codec. The stores import nothing but types
   from the definitions, so there is no cycle between the two.
   `src/chunks.test.ts` bundles a module per kind and reads what each loads.
+- **The first render reads the request from a seed, never from a prop.**
+  The server render and the hydration render come from the definition's
+  `initial` (`store/kind.ts`), handed the `RequestSeed` that
+  `RequestSeedContext` (`@k8ordo/contracts`) holds above the hook: a page
+  state reads its url slot from the seed's search as `parseUrl` does, and a
+  cookie state its cookie as `parseCookies` does; without a seed, the
+  defaults. `@k8ordo/framework` provides the seed under server mode;
+  anywhere else `StateSeed` (`state-seed.tsx`, no directive, so it runs
+  in a Server Component) turns the request into one — the search as a
+  string, and only the cookies `stateCookies` keeps, since the rest of the
+  request would be written into the page — and hands it to `SeedProvider`
+  (`'use client'`), which lays it over the seed above, so a layout's
+  cookies and a page's search add up. There is no `initialUrl` or
+  `initialCookie`: one seed above the tree replaces a value relayed to every
+  call. `use-app-state.browser.test.tsx` hydrates seeded and unseeded
+  renders; `state-seed.test.ts` holds what crosses to the browser.
 - **`update()` applies synchronously and writes in a microtask.** The echo is
   canonical — the merged state is read through the fields inside `update()`
   with the same salvage an arrival gets, so no render ever shows a value a
@@ -257,7 +273,9 @@ src/
   store/storage-store.ts Web Storage wiring (local, session), storage-event sync
   store/cookie-store.ts Cookie Store API wiring, change-event sync, in-flight guard; COOKIE_ATTRIBUTES
   store/memory-store.ts
-  use-app-state.ts     the client hook ('use client'); the store its definition bound
+  use-app-state.ts     the client hook ('use client'); the store its definition bound, the seed for the first render
+  state-seed.tsx       StateSeed: the request turned into a seed, in a Server Component
+  seed-provider.tsx    SeedProvider ('use client'): the seed laid over the one above
   testing.ts           the ./testing entry: mountPageUrl() (a router stand-in) + resetState()
   traversal.test.ts    serves fixtures/traversal with Vite and opens it top-level
 fixtures/

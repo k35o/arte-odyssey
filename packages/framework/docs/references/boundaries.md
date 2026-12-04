@@ -118,10 +118,14 @@ alone, nothing remounts, and the scroll position stays where the reader left
 it. Going back or forward to an entry with another search restores the
 position that entry was left at, as for any other entry.
 
-A page never sees the search: `useAppState` reads it in the browser, so a
-server render shows the url slot's defaults and the live URL takes over on
-hydration. That is the same split the router draws at the `?` — the pathname
-is the framework's, everything after it is state's.
+A page is not handed the search: `useAppState` reads it. Under
+`mode: 'server'` the framework seeds every page's states with the request —
+its search, and the cookies a `@k8ordo/state` cookie state wrote, no other —
+so the server render and the hydration show the URL's values, with nothing
+to pass. Under `mode: 'static'` a file has no request, so the url slot shows
+its defaults and the live URL takes over on hydration. That is the same
+split the router draws at the `?` — the pathname is the framework's,
+everything after it is state's.
 
 ### A page that reads the search
 
@@ -140,7 +144,7 @@ export default async function ProductsPage({ search }: PageProps<'/products'>) {
   const products = await fetchProducts(search);
   return (
     <>
-      <Filters initialUrl={search} />
+      <Filters />
       <ProductList products={products} />
     </>
   );
@@ -148,9 +152,8 @@ export default async function ProductsPage({ search }: PageProps<'/products'>) {
 ```
 
 It receives that slot, parsed as `listState.parseUrl` parses it, as `search`
-(`PageProps<'/products'>` types it), and passes it on to a client
-component's `useAppState` as `initialUrl`, so the first render agrees with
-the URL. Because the page is rendered for the search it was given, a
+(`PageProps<'/products'>` types it), to fetch by. `Filters` reads the same
+values with `useAppState(listState)`, seeded as every page is. Because the page is rendered for the search it was given, a
 navigation that moves the search loads it again, in place: no scroll, no
 focus reset, nothing remounted — but for going back or forward, which
 returns to the position that entry was left at once the page loaded again
