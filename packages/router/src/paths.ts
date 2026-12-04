@@ -35,9 +35,6 @@ export type ParamsOf<Pattern extends string> = Pattern extends `/${infer Rest}`
   ? SegListParams<Rest>
   : object;
 
-/** What a params declaration (`field.object({ … })`) produces. */
-export type SchemaOutput<Schema> = ValueOf<Schema>;
-
 // param は文字（rest param はその並び）なので、フォームの入力欄の種類（password、
 // file）と、訪問者に見せる messages の印を型で拒む
 type ParamScalar = Field<
@@ -56,20 +53,20 @@ type ParamField =
     >;
 
 /**
- * The declaration a route file may export as `paramsSchema` for the params
- * its pattern names — `field.object({ id: field.integer({ min: 1 }) })`:
- * its value is an object whose keys are a subset of those params — a key the
+ * The declaration a route file may export as `params` for the params its
+ * pattern names — `field.object({ id: field.integer({ min: 1 }) })`: its
+ * value is an object whose keys are a subset of those params — a key the
  * pattern does not name has nothing to read — and each a param's string, or a
  * rest param's list of them.
  */
-export type ParamsSchemaFor<Pattern extends string> = Field<
+export type ParamsDeclarationFor<Pattern extends string> = Field<
   Partial<Record<keyof ParamsOf<Pattern> & string, unknown>>,
   ObjectData & { readonly fields: Readonly<Record<string, ParamField>> }
 >;
 
-type MergedOutput<Schemas extends readonly unknown[]> =
-  Schemas extends readonly [...infer Init, infer Last]
-    ? Omit<MergedOutput<Init>, keyof SchemaOutput<Last>> & SchemaOutput<Last>
+type MergedOutput<Declarations extends readonly unknown[]> =
+  Declarations extends readonly [...infer Init, infer Last]
+    ? Omit<MergedOutput<Init>, keyof ValueOf<Last>> & ValueOf<Last>
     : object;
 
 // 宣言は欠けた値を undefined と読むが、パターンの param は空でない文字で必ずある
@@ -90,17 +87,20 @@ type Matched<Output, Names> = {
  */
 export type ParsedParams<
   Pattern extends string,
-  Schemas extends readonly unknown[],
-> = Schemas extends unknown
-  ? Omit<ParamsOf<Pattern>, keyof MergedOutput<Schemas>> &
-      Matched<MergedOutput<Schemas>, keyof ParamsOf<Pattern>>
+  Declarations extends readonly unknown[],
+> = Declarations extends unknown
+  ? Omit<ParamsOf<Pattern>, keyof MergedOutput<Declarations>> &
+      Matched<MergedOutput<Declarations>, keyof ParamsOf<Pattern>>
   : never;
 
-/** `{ '/products/:id': [schema, …] }` → `{ '/products/:id': { id: number } }` */
+/** `{ '/products/:id': [declaration, …] }` → `{ '/products/:id': { id: number } }` */
 export type ParsedParamsMap<
-  Schemas extends Record<string, readonly unknown[]>,
+  Declarations extends Record<string, readonly unknown[]>,
 > = {
-  [Pattern in keyof Schemas & string]: ParsedParams<Pattern, Schemas[Pattern]>;
+  [Pattern in keyof Declarations & string]: ParsedParams<
+    Pattern,
+    Declarations[Pattern]
+  >;
 };
 
 type SegPath<Segment extends string> = Segment extends `:${string}`
@@ -250,9 +250,9 @@ export const buildHref = (
         );
       }
       if (rest !== null) return restSegments(pattern, name, value);
-      // A schema-typed param arrives as what the page received — a number,
-      // a boolean — and a segment is its one spelling, which is what the
-      // schema will read back.
+      // A declaration-typed param arrives as what the page received — a
+      // number, a boolean — and a segment is its one spelling, which is what
+      // the declaration will read back.
       if (!isParamValue(value)) {
         throw new TypeError(
           `href: "${pattern}" got a value for ":${name}" that has no URL spelling`,

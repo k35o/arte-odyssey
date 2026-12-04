@@ -77,10 +77,10 @@ export const REEXPORTS_ALL = '*';
  * The names a module exports, read from its syntax rather than by importing
  * it — the generator runs before anything is compiled, and an import would
  * evaluate the page. Vite's own parser lists a module's exports the way a
- * person reads the file: `export const paramsSchema`, `export {
- * paramsSchema }`, and a destructured `export const { paramsSchema } =
+ * person reads the file: `export const params`, `export {
+ * params }`, and a destructured `export const { params } =
  * locales` are all an export; the same words inside a string or a comment
- * are not, and `export type paramsSchema` is a type. `file` is the module's
+ * are not, and `export type params` is a type. `file` is the module's
  * name, whose extension says whether it is TSX. A file that does not parse
  * exports nothing; the build reports the syntax error itself, where it can
  * name the line.
@@ -126,7 +126,7 @@ export const readExports = async (
   );
 
 /**
- * The pages that export `search` — a url schema of `@k8ordo/state` saying
+ * The pages that export `search` — a url declaration of `@k8ordo/state` saying
  * what of the search they read. Only a page: a layout renders under pages
  * that read different searches, or none.
  */
@@ -304,7 +304,7 @@ export const generate = async (
     mode: options.mode,
     withParams: new Set(
       [...exported]
-        .filter(([, names]) => names.has('paramsSchema'))
+        .filter(([, names]) => names.has('params'))
         .map(([file]) => file),
     ),
     withSearch,

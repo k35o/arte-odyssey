@@ -64,15 +64,15 @@ describe('parseParams', () => {
     expect(parseParams([], { id: '42' })?.params).toStrictEqual({ id: '42' });
   });
 
-  it('refuses an export that is not field.object, naming paramsSchema', () => {
+  it('refuses an export that is not field.object, naming params', () => {
     expect(() =>
       parseParams([{ '~standard': { validate: () => ({ value: {} }) } }], {}),
     ).toThrow(
-      /^paramsSchema: a route file exports an object as paramsSchema, which takes field\.object/u,
+      /^params: a route file exports an object as params, which takes field\.object/u,
     );
-    expect(() => parseParams([field.string()], {})).toThrow(/^paramsSchema: /u);
+    expect(() => parseParams([field.string()], {})).toThrow(/^params: /u);
     expect(() => parseParams([undefined], {})).toThrow(
-      /exports a undefined as paramsSchema/u,
+      /exports a undefined as params/u,
     );
   });
 
@@ -80,14 +80,14 @@ describe('parseParams', () => {
     expect(() =>
       parseParams([field.object({ id: field.password() })], { id: 'x' }),
     ).toThrow(
-      /^paramsSchema: param "id" is a password, which only a form's control is$/u,
+      /^params: param "id" is a password, which only a form's control is$/u,
     );
     expect(() =>
       parseParams([field.object({ path: field.list(field.file()) })], {
         path: ['a'],
       }),
     ).toThrow(
-      /^paramsSchema: param "path" is a file, which only a form's control is$/u,
+      /^params: param "path" is a file, which only a form's control is$/u,
     );
     expect(() =>
       parseParams(
@@ -99,7 +99,7 @@ describe('parseParams', () => {
         { id: '1' },
       ),
     ).toThrow(
-      /^paramsSchema: param "id" has messages — a refused param is a 404, which shows no words of its own$/u,
+      /^params: param "id" has messages — a refused param is a 404, which shows no words of its own$/u,
     );
   });
 

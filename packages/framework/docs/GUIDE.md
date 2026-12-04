@@ -265,15 +265,15 @@ The package is split by where the code runs.
 
 - `@k8ordo/framework` — what the application's own code imports: `href`,
   `bindParams`, `notFound`, `usePathname`,
-  `usePendingPathname`, `useMatch`, `matchPath`, `usePageShow`, `withBase`,
+  `usePendingPathname`, `useMatch`, `matchPath`, `usePageView`, `withBase`,
   and the types
   `PageProps`, `LayoutProps`, `RouteContext` and `ErrorProps`, re-exported
   from `@k8ordo/router`, with the two types of its own a route file of
   either mode is written against: `Paths` (a `paths.ts`) and
-  `RedirectTarget` (a `redirect.ts`). `useParams` and `useRoute` are not among them: they
-  read a `<Router>` the framework never renders, and a page receives
+  `RedirectTarget` (a `redirect.ts`). `useParams` is not among them: it
+  reads a `<Router>` the framework never renders, and a page receives
   `params` as a prop instead. What an application declares to the framework
-  — a route file's `paramsSchema`
+  — a route file's `params`
   ([Parameters](references/params.md#parameters-with-a-declaration)) and the
   `server` and `client` that `src/env.ts` exports — is built with `field`
   from `@k8ordo/field`, a required peer; this package exports no `field`.
@@ -444,7 +444,7 @@ Each topic has a reference of its own. Read the one the task needs:
   before the first paint goes, `loading.tsx`, `route.ts`, the generated
   `.k8ordo/` files, titles, and fetching the next page ahead.
 - [Parameters](references/params.md): typing parameters with a
-  `paramsSchema` declaration, what a refused value becomes, and, under
+  `params` declaration, what a refused value becomes, and, under
   static mode, returning a parameter's values from the `paths.ts` in its directory and answering the
   values it does not return with a `fallback.tsx`.
 - [Errors and redirects](references/errors.md): `error.tsx`, what fails a

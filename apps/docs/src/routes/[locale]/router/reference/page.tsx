@@ -8,6 +8,7 @@ const ROUTES_RECORD = `type RoutesRecord = Record<\`/\${string}\`, RouteNode>;`;
 
 const t = m.routerReference;
 const FROM = '@k8ordo/router';
+const HOST = '@k8ordo/router/host';
 
 const DEFINE_ROUTES_EXAMPLE = `export const routes = defineRoutes({
   '/': Home,
@@ -45,7 +46,7 @@ import {
   PathnameProvider,
   ShownPage,
   useInterceptedNavigation,
-} from '@k8ordo/router';
+} from '@k8ordo/router/host';
 import { useDeferredValue, useState } from 'react';
 import type { ReactNode } from 'react';
 
@@ -236,19 +237,19 @@ export default function RouterReferencePage() {
       />
 
       <ApiEntry
-        caveats={t.pageShowHookCaveats}
+        caveats={t.pageViewHookCaveats}
         from={FROM}
-        id="use-page-show"
-        name="usePageShow"
+        id="use-page-view"
+        name="usePageView"
         params={[
           {
             name: 'callback',
-            type: '(page: PageShow) => void',
-            description: t.pageShowHookCallback,
+            type: '(page: PageView) => void',
+            description: t.pageViewHookCallback,
           },
         ]}
-        signature="usePageShow(callback: (page: PageShow) => void): void"
-        summary={t.pageShowHookSummary}
+        signature="usePageView(callback: (page: PageView) => void): void"
+        summary={t.pageViewHookSummary}
       />
 
       <ApiEntry
@@ -262,22 +263,6 @@ export default function RouterReferencePage() {
         returns={{ type: 'ParamsOf<P>', description: t.paramsHookReturns }}
         signature="useParams<P extends RegisteredPattern>(pattern: P): ParamsOf<P>"
         summary={t.paramsHookSummary}
-      />
-
-      <ApiEntry
-        caveats={t.routeHookCaveats}
-        from={FROM}
-        id="use-route"
-        name="useRoute"
-        returns={{
-          type: "Pick<Match, 'pattern' | 'params'>",
-          description: t.routeHookReturns,
-        }}
-        signature={`useRoute(): {
-  pattern: string;
-  params: Readonly<Record<string, string>>;
-}`}
-        summary={t.routeHookSummary}
       />
 
       <ApiEntry
@@ -362,7 +347,7 @@ export default function RouterReferencePage() {
 
       <ApiEntry
         caveats={t.pathnameProviderCaveats}
-        from={FROM}
+        from={HOST}
         id="pathname-provider"
         name="PathnameProvider"
         params={[
@@ -378,7 +363,7 @@ export default function RouterReferencePage() {
 
       <ApiEntry
         caveats={t.browserPathnameCaveats}
-        from={FROM}
+        from={HOST}
         id="browser-pathname"
         name="BrowserPathname"
         signature="<BrowserPathname>{children}</BrowserPathname>"
@@ -387,7 +372,7 @@ export default function RouterReferencePage() {
 
       <ApiEntry
         caveats={t.generationCaveats}
-        from={FROM}
+        from={HOST}
         id="navigation-generation"
         name="NavigationGeneration"
         params={[
@@ -401,7 +386,7 @@ export default function RouterReferencePage() {
 
       <ApiEntry
         caveats={t.generationCaveats}
-        from={FROM}
+        from={HOST}
         id="shown-page"
         name="ShownPage"
         params={[
@@ -415,7 +400,7 @@ export default function RouterReferencePage() {
 
       <ApiEntry
         caveats={t.interceptHookCaveats}
-        from={FROM}
+        from={HOST}
         id="use-intercepted-navigation"
         name="useInterceptedNavigation"
         params={[
@@ -632,7 +617,7 @@ export default function RouterReferencePage() {
             description: t.handlerRefresh,
           },
         ]}
-        from={FROM}
+        from={HOST}
         id="navigation-handler"
         name="NavigationHandler"
         signature={`type NavigationHandler<T> = {
@@ -646,21 +631,21 @@ export default function RouterReferencePage() {
 
       <ApiEntry
         fields={[
-          { name: 'url', type: 'URL', description: t.pageShowTypeUrl },
+          { name: 'url', type: 'URL', description: t.pageViewTypeUrl },
           {
             name: 'navigationType',
             type: 'NavigationType',
-            description: t.pageShowTypeNavigationType,
+            description: t.pageViewTypeNavigationType,
           },
         ]}
         from={FROM}
-        id="page-show"
-        name="PageShow"
-        signature={`type PageShow = {
+        id="page-view"
+        name="PageView"
+        signature={`type PageView = {
   readonly url: URL;
   readonly navigationType: NavigationType;
 };`}
-        summary={t.pageShowTypeSummary}
+        summary={t.pageViewTypeSummary}
       />
 
       <ApiEntry
@@ -842,21 +827,13 @@ export default function RouterReferencePage() {
       <ApiEntry
         caveats={[t.generatedTypesNote, t.declarationTypesNote]}
         from={FROM}
-        id="schema-output"
-        name="SchemaOutput"
-        signature="type SchemaOutput<Schema> = ValueOf<Schema>;"
-        summary={t.schemaOutputSummary}
-      />
-
-      <ApiEntry
-        from={FROM}
-        id="params-schema-for"
-        name="ParamsSchemaFor"
-        signature={`type ParamsSchemaFor<Pattern extends string> = Field<
+        id="params-declaration-for"
+        name="ParamsDeclarationFor"
+        signature={`type ParamsDeclarationFor<Pattern extends string> = Field<
   Partial<Record<keyof ParamsOf<Pattern> & string, unknown>>,
   ObjectData
 >;`}
-        summary={t.paramsSchemaForSummary}
+        summary={t.paramsDeclarationForSummary}
       />
 
       <ApiEntry
@@ -865,7 +842,7 @@ export default function RouterReferencePage() {
         name="ParsedParams"
         signature={`type ParsedParams<
   Pattern extends string,
-  Schemas extends readonly unknown[],
+  Declarations extends readonly unknown[],
 >`}
         summary={t.parsedParamsSummary}
       />
@@ -875,7 +852,7 @@ export default function RouterReferencePage() {
         id="parsed-params-map"
         name="ParsedParamsMap"
         signature={`type ParsedParamsMap<
-  Schemas extends Record<string, readonly unknown[]>,
+  Declarations extends Record<string, readonly unknown[]>,
 >`}
         summary={t.parsedParamsMapSummary}
       />

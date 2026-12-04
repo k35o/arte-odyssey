@@ -326,7 +326,7 @@ const spellingsFrom = (returned: unknown): string[] | null =>
 
 /**
  * What asking a `paths.ts` came to: what it returned, or `null` when a
- * schema of a layout above its directory refused the values above it, so it
+ * declaration of a layout above its directory refused the values above it, so it
  * was not asked.
  */
 export type Asked = { readonly values: unknown } | null;
@@ -443,7 +443,7 @@ export const suppliedFrom = async (
       ...problems,
       ...(refused.length > 0
         ? [
-            `the paths.ts files stand where a params schema refuses the values above them, so they were not asked: ${refused.toSorted().join(', ')}`,
+            `the paths.ts files stand where a params declaration refuses the values above them, so they were not asked: ${refused.toSorted().join(', ')}`,
           ]
         : []),
     ],

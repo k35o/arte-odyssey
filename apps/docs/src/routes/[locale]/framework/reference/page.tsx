@@ -244,8 +244,13 @@ export default function FrameworkReferencePage() {
         id="redirect-target"
         name="RedirectTarget"
         signature={`type RedirectTarget =
-  | string
-  | { to: string; permanent?: boolean };`}
+  | RedirectTo
+  | { readonly to: RedirectTo; readonly permanent?: boolean };
+
+type RedirectTo =
+  | PathFor<RegisteredNavigablePattern>
+  | \`https://\${string}\`
+  | \`http://\${string}\`;`}
         summary={t.redirectTargetSummary}
       />
 

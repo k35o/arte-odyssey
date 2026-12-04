@@ -245,25 +245,12 @@ export const paramsHookCaveats = [
     en: 'Rendered under another pattern, it throws an error of the form `useParams: asked for the params of "/a" under a page of "/b"`.',
   }),
   message({
+    ja: '`<Router>`の外や、合ったページが無いところでは`useParams: no matched <Router> above it`で始まるエラーになります。',
+    en: 'Outside `<Router>`, or where no page matched, it throws an error starting with `useParams: no matched <Router> above it`.',
+  }),
+  message({
     ja: '`<Router>`の下でだけ使えます。`@k8ordo/framework`のページでは使えません。',
     en: 'It works only under `<Router>`, not in pages under `@k8ordo/framework`.',
-  }),
-] as const;
-
-export const routeHookSummary = message({
-  ja: '今選ばれているパターンとparamを、型の無い形で返します。',
-  en: 'Returns the pattern that matched and its params, untyped.',
-});
-
-export const routeHookReturns = message({
-  ja: '選ばれたパターンと、そのparam。',
-  en: 'The matched pattern and its params.',
-});
-
-export const routeHookCaveats = [
-  message({
-    ja: '`<Router>`の外や、合ったページが無いところでは`useRoute: no matched <Router> above it`で始まるエラーになります。',
-    en: 'Outside `<Router>`, or where no page matched, it throws an error starting with `useRoute: no matched <Router> above it`.',
   }),
 ] as const;
 
@@ -375,8 +362,8 @@ export const pathnameProviderPathname = message({
 
 export const pathnameProviderCaveats = [
   message({
-    ja: '`<Router>`と、`@k8ordo/framework`のランタイムが自分で置きます。アプリが書くのは、`useInterceptedNavigation`で自分のホストを作るときだけです。',
-    en: '`<Router>` and the runtime of `@k8ordo/framework` provide it themselves. An app writes it only when it builds its own host on `useInterceptedNavigation`.',
+    ja: '`<Router>`と、`@k8ordo/framework`のランタイムが自分で置きます。アプリが書くのは、`@k8ordo/router/host`で自分のホストを作るときだけです。',
+    en: '`<Router>` and the runtime of `@k8ordo/framework` provide it themselves. An app writes it only when it builds its own host on `@k8ordo/router/host`.',
   }),
 ] as const;
 
@@ -396,17 +383,17 @@ export const browserPathnameCaveats = [
   }),
 ] as const;
 
-export const pageShowHookSummary = message({
+export const pageViewHookSummary = message({
   ja: 'そのコンポーネントを含むページが表示されるたびに、callbackを呼びます。',
   en: 'Calls the callback each time a page with the component on it is shown.',
 });
 
-export const pageShowHookCallback = message({
-  ja: '表示されたページの`PageShow`を受け取る関数。',
-  en: 'A function that receives the `PageShow` of the page shown.',
+export const pageViewHookCallback = message({
+  ja: '表示されたページの`PageView`を受け取る関数。',
+  en: 'A function that receives the `PageView` of the page shown.',
 });
 
-export const pageShowHookCaveats = [
+export const pageViewHookCaveats = [
   message({
     ja: '文書の読み込み、別のページへの移動、バックフォワードキャッシュからの復元で呼びます。戻る/進むも移動に含みます。クエリやフラグメントだけの変更では呼びません。',
     en: 'It calls back for the document’s load, a move to another page, and the back/forward cache bringing the document back. Going back and forward are moves too. A change of only the query or the fragment does not call it.',
@@ -416,8 +403,8 @@ export const pageShowHookCaveats = [
     en: 'It calls back after the new page is painted, once per component for each page shown.',
   }),
   message({
-    ja: '`<Router>`の下か、`@k8ordo/framework`が描くページの中で呼びます。それ以外では`usePageShow: no <Router> above it, and no page rendered by @k8ordo/framework around it`のエラーになります。',
-    en: 'Call it below a `<Router>` or in a page rendered by `@k8ordo/framework`. Anywhere else it throws `usePageShow: no <Router> above it, and no page rendered by @k8ordo/framework around it`.',
+    ja: '`<Router>`の下か、`@k8ordo/framework`が描くページの中で呼びます。それ以外では`usePageView: no <Router> above it, and no page rendered by @k8ordo/framework around it`のエラーになります。',
+    en: 'Call it below a `<Router>` or in a page rendered by `@k8ordo/framework`. Anywhere else it throws `usePageView: no <Router> above it, and no page rendered by @k8ordo/framework around it`.',
   }),
 ] as const;
 
@@ -439,8 +426,8 @@ export const generationCaveats = [
 ] as const;
 
 export const shownPageSummary = message({
-  ja: '画面にあるページの表示を、`usePageShow`に伝えるコンテキストです。',
-  en: 'A context that tells `usePageShow` which showing of a page is on screen.',
+  ja: '画面にあるページの表示を、`usePageView`に伝えるコンテキストです。',
+  en: 'A context that tells `usePageView` which showing of a page is on screen.',
 });
 
 export const shownPageValue = message({
@@ -459,8 +446,8 @@ export const interceptHookHandler = message({
 });
 
 export const interceptHookReturns = message({
-  ja: '新しいページが表示されるたびに変わる`generation`と、`usePageShow`が数えるページの表示を表す`shown`。',
-  en: 'A `generation` that changes each time a new page is put on screen, and `shown`, the showing of a page that `usePageShow` counts.',
+  ja: '新しいページが表示されるたびに変わる`generation`と、`usePageView`が数えるページの表示を表す`shown`。',
+  en: 'A `generation` that changes each time a new page is put on screen, and `shown`, the showing of a page that `usePageView` counts.',
 });
 
 export const interceptHookCaveats = [
@@ -601,17 +588,17 @@ export const boundParamsSummary = message({
   en: 'The type of what the function given to `bindParams` returns: values with exactly one URL spelling, by param name.',
 });
 
-export const pageShowTypeSummary = message({
-  ja: '`usePageShow`のcallbackが受け取る値の型です。',
-  en: 'The type of what the callback of `usePageShow` receives.',
+export const pageViewTypeSummary = message({
+  ja: '`usePageView`のcallbackが受け取る値の型です。',
+  en: 'The type of what the callback of `usePageView` receives.',
 });
 
-export const pageShowTypeUrl = message({
+export const pageViewTypeUrl = message({
   ja: 'ページが表示されたときのURL。文書の読み込みでは、読み込んだときのURL。',
   en: 'The URL the page was shown at. For the document’s load, the URL it was loaded at.',
 });
 
-export const pageShowTypeNavigationType = message({
+export const pageViewTypeNavigationType = message({
   ja: 'ページへの移り方。移動では`push`、`replace`、`traverse`のどれか。文書の読み込みでは`navigation.activation`の値で、`reload`もある。バックフォワードキャッシュからの復元では`traverse`。',
   en: 'How the visitor got to the page: `push`, `replace` or `traverse` for a move, the value of `navigation.activation` for the document’s load (`reload` included), and `traverse` for the back/forward cache.',
 });
@@ -757,14 +744,9 @@ export const paramValueSummary = message({
   en: 'The values with exactly one URL spelling. A link’s params take them.',
 });
 
-export const schemaOutputSummary = message({
-  ja: '`field.object({ … })`の宣言が読む値の型です。',
-  en: 'The type of the value a `field.object({ … })` declaration reads.',
-});
-
-export const paramsSchemaForSummary = message({
-  ja: 'パターン`P`の`paramsSchema`として書ける宣言の型です。`field.object({ … })`で、キーはパターンのparamの一部です。',
-  en: 'A declaration that can be pattern `P`’s `paramsSchema`: a `field.object({ … })` whose keys are some of the pattern’s params.',
+export const paramsDeclarationForSummary = message({
+  ja: 'パターン`P`の`params`として書ける宣言の型です。`field.object({ … })`で、キーはパターンのparamの一部です。',
+  en: 'A declaration that can be pattern `P`’s `params`: a `field.object({ … })` whose keys are some of the pattern’s params.',
 });
 
 export const parsedParamsSummary = message({
@@ -783,6 +765,6 @@ export const generatedTypesNote = message({
 });
 
 export const declarationTypesNote = message({
-  ja: '`ValueOf`と`Field`、`ObjectData`は宣言の型で、`@k8ordo/framework`がexportします。',
-  en: '`ValueOf`, `Field` and `ObjectData` are the declaration types `@k8ordo/framework` exports.',
+  ja: '`ValueOf`と`Field`、`ObjectData`は宣言の型で、`@k8ordo/field`がexportします。',
+  en: '`ValueOf`, `Field` and `ObjectData` are the declaration types `@k8ordo/field` exports.',
 });

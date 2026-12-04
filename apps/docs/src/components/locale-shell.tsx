@@ -156,7 +156,7 @@ function LayoutContent({
 
 /**
  * ロケール配下の枠そのもの。routes/[locale]/layout.tsx（Server Component、
- * paramsSchema を持つ）から呼ばれる。
+ * params を持つ）から呼ばれる。
  */
 export function LocaleShell({
   locale: param,

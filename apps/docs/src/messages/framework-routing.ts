@@ -93,8 +93,8 @@ export const restLink = message({
 });
 
 export const restSchemaBefore = message({
-  ja: '`paramsSchema`は、この配列を`field.list()`で読みます。書き方は',
-  en: 'A `paramsSchema` reads the array with `field.list()`. See ',
+  ja: '`params`は、この配列を`field.list()`で読みます。書き方は',
+  en: 'A `params` reads the array with `field.list()`. See ',
 });
 
 export const restStatic = message({
@@ -194,8 +194,8 @@ export const routerCarry = message({
 });
 
 export const routerNoMatch = message({
-  ja: '`useParams`と`useRoute`は、`@k8ordo/framework`にはありません。ブラウザはルート表を持たないためです。代わりの読み方は',
-  en: '`useParams` and `useRoute` are not in `@k8ordo/framework`: the browser holds no route table, so they would have no route to read. What to use instead is covered in ',
+  ja: '`useParams`は、`@k8ordo/framework`にはありません。ブラウザはルート表を持たないためです。代わりの読み方は',
+  en: '`useParams` is not in `@k8ordo/framework`: the browser holds no route table, so it would have no route to read. What to use instead is covered in ',
 });
 
 export const localeTitle = message({
@@ -204,8 +204,8 @@ export const localeTitle = message({
 });
 
 export const localeSchema = message({
-  ja: '`[locale]`のレイアウトから、`defineLocales`で作った`locales`の`paramsSchema`をexportします。この宣言は、`locales`にあるロケールだけを受け付けます。受け付けたロケールがどこで読まれるかは',
-  en: 'From the `[locale]` layout, export the `paramsSchema` of the `locales` you defined with `defineLocales`. The declaration accepts only the locales in the set. Where the accepted locale is read is covered in ',
+  ja: '`[locale]`のレイアウトから、`defineLocales`で作った`locales`の`params`をexportします。この宣言は、`locales`にあるロケールだけを受け付けます。受け付けたロケールがどこで読まれるかは',
+  en: 'From the `[locale]` layout, export the `params` of the `locales` you defined with `defineLocales`. The declaration accepts only the locales in the set. Where the accepted locale is read is covered in ',
 });
 
 export const see = message({
@@ -214,8 +214,8 @@ export const see = message({
 });
 
 export const localeRuns = message({
-  ja: 'フレームワークは、ほかの`paramsSchema`と同じようにこの宣言でパラメータを読み、受け付けたロケールでその下のページを描きます。`/`にはロケールが無いので、アプリが`/`で言語を選び、ロケール付きのURLへリダイレクトします。選び方は',
-  en: 'The framework reads the parameter with this declaration as it does any `paramsSchema`, and renders the pages below in the locale it accepted. `/` has no locale, so the application itself picks a language at `/` and redirects to a URL that has one. Picking it is covered in ',
+  ja: 'フレームワークは、ほかの`params`と同じようにこの宣言でパラメータを読み、受け付けたロケールでその下のページを描きます。`/`にはロケールが無いので、アプリが`/`で言語を選び、ロケール付きのURLへリダイレクトします。選び方は',
+  en: 'The framework reads the parameter with this declaration as it does any `params`, and renders the pages below in the locale it accepted. `/` has no locale, so the application itself picks a language at `/` and redirects to a URL that has one. Picking it is covered in ',
 });
 
 export const localeStatic = message({
@@ -561,8 +561,8 @@ export const viewsTitle = message({
 });
 
 export const viewsWhen = message({
-  ja: 'この部品をルートレイアウトから描くと、訪問者に表示されたすべてのページで`usePageShow`のcallbackが呼ばれます。文書の読み込みと、戻る/進むを含むページの移動と、バックフォワードキャッシュからの復元が対象です。クエリやフラグメントだけの変更では呼ばれません。`search`をexportするページを新しいクエリで描き直したときも呼ばれません。',
-  en: 'Rendered from the root layout, this calls the callback of `usePageShow` for every page the visitor is shown: the document’s load, each page change with going back and forward included, and the back/forward cache bringing the document back. A change of only the query or the fragment does not call it, nor does a page that exports `search` rendered again for a new query.',
+  ja: 'この部品をルートレイアウトから描くと、訪問者に表示されたすべてのページで`usePageView`のcallbackが呼ばれます。文書の読み込みと、戻る/進むを含むページの移動と、バックフォワードキャッシュからの復元が対象です。クエリやフラグメントだけの変更では呼ばれません。`search`をexportするページを新しいクエリで描き直したときも呼ばれません。',
+  en: 'Rendered from the root layout, this calls the callback of `usePageView` for every page the visitor is shown: the document’s load, each page change with going back and forward included, and the back/forward cache bringing the document back. A change of only the query or the fragment does not call it, nor does a page that exports `search` rendered again for a new query.',
 });
 
 export const viewsWhy = message({

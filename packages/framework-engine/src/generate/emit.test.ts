@@ -185,9 +185,11 @@ describe('the emitted register', () => {
     (mode) => {
       const source = emitRegisterModule({ routesModule: './routes.gen', mode });
       expect(source).toContain(
-        "import type { ParamSchemas, PathsSchemas, routes, SearchReads } from './routes.gen';",
+        "import type { ParamDeclarations, PathsDeclarations, routes, SearchReads } from './routes.gen';",
       );
-      expect(source).toContain('pathsParams: ParsedParamsMap<PathsSchemas>;');
+      expect(source).toContain(
+        'pathsParams: ParsedParamsMap<PathsDeclarations>;',
+      );
     },
   );
 
@@ -261,16 +263,16 @@ describe('the emitted register', () => {
     );
   });
 
-  it('types links by the params schemas the route files declared', () => {
+  it('types links by the params declarations the route files declared', () => {
     const source = emitRegisterModule({ routesModule: './routes.gen' });
-    expect(source).toContain('params: ParsedParamsMap<ParamSchemas>;');
+    expect(source).toContain('params: ParsedParamsMap<ParamDeclarations>;');
     expect(source).toContain(
-      "import type { ParamSchemas, PathsSchemas, routes, SearchReads } from './routes.gen';",
+      "import type { ParamDeclarations, PathsDeclarations, routes, SearchReads } from './routes.gen';",
     );
   });
 });
 
-describe('params schemas', () => {
+describe('params declarations', () => {
   const files = [
     'layout.tsx',
     'page.tsx',
@@ -299,9 +301,9 @@ describe('params schemas', () => {
     expect(parseRouteTree(files).problems).toStrictEqual([]);
   });
 
-  it('imports a layout’s schema beside the layout, and reads a page’s off the page', () => {
+  it('imports a layout’s declaration beside the layout, and reads a page’s off the page', () => {
     expect(source).toContain(
-      "import locale_layout, { paramsSchema as locale_layout_params } from './routes/[locale]/layout';",
+      "import locale_layout, { params as locale_layout_params } from './routes/[locale]/layout';",
     );
     expect(source).toContain(
       "const locale_products_id_page = () => import('./routes/[locale]/products/[id]/page');",
@@ -309,18 +311,18 @@ describe('params schemas', () => {
     expect(source).not.toContain('locale_products_id_page_params');
   });
 
-  it('checks each schema against the pattern its file sits under', () => {
+  it('checks each declaration against the pattern its file sits under', () => {
     expect(source).toContain(
-      "Checked<typeof locale_layout_params, ParamsSchemaFor<'/:locale'>>,",
+      "Checked<typeof locale_layout_params, ParamsDeclarationFor<'/:locale'>>,",
     );
     expect(source).toContain(
-      "Checked<Loaded<typeof locale_products_id_page>['paramsSchema'], ParamsSchemaFor<'/:locale/products/:id'>>,",
+      "Checked<Loaded<typeof locale_products_id_page>['params'], ParamsDeclarationFor<'/:locale/products/:id'>>,",
     );
   });
 
-  it('lists, per page, the schemas along its stack — layouts first, then its own off the page', () => {
+  it('lists, per page, the declarations along its stack — layouts first, then its own off the page', () => {
     expect(source).toContain(
-      "'/:locale/products/:id': (page: Loaded<typeof locale_products_id_page>) => [locale_layout_params, page.paramsSchema] as const,",
+      "'/:locale/products/:id': (page: Loaded<typeof locale_products_id_page>) => [locale_layout_params, page.params] as const,",
     );
     // 自分はスキーマを持たないが、上のレイアウトのものは受ける
     expect(source).toContain(
@@ -330,12 +332,12 @@ describe('params schemas', () => {
       "'/:locale/about': () => [locale_layout_params] as const,",
     );
     // ルートのページは何の下にもない
-    expect(map('paramSchemas')).not.toContain("'/':");
+    expect(map('paramDeclarations')).not.toContain("'/':");
   });
 
-  it('types a page by the schemas that run before it, and leaves the rest alone', () => {
+  it('types a page by the declarations that run before it, and leaves the rest alone', () => {
     expect(source).toContain(
-      "lazy(locale_products_id_page) satisfies Page<'/:locale/products/:id', ParamSchemas['/:locale/products/:id']>",
+      "lazy(locale_products_id_page) satisfies Page<'/:locale/products/:id', ParamDeclarations['/:locale/products/:id']>",
     );
     expect(source).toContain("lazy(page) satisfies Page<'/'>");
     // catch-all の params はスキーマが拒んでも答えるので、型も文字列のまま
@@ -347,20 +349,22 @@ describe('params schemas', () => {
     expect(source).toContain("locale_layout satisfies Layout<'/:locale'>");
   });
 
-  it('lists, per catch-all, the schemas of the layouts above its not-found — apart from the pages, which they type', () => {
+  it('lists, per catch-all, the declarations of the layouts above its not-found — apart from the pages, which they type', () => {
     // ルートの not-found の上にはスキーマが無いので、載るのは 1 つだけ
-    expect(map('catchAllSchemas')).toBe(
-      "export const catchAllSchemas = {\n  '/:locale/*': [locale_layout_params],\n",
+    expect(map('catchAllDeclarations')).toBe(
+      "export const catchAllDeclarations = {\n  '/:locale/*': [locale_layout_params],\n",
     );
-    expect(map('paramSchemas')).not.toContain('/*');
+    expect(map('paramDeclarations')).not.toContain('/*');
   });
 
-  it('emits empty maps, and no schema import, when nothing declares one', () => {
+  it('emits empty maps, and no declaration import, when nothing declares one', () => {
     const { tree } = parseRouteTree(['page.tsx', 'not-found.tsx']);
     const plain = emitRoutesModule(tree, { importPrefix: './routes' });
-    expect(plain).toContain('export const paramSchemas = {\n} as const;');
-    expect(plain).toContain('export const catchAllSchemas = {\n} as const;');
-    expect(plain).not.toContain('ParamsSchemaFor');
+    expect(plain).toContain('export const paramDeclarations = {\n} as const;');
+    expect(plain).toContain(
+      'export const catchAllDeclarations = {\n} as const;',
+    );
+    expect(plain).not.toContain('ParamsDeclarationFor');
   });
 });
 
@@ -483,9 +487,11 @@ describe('redirect.ts in the emitted table', () => {
     expect(source).toContain(
       "import old_redirect from './routes/old/redirect';",
     );
-    expect(source).toContain("'/old': old_redirect satisfies RedirectTarget,");
     expect(source).toContain(
-      "'/:locale/legacy': locale_legacy_redirect satisfies RedirectTarget,",
+      "'/old': old_redirect satisfies RedirectFrom<'/old', typeof old_redirect>,",
+    );
+    expect(source).toContain(
+      "'/:locale/legacy': locale_legacy_redirect satisfies RedirectFrom<'/:locale/legacy', typeof locale_legacy_redirect>,",
     );
   });
 
@@ -616,15 +622,15 @@ describe('route.ts in the emitted table', () => {
     );
   });
 
-  it('checks each module against its pattern, typed by the schemas along it', () => {
+  it('checks each module against its pattern, typed by the declarations along it', () => {
     expect(source).toContain(
       "Checked<Loaded<typeof feed_xml_route>, RouteModule<'/feed.xml'>>,",
     );
     expect(source).toContain(
-      "Checked<Loaded<typeof api_id_route>, RouteModule<'/api/:id', ParamSchemas['/api/:id']>>,",
+      "Checked<Loaded<typeof api_id_route>, RouteModule<'/api/:id', ParamDeclarations['/api/:id']>>,",
     );
     expect(source).toContain(
-      "'/api/:id': (route: Loaded<typeof api_id_route>) => [route.paramsSchema] as const,",
+      "'/api/:id': (route: Loaded<typeof api_id_route>) => [route.params] as const,",
     );
   });
 
@@ -681,7 +687,7 @@ describe('a page that exports search', () => {
       "lazy(products_page) satisfies Page<'/products', [], { search: SearchReads['/products'] }>",
     );
     expect(source).toContain(
-      "lazy(products_id_page) satisfies Page<'/products/:id', ParamSchemas['/products/:id'], { search: SearchReads['/products/:id'] }>",
+      "lazy(products_id_page) satisfies Page<'/products/:id', ParamDeclarations['/products/:id'], { search: SearchReads['/products/:id'] }>",
     );
   });
 
@@ -716,7 +722,7 @@ describe('fallback.tsx in the emitted table', () => {
     expect(parseRouteTree(files).problems).toStrictEqual([]);
   });
 
-  it('lists, under a build into files, the shell per pattern with its open params and the layouts’ schemas', () => {
+  it('lists, under a build into files, the shell per pattern with its open params and the layouts’ declarations', () => {
     const source = emitIn('static');
     expect(source).toContain(
       "const locale_posts_id_fallback = () => import('./routes/[locale]/posts/[id]/fallback');",
@@ -727,7 +733,7 @@ describe('fallback.tsx in the emitted table', () => {
         "  '/:locale/posts/:id': {",
         '    load: locale_posts_id_fallback,',
         "    open: ['id'],",
-        '    schemas: [layout_params, locale_layout_params],',
+        '    declarations: [layout_params, locale_layout_params],',
         '  },',
         '} as const;',
       ].join('\n'),
@@ -744,7 +750,7 @@ describe('fallback.tsx in the emitted table', () => {
     expect(source).not.toContain('/fallback');
   });
 
-  it('lists, under a build into files, what reads each paths.ts by its file with the schemas of the layouts above its directory, checked against the pattern of its directory', () => {
+  it('lists, under a build into files, what reads each paths.ts by its file with the declarations of the layouts above its directory, checked against the pattern of its directory', () => {
     const source = emitRoutesModule(
       parseRouteTree([...files, '[locale]/paths.ts']).tree,
       { importPrefix: './routes', mode: 'static', withParams },
@@ -757,14 +763,14 @@ describe('fallback.tsx in the emitted table', () => {
         'export const paths = {',
         "  '[locale]/paths.ts': {",
         '    load: locale_paths,',
-        '    schemas: [layout_params],',
+        '    declarations: [layout_params],',
         '  },',
         '} as const;',
       ].join('\n'),
     );
     expect(source).toContain(
       [
-        'export type PathsSchemas = {',
+        'export type PathsDeclarations = {',
         "  '/:locale': [typeof layout_params];",
         '};',
       ].join('\n'),
@@ -774,7 +780,7 @@ describe('fallback.tsx in the emitted table', () => {
     );
   });
 
-  it('hands a paths.ts no schema of a layout in its own directory or of the page beside it, which may read the parameter it is asked for', () => {
+  it('hands a paths.ts no declaration of a layout in its own directory or of the page beside it, which may read the parameter it is asked for', () => {
     const source = emitRoutesModule(
       parseRouteTree([
         'layout.tsx',
@@ -800,7 +806,7 @@ describe('fallback.tsx in the emitted table', () => {
       [
         "  '[locale]/posts/[id]/paths.ts': {",
         '    load: locale_posts_id_paths,',
-        '    schemas: [layout_params, locale_layout_params],',
+        '    declarations: [layout_params, locale_layout_params],',
         '  },',
       ].join('\n'),
     );
@@ -830,7 +836,7 @@ describe('fallback.tsx in the emitted table', () => {
     );
     expect(source).toContain(
       [
-        'export type PathsSchemas = {',
+        'export type PathsDeclarations = {',
         "  '/:locale': [];",
         "  '/:locale/:id': [typeof locale_docs_layout_params] | [];",
         '};',
@@ -840,11 +846,11 @@ describe('fallback.tsx in the emitted table', () => {
       [
         "  '[locale]/(docs)/[id]/paths.ts': {",
         '    load: locale_docs_id_paths,',
-        '    schemas: [locale_docs_layout_params],',
+        '    declarations: [locale_docs_layout_params],',
         '  },',
         "  '[locale]/(blog)/[id]/paths.ts': {",
         '    load: locale_blog_id_paths,',
-        '    schemas: [],',
+        '    declarations: [],',
         '  },',
       ].join('\n'),
     );
@@ -859,11 +865,11 @@ describe('fallback.tsx in the emitted table', () => {
     expect(source).not.toContain('/paths');
     expect(source).not.toContain('PathsChecks');
     expect(source).toContain(
-      "import layout, { paramsSchema as layout_params } from './routes/layout';",
+      "import layout, { params as layout_params } from './routes/layout';",
     );
     expect(source).toContain(
       [
-        'export type PathsSchemas = {',
+        'export type PathsDeclarations = {',
         "  '/:locale': [typeof layout_params];",
         '};',
       ].join('\n'),

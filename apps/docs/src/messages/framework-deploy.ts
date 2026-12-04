@@ -127,8 +127,8 @@ export const notFoundOnce = message({
 });
 
 export const notFoundLocale = message({
-  ja: '`[locale]`の下の`not-found.tsx`では、ロケールの`paramsSchema`がこの区間を拒むので、ロケールは設定されません。`404.html`の文言は、既定のロケールで書かれます。JavaScriptが動かない訪問者には、どのURLでもこの文言が出ます。',
-  en: 'For a `not-found.tsx` under `[locale]`, the locale’s `paramsSchema` refuses that segment, so no locale is set. The messages in `404.html` are written in the default locale, and that is what a visitor without JavaScript sees at any URL.',
+  ja: '`[locale]`の下の`not-found.tsx`では、ロケールの`params`がこの区間を拒むので、ロケールは設定されません。`404.html`の文言は、既定のロケールで書かれます。JavaScriptが動かない訪問者には、どのURLでもこの文言が出ます。',
+  en: 'For a `not-found.tsx` under `[locale]`, the locale’s `params` refuses that segment, so no locale is set. The messages in `404.html` are written in the default locale, and that is what a visitor without JavaScript sees at any URL.',
 });
 
 export const notFoundHydrate = message({
@@ -709,8 +709,8 @@ export const baseList = [
 ] as const;
 
 export const baseRedirect = message({
-  ja: 'serverモードでServer Actionや`guard.ts`、`route.ts`から呼ぶ`redirect()`：`base`を付けずにそのまま送ります。URLなので`href()`で作ります。ほかの方法で作ったパスには、`@k8ordo/framework`の`withBase()`で`base`を付けます。',
-  en: 'In server mode, `redirect()` from a Server Action, a `guard.ts` or a `route.ts`: sent as written, without the base. It takes a URL, so build it with `href()`. Give a path built some other way its base with `withBase()` from `@k8ordo/framework`.',
+  ja: 'serverモードでServer Actionや`guard.ts`、`route.ts`から呼ぶ`redirect()`：`base`を付けずにそのまま送ります。URLなので`href()`で作ります。`public/`のファイルのようなルート表の外のパスには、`@k8ordo/framework`の`withBase()`で`base`を付けます。',
+  en: 'In server mode, `redirect()` from a Server Action, a `guard.ts` or a `route.ts`: sent as written, without the base. It takes a URL, so build it with `href()`. Give a path outside the route table, such as a file in `public/`, its base with `withBase()` from `@k8ordo/framework`.',
 });
 
 export const baseStatic = message({

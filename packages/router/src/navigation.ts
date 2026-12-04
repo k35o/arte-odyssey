@@ -16,8 +16,8 @@ import {
 import { leftAt, rememberLeftAt, restoreLeftAt } from './left-at';
 import type { Position } from './left-at';
 import { appPathname } from './location';
-import { DOCUMENT_LOAD } from './page-show';
-import type { Shown } from './page-show';
+import { DOCUMENT_LOAD } from './page-view';
+import type { Shown } from './page-view';
 import { decodeOrKeep } from './paths';
 
 export type NavigationHandler<T> = {
@@ -249,7 +249,7 @@ export const NavigationGeneration = createContext(-1);
  * The host provides what it returns: `generation` under
  * `NavigationGeneration`, and `shown` — which showing of a page is on screen,
  * moving with a page change's tree and when the back/forward cache brings the
- * document back — under `ShownPage`, for `usePageShow`.
+ * document back — under `ShownPage`, for `usePageView`.
  */
 export function useInterceptedNavigation<T>(handler: NavigationHandler<T>): {
   readonly generation: number;
