@@ -246,11 +246,11 @@ export function PageViews() {
 
 const VIEW_COUNTER = `'use client';
 
-import { usePageView } from '@k8ordo/framework';
+import { href, usePageView } from '@k8ordo/framework';
 
 export function ViewCounter({ slug }: { slug: string }) {
   usePageView(() => {
-    void fetch(\`/api/posts/\${slug}/views\`, {
+    void fetch(href('/api/posts/:slug/views', { slug }), {
       method: 'POST',
       keepalive: true,
     });

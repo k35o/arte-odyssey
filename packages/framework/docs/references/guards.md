@@ -46,8 +46,8 @@ answers the URL. A redirect is `redirect()`, never a `Response` with a
 
 `redirect()` takes a URL, not a pattern in the table's terms like a
 `redirect.ts` target, so build it with `href()`, which carries Vite's
-`base` when the application is served under one. A pathname built some
-other way gets its base from `withBase()`. A `303` is what a form posted
+`base` when the application is served under one. A path outside the route
+table, such as a file in `public/`, gets its base from `withBase()`. A `303` is what a form posted
 without JavaScript needs — the browser follows it with a `GET`, and a
 guard runs before the Server Action a `POST` carries — and for a `GET` it
 is the same as a `307`.

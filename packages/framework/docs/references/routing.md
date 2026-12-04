@@ -803,15 +803,21 @@ hand:
 ```tsx
 'use client';
 
-import { usePageView } from '@k8ordo/framework';
+import { href, usePageView } from '@k8ordo/framework';
 
 export function ViewCounter({ slug }: { slug: string }) {
   usePageView(() => {
-    void fetch(`/api/posts/${slug}/views`, { method: 'POST', keepalive: true });
+    void fetch(href('/api/posts/:slug/views', { slug }), {
+      method: 'POST',
+      keepalive: true,
+    });
   });
   return null;
 }
 ```
+
+`/api/posts/:slug/views` is a `route.ts` of the application, so its URL is
+`href`'s, base included, as a link's is.
 
 `usePathname()` is not the moment to count from: it follows the URL, which
 the router commits before the next page arrives, so the title read then is

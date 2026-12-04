@@ -83,7 +83,9 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   puts it in front of every link (so `href` returns a `string`
   URL, not a table path) and `usePathname` / `<Router>` take it off, a URL
   outside it being left to the browser — `withBase(pathname, base?)` /
-  `withoutBase(pathname, base?)` (`null` outside the base) are the two steps;
+  `withoutBase(pathname, base?)` (`null` outside the base) are the two steps,
+  for a path outside the table (a file in `public/`) — a URL of the table,
+  a `fetch()` of a framework `route.ts` included, is `href`'s;
   `usePendingPathname()` is where a page change in progress is going (`null`
   when none is), for a pending indicator; a branch's `loading` component
   shows while what is below it suspends (a `<Suspense>` inside its `error`

@@ -401,8 +401,12 @@ router reads it from `import.meta.env.BASE_URL` and does the rest:
 - A URL outside the base is not the application's, and `<Router>` leaves it
   to the browser whatever the table says.
 
-`withBase(pathname)` and `withoutBase(pathname)` are those two steps for code
-of your own — `withoutBase` answers `null` for a URL outside the base. Each
+A URL of the table is `href`'s whatever reads it — a link, a
+`navigation.navigate()`, a `fetch()` of a framework `route.ts`
+(`href('/posts.json')`). `withBase(pathname)` and `withoutBase(pathname)`
+are the two steps for a path outside the table — a file in `public/` — and
+for a pathname in hand, which is in the table's terms already; `withoutBase`
+answers `null` for a URL outside the base. Each
 takes the base as a second argument for code Vite does not process, which
 has no `import.meta.env` to read. A relative base (`./`) names no path, so it
 adds and removes nothing.
