@@ -57,7 +57,7 @@ export const greeting = message({
 // src/routes/[locale]/layout.tsx — a Server Component
 import { locales } from '../../i18n';
 
-export const { paramsSchema } = locales;
+export const params = locales.paramsSchema;
 ```
 
 ```tsx
@@ -69,7 +69,8 @@ import { greeting, home } from '../messages/nav';
 ```
 
 That is all a working setup needs under `@k8ordo/framework`:
-`defineLocales`, `message`, and `paramsSchema` on the `[locale]` segment.
+`defineLocales`, `message`, and `paramsSchema` exported as `params` on the
+`[locale]` segment.
 
 `Register` is what holds every message to the set. Under the framework it is
 generated: when the application's `package.json` lists `@k8ordo/i18n` and

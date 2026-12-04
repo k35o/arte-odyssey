@@ -17,8 +17,8 @@ export const entriesDescription = message({
 
 export const entriesList = [
   message({
-    ja: '`@k8ordo/framework`：アプリのコードがimportする型と関数です。`paramsSchema`と`src/env.ts`を書く`field`は、`@k8ordo/field`からimportします。',
-    en: '`@k8ordo/framework`: the types and functions the application’s code imports. The `field` a `paramsSchema` and `src/env.ts` are written with comes from `@k8ordo/field`.',
+    ja: '`@k8ordo/framework`：アプリのコードがimportする型と関数です。`params`と`src/env.ts`を書く`field`は、`@k8ordo/field`からimportします。',
+    en: '`@k8ordo/framework`: the types and functions the application’s code imports. The `field` a `params` and `src/env.ts` are written with comes from `@k8ordo/field`.',
   }),
   message({
     ja: '`@k8ordo/framework/vite`：`vite.config.ts`で使うプラグイン`framework()`と、インラインスクリプトのハッシュを作る`scriptHash()`です。Viteを読み込みます。',
@@ -155,8 +155,8 @@ export const pageRequest = message({
 });
 
 export const pageSchema = message({
-  ja: '`paramsSchema`：パラメータを読む宣言です。`field.object({ … })`を渡します。省略できます。',
-  en: '`paramsSchema`: the declaration that reads the parameters, a `field.object({ … })`. Optional.',
+  ja: '`params`：パラメータを読む宣言です。`field.object({ … })`を渡します。省略できます。',
+  en: '`params`: the declaration that reads the parameters, a `field.object({ … })`. Optional.',
 });
 
 export const pageSearch = message({
@@ -170,8 +170,8 @@ export const layoutDefault = message({
 });
 
 export const layoutSchema = message({
-  ja: '`paramsSchema`：その下のすべてのページで、ページ自身の宣言より先に読まれます。',
-  en: '`paramsSchema`: read for every page below, before the page’s own declaration.',
+  ja: '`params`：その下のすべてのページで、ページ自身の宣言より先に読まれます。',
+  en: '`params`: read for every page below, before the page’s own declaration.',
 });
 
 export const notFoundDefault = message({
@@ -215,8 +215,8 @@ export const fallbackNote = message({
 });
 
 export const pathsDefault = message({
-  ja: "default export：そのディレクトリのパラメータの値を、配列かそのPromiseで返す関数です。値の型はリンクの`href()`が受け取る型と同じです。上のディレクトリのパラメータを、そのディレクトリより上にあるレイアウトの`paramsSchema`が読んだ形で引数として受け取ります。型は`Paths<'/:locale/posts/:id'>`のように、そのディレクトリまでのパターンで付けます。",
-  en: "Default export: a function that returns the values of its directory’s parameter, as an array or a promise of one, typed as a link’s `href()` takes them. It receives the parameters of the directories above it as the `paramsSchema` exports of the layouts above its directory read them. Type it by the pattern down to its directory, as in `Paths<'/:locale/posts/:id'>`.",
+  ja: "default export：そのディレクトリのパラメータの値を、配列かそのPromiseで返す関数です。値の型はリンクの`href()`が受け取る型と同じです。上のディレクトリのパラメータを、そのディレクトリより上にあるレイアウトの`params`が読んだ形で引数として受け取ります。型は`Paths<'/:locale/posts/:id'>`のように、そのディレクトリまでのパターンで付けます。",
+  en: "Default export: a function that returns the values of its directory’s parameter, as an array or a promise of one, typed as a link’s `href()` takes them. It receives the parameters of the directories above it as the `params` exports of the layouts above its directory read them. Type it by the pattern down to its directory, as in `Paths<'/:locale/posts/:id'>`.",
 });
 
 export const pathsPlace = message({
@@ -245,8 +245,8 @@ export const routeMethods = message({
 });
 
 export const routeSchema = message({
-  ja: '`paramsSchema`：ページと同じく、パラメータを読む宣言です。',
-  en: '`paramsSchema`: a declaration that reads the parameters, as a page’s does.',
+  ja: '`params`：ページと同じく、パラメータを読む宣言です。',
+  en: '`params`: a declaration that reads the parameters, as a page’s does.',
 });
 
 export const routeNote = message({
@@ -265,8 +265,8 @@ export const rootTitle = message({
 });
 
 export const rootDescription = message({
-  ja: 'ほとんどは`@k8ordo/router`のexportを、名前で再exportしたものです。フレームワーク自身のものは、`paths.ts`と`redirect.ts`のdefault exportの型`Paths`と`RedirectTarget`です。`useParams`と`useRoute`は、フレームワークが描画しない`<Router>`を読むので含みません。ページは`params`をpropsで受け取ります。ルーターのものの説明は`@k8ordo/router`の',
-  en: 'Most are exports of `@k8ordo/router`, re-exported by name. The framework’s own are `Paths` and `RedirectTarget`, the types of a `paths.ts`’s and a `redirect.ts`’s default export. `useParams` and `useRoute` are not among them: they read a `<Router>` the framework never renders. A page receives `params` as a prop instead. The router’s are described on the ',
+  ja: 'ほとんどは`@k8ordo/router`のexportを、名前で再exportしたものです。フレームワーク自身のものは、`paths.ts`と`redirect.ts`のdefault exportの型`Paths`と`RedirectTarget`です。`useParams`は、フレームワークが描画しない`<Router>`を読むので含みません。ページは`params`をpropsで受け取ります。ルーターのものの説明は`@k8ordo/router`の',
+  en: 'Most are exports of `@k8ordo/router`, re-exported by name. The framework’s own are `Paths` and `RedirectTarget`, the types of a `paths.ts`’s and a `redirect.ts`’s default export. `useParams` is not among them: it reads a `<Router>` the framework never renders. A page receives `params` as a prop instead. The router’s are described on the ',
 });
 
 export const rootLinkTail = message({
@@ -498,8 +498,8 @@ export const routeRequestCookies = message({
 });
 
 export const redirectTargetSummary = message({
-  ja: '`redirect.ts`がdefault exportする値の型です。`satisfies RedirectTarget`と書くと、書いたその場で形を検査できます。`redirect.ts`はどちらのモードでも使うファイルなので、型も`@k8ordo/framework`からimportします。',
-  en: 'The type of what a `redirect.ts` default-exports. Write `satisfies RedirectTarget` to check the shape where it is written. A `redirect.ts` works in either mode, so its type is imported from `@k8ordo/framework`.',
+  ja: '`redirect.ts`がdefault exportする値の型です。行き先はルート表のパスか、別のoriginのURLです。`satisfies RedirectTarget`と書くと、表に無いパスは書いたその場で型エラーになります。`redirect.ts`はどちらのモードでも使うファイルなので、型も`@k8ordo/framework`からimportします。',
+  en: 'The type of what a `redirect.ts` default-exports: a path of the route table, or a URL on another origin. Write `satisfies RedirectTarget`, and a path the table lacks is a type error where it is written. A `redirect.ts` works in either mode, so its type is imported from `@k8ordo/framework`.',
 });
 
 export const serveSummary = message({

@@ -116,7 +116,7 @@ describe('the built request handler', () => {
     expect(html).toContain('number:2');
   });
 
-  it('answers a parameter the schema refuses as a URL it does not have', async () => {
+  it('answers a parameter the declaration refuses as a URL it does not have', async () => {
     const response = await handler(new Request(`${ORIGIN}/products/shoes`));
     expect(response.status).toBe(404);
     expect(await response.text()).toContain('not found');
@@ -390,7 +390,7 @@ describe('a Server Action posted to a [locale] page', () => {
 });
 
 describe('a page that exports search', () => {
-  it('receives the search, read through its url schema', async () => {
+  it('receives the search, read through its url declaration', async () => {
     const html = await (
       await handler(new Request(`${ORIGIN}/products?q=second`))
     ).text();
@@ -399,7 +399,7 @@ describe('a page that exports search', () => {
     expect(html).toContain('value="second"');
   });
 
-  it('receives the schema’s defaults when the URL has no search', async () => {
+  it('receives the declaration’s defaults when the URL has no search', async () => {
     const html = await (
       await handler(new Request(`${ORIGIN}/products`))
     ).text();

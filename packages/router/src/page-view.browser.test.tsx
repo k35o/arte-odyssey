@@ -8,13 +8,13 @@ import { defineRoutes } from './define-routes';
 import { href } from './links';
 import { useInterceptedNavigation } from './navigation';
 import { Outlet } from './outlet';
-import { ShownPage, usePageShow } from './page-show';
+import { ShownPage, usePageView } from './page-view';
 import { Router } from './router';
 
 let told: Record<string, string[]> = {};
 
 const Reporter: FC<{ name: string }> = ({ name }) => {
-  usePageShow(({ url, navigationType }) => {
+  usePageView(({ url, navigationType }) => {
     told[name] = [
       ...(told[name] ?? []),
       `${navigationType} ${url.pathname}${url.search}${url.hash}`,
@@ -195,7 +195,7 @@ it('tells nothing when the host loads the page again in place for its search', a
 it('reads the new page’s title when it tells the page', async () => {
   const titles: string[] = [];
   const TitleProbe: FC = () => {
-    usePageShow(() => {
+    usePageView(() => {
       titles.push(document.title);
     });
     return <Outlet />;
@@ -313,6 +313,6 @@ it('throws by name without a router or a framework page around it', async () => 
   await expect(
     renderToReadableStream(<Reporter name="lost" />),
   ).rejects.toThrow(
-    'usePageShow: no <Router> above it, and no page rendered by @k8ordo/framework around it',
+    'usePageView: no <Router> above it, and no page rendered by @k8ordo/framework around it',
   );
 });

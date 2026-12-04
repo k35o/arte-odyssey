@@ -18,15 +18,13 @@ const LAYOUT = `import {
   ColorSchemeProvider,
   ColorSchemeScript,
 } from '@k8ordo/color-scheme';
-import type { ReactNode } from 'react';
+import type { LayoutProps } from '@k8ordo/framework';
 
 import { colorScheme } from '../color-scheme';
 
 export default function RootLayout({
   children,
-}: {
-  children: ReactNode;
-}) {
+}: LayoutProps<'/'>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -112,13 +110,13 @@ export default function ColorSchemeGetStartedPage() {
       <DocSection id="provider" title={t.providerTitle}>
         <CodeBlock
           callouts={{
-            15: t.providerSuppressCallout(),
-            17: t.providerScriptCallout(),
-            20: t.providerWrapCallout(),
+            13: t.providerSuppressCallout(),
+            15: t.providerScriptCallout(),
+            18: t.providerWrapCallout(),
           }}
           code={LAYOUT}
           lang="tsx"
-          marks={{ 15: 'highlight', 17: 'highlight', 20: 'highlight' }}
+          marks={{ 13: 'highlight', 15: 'highlight', 18: 'highlight' }}
           title="src/routes/layout.tsx"
         />
         <p>

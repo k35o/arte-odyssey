@@ -44,10 +44,10 @@ export function Progress() {
   return <p role="status">Loading {pending}…</p>;
 }`;
 
-const PAGE_SHOW = `import { usePageShow } from '@k8ordo/router';
+const PAGE_VIEW = `import { usePageView } from '@k8ordo/router';
 
 export function ViewCounter({ slug }: { slug: string }) {
-  usePageShow(() => {
+  usePageView(() => {
     void fetch(\`/api/posts/\${slug}/views\`, {
       method: 'POST',
       keepalive: true,
@@ -66,7 +66,7 @@ export function ProductPage() {
 const PARAMS_ERROR =
   'useParams: asked for the params of "/products/:id" under a page of "/products"';
 
-const ROUTE = 'const { pattern, params } = useRoute();';
+const SHARED = "const product = useMatch('/products/:id');";
 
 export default function RouterLocationPage() {
   return (
@@ -151,13 +151,16 @@ export default function RouterLocationPage() {
         </p>
       </DocSection>
 
-      <DocSection id="page-show" title={t.showTitle}>
+      <DocSection id="page-view" title={t.showTitle}>
         <CodeBlock
-          code={PAGE_SHOW}
+          code={PAGE_VIEW}
           lang="tsx"
           marks={{ 4: 'highlight' }}
           title="src/view-counter.tsx"
         />
+        <p>
+          <Rich>{t.showNotDom()}</Rich>
+        </p>
         <p>
           <Rich>{t.showCalls()}</Rich>
         </p>
@@ -184,9 +187,9 @@ export default function RouterLocationPage() {
         </p>
         <CodeBlock code={PARAMS_ERROR} lang="text" />
         <p>
-          <Rich>{t.paramsRoute()}</Rich>
+          <Rich>{t.paramsShared()}</Rich>
         </p>
-        <CodeBlock code={ROUTE} lang="ts" />
+        <CodeBlock code={SHARED} lang="ts" />
         <Pitfall>
           <p>
             <Rich>{t.paramsFrameworkBefore()}</Rich>

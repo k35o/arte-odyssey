@@ -129,9 +129,14 @@ export const showTitle = message({
   en: 'Page views',
 });
 
+export const showNotDom = message({
+  ja: '`usePageView`は、DOMの`pageshow`イベントとは別のものです。`pageshow`は文書の読み込みとバックフォワードキャッシュからの復元でだけ発火し、ルーターが描くページの移動では発火しません。',
+  en: '`usePageView` is not the DOM’s `pageshow` event. `pageshow` fires only when the document loads and when the back/forward cache brings it back, never for a page change the router renders.',
+});
+
 export const showCalls = message({
-  ja: '`usePageShow`は、そのコンポーネントを含むページが表示されるたびにcallbackを呼びます。ルートレイアウトに置けばすべてのページで呼ばれ、ページに置けばそのページだけで呼ばれます。',
-  en: '`usePageShow` calls the callback each time a page with the component on it is shown. In the root layout it is called for every page, and in a page only for that page.',
+  ja: '`usePageView`は、そのコンポーネントを含むページが表示されるたびにcallbackを呼びます。ルートレイアウトに置けばすべてのページで呼ばれ、ページに置けばそのページだけで呼ばれます。',
+  en: '`usePageView` calls the callback each time a page with the component on it is shown. In the root layout it is called for every page, and in a page only for that page.',
 });
 
 export const showWhen = message({
@@ -159,14 +164,14 @@ export const paramsError = message({
   en: 'The pattern also declares that this component renders as the page at that pattern. Rendered under another pattern, it fails with this error:',
 });
 
-export const paramsRoute = message({
-  ja: '複数のページで使い回すコンポーネントは、`useRoute`で、今選ばれているパターンとparamを型の無い形で受け取ります。',
-  en: 'A component shared by several pages uses `useRoute` instead, which returns the matched pattern and its params, untyped.',
+export const paramsShared = message({
+  ja: '複数のページで使い回すコンポーネントは、`useMatch`にパターンを渡して、そのページが開いているときのparamを読みます。',
+  en: 'A component shared by several pages passes a pattern to `useMatch` instead, and reads the params while that page is open.',
 });
 
 export const paramsFrameworkBefore = message({
-  ja: '`@k8ordo/framework`の下では`useParams`と`useRoute`は使えず、ページは`params`をpropsで受け取ります（',
-  en: 'Under `@k8ordo/framework`, `useParams` and `useRoute` do not work; a page receives `params` as a prop (see ',
+  ja: '`@k8ordo/framework`の下では`useParams`は使えず、ページは`params`をpropsで受け取ります（',
+  en: 'Under `@k8ordo/framework`, `useParams` does not work; a page receives `params` as a prop (see ',
 });
 
 export const paramsFrameworkAfter = message({

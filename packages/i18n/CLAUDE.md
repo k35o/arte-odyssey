@@ -157,7 +157,7 @@ src/
   peer (never bundled, unlike `@k8ordo/contracts`, so an application that
   declares its own values loads one copy of it); it is typed as the
   builders type it (an object whose `locale` is a required enum, with no
-  `messages`), which the router's `ParamsSchemaFor` accepts — a wide
+  `messages`), which the router's `ParamsDeclarationFor` accepts — a wide
   `ObjectData` would not, since that refuses a param's `messages` by type.
 - Tests read the declaration with `read(locales.paramsSchema, …)` from
   `@k8ordo/field`, and stand in for the framework with `acceptLocale` from

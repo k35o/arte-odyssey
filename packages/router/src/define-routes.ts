@@ -81,7 +81,7 @@ export type Routes<R extends RoutesRecord = RoutesRecord> = {
   /**
    * Every pattern that fits a pathname, in declaration order, matched as the
    * iteration reaches it. `match` is its first. A caller that can still turn
-   * a fit down — a param a schema refuses is a pathname the pattern does not
+   * a fit down — a param a declaration refuses is a pathname the pattern does not
    * answer — walks on to whatever the table declares next, the catch-all
    * included.
    */
