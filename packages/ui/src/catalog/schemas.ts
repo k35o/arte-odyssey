@@ -613,7 +613,7 @@ export const paginationProps = z.object({
 type StepperIntegrationProps = {
   label: string;
   steps: ReadonlyArray<{ label: string; description?: string }>;
-  current: number;
+  value: number;
   orientation?: ComponentProps<typeof Stepper>['orientation'];
 };
 export const stepperProps = z.object({
@@ -627,7 +627,7 @@ export const stepperProps = z.object({
     )
     .min(1)
     .describe('Steps in order'),
-  current: z
+  value: z
     .int()
     .min(0)
     .describe(

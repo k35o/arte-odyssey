@@ -458,7 +458,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
       aria-label={props.label}
       orientation={props.orientation}
       steps={props.steps}
-      value={props.current}
+      value={props.value}
     />
   ),
   SideNav: ({ props }) => (
