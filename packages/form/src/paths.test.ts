@@ -1,7 +1,7 @@
+import { field } from '@k8ordo/field';
 import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
 import { formFields } from './derive/form-fields';
-import { field } from './fields';
 import type { ArrayInputsOf, FieldInputsOf, FieldPathsOf } from './paths';
 import { defineForm } from './rules/define-form';
 import type {

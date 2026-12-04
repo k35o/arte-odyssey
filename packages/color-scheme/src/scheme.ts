@@ -1,4 +1,5 @@
-import { defineLocalState, field } from '@k8ordo/state';
+import { field } from '@k8ordo/field';
+import { defineLocalState } from '@k8ordo/state';
 
 export type ColorScheme = 'light' | 'dark';
 

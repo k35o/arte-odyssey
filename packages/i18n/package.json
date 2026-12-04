@@ -62,6 +62,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "@k8ordo/field": "workspace:^",
     "typescript": ">=7.0.0"
   },
   "peerDependenciesMeta": {
