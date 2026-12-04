@@ -9,5 +9,6 @@ export default defineConfig({
       notFoundHandling: '404-page',
     },
     previewUrls: true,
+    domains: ['ordo.k8o.me'],
   },
 });
