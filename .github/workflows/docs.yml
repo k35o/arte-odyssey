@@ -1,0 +1,109 @@
+name: Docs
+
+# main への push では release.yml が CI の後にこのワークフローを呼ぶ。push で
+# 別に起動すると、検査の落ちたコミットまで本番に出る。
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  workflow_call:
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  CF_SEND_TELEMETRY: 'false'
+
+jobs:
+  # フォークからの PR には secrets が渡らないので、プレビューは作らない。
+  preview:
+    name: Preview
+    if: github.event_name == 'pull_request' && github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: docs-preview-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    environment:
+      name: docs-preview
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install
+        uses: $/.github/composite-actions/install
+
+      - name: Build docs site
+        run: pnpm --filter docs build
+
+      - name: Deploy preview
+        id: deploy
+        working-directory: apps/docs
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          output=$(pnpm exec cf previews deploy dist/client --preview-name "pr-$PR_NUMBER")
+          url=$(printf '%s' "$output" | node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(0, "utf8")).preview_urls[0])')
+          echo "url=$url" | tee -a "$GITHUB_OUTPUT"
+
+  delete-preview:
+    name: Delete preview
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: docs-preview-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install
+        uses: $/.github/composite-actions/install
+        with:
+          build: none
+
+      # 一度もデプロイしないまま閉じた PR には、消すプレビューが無い。
+      - name: Delete preview
+        working-directory: apps/docs
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if ! pnpm exec cf previews delete "pr-$PR_NUMBER" --worker k8ordo-docs --force; then
+            echo "::warning::プレビュー pr-$PR_NUMBER を消せなかった"
+          fi
+
+  production:
+    name: Production
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: docs-production
+      cancel-in-progress: false
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install
+        uses: $/.github/composite-actions/install
+
+      - name: Build docs site
+        run: pnpm --filter docs build
+
+      - name: Deploy
+        working-directory: apps/docs
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: pnpm exec cf deploy dist/client
