@@ -1,8 +1,8 @@
 import {
-  browserPathname,
   inBrowser,
   localeSetSlot,
   localeStorage,
+  namedLocale,
 } from '@k8ordo/contracts';
 import type { LocaleStorage } from '@k8ordo/contracts';
 import { field } from '@k8ordo/field';
@@ -286,11 +286,8 @@ export const defineLocales = <
   };
 
   const getLocale = (): L => {
-    if (inBrowser) {
-      return delocalize(browserPathname()).locale ?? fallback;
-    }
-    const current = localeStorage()?.getStore();
-    return is(current) ? current : fallback;
+    const named = namedLocale();
+    return is(named) ? named : fallback;
   };
 
   // 件数は上で確かめた

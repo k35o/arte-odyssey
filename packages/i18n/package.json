@@ -32,6 +32,11 @@
       "types": "./dist/index.d.mts",
       "default": "./dist/index.mjs"
     },
+    "./next": {
+      "types": "./dist/next/server.d.mts",
+      "react-server": "./dist/next/server.mjs",
+      "default": "./dist/next/index.mjs"
+    },
     "./testing": {
       "types": "./dist/testing.d.mts",
       "default": "./dist/testing.mjs"
@@ -62,9 +67,14 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "next": ">=16.3.0",
+    "react": ">=19.3.0",
     "typescript": ">=7.0.0"
   },
   "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    },
     "typescript": {
       "optional": true
     }
