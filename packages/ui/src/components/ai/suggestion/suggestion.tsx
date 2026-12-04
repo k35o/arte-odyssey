@@ -29,15 +29,15 @@ export const List: FC<ListProps> = ({ label, children }) => {
 
 type ItemProps = {
   value: string;
-  onSelect?: (value: string) => void;
+  onAction?: (value: string) => void;
   children?: ReactNode;
 };
 
-export const Item: FC<ItemProps> = ({ value, onSelect, children }) => (
+export const Item: FC<ItemProps> = ({ value, onAction, children }) => (
   <button
     className={clsx(styles.item, focusRing.ring)}
     onClick={() => {
-      onSelect?.(value);
+      onAction?.(value);
     }}
     type="button"
   >

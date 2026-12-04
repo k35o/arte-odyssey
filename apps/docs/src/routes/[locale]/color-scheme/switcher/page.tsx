@@ -13,17 +13,14 @@ import * as m from '../../../../messages';
 
 const t = m.colorSchemeSwitcher;
 
-const HOOK = `const scheme = useColorScheme();
-const [{ preference }, update] = useAppState(colorSchemeState);`;
+const HOOK = `const [{ scheme, preference }, update] = useColorScheme();`;
 
 const TOGGLE = `'use client';
 
-import { colorSchemeState, useColorScheme } from '@k8ordo/color-scheme';
-import { useAppState } from '@k8ordo/state';
+import { useColorScheme } from '@k8ordo/color-scheme';
 
 export function SchemeToggle() {
-  const scheme = useColorScheme();
-  const [, update] = useAppState(colorSchemeState);
+  const [{ scheme }, update] = useColorScheme();
   const next = scheme === 'dark' ? 'light' : 'dark';
 
   return (
@@ -40,12 +37,10 @@ export function SchemeToggle() {
 
 const CHOICE = `'use client';
 
-import { colorSchemeState, useColorScheme } from '@k8ordo/color-scheme';
-import { useAppState } from '@k8ordo/state';
+import { useColorScheme } from '@k8ordo/color-scheme';
 
 export function SchemeSelect() {
-  const scheme = useColorScheme();
-  const [{ preference }, update] = useAppState(colorSchemeState);
+  const [{ scheme, preference }, update] = useColorScheme();
 
   return (
     <select
@@ -70,8 +65,7 @@ const DEFAULT = `export const colorScheme = defineColorScheme({
 });`;
 
 const BOTH = `export function SchemeToggle() {
-  const scheme = useColorScheme();
-  const [, update] = useAppState(colorSchemeState);
+  const [{ scheme }, update] = useColorScheme();
 
   return (
     <button
@@ -88,8 +82,7 @@ const BOTH = `export function SchemeToggle() {
 
 const BROWSER = `'use client';
 
-import { colorSchemeState, useColorScheme } from '@k8ordo/color-scheme';
-import { useAppState } from '@k8ordo/state';
+import { useColorScheme } from '@k8ordo/color-scheme';
 import { Suspense, use } from 'react';
 import { browser } from 'react-dom';
 
@@ -97,13 +90,12 @@ import { MoonIcon, SunIcon } from './icons';
 
 function SchemeIcon() {
   use(browser('the stored preference is in localStorage'));
-  const scheme = useColorScheme();
+  const [{ scheme }] = useColorScheme();
   return scheme === 'dark' ? <MoonIcon /> : <SunIcon />;
 }
 
 export function SchemeToggle() {
-  const scheme = useColorScheme();
-  const [, update] = useAppState(colorSchemeState);
+  const [{ scheme }, update] = useColorScheme();
 
   return (
     <button
@@ -145,10 +137,10 @@ export default function ColorSchemeSwitcherPage() {
 
       <DocSection id="toggle" title={t.toggleTitle}>
         <CodeBlock
-          callouts={{ 9: t.toggleNextCallout() }}
+          callouts={{ 7: t.toggleNextCallout() }}
           code={TOGGLE}
           lang="tsx"
-          marks={{ 9: 'highlight' }}
+          marks={{ 7: 'highlight' }}
           title="scheme-toggle.tsx"
         />
         <p>
@@ -166,7 +158,7 @@ export default function ColorSchemeSwitcherPage() {
         <CodeBlock
           code={CHOICE}
           lang="tsx"
-          marks={{ 16: 'highlight', 19: 'highlight', 21: 'highlight' }}
+          marks={{ 14: 'highlight', 17: 'highlight', 19: 'highlight' }}
           title="scheme-select.tsx"
         />
         <p>
@@ -218,7 +210,7 @@ export default function ColorSchemeSwitcherPage() {
           <CodeBlock
             code={BOTH}
             lang="tsx"
-            marks={{ 12: 'highlight', 13: 'highlight' }}
+            marks={{ 11: 'highlight', 12: 'highlight' }}
             title="scheme-toggle.tsx"
           />
           <p>
@@ -239,10 +231,10 @@ export default function ColorSchemeSwitcherPage() {
             code={BROWSER}
             lang="tsx"
             marks={{
-              11: 'highlight',
+              10: 'highlight',
+              26: 'highlight',
+              27: 'highlight',
               28: 'highlight',
-              29: 'highlight',
-              30: 'highlight',
             }}
             title="scheme-toggle.tsx"
           />

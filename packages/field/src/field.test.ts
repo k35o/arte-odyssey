@@ -1,11 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
 import { field } from './field';
-import type { StateBuilders, TextBuilders } from './field';
-import type { ValueOf } from './kinds';
-
-const state: StateBuilders = field;
-const text: TextBuilders = field;
+import type { Field, ValueOf } from './kinds';
 
 describe('the value types builders declare', () => {
   it('types a value with a default, or required, without undefined', () => {
@@ -85,17 +81,31 @@ describe('what the types refuse', () => {
     );
   });
 
-  it('offers required and messages only where a place takes them', () => {
-    // @ts-expect-error a state never requires a value: absence is its default
-    expect(() => state.string({ required: true })).not.toThrow();
-    // @ts-expect-error a visitor is shown nothing a route param refuses
-    expect(() => text.string({ messages: {} })).not.toThrow();
-    expect(() => text.string({ required: true })).not.toThrow();
+  it('marks required, messages and a true default in the type, for a package to refuse', () => {
+    // 受け取る側の型と同じく、種類を持つ型で確かめる（全部が省略可能な型は弱い型の検査に当たる）
+    type Unrequired = { readonly '~kind': string; readonly required?: never };
+    type Unworded = { readonly '~kind': string; readonly messages?: never };
+    type FalseByDefault = {
+      readonly '~kind': string;
+      readonly default?: false;
+    };
+    const plain: Unrequired & Unworded = field.string({ required: false });
+    // @ts-expect-error a required value is marked
+    const required: Unrequired = field.string({ required: true });
+    // @ts-expect-error a field's own words are marked
+    const worded: Unworded = field.integer({ messages: { badInput: 'No' } });
+    // @ts-expect-error a list's own words are marked
+    const list: Unworded = field.list(field.string(), {
+      messages: { tooFew: 'Add one' },
+    });
+    const unchecked: FalseByDefault = field.boolean({ default: false });
+    // @ts-expect-error a boolean that defaults to true is marked
+    const checked: FalseByDefault = field.boolean({ default: true });
+    expect([plain, required, worded, list, unchecked, checked]).toHaveLength(6);
   });
 
   it('refuses a hand-written declaration where a builder is expected', () => {
-    const kindOf = (declared: ReturnType<typeof field.string>): string =>
-      declared['~kind'];
+    const kindOf = (declared: Field): string => declared['~kind'];
     // @ts-expect-error a declaration comes from a builder
     expect(kindOf({ type: 'string' })).toBeUndefined();
   });

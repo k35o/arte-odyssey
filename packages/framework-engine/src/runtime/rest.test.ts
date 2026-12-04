@@ -75,7 +75,7 @@ describe('a [...name] directory, answered by the built handler', () => {
     expect(await htmlOf('/files/seven')).toContain('data-path="seven"');
   });
 
-  it('hands a paramsSchema the array, and its page what the declaration read of it', async () => {
+  it('hands a params the array, and its page what the declaration read of it', async () => {
     expect(await htmlOf('/docs/2/10')).toContain('data-total="12"');
   });
 

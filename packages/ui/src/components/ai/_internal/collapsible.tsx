@@ -4,7 +4,7 @@ import { clsx } from 'clsx';
 import type { FC, ReactNode } from 'react';
 
 import { useDetailsState } from '../../_internal/details-state';
-import { ChevronIcon } from '../../icons/chevron';
+import { ChevronDownIcon } from '../../icons/chevron-down';
 
 import focusRing from '../../_internal/focus-ring.module.css';
 import styles from './collapsible.module.css';
@@ -47,7 +47,7 @@ export const Collapsible: FC<Props> = ({
           {icon !== undefined && <span className={styles.icon}>{icon}</span>}
           <span className={styles.label}>{label}</span>
           <span className={styles.chevron}>
-            <ChevronIcon direction="down" size="sm" />
+            <ChevronDownIcon size="sm" />
           </span>
         </summary>
         <div className={styles.panel}>{children}</div>

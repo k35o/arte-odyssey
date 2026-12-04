@@ -28,7 +28,7 @@ const [hiddenColumnIds, setHiddenColumnIds] = useState<string[]>([]);
       id: 'projects',
       header: 'Projects',
       cell: (m) => m.projects,
-      align: 'right',
+      align: 'end',
       sortable: true,
     },
   ]}
@@ -73,9 +73,9 @@ const rows = sortMembers(members, current);
   sort={current}
 />
 <Pagination
-  currentPage={page}
   onChange={(next) => update({ page: next }, { history: 'push' })}
   totalPages={Math.ceil(rows.length / PAGE_SIZE)}
+  value={page}
 />`;
 
 export default function DataTablePage() {

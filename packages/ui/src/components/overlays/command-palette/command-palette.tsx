@@ -27,7 +27,13 @@ type Props = {
   items: readonly CommandPaletteItem[];
   isOpen?: boolean;
   defaultOpen?: boolean;
-  onClose?: () => void;
+  /**
+   * Called with `false` when the palette closes while it is meant to be open
+   * (Escape, a run item, a press outside it), and with `true` when
+   * `showModal()` opens it while uncontrolled. Never called when `isOpen`
+   * changes or an `<Activity>` hides it.
+   */
+  onChange?: (isOpen: boolean) => void;
   placeholder?: string;
   label?: string;
   ref?: Ref<HTMLDialogElement>;
@@ -66,7 +72,7 @@ export const CommandPalette: FC<Props> = ({
   items,
   isOpen,
   defaultOpen,
-  onClose,
+  onChange,
   placeholder,
   label,
   ref,
@@ -99,7 +105,7 @@ export const CommandPalette: FC<Props> = ({
     node?.scrollIntoView({ block: 'nearest' });
   }, []);
 
-  // 閉じるのは dialog 自身に任せる。onClose は閉じたときに Modal から届く
+  // 閉じるのは dialog 自身に任せる。閉じたことは Modal の onChange で届く
   const run = (item: CommandPaletteItem) => {
     dialogRef.current?.close();
     item.onAction();
@@ -166,11 +172,13 @@ export const CommandPalette: FC<Props> = ({
       defaultOpen={defaultOpen}
       isOpen={isOpen}
       label={label ?? messages.commandPalette}
-      onClose={() => {
-        // 次に開いたときは空の検索から始める
-        setQuery('');
-        setActiveIndex(0);
-        onClose?.();
+      onChange={(next) => {
+        if (!next) {
+          // 次に開いたときは空の検索から始める
+          setQuery('');
+          setActiveIndex(0);
+        }
+        onChange?.(next);
       }}
       ref={mergedRef}
     >

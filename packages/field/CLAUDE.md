@@ -1,26 +1,34 @@
 # Agent guide — packages/field
 
-`@k8ordo/field` — the kinds of value the `@k8ordo/*` packages declare, read
-and spell, written once. **Private**: it is never published. Each member that
-declares values bundles it at pack time (`deps.alwaysBundle` in its
-`vite.config.ts`) and hands its users the builders as `field`: `@k8ordo/state`
-for its places, `@k8ordo/form` for a form's fields, `@k8ordo/framework` for a
-route's params and the environment. `@k8ordo/i18n` builds its `[locale]`
-params declaration with it, the framework's engine reads declarations with
-it, and `@k8ordo/router` names its types for `ParsedParams`. Nothing outside
-this repository can resolve the name. The shared discipline (React 19 / RSC assumed, Baseline
-newly available only) is in the repository root's [`CLAUDE.md`](../../CLAUDE.md).
+`@k8ordo/field` — a value declared once: its kind, its constraints, its
+default, and the words a form shows when it refuses one, as plain data that
+the `@k8ordo/*` packages read for their own places. `@k8ordo/state` takes
+declarations for its places, `@k8ordo/form` for a form's fields, and
+`@k8ordo/framework` for a route's params and the environment; each takes this
+package as a required peer and exports no `field` of its own, so an
+application imports `field` from here alone. `@k8ordo/color-scheme` declares
+its stored preference with it, `@k8ordo/i18n` builds its `[locale]` params
+declaration with it, the framework's engine reads declarations with it, and
+`@k8ordo/router` names its types for `ParsedParams` — each a required peer
+too. It imports no other `@k8ordo/*` package (`pnpm check:principles` holds
+that). The shared discipline (Baseline newly available only) is in the
+repository root's [`CLAUDE.md`](../../CLAUDE.md).
 
-It is not `@k8ordo/contracts`: that package holds what two members agree on
-only when they are combined. A member declares values on its own, with no
-other member present, so the vocabulary is shared implementation, not a
-promise between packages.
+User-facing documentation is in [`docs/GUIDE.md`](docs/GUIDE.md), with
+[`references/kinds.md`](docs/references/kinds.md) and
+[`references/reading.md`](docs/references/reading.md) behind it, shipped
+inside the npm package.
+
+It is neither a concern package nor the foundation: it is the vocabulary both
+declare with, below them. Nor is it `@k8ordo/contracts`: that package holds
+what two members agree on only when they are combined, while a declaration is
+made and read by one package on its own.
 
 ## Commands
 
 ```bash
 pnpm test          # unit (node)
-pnpm build         # vp pack (each member bundles the result)
+pnpm build         # vp pack
 pnpm typecheck
 pnpm check         # check:write to auto-fix
 ```
@@ -32,9 +40,10 @@ pnpm check         # check:write to auto-fix
   `{ '~kind': 'integer', min: 1, default: 1 }`. The `~kind` key keeps a
   hand-written object out: nobody types it, and the builders' types are the
   only ones that carry the value type (`~types`, never set, as Standard
-  Schema's `types`). Being data, a declaration one member built is read by
-  another member's copy of this package — a form reads a state's url
-  declaration — and nothing compares identities across copies.
+  Schema's `types`). Being data, a declaration one package was handed is
+  read by another — a form reads a state's url declaration — and nothing
+  compares identities, so a second copy of this package in a bundle changes
+  nothing.
 - **The types refuse what they can, and the builder refuses the rest by
   name.** Each builder's options are a closed object type, so an option the
   kind does not take is an excess-property error at that key; an enum's
@@ -43,11 +52,17 @@ pnpm check         # check:write to auto-fix
   `define` refuses an unknown option, `min` above `max`, an enum with no
   values or a repeated one, a pattern the `v` flag rejects, and a default
   the declaration's own constraints refuse — each as `field.<kind>: …`.
-- **A member narrows the builders by type, never by a second
-  implementation.** `field` is typed `FormBuilders`; a member re-exports it
-  as `StateBuilders` (no `required`, no `messages`, no `password` or
-  `file`) or `TextBuilders` (`required`, no `messages`). The runtime object
-  is the same.
+- **One builder; each package refuses what its place cannot hold.** `field`
+  has every kind and option (`password`, `file`, `required`,
+  `messages`). The builders' return types keep `required: true`,
+  `messages` and a `boolean`'s `default: true` as given (the marks), and
+  otherwise leave `required` and `messages` out of the data type, so a
+  package that takes declarations refuses one by type: a state's place types
+  ask `required?: never`, a form's fields `default?: false` on a boolean. A
+  non-literal value (`required: flag`) carries no mark, and the package's
+  run-time check refuses it by name. The marks are spelled inline (`Omit`,
+  object literals) rather than through an unexported alias, so a consumer's
+  `.d.ts` never names a type this package does not export.
 - **One reader for every place.** `read(field, input)` takes what a place
   holds — a string, the strings of a repeated param, or the value itself
   (JSON, a history entry, a `File`) — and returns the value with every
@@ -88,10 +103,11 @@ pnpm check         # check:write to auto-fix
 
 ```
 src/
-  kinds.ts    the declaration data, Flag, Message(s), Field / ValueOf / ValuesOf
-  field.ts    the builders, their types per place (Form/State/TextBuilders), define's refusals
-  read.ts     read, write, fallbackOf, equal, patternOf
+  kinds.ts    the declaration data, Flag, FieldMessages, Field / ValueOf / ValuesOf
+  field.ts    the builders, their types and marks (Builders), define's refusals
+  read.ts     read and write (exported); fallbackOf, equal, patternOf (internal)
   explain.ts  an issue in English, without its value
+  index.ts    the one entry: field, read, write, explain, and the types
 ```
 
 ## Conventions
@@ -99,4 +115,4 @@ src/
 - `type`, not `interface`; comments explain why the straightforward version
   was not used.
 - Tests state a guarantee in their name, English; comments and commits are
-  Japanese except this file.
+  Japanese except docs/ and this file.

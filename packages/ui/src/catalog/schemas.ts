@@ -10,6 +10,7 @@ import type { Badge } from '../components/data-display/badge';
 import type { Card } from '../components/data-display/card';
 import type { Carousel } from '../components/data-display/carousel';
 import type { Heading } from '../components/data-display/heading';
+import type { CellAlign } from '../components/data-display/table';
 import type { Alert } from '../components/feedback/alert';
 import type { Callout } from '../components/feedback/callout';
 import type { EmptyState } from '../components/feedback/empty-state';
@@ -105,7 +106,7 @@ type ButtonIntegrationProps = {
   variant?: ComponentProps<typeof Button>['variant'];
   color?: ComponentProps<typeof Button>['color'];
   size?: ComponentProps<typeof Button>['size'];
-  fullWidth?: ComponentProps<typeof Button>['fullWidth'];
+  width?: ComponentProps<typeof Button>['width'];
   href?: string;
 };
 export const buttonProps = z.object({
@@ -113,7 +114,7 @@ export const buttonProps = z.object({
   variant: z.enum(['solid', 'outline', 'skeleton']).optional(),
   color: z.enum(['primary', 'secondary', 'base']).optional(),
   size: z.enum(['sm', 'md', 'lg']).optional(),
-  fullWidth: z.boolean().optional(),
+  width: z.enum(['fit', 'full']).optional(),
   href: safeUrl.optional(),
 }) satisfies z.ZodType<ButtonIntegrationProps>;
 
@@ -300,7 +301,7 @@ type TableIntegrationProps = {
   caption?: string;
   columns: ReadonlyArray<{
     label: string;
-    align?: 'left' | 'center' | 'right';
+    align?: CellAlign;
   }>;
   rows: readonly string[][];
 };
@@ -311,7 +312,7 @@ export const tableProps = z
       .array(
         z.strictObject({
           label: z.string(),
-          align: z.enum(['left', 'center', 'right']).optional(),
+          align: z.enum(['start', 'center', 'end']).optional(),
         }),
       )
       .min(1),
@@ -331,7 +332,7 @@ type DataTableIntegrationProps = {
   label: string;
   columns: ReadonlyArray<{
     label: string;
-    align?: 'left' | 'center' | 'right';
+    align?: CellAlign;
     sortable?: boolean;
   }>;
   rows: readonly string[][];
@@ -344,7 +345,7 @@ export const dataTableProps = z
       .array(
         z.strictObject({
           label: z.string(),
-          align: z.enum(['left', 'center', 'right']).optional(),
+          align: z.enum(['start', 'center', 'end']).optional(),
           sortable: z.boolean().optional(),
         }),
       )
@@ -595,7 +596,7 @@ export const sideNavProps = z.object({
 type PaginationIntegrationProps = {
   name: string;
   totalPages: number;
-  defaultPage?: number;
+  defaultValue?: number;
   prevLabel?: string;
   nextLabel?: string;
   disabled?: boolean;
@@ -603,7 +604,7 @@ type PaginationIntegrationProps = {
 export const paginationProps = z.object({
   name: z.string(),
   totalPages: z.number(),
-  defaultPage: z.number().optional(),
+  defaultValue: z.number().optional(),
   prevLabel: z.string().optional(),
   nextLabel: z.string().optional(),
   disabled: z.boolean().optional(),
@@ -612,7 +613,7 @@ export const paginationProps = z.object({
 type StepperIntegrationProps = {
   label: string;
   steps: ReadonlyArray<{ label: string; description?: string }>;
-  current: number;
+  value: number;
   orientation?: ComponentProps<typeof Stepper>['orientation'];
 };
 export const stepperProps = z.object({
@@ -626,7 +627,7 @@ export const stepperProps = z.object({
     )
     .min(1)
     .describe('Steps in order'),
-  current: z
+  value: z
     .int()
     .min(0)
     .describe(

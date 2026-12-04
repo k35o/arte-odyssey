@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 
 import { defineRoutes } from '../../src/define-routes';
 import { usePathname } from '../../src/location';
-import { usePageShow } from '../../src/page-show';
+import { usePageView } from '../../src/page-view';
 import { Router } from '../../src/router';
 import { List, Measured } from './list';
 
@@ -16,7 +16,7 @@ declare global {
 globalThis.shows = [];
 
 const Shows: FC = () => {
-  usePageShow(({ url, navigationType }) => {
+  usePageView(({ url, navigationType }) => {
     shows.push(`${navigationType} ${url.pathname}${url.search}`);
   });
   return null;

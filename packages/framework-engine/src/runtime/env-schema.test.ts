@@ -107,14 +107,30 @@ describe('readEnv', () => {
     });
   });
 
+  it('refuses a form control or words of its own, which no variable shows', () => {
+    const server = field.object({
+      SECRET: field.password(),
+      UPLOAD: field.file(),
+      PORT: field.integer({ messages: { badInput: 'A port' } }),
+    });
+    expect(readEnv('server', server, {}, VITE)).toStrictEqual({
+      problem: [
+        'the server declaration src/env.ts exports declares what it cannot read:',
+        "  SECRET: is a password, which only a form's control is",
+        "  UPLOAD: is a file, which only a form's control is",
+        '  PORT: has messages — a refusal is worded for the log, in English',
+      ].join('\n'),
+    });
+  });
+
   it('refuses an export that is not field.object', () => {
     expect(readEnv('client', { VITE_PAGE_SIZE: 20 }, {}, VITE)).toStrictEqual({
       problem:
-        "src/env.ts exports client, which is not a declaration — it takes field.object({ … }) from '@k8ordo/framework'",
+        "src/env.ts exports client, which is not a declaration — it takes field.object({ … }) from '@k8ordo/field'",
     });
     expect(readEnv('server', field.string(), {}, VITE)).toStrictEqual({
       problem:
-        "src/env.ts exports server, which is not a declaration — it takes field.object({ … }) from '@k8ordo/framework'",
+        "src/env.ts exports server, which is not a declaration — it takes field.object({ … }) from '@k8ordo/field'",
     });
   });
 });

@@ -348,10 +348,10 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 
 ### Buttons
 
-- **Button** — \`size: 'sm'|'md'|'lg'\`, \`color: 'primary'|'secondary'|'base'\`, \`variant: 'solid'|'outline'|'skeleton'\`, \`fullWidth\`, \`startIcon\`, \`endIcon\`, \`disabled\`
+- **Button** — \`size: 'sm'|'md'|'lg'\`, \`color: 'primary'|'secondary'|'base'\`, \`variant: 'solid'|'outline'|'skeleton'\`, \`width: 'fit'|'full'\`, \`startIcon\`, \`endIcon\`, \`disabled\`
 - **IconButton** — \`label\`（必須・aria-label。ツールチップにもなる）, \`variant: 'skeleton'|'solid'\`（既定は skeleton。地を塗らない）, \`color: 'primary'|'secondary'|'base'\`（solid の地の色）, \`size\`
 - **CopyButton** — \`value\`（文字列、または押したときに呼ぶ関数。Promise も可）, \`label\`, \`iconOnly\`, \`size\`。押すとアイコンがチェックに変わり、結果を読み上げる。コピーは IconButton と自前のクリップボード処理ではなくこれを使う
-- リンクとして描画するときは Button / IconButton に \`href\` を渡すと \`<a>\` を描く。Next.js の \`Link\` などのリンク部品は \`renderAnchor\` で受け取った props を展開して描く
+- リンクとして描画するときは Button / IconButton に \`href\` を渡すと \`<a>\` を描く。新しいタブで開くときは \`target\` ではなく \`openInNewTab\`（Anchor・Card と同じく \`rel\` と読み上げの文言を添える）。Next.js の \`Link\` などのリンク部品は \`renderAnchor\` で受け取った props を展開して描く
 - 押したときの非同期処理は \`action\`（transition の中で走り、終わるまで保留を表示する）。続けて押す同期の更新は \`onClick\`
 - スケルトンの Button は、押された状態・今のページを \`aria-pressed\` / \`aria-current\` で渡すと文字色が変わる。塗りと枠線のトグルは \`variant\` や \`color\` を状態で切り替える。Toolbar の中では、押した項目を Toolbar が濃い地で示し、文字は fg-base になる
 
@@ -366,7 +366,7 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 - **Heading** — \`level: 'h1'..'h6'\`（必須）, \`id?\`, \`lineClamp?\`
 - **Kbd** — \`children: string\`（1 キー 1 要素。組み合わせは並べる）, \`label?\`（記号キーの読み上げ）
 - **Prose** — Markdown / MDX が描いた本文の組版を戻す入れ物。クラスの無い素の要素だけを組み、部品は自分の見た目のまま（日本語向け: 広い行間、em は傍点、縦書きは段落頭を 1 字下げ）
-- **Table**（compound: \`Root\` / \`Caption\` / \`Head\` / \`Body\` / \`Row\` / \`HeaderCell\` / \`Cell\` / \`EmptyState\`(\`colSpan\` + EmptyState の props)）
+- **Table**（compound: \`Root\` / \`Caption\` / \`Head\` / \`Body\` / \`Row\` / \`HeaderCell\` / \`Cell\` / \`EmptyState\`(\`colSpan\` + EmptyState の props)）。セルの \`align\` は論理方向の \`'start'|'center'|'end'\`
 - **DataTable** — 制御型（\`sort\` / \`onSortChange\`、\`selectedIds\` / \`onSelectedIdsChange\`、\`hiddenColumnIds\` / \`onHiddenColumnIdsChange\`）。並べ替えはせず、渡された順に描く。列は \`{ id, header, cell, align?, sortable?, hideable? }\`
 - **Tree** — \`items\`（\`{ id, label, icon?, children? }\` の木）, \`label\`、\`expandedIds\` / \`selectedId\` は制御も非制御も可。WAI-ARIA tree のキーボード操作
 
@@ -405,15 +405,15 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 
 - **Anchor** — テキストリンク。http(s) の絶対 URL と \`//\` で始まる URL は外部リンクとして新しいタブで開き、アイコンと読み上げ専用の「新しいタブで開きます」を添える。\`href\`, \`openInNewTab?\`, \`renderAnchor?\`
 - **Breadcrumb**（compound: \`List\` / \`Item\` / \`Link\`(\`current?\`、ほかの \`<a>\` の属性も渡る) / \`Separator\`）
-- **Pagination** — ページネーション
+- **Pagination** — \`totalPages\`、\`value\`（制御）か \`defaultValue\`（非制御）、\`onChange\`。ページは 1 から数える
 - **SideNav**（compound: \`Root\`(\`label\`) / \`Group\`(\`title\`) / \`Link\`(\`href\`, \`current?\`, \`renderAnchor?\`)）— 今のページを傍線で示す
 - **TableOfContents** — \`items\`（\`{ id, label, children? }\` の木）, \`label?\`。見出しの scroll-margin を読み取り位置にして今の見出しを示す
 - **Tabs**（compound: \`Root\`(\`defaultSelectedId\`、制御するなら \`selectedId\` と \`onChange\`) / \`List\` / \`Tab\` / \`Panel\`）。パネルは選択の遅延値で入れ替わる
 
 ### Overlays
 
-- **Dialog** — \`title\`（h2 の見出しと閉じるボタン）か \`label\`, \`description?\`, \`role?: 'dialog'|'alertdialog'\`, \`isOpen?\`/\`defaultOpen?\`/\`onClose?\`, \`side: 'center'|'bottom'\`（\`DialogSide\`）。onClose は閉じる操作のときだけ呼ばれ、閉じても子は残る
-- **Drawer** — \`title\`, \`description?\`, \`isOpen?\`/\`defaultOpen?\`/\`onClose?\`, \`side: 'left'|'right'\`（\`DrawerSide\`）
+- **Dialog** — \`title\`（h2 の見出しと閉じるボタン）か \`label\`, \`description?\`, \`role?: 'dialog'|'alertdialog'\`, \`isOpen?\`/\`defaultOpen?\`/\`onChange?(isOpen)\`, \`side: 'center'|'bottom'\`（\`DialogSide\`）。onChange はダイアログ自身が開閉したときだけ呼ばれ（\`isOpen\` を変えたときは呼ばれない）、閉じても子は残る
+- **Drawer** — \`title\` か \`label\`, \`description?\`, \`isOpen?\`/\`defaultOpen?\`/\`onChange?(isOpen)\`, \`side: 'left'|'right'\`（\`DrawerSide\`）
 - **Popover**（compound: \`Root\` / \`Trigger\` / \`Content\`、\`placement\`。いつも dialog で、\`Content\` は \`label\` を名前にして面（地・角丸・影）を描く。余白は中身で作る）
 - **Tooltip**（compound: \`Root\` / \`Trigger\` / \`Content\`、\`placement\`）
 - **DropdownMenu**（compound: \`Root\`(\`placement\`) / \`Trigger\`(\`label\`, \`size\`, \`variant\`, \`color\`) / \`IconTrigger\`(\`icon\`, \`label\`, \`size\`, \`variant\`, \`color\`) / \`Content\` / \`Item\`(\`label\` と \`onAction\`、またはリンクなら \`href\`)）
@@ -421,7 +421,7 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 
 ### Icons
 
-アイコンは \`size\` prop を受け取る（\`'xs'|'sm'|'md'|'lg'|'xl'|'2xl'|'3xl'\`、デフォルト \`md\`）。\`xs\`=12px, \`sm\`=16px, \`md\`=24px, \`lg\`=32px, \`xl\`=40px, \`2xl\`=48px, \`3xl\`=56px。特殊: \`ChevronIcon\`（\`direction\` 必須）, \`AlertIcon\`（\`status\` 必須）。\`@k8ordo/ui/icons\` から import する（root には無い）。名前は用途でなく形で付く（\`XIcon\`, \`BookmarkIcon\`）。ロゴは持たないので、自分の絵は \`BaseIcon\` の上に描く。
+アイコンは \`size\` prop を受け取る（\`'xs'|'sm'|'md'|'lg'|'xl'|'2xl'|'3xl'\`、デフォルト \`md\`）。\`xs\`=12px, \`sm\`=16px, \`md\`=24px, \`lg\`=32px, \`xl\`=40px, \`2xl\`=48px, \`3xl\`=56px。向きや状態は形ごとのアイコンを選ぶ（\`ChevronDownIcon\`, \`TriangleAlertIcon\`）。\`@k8ordo/ui/icons\` から import する（root には無い）。名前は用途でなく形で付く（\`XIcon\`, \`BookmarkIcon\`）。ロゴは持たないので、自分の絵は \`BaseIcon\` の上に描く。
 
 ### Providers
 

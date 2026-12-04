@@ -31,6 +31,10 @@
       "types": "./dist/index.d.mts",
       "default": "./dist/index.mjs"
     },
+    "./testing": {
+      "types": "./dist/testing.d.mts",
+      "default": "./dist/testing.mjs"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -47,6 +51,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
+    "@k8ordo/field": "workspace:^",
     "@k8ordo/state": "workspace:^",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
@@ -62,6 +67,7 @@
     "vitest-browser-react": "catalog:"
   },
   "peerDependencies": {
+    "@k8ordo/field": "workspace:^",
     "@k8ordo/state": "workspace:^",
     "@types/react": ">=19.3.0",
     "react": ">=19.3.0",

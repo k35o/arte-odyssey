@@ -24,7 +24,7 @@ const registry = (): Map<string, Messages> => {
  * speak the built-in `ja` and `en` again. For tests, through
  * `@k8ordo/ui/testing`.
  */
-export const resetMessageRegistry = (): void => {
+export const resetMessages = (): void => {
   REGISTRY.set(undefined);
 };
 

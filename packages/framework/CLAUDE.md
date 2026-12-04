@@ -121,15 +121,15 @@ pnpm check         # check:write to auto-fix
   declarations read where they declare one — and is spelled as `href` does
   (`String(value)`), which `segmentOf` escapes. The params above are what
   the layouts above the file's directory read — the shells' rule: their
-  `paramsSchema` exports, outer first, never the page beside the file or a
+  `params` exports, outer first, never the page beside the file or a
   layout in its own directory, which may read the parameter being asked
   for — and `Paths` types them as exactly that, from the generated
-  `pathsParams` the router's `Register` carries (`PathsSchemas`), with the
+  `pathsParams` the router's `Register` carries (`PathsDeclarations`), with the
   string for a parameter none of them reads. Two `paths.ts` in sibling
   route groups share a pattern and so one type: the union of what each
   receives, never narrower than one of them. `suppliedFrom` hands
   `valuesOf` the spellings, and the engine's `pathValues` reads them with
-  those declarations (`paths[file].schemas`) through `parseParams`; when one
+  those declarations (`paths[file].declarations`) through `parseParams`; when one
   refuses it answers `null` instead of asking the file, and `suppliedFrom`
   names every such place in one problem, as the build names the shells
   standing under a refused value. `paths-above.test.ts` holds a `[year]`
@@ -155,25 +155,22 @@ pnpm check         # check:write to auto-fix
   the plugin is bumped. Without it the plugin fails while Vite resolves the
   config, with its own error, which names `react({ compiler: true })`; the
   framework does not restate it, and the guide quotes it.
-- **The root re-exports the router by name, plus `field` and the types an
-  application writes against.** `src/index.ts` lists what an application's
+- **The root re-exports the router by name, plus the types an application
+  writes against.** `src/index.ts` lists what an application's
   code imports and never `export *`: the router also exports what only a
   hand-written table or the framework's own runtime uses. `index.test.ts`
   keeps `WITHHELD` beside it, so a new router export fails the test until
   it is put in one list or the other. The names that are not the router's
   are `Paths` and `RedirectTarget`, the types a `paths.ts` and a
   `redirect.ts` are written against — route files of either mode, so
-  neither type is on `./server`, which static mode refuses — and `field`
-  (`src/field.ts`), `@k8ordo/field`'s builders typed `TextBuilders`
-  (`required`, no `messages`), which a route's `paramsSchema` and
-  `src/env.ts`'s `server` and `client` are built with, beside the
-  declaration types (`Field`, `ValueOf`, `ObjectData`, …) so a declaration
-  inferred from them can be named in a `.d.ts`. `@k8ordo/field` is private
-  and bundled (`deps.alwaysBundle`), and the engine's `dist/field/` is copied
-  beside `dist/runtime/` as `dist/contracts/` is, so the runtime's relative
-  import of it resolves. The same test holds that these are the only names
-  of its own. `useParams` and
-  `useRoute` are withheld because the framework never renders a `<Router>`.
+  neither type is on `./server`, which static mode refuses — and the same
+  test holds that these are the only names of its own. There is no `field`:
+  a route's `params` and `src/env.ts`'s `server` and `client` are
+  built with `@k8ordo/field`'s, a required peer the engine's runtime imports
+  by name (never bundled, so an application's declarations and the runtime
+  read one copy). What a param or a variable cannot hold — a `password`, a
+  `file`, `messages` — is refused by the engine (its `CLAUDE.md`).
+  `useParams` is withheld because the framework never renders a `<Router>`.
   The router stays a peer and is never bundled, so a page and the framework
   share its one copy.
 - **The generated files name this package, never the router.** They import
@@ -229,8 +226,8 @@ pnpm check         # check:write to auto-fix
   reach no package.
   `./serve` (`src/serve.ts`) is the Node server, and
   `./vercel` the Vercel plugin. The root and `./generated` are the router's
-  names and the `Paths` and `RedirectTarget` types, plus `field` and its
-  types on the root, nothing else. `examples/server-basic`'s handler test runs
+  names and the `Paths` type, plus `RedirectTarget` on the root and
+  `RedirectFrom` on `./generated`, nothing else. `examples/server-basic`'s handler test runs
   `./serve` with Vite unresolvable, as a server of your own would, to hold
   the split. The types are split too:
   every server-mode `register.gen.ts` imports `./server`, so its `.d.mts`
@@ -592,9 +589,7 @@ pnpm check         # check:write to auto-fix
 ```
 src/
   index.ts          the root: the router's application-facing names, re-exported,
-                    the Paths and RedirectTarget types, and field with its types
-  field.ts          field: @k8ordo/field's builders, typed TextBuilders, for
-                    paramsSchema and src/env.ts
+                    and the Paths and RedirectTarget types
   generated.ts      ./generated: what .k8ordo/ imports (defineRoutes, Register, …)
   vite.ts           ./vite: framework() — the engine, plus static mode or server mode —
                     and scriptHash, re-exported from documents.ts

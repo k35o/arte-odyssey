@@ -34,8 +34,7 @@ const LAYOUT_EXAMPLE = `export default function RootLayout({
   );
 }`;
 
-const HOOK_EXAMPLE = `const scheme = useColorScheme();
-const [, update] = useAppState(colorSchemeState);
+const HOOK_EXAMPLE = `const [{ scheme }, update] = useColorScheme();
 
 <button
   onClick={() => {
@@ -45,12 +44,6 @@ const [, update] = useAppState(colorSchemeState);
 >
   Toggle
 </button>`;
-
-const STATE_EXAMPLE = `const [{ preference }, update] = useAppState(colorSchemeState);
-// 'light' | 'dark' | undefined
-
-update({ preference: 'dark' });
-update({ preference: undefined });`;
 
 const HASH_EXAMPLE = `framework({
   mode: 'static',
@@ -160,9 +153,28 @@ export default function ColorSchemeReferencePage() {
         caveats={t.hookCaveats}
         from={FROM}
         id="use-color-scheme"
+        fields={[
+          { name: 'scheme', type: 'ColorScheme', description: t.hookScheme },
+          {
+            name: 'preference',
+            type: 'ColorScheme | undefined',
+            description: t.hookPreference,
+          },
+          {
+            name: 'update',
+            type: 'ColorSchemeUpdate',
+            description: t.hookUpdate,
+          },
+        ]}
         name="useColorScheme"
-        returns={{ type: 'ColorScheme', description: t.hookReturns }}
-        signature="useColorScheme(): ColorScheme"
+        returns={{
+          type: 'readonly [ColorSchemeValues, ColorSchemeUpdate]',
+          description: t.hookReturns,
+        }}
+        signature={`useColorScheme(): readonly [
+  ColorSchemeValues,
+  ColorSchemeUpdate,
+]`}
         summary={t.hookSummary}
       >
         <CodeBlock code={HOOK_EXAMPLE} lang="tsx" title="scheme-toggle.tsx" />
@@ -173,42 +185,6 @@ export default function ColorSchemeReferencePage() {
           </LocaleAnchor>
           <Rich>{t.hookExampleAfter()}</Rich>
         </p>
-      </ApiEntry>
-
-      <ApiEntry
-        caveats={t.stateCaveats}
-        fields={[
-          { name: 'kind', type: "'local'", description: t.stateKind },
-          { name: 'key', type: "'color-scheme'", description: t.stateKey },
-          {
-            name: 'fields',
-            type: "{ preference: Field<'light' | 'dark' | undefined> }",
-            description: t.stateFields,
-          },
-          {
-            name: 'storageKey',
-            type: "'k8ordo-state:color-scheme'",
-            description: t.stateStorageKey,
-          },
-          {
-            name: 'inlineRead',
-            type: '() => string',
-            description: t.stateInlineRead,
-          },
-        ]}
-        from={FROM}
-        id="color-scheme-state"
-        name="colorSchemeState"
-        signature={`const colorSchemeState = defineLocalState('color-scheme', {
-  fields: { preference: field.enum(['light', 'dark']) },
-});`}
-        summary={t.stateSummary}
-      >
-        <CodeBlock
-          code={STATE_EXAMPLE}
-          lang="tsx"
-          title="stored-preference.tsx"
-        />
       </ApiEntry>
 
       <ApiEntry
@@ -240,6 +216,15 @@ export default function ColorSchemeReferencePage() {
       </ApiEntry>
 
       <ApiEntry
+        caveats={t.resetCaveats}
+        from={`${FROM}/testing`}
+        id="reset-color-scheme"
+        name="resetColorScheme"
+        signature="resetColorScheme(): void"
+        summary={t.resetSummary}
+      />
+
+      <ApiEntry
         from={FROM}
         id="color-scheme"
         name="ColorScheme"
@@ -253,6 +238,31 @@ export default function ColorSchemeReferencePage() {
         name="ColorSchemePreference"
         signature="type ColorSchemePreference = ColorScheme | 'system';"
         summary={t.preferenceSummary}
+      />
+
+      <ApiEntry
+        from={FROM}
+        id="color-scheme-values"
+        name="ColorSchemeValues"
+        signature={`type ColorSchemeValues = {
+  readonly scheme: ColorScheme;
+  readonly preference: ColorScheme | undefined;
+};`}
+        summary={t.valuesSummary}
+      />
+
+      <ApiEntry
+        from={FROM}
+        id="color-scheme-update"
+        name="ColorSchemeUpdate"
+        signature={`type ColorSchemeUpdate = (
+  patch:
+    | { readonly preference?: ColorScheme | undefined }
+    | ((current: {
+        preference: ColorScheme | undefined;
+      }) => { preference?: ColorScheme | undefined }),
+) => UpdateHandle;`}
+        summary={t.updateSummary}
       />
 
       <ApiEntry

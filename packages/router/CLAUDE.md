@@ -67,19 +67,19 @@ pnpm check         # check:write to auto-fix
   deferred one — is pending on the root. The ViewTransition test fails if a
   React upgrade changes that.
 - **A page shown moves with its tree.** `useInterceptedNavigation` keeps
-  which showing of a page is on screen (`Shown`, `page-show.ts`): a page
+  which showing of a page is on screen (`Shown`, `page-view.ts`): a page
   change sets it beside `apply`, batched, so its deferred copy moves in the
   commit that puts the tree on screen; a load in place (`refresh(url)`) and
   a same-pathname navigation never touch it; a `pageshow` with `persisted`
   (the back/forward cache) sets a new one as a `traverse`. The first is the
   document's load, read from `navigation.activation` only when the callback
   runs, since a server render has nothing to ask. A host provides it under
-  `ShownPage`, and `usePageShow` runs its callback in a passive effect
+  `ShownPage`, and `usePageView` runs its callback in a passive effect
   keyed on it, remembering in a ref the showing it told: a Strict Mode
   re-run or an `<Activity>` showing the component again tells nothing,
   while a component that mounts later in the same showing is told once. It
   throws without a host, as `usePathname` does.
-  `page-show.browser.test.tsx` holds it, `traversal.test.ts` the kinds a
+  `page-view.browser.test.tsx` holds it, `traversal.test.ts` the kinds a
   document load and going back and forward report in a top-level page, and
   the engine's `app-router.browser.test.tsx` the framework's host.
 - **A state change is not a page change.** Same pathname as the tree ON
@@ -100,7 +100,7 @@ pnpm check         # check:write to auto-fix
   match together with the pathname it was loaded for, so the deferred value
   that puts a tree on screen moves both in one commit, and provides that
   pathname (normalized, in the URL's terms) under `TreePathname`
-  (re-exported from `@k8ordo/contracts`). `@k8ordo/framework`'s runtime
+  (re-exported from `@k8ordo/contracts` on `./host`). `@k8ordo/framework`'s runtime
   imports it and provides it as `<Router>` does; `@k8ordo/state`, which
   never loads the router, reads it to keep a page state's values with the
   tree on screen while the URL already names the next page. Both bundle
@@ -245,7 +245,7 @@ pnpm check         # check:write to auto-fix
   From another _origin_ of the same site the same traversal is announced,
   keyless (above).
 - **`useMatch` reads the platform, never the table.** It is `matchPath` over
-  `usePathname`, which is why it works under the framework where `useRoute`
+  `usePathname`, which is why it works under the framework where `useParams`
   cannot; `/*` on a table pattern is the one extension of the grammar it
   accepts, meaning "and everything below".
 - **`matchPath` is server-safe.** `match.ts` carries no directive, so a
@@ -261,15 +261,19 @@ pnpm check         # check:write to auto-fix
   for the router with the same rule) says no before
   the table is consulted — and to anything the platform reports it cannot
   intercept (`canIntercept`); a GET form (no `formData`) still comes through.
-- **Params declarations are typed here, read elsewhere.** `ParamsSchemaFor`
-  (a `field.object({ … })` declaration, `Field` from `@k8ordo/field`) /
-  `SchemaOutput` (its `ValueOf`) / `ParsedParams` / `RegisteredParams`
+- **Params declarations are typed here, read elsewhere.** `ParamsDeclarationFor`
+  (a `field.object({ … })` declaration, `Field` from `@k8ordo/field`, each
+  param a kind a segment spells or a rest param's list of one, never a
+  `password`, a `file` or the `messages` mark) /
+  `ParsedParams` (each declaration's `ValueOf`, merged) / `RegisteredParams`
   describe what a route file's declaration reads so `href` can take it;
   `ParsedParams` strips `undefined` from a param the pattern names, since a
   segment is never empty. The framework walks `matchAll` and reads the
   declarations on each fit, passing over one whose param they refused, so
   the next pattern answers. Only the types of `@k8ordo/field` are imported
-  (bundled, `deps.alwaysBundle`); nothing in this package reads a value.
+  (a required peer, never bundled, so the types an application's
+  declarations carry are the ones checked here); nothing in this package
+  reads a value.
 - **An `error` boundary is an element of the stack, cleared by generation.**
   `boundaryFor` puts it after the layout; `RouteErrorBoundary` clears its
   class boundary's failure when `NavigationGeneration` — the id of the
@@ -308,6 +312,14 @@ pnpm check         # check:write to auto-fix
   has no idea which mode did. Nor which kind of component a route file is:
   the framework hands a Client Component no `request`, and the type shows
   the field all the same, which the member's own doc says.
+- **`.` is what an application writes; `./host` is what a host builds
+  from.** `useInterceptedNavigation`, the contexts a host provides
+  (`NavigationGeneration`, `ShownPage`, `TreePathname`) and the pathname
+  seeds (`PathnameProvider`, `BrowserPathname`), with the types `Shown`
+  and `NavigationHandler`, are on `./host` only: `<Router>` and
+  `@k8ordo/framework`'s client runtime are the hosts, and an application
+  that imports neither never needs them. A new export goes to one or the
+  other by who writes it.
 - **A new export is also a decision for `@k8ordo/framework`.** Its `.` entry
   re-exports the application half of this package by name, so an application
   on the framework never names this one; `packages/framework/src/index.test.ts`
@@ -366,12 +378,13 @@ src/
   navigation.ts     useInterceptedNavigation (intercept and the commit contract), usePendingPathname
   left-at.ts        the position each entry was left at (kept to 100, mirrored into sessionStorage)
   location.tsx      usePathname / PathnameProvider / BrowserPathname (where you are, without the table)
-  page-show.ts      usePageShow / ShownPage (each page the visitor is shown)
+  page-view.ts      usePageView / ShownPage (each page the visitor is shown)
   match.ts          matchPath / useMatch ("which section am I in", without the table)
   boundary.tsx      RouteErrorBoundary (the boundary that renders the table's error)
   outlet.tsx        Outlet (a layout's hole, nested by context; the table's boundaries render it too)
-  router.tsx        Router / useRoute / useParams
+  router.tsx        Router / useParams
   not-found.ts      notFound / isNotFound (the framework answers it; branded, not a class)
+  host.ts           ./host: useInterceptedNavigation and the contexts a host provides (TreePathname re-exported)
   testing.ts        resetRouter (./testing): the positions left at and the pending pathname forgotten
   traversal.test.ts serves fixtures/traversal with Vite and opens it top-level
 fixtures/

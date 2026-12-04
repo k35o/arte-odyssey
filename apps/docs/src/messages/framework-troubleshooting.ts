@@ -91,13 +91,13 @@ export const aboveFix = message({
 });
 
 export const pathsRefusedTitle = message({
-  ja: '`the paths.ts files stand where a params schema refuses the values above them, …`',
-  en: '`the paths.ts files stand where a params schema refuses the values above them, …`',
+  ja: '`the paths.ts files stand where a params declaration refuses the values above them, …`',
+  en: '`the paths.ts files stand where a params declaration refuses the values above them, …`',
 });
 
 export const pathsRefusedCause = message({
-  ja: '上の`paths.ts`が返した値を、その`paths.ts`より上にあるレイアウトの`paramsSchema`が拒みました。ビルドはその値の下の`paths.ts`を呼びません。`/last/:slug`のように、年を数値として読むレイアウトと同じディレクトリの`paths.ts`が数字でない値を返したときに起きます。',
-  en: 'A layout’s `paramsSchema` above the `paths.ts` rejected a value a `paths.ts` above it returned, so the build did not call the one below for it. It happens as in `/last/:slug`, when the `paths.ts` beside a layout that reads the year as a number lists `last`.',
+  ja: '上の`paths.ts`が返した値を、その`paths.ts`より上にあるレイアウトの`params`が拒みました。ビルドはその値の下の`paths.ts`を呼びません。`/last/:slug`のように、年を数値として読むレイアウトと同じディレクトリの`paths.ts`が数字でない値を返したときに起きます。',
+  en: 'A layout’s `params` above the `paths.ts` rejected a value a `paths.ts` above it returned, so the build did not call the one below for it. It happens as in `/last/:slug`, when the `paths.ts` beside a layout that reads the year as a number lists `last`.',
 });
 
 export const pathsRefusedFix = message({
@@ -166,13 +166,13 @@ export const shadowedFix = message({
 });
 
 export const shellRefusedTitle = message({
-  ja: '`the shells stand where a params schema refuses the values above them`',
-  en: '`the shells stand where a params schema refuses the values above them`',
+  ja: '`the shells stand where a params declaration refuses the values above them`',
+  en: '`the shells stand where a params declaration refuses the values above them`',
 });
 
 export const shellRefusedCause = message({
-  ja: 'シェルより上の`paths.ts`が返した値を、レイアウトの`paramsSchema`が拒みました。`/fr/posts/:id`のように、ロケールの一覧に無い値でよく起きます。',
-  en: 'A layout’s `paramsSchema` rejected a value a `paths.ts` above the shell returned, often a locale outside the set, as in `/fr/posts/:id`.',
+  ja: 'シェルより上の`paths.ts`が返した値を、レイアウトの`params`が拒みました。`/fr/posts/:id`のように、ロケールの一覧に無い値でよく起きます。',
+  en: 'A layout’s `params` rejected a value a `paths.ts` above the shell returned, often a locale outside the set, as in `/fr/posts/:id`.',
 });
 
 export const shellRefusedFix = message({
@@ -631,18 +631,18 @@ export const fallbackGrammarFix = message({
 });
 
 export const paramsKindTitle = message({
-  ja: '`paramsSchema: a route file exports … as paramsSchema, which takes field.object({ … }) …`',
-  en: '`paramsSchema: a route file exports … as paramsSchema, which takes field.object({ … }) …`',
+  ja: '`params: a route file exports … as params, which takes field.object({ … }) …`',
+  en: '`params: a route file exports … as params, which takes field.object({ … }) …`',
 });
 
 export const paramsKindCause = message({
-  ja: 'ルートのファイルが、`field.object({ … })`で作っていない値を`paramsSchema`としてexportしています。zodのスキーマや、手で書いたオブジェクトがこれに当たります。パターンを読む時点でエラーになります。',
-  en: 'A route file exports, as `paramsSchema`, a value `field.object({ … })` did not build, such as a zod schema or an object written by hand. It throws as the pattern is read.',
+  ja: 'ルートのファイルが、`field.object({ … })`で作っていない値を`params`としてexportしています。zodのスキーマや、手で書いたオブジェクトがこれに当たります。パターンを読む時点でエラーになります。',
+  en: 'A route file exports, as `params`, a value `field.object({ … })` did not build, such as a zod schema or an object written by hand. It throws as the pattern is read.',
 });
 
 export const paramsKindFix = message({
-  ja: '`@k8ordo/framework`の`field`で宣言を書き直します。読んだ値の変換や、データがあるかどうかの確認は宣言に書けないので、ページで行い、合わなければ`notFound()`を呼びます。',
-  en: 'Rewrite the declaration with `field` from `@k8ordo/framework`. A transform, or a check that the data exists, has no place in a declaration: make it in the page, and call `notFound()` when it fails.',
+  ja: '`@k8ordo/field`の`field`で宣言を書き直します。読んだ値の変換や、データがあるかどうかの確認は宣言に書けないので、ページで行い、合わなければ`notFound()`を呼びます。',
+  en: 'Rewrite the declaration with `field` from `@k8ordo/field`. A transform, or a check that the data exists, has no place in a declaration: make it in the page, and call `notFound()` when it fails.',
 });
 
 export const serverOnlyTitle = message({
@@ -676,13 +676,13 @@ export const functionsFix = message({
 });
 
 export const routeHookTitle = message({
-  ja: '`useRoute: no matched <Router> above it`',
-  en: '`useRoute: no matched <Router> above it`',
+  ja: '`useParams: no matched <Router> above it`',
+  en: '`useParams: no matched <Router> above it`',
 });
 
 export const routeHookCause = message({
-  ja: '`@k8ordo/router`から`useRoute()`か`useParams()`をimportしています。このフレームワークではブラウザがルート表を持たないので、2つのフックには読むルートがありません。`useParams()`のエラーは`useParams:`で始まります。',
-  en: '`useRoute()` or `useParams()` is imported from `@k8ordo/router`. Under this framework the browser holds no route table, so the two hooks have no route to read. From `useParams()` the error starts with `useParams:`.',
+  ja: '`@k8ordo/router`から`useParams()`をimportしています。このフレームワークではブラウザがルート表を持たないので、読むルートがありません。',
+  en: '`useParams()` is imported from `@k8ordo/router`. Under this framework the browser holds no route table, so it has no route to read.',
 });
 
 export const routeHookFix = message({

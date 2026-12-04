@@ -7,7 +7,7 @@ import type {
 } from 'react';
 
 import { getMessages } from '../../../i18n/current';
-import { ChevronIcon } from '../../icons/chevron';
+import { ChevronRightIcon } from '../../icons/chevron-right';
 
 import focusRing from '../../_internal/focus-ring.module.css';
 import styles from './breadcrumb.module.css';
@@ -34,7 +34,7 @@ export const Item: FC<PropsWithChildren> = ({ children }) => (
 
 export const Separator: FC = () => (
   <li aria-hidden="true" className={styles.separator}>
-    <ChevronIcon direction="right" size="sm" />
+    <ChevronRightIcon size="sm" />
   </li>
 );
 

@@ -1,8 +1,8 @@
 import { defineLocales } from '@k8ordo/i18n';
-import { resetLocaleRegistry } from '@k8ordo/i18n/testing';
+import { resetLocales } from '@k8ordo/i18n/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
-import { resetMessageRegistry } from '../testing';
+import { resetMessages } from '../testing';
 import { getLocale, getMessages, registerMessages } from './current';
 import { en } from './en';
 import { ja } from './ja';
@@ -10,8 +10,8 @@ import { ja } from './ja';
 // @k8ordo/i18n の集合も ui の辞書も globalThis に登録されるので、テストの
 // 前後でどちらも消す
 const reset = (): void => {
-  resetLocaleRegistry();
-  resetMessageRegistry();
+  resetLocales();
+  resetMessages();
 };
 beforeEach(reset);
 afterEach(reset);
@@ -26,19 +26,21 @@ describe('getMessages', () => {
   });
 
   it("follows @k8ordo/i18n's current locale, which is the set's default when nothing names one", () => {
-    const locales = defineLocales({ ja: tokyo, en: utc });
+    const locales = defineLocales({ locales: { ja: tokyo, en: utc } });
     expect(getMessages()).toBe(ja);
     expect(locales.run('en', () => getMessages())).toBe(en);
   });
 
   it("reads a regional tag's language when the tag has no text of its own", () => {
-    const locales = defineLocales({ 'ja-JP': tokyo, 'en-US': utc });
+    const locales = defineLocales({
+      locales: { 'ja-JP': tokyo, 'en-US': utc },
+    });
     expect(getMessages()).toBe(ja);
     expect(locales.run('en-US', () => getMessages())).toBe(en);
   });
 
   it('reads a registered dictionary, and a registered one over the built-in', () => {
-    const locales = defineLocales({ ja: tokyo, fr: utc });
+    const locales = defineLocales({ locales: { ja: tokyo, fr: utc } });
     const fr = { ...en, close: 'Fermer' };
     registerMessages('fr', fr);
     expect(locales.run('fr', () => getMessages().close)).toBe('Fermer');
@@ -47,7 +49,7 @@ describe('getMessages', () => {
   });
 
   it('refuses a locale nothing has text for, naming how to register it', () => {
-    const locales = defineLocales({ ja: tokyo, fr: utc });
+    const locales = defineLocales({ locales: { ja: tokyo, fr: utc } });
     expect(() => locales.run('fr', () => getMessages())).toThrow(
       /^getMessages: no built-in text for "fr" — register it with registerMessages\("fr", …\)/u,
     );
@@ -62,7 +64,7 @@ describe('getMessages', () => {
   it('goes back to the built-in text once the registered dictionaries are reset', () => {
     registerMessages('en', { ...en, close: 'Dismiss' });
     expect(getMessages().close).toBe('Dismiss');
-    resetMessageRegistry();
+    resetMessages();
     expect(getMessages()).toBe(en);
   });
 });

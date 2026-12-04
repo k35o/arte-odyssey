@@ -1,4 +1,4 @@
-import { fallbackOf, read, write } from '@k8ordo/field';
+import { read, write } from '@k8ordo/field';
 
 import { refuseUnheld } from '../fields';
 import type { HashField } from '../fields';
@@ -32,7 +32,7 @@ export const createHashCodec = (
   declared: HashField,
 ): HashCodec => {
   refuseUnheld(api, 'hash', 'hash', declared);
-  const fallback = fallbackOf(declared);
+  const fallback = read(declared, undefined).value;
 
   const parse = (hash: string): unknown =>
     hash.length <= 1

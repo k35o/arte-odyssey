@@ -32,6 +32,20 @@ const SYMPTOMS: readonly Symptom[] = [
     link: { path: '/:locale/i18n/testing', label: m.i18n.navTesting },
   },
   {
+    id: 'after-await',
+    title: t.afterAwaitTitle,
+    cause: t.afterAwaitCause,
+    fix: t.afterAwaitFix,
+    link: { path: '/:locale/i18n/nextjs', label: m.i18n.navNextjs },
+  },
+  {
+    id: 'accept-outside',
+    title: t.acceptOutsideTitle,
+    cause: t.acceptOutsideCause,
+    fix: t.acceptOutsideFix,
+    link: { path: '/:locale/i18n/nextjs', label: m.i18n.navNextjs },
+  },
+  {
     id: 'unregistered',
     title: t.unregisteredTitle,
     cause: t.unregisteredCause,

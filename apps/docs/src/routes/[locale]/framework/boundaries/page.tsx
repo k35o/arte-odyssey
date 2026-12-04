@@ -68,18 +68,16 @@ export default function HomePage() {
   );
 }`;
 
-const LAYOUT = `import type { ReactNode } from 'react';
+const LAYOUT = `import type { LayoutProps } from '@k8ordo/framework';
 
 import { LocaleShell } from '../../components/locale-shell';
 import { locales } from '../../i18n';
 
-export const { paramsSchema } = locales;
+export const { params } = locales;
 
 export default function LocaleLayout({
   children,
-}: {
-  children: ReactNode;
-}) {
+}: LayoutProps<'/:locale'>) {
   return <LocaleShell>{children}</LocaleShell>;
 }`;
 
@@ -200,7 +198,7 @@ export default function FrameworkBoundariesPage() {
           callouts={{ 6: t.shellSchemaCallout() }}
           code={LAYOUT}
           lang="tsx"
-          marks={{ 6: 'highlight', 13: 'highlight' }}
+          marks={{ 6: 'highlight', 11: 'highlight' }}
           title="src/routes/[locale]/layout.tsx"
         />
         <CodeBlock

@@ -9,9 +9,11 @@ const instant = new Date('2022-03-05T15:30:00Z');
 const numeric = { year: 'numeric', month: 'numeric', day: 'numeric' } as const;
 
 const locales = defineLocales({
-  ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
-  en: { timeZone: 'America/New_York', dir: 'ltr' },
-  de: { timeZone: 'Europe/Berlin', dir: 'ltr' },
+  locales: {
+    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+    en: { timeZone: 'America/New_York', dir: 'ltr' },
+    de: { timeZone: 'Europe/Berlin', dir: 'ltr' },
+  },
 });
 
 describe('dateTimeFormat', () => {

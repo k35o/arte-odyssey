@@ -41,8 +41,8 @@ export const serverRun = message({
 });
 
 export const serverSchema = message({
-  ja: '`locales.paramsSchema`は、`field.object({ locale: field.enum(…) })`の宣言です。集合に無いロケールを拒むだけで、それ自体はロケールを設定しません。`@k8ordo/framework`では、`[locale]`のレイアウトからexportすると、受け付けたロケールがページの描画と、そのページから送ったServer Actionのロケールになります。詳しくは`@k8ordo/framework`の',
-  en: '`locales.paramsSchema` is a declaration, `field.object({ locale: field.enum(…) })`. It refuses a locale outside the set and sets nothing itself. In `@k8ordo/framework`, export it from the `[locale]` layout, and the locale it accepted becomes the locale of the page’s render and of the Server Actions posted from that page. See `@k8ordo/framework`’s ',
+  ja: '`locales.params`は、`field.object({ locale: field.enum(…) })`の宣言です。集合に無いロケールを拒むだけで、それ自体はロケールを設定しません。`@k8ordo/framework`では、`[locale]`のレイアウトから`params`としてexportすると、受け付けたロケールがページの描画と、そのページから送ったServer Actionのロケールになります。詳しくは`@k8ordo/framework`の',
+  en: '`locales.params` is a declaration, `field.object({ locale: field.enum(…) })`. It refuses a locale outside the set and sets nothing itself. In `@k8ordo/framework`, export it as `params` from the `[locale]` layout, and the locale it accepted becomes the locale of the page’s render and of the Server Actions posted from that page. See `@k8ordo/framework`’s ',
 });
 
 export const serverDefault = message({

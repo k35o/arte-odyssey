@@ -21,11 +21,11 @@ import { envProblem } from 'virtual:k8ordo/env';
 // より先に評価させないと、集合を import しないルートの文言が集合を知らない
 import 'virtual:k8ordo/locales';
 import {
-  catchAllSchemas,
+  catchAllDeclarations,
   fallbacks,
   guards,
   pageModules,
-  paramSchemas,
+  paramDeclarations,
   paths,
   redirects,
   routeModules,
@@ -151,7 +151,7 @@ const withDeclared = (response: Response): Response => {
  * `vite dev`, ask through here, from the RSC environment, so the file runs
  * as the pages do — the application's aliases, and the module instances the
  * pages read their data through. The params above are first read by the
- * schemas of the layouts in the directories above the file's, and the file
+ * declarations of the layouts in the directories above the file's, and the file
  * receives what they produced; when one of them refuses, the file is not
  * asked and the answer is `null`. Otherwise whatever it returned is handed
  * back as it is, as `values`: the build is what says a value is not one.
@@ -164,7 +164,7 @@ export const pathValues = async (
   if (supply === undefined) {
     throw new Error(`${file} is not a paths.ts of this build`);
   }
-  const accepted = parseParams(supply.schemas, above);
+  const accepted = parseParams(supply.declarations, above);
   if (accepted === null) return null;
   const { default: values } = await supply.load();
   if (typeof values !== 'function') {
@@ -205,18 +205,18 @@ type Found = {
 const NO_PARAMS: ParsedParams = { params: {}, enter: (fn) => fn() };
 
 /**
- * The pattern that answers a pathname. A param a schema refuses is a
+ * The pattern that answers a pathname. A param a declaration refuses is a
  * pathname the pattern does not answer, so the walk goes on to whatever the
  * table declares next — the catch-all in the end. A catch-all answers
  * whatever its params hold: a 404 is already what a refused param means. The
- * layouts' schemas above it still run, for what they write — `/en/missing`
+ * layouts' declarations above it still run, for what they write — `/en/missing`
  * renders in the locale its URL names. What answers runs inside
- * `parsed.enter`, so it sees what the schemas of the pattern that answered
+ * `parsed.enter`, so it sees what the declarations of the pattern that answered
  * wrote to the async context, and nothing a refused pattern's did.
  *
- * A page's schema is an export of the page, and the table reads a page only
+ * A page's declaration is an export of the page, and the table reads a page only
  * when a request reaches it, so the walk reads each file before running the
- * schemas along its stack, in the table's order.
+ * declarations along its stack, in the table's order.
  */
 const find = async (pathname: string): Promise<Found> => {
   for (const fit of routes.matchAll(pathname)) {
@@ -224,20 +224,20 @@ const find = async (pathname: string): Promise<Found> => {
       return {
         match: fit,
         parsed: parseCatchAllParams(
-          catchAllSchemas[fit.pattern] ?? [],
+          catchAllDeclarations[fit.pattern] ?? [],
           fit.params,
         ),
       };
     }
     // A shell pathname (`/ja/posts/!fallback`) of a pattern with a
-    // fallback.tsx: the page's own schema never runs — there is no value —
+    // fallback.tsx: the page's own declaration never runs — there is no value —
     // and the layouts' run over the params the shell fills, for what they
     // write; one refusing is this pattern not answering, as for a page.
     const fallback = fallbacks[fit.pattern];
     const known =
       fallback === undefined ? null : shellParams(fit.params, fallback.open);
     if (fallback !== undefined && known !== null) {
-      const accepted = parseParams(fallback.schemas, known);
+      const accepted = parseParams(fallback.declarations, known);
       if (accepted === null) continue;
       return {
         match: fit,
@@ -249,7 +249,7 @@ const find = async (pathname: string): Promise<Found> => {
       routeModules[fit.pattern] ?? pageModules[fit.pattern]
     )?.();
     const accepted = parseParams(
-      leaf === undefined ? [] : (paramSchemas[fit.pattern]?.(leaf) ?? []),
+      leaf === undefined ? [] : (paramDeclarations[fit.pattern]?.(leaf) ?? []),
       fit.params,
     );
     if (accepted === null) continue;
@@ -508,7 +508,7 @@ const respond = async (request: Request): Promise<Response> => {
   const temporaryReferences = createTemporaryReferenceSet();
   // An action answers the request as much as a guard does: it reads and
   // writes the cookies, and what it writes goes on the answer. It runs in the
-  // context the schemas of the page it was posted to left, as the guards and
+  // context the declarations of the page it was posted to left, as the guards and
   // the render do — a message it builds is in the locale that page's URL
   // names.
   const action: ActionResult = isAction
@@ -547,7 +547,7 @@ const respond = async (request: Request): Promise<Response> => {
   );
 
   // Only a page that declared what of the search it reads is handed it, read
-  // the way @k8ordo/state reads a url schema; the payload says which search
+  // the way @k8ordo/state reads a url declaration; the payload says which search
   // it was rendered with, so the browser loads the page again when it moves.
   const readSearch =
     match === null || missing || leaf === undefined
@@ -557,7 +557,7 @@ const respond = async (request: Request): Promise<Response> => {
 
   /**
    * What the table answers for a URL nothing matched here — the nearest
-   * not-found.tsx — and the context its layouts' schemas leave.
+   * not-found.tsx — and the context its layouts' declarations leave.
    */
   const nearestNotFound = async (): Promise<{
     readonly tree: ReactNode;
@@ -643,7 +643,7 @@ const respond = async (request: Request): Promise<Response> => {
     enter,
     readSearch === undefined ? undefined : url.search,
     // A shell carries the nearest not-found, rendered with it in the context
-    // its layouts' schemas left: its client code finds out only in the
+    // its layouts' declarations left: its client code finds out only in the
     // browser that the value has nothing behind it, and a file cannot be
     // asked for another answer then.
     shell === undefined ? undefined : (await nearestNotFound()).tree,
@@ -769,7 +769,7 @@ const refusedBeforePage = async (
   }
   // The guards along the pattern, before anything else answers — the action
   // a POST carries included. A URL nothing answers is still below the root,
-  // so the root's run for it. They run in the context the schemas left, so a
+  // so the root's run for it. They run in the context the declarations left, so a
   // guard reads the locale the URL names.
   return parsed.enter(() =>
     runGuards(guards[match?.pattern ?? '/*'] ?? [], {
@@ -903,7 +903,7 @@ const matchNotFound = (
     return {
       match: found,
       parsed: parseCatchAllParams(
-        catchAllSchemas[found.pattern] ?? [],
+        catchAllDeclarations[found.pattern] ?? [],
         found.params,
       ),
     };

@@ -26,7 +26,7 @@ import { usePathname } from './location';
 import { useMatch } from './match';
 import { useInterceptedNavigation, usePendingPathname } from './navigation';
 import { Outlet } from './outlet';
-import { Router, useParams, useRoute } from './router';
+import { Router, useParams } from './router';
 
 let listMounts = 0;
 
@@ -84,12 +84,7 @@ const ListPage: FC = () => {
 
 const DetailPage: FC = () => {
   const { id } = useParams('/products/:id');
-  const { pattern } = useRoute();
-  return (
-    <div data-testid="detail">
-      {pattern}:{id}
-    </div>
-  );
+  return <div data-testid="detail">{id}</div>;
 };
 
 const routes = defineRoutes({
@@ -237,9 +232,7 @@ it('feeds typed params to the leaf and restores them across back', async () => {
   await navigation.navigate(href('/about'), { history: 'replace' }).finished;
 
   await navigation.navigate(href('/products/:id', { id: 'a/b' })).finished;
-  await expect
-    .element(screen.getByTestId('detail'))
-    .toHaveTextContent('/products/:id:a/b');
+  await expect.element(screen.getByTestId('detail')).toHaveTextContent('a/b');
 
   await navigation.back().finished;
   await expect.element(screen.getByTestId('about')).toBeInTheDocument();
@@ -307,9 +300,7 @@ it('shows the navigation that won, not the one it overtook', async () => {
   await winner.finished;
 
   expect(location.pathname).toBe('/products/shoes');
-  await expect
-    .element(screen.getByTestId('detail'))
-    .toHaveTextContent('/products/:id:shoes');
+  await expect.element(screen.getByTestId('detail')).toHaveTextContent('shoes');
   expect(document.querySelector('[data-testid="list"]')).toBeNull();
 });
 
@@ -568,9 +559,7 @@ it('renders the page a bound href names, its param supplied by the source', asyn
 
   await navigation.navigate(bound('/products/:id')).finished;
 
-  await expect
-    .element(screen.getByTestId('detail'))
-    .toHaveTextContent('/products/:id:bound');
+  await expect.element(screen.getByTestId('detail')).toHaveTextContent('bound');
   expect(location.pathname).toBe('/products/bound');
 
   await navigation.navigate(bound('/products/:id', { id: 'other' })).finished;
@@ -604,9 +593,7 @@ describe('under a base', () => {
     await navigation.navigate(href('/products/:id', { id: '7' })).finished;
 
     expect(location.pathname).toBe('/docs/products/7');
-    await expect
-      .element(screen.getByTestId('detail'))
-      .toHaveTextContent('/products/:id:7');
+    await expect.element(screen.getByTestId('detail')).toHaveTextContent('7');
   });
 
   it('leaves a URL outside the base to the browser, whatever the table says', async () => {

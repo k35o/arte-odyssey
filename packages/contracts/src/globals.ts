@@ -1,4 +1,4 @@
-import type { LocaleStorage, RegisteredSet } from './locale';
+import type { LocaleSource, LocaleStorage, RegisteredSet } from './locale';
 
 /**
  * A value kept on `globalThis` under a registry symbol. Every copy of every
@@ -36,6 +36,16 @@ export const localeSetSlot: Slot<RegisteredSet> = slot('@k8ordo/i18n/locales');
 /** Where a server keeps the locale of the request in progress. */
 export const localeStorageSlot: Slot<LocaleStorage> = slot(
   '@k8ordo/i18n/storage',
+);
+
+/**
+ * The locale sources an environment entry of `@k8ordo/i18n` (`/next`) plugged
+ * in, one per React module graph. The RSC and SSR graphs share this
+ * `globalThis`, so each source is keyed by its own graph's `use` from `react`,
+ * the one object every package's copy in that graph sees.
+ */
+export const localeSourcesSlot: Slot<Map<unknown, LocaleSource>> = slot(
+  '@k8ordo/i18n/sources',
 );
 
 /**

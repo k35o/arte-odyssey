@@ -1,4 +1,5 @@
-import { defineLocalState, field } from '@k8ordo/state';
+import { field } from '@k8ordo/field';
+import { defineLocalState } from '@k8ordo/state';
 
 export type ColorScheme = 'light' | 'dark';
 
@@ -9,14 +10,6 @@ export type ColorScheme = 'light' | 'dark';
  */
 export type ColorSchemePreference = ColorScheme | 'system';
 
-/**
- * Where the visitor's preference lives: localStorage, under
- * `k8ordo-state:color-scheme`. Read and change it as any state:
- * `const [{ preference }, update] = useAppState(colorSchemeState)`, then
- * `update({ preference: 'dark' })`, or `update({ preference: undefined })`
- * for nothing chosen — so a visitor who never chose is never pinned to what
- * the system said on their first visit.
- */
 export const colorSchemeState = defineLocalState('color-scheme', {
   fields: { preference: field.enum(['light', 'dark']) },
 });

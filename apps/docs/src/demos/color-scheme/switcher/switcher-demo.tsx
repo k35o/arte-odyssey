@@ -1,8 +1,7 @@
 'use client';
 
-import { colorSchemeState, useColorScheme } from '@k8ordo/color-scheme';
+import { useColorScheme } from '@k8ordo/color-scheme';
 import type { ColorSchemePreference } from '@k8ordo/color-scheme';
-import { useAppState } from '@k8ordo/state';
 import { Button, Code, Radio, Skeleton } from '@k8ordo/ui';
 import { Suspense, use, useId } from 'react';
 import { browser } from 'react-dom';
@@ -17,8 +16,7 @@ const isPreference = (value: string): value is ColorSchemePreference =>
   value === 'system' || value === 'light' || value === 'dark';
 
 function Toggle() {
-  const scheme = useColorScheme();
-  const [, update] = useAppState(colorSchemeState);
+  const [{ scheme }, update] = useColorScheme();
 
   // 文言は scheme から選ばず両方を描く。dark クラスは最初の描画の前に
   // 付いているので、ハイドレーションを待たずに正しいほうが見える
@@ -41,8 +39,7 @@ function Toggle() {
 function Choice() {
   use(browser('the stored preference is in localStorage'));
   const labelId = useId();
-  const scheme = useColorScheme();
-  const [{ preference = 'system' }, update] = useAppState(colorSchemeState);
+  const [{ scheme, preference = 'system' }, update] = useColorScheme();
 
   return (
     <div className={styles.choice}>

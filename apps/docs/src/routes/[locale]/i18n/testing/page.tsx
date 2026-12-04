@@ -58,7 +58,7 @@ import { beforeEach } from 'vitest';
 import { locales } from './src/i18n';
 
 beforeEach(() => {
-  defineLocales(locales.definitions, { default: locales.default });
+  defineLocales({ locales: locales.definitions, default: locales.default });
 });`;
 
 const TYPES = `import { message } from '@k8ordo/i18n';

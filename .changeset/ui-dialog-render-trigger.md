@@ -13,7 +13,7 @@
 </Dialog>
 ```
 
-ボタンはダイアログのすぐ前に描きます。propsの型は`DialogTriggerProps`と`DrawerTriggerProps`で、`command`と`commandfor`だけを持ちます。`@types/react`がこの2つの属性を型に持たないので、JSXに直接書かずに展開してください。開いたあとの`onClose`と`defaultOpen`は、これまでどおり使えます。
+ボタンはダイアログのすぐ前に描きます。propsの型は`DialogTriggerProps`と`DrawerTriggerProps`で、`command`と`commandfor`だけを持ちます。`@types/react`がこの2つの属性を型に持たないので、JSXに直接書かずに展開してください。開いたことと閉じたことは`onChange`で受け取れ、`defaultOpen`もこれまでどおり使えます。
 
 `renderTrigger`と`isOpen`は一緒に渡せず、型エラーになります。ボタンは`isOpen`を持つ親を待たずにダイアログを開くためです。ボタン以外のきっかけで開くときは、これまでどおり`isOpen`を使います。
 

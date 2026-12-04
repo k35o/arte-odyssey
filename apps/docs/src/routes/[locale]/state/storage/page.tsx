@@ -9,7 +9,8 @@ import * as m from '../../../../messages';
 
 const t = m.stateStorage;
 
-const LOCAL = `import { defineLocalState, field } from '@k8ordo/state';
+const LOCAL = `import { field } from '@k8ordo/field';
+import { defineLocalState } from '@k8ordo/state';
 
 export const prefs = defineLocalState('prefs', {
   fields: {
@@ -22,7 +23,8 @@ const LOCAL_USE = `const [{ view }, update] = useAppState(prefs, ['view']);
 
 update({ view: 'table' });`;
 
-const SESSION = `import { defineSessionState, field } from '@k8ordo/state';
+const SESSION = `import { field } from '@k8ordo/field';
+import { defineSessionState } from '@k8ordo/state';
 
 export const notices = defineSessionState('notices', {
   fields: { dismissed: field.list(field.string()) },

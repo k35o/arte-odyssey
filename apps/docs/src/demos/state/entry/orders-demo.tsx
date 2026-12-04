@@ -1,9 +1,10 @@
 'use client';
 
+import { field } from '@k8ordo/field';
 import type { Message } from '@k8ordo/i18n';
-import { definePageState, field, useAppState } from '@k8ordo/state';
+import { definePageState, useAppState } from '@k8ordo/state';
 import { Badge, Button, Code } from '@k8ordo/ui';
-import { ChevronIcon } from '@k8ordo/ui/icons';
+import { ChevronDownIcon, ChevronRightIcon } from '@k8ordo/ui/icons';
 import { useId } from 'react';
 
 import { jsLiteral } from '../../../components/js-literal';
@@ -84,9 +85,7 @@ export function OrdersDemo() {
                     }));
                   }}
                   size="sm"
-                  startIcon={
-                    <ChevronIcon direction={open ? 'down' : 'right'} />
-                  }
+                  startIcon={open ? <ChevronDownIcon /> : <ChevronRightIcon />}
                   variant="skeleton"
                 >
                   {order.id}

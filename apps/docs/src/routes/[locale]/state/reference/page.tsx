@@ -9,12 +9,6 @@ const FROM = '@k8ordo/state';
 const PAGE_HREF = `<U extends string>(url: U, values?) =>
   U | \`\${U}?\${string}\` | \`\${U}#\${string}\``;
 
-const FIELD_EXAMPLE = `import { field } from '@k8ordo/state';
-
-field.integer({ min: 1, default: 1 });
-field.list(field.enum(['sale', 'new']));
-field.date({ min: '2026-01-01' });`;
-
 const PAGE_EXAMPLE = `export const listState = definePageState('product-list', {
   url: {
     page: field.integer({ min: 1, default: 1 }),
@@ -31,48 +25,6 @@ update({ page: page + 1 }, { history: 'push' });`;
 export default function StateReferencePage() {
   return (
     <DocPage introduction={t.introduction} path="/:locale/state/reference">
-      <ApiEntry
-        caveats={t.fieldCaveats}
-        fields={[
-          {
-            name: 'string, email, url, tel',
-            type: 'string',
-            description: t.fieldText,
-          },
-          {
-            name: 'number, integer',
-            type: 'number',
-            description: t.fieldNumber,
-          },
-          { name: 'boolean', type: 'boolean', description: t.fieldBoolean },
-          { name: 'enum', type: 'values[number]', description: t.fieldEnum },
-          {
-            name: 'date, time, datetime',
-            type: 'string',
-            description: t.fieldTime,
-          },
-          { name: 'list', type: 'Value[]', description: t.fieldList },
-          {
-            name: 'object',
-            type: 'ValuesOf<Fields>',
-            description: t.fieldObject,
-          },
-        ]}
-        from={FROM}
-        id="field"
-        name="field"
-        signature={`field.string({ default?, minLength?, maxLength?, pattern? })
-field.number({ default?, min?, max?, step? })
-field.boolean({ default? })
-field.enum(values, { default? })
-field.date({ default?, min?, max? })
-field.list(item, { default?, min?, max? })
-field.object(fields)`}
-        summary={t.fieldSummary}
-      >
-        <CodeBlock code={FIELD_EXAMPLE} lang="ts" />
-      </ApiEntry>
-
       <ApiEntry
         caveats={t.pageCaveats}
         fields={[

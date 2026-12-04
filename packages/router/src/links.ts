@@ -12,7 +12,7 @@ type HrefArgs<Params> = keyof Params extends never
  * table involved, which is why pages never import one. Params are inferred
  * from the pattern literal itself; `Register` adds the check that the
  * pattern exists in the app's table, and — under the framework — the type a
- * page's schema gave each param, so a link takes what the page received.
+ * page's `params` declaration gave each param, so a link takes what the page received.
  *
  * What comes back is a URL, with Vite's `base` in front (`withBase`), not a
  * pathname in the table's terms — which is why it is typed `string`. The

@@ -11,8 +11,8 @@ export const whereTitle = message({
 });
 
 export const whereHook = message({
-  ja: 'ナビゲーションを処理するのは、`useInterceptedNavigation`というフックです。`<Router>`はルート表を使ってこのフックを呼びます。`@k8ordo/framework`のランタイムも、同じフックを呼びます。',
-  en: 'Navigations are handled by one hook, `useInterceptedNavigation`. `<Router>` calls it with its route table, and the runtime of `@k8ordo/framework` calls the same hook.',
+  ja: 'ナビゲーションを処理するのは、`@k8ordo/router/host`の`useInterceptedNavigation`というフックです。`<Router>`はルート表を使ってこのフックを呼びます。`@k8ordo/framework`のランタイムも、同じフックを呼びます。',
+  en: 'Navigations are handled by one hook, `useInterceptedNavigation` from `@k8ordo/router/host`. `<Router>` calls it with its route table, and the runtime of `@k8ordo/framework` calls the same hook.',
 });
 
 export const whereSame = message({

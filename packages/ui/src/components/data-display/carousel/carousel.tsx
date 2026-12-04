@@ -7,7 +7,8 @@ import type { FC, PropsWithChildren } from 'react';
 import { readWritingMode } from '../../../hooks/writing-mode';
 import { getMessages } from '../../../i18n/current';
 import { IconButton } from '../../buttons/icon-button';
-import { ChevronIcon } from '../../icons/chevron';
+import { ChevronLeftIcon } from '../../icons/chevron-left';
+import { ChevronRightIcon } from '../../icons/chevron-right';
 
 import focusRing from '../../_internal/focus-ring.module.css';
 import styles from './carousel.module.css';
@@ -169,7 +170,7 @@ export const Root: FC<
           size="sm"
         >
           <span className={styles.arrow}>
-            <ChevronIcon direction="left" size="sm" />
+            <ChevronLeftIcon size="sm" />
           </span>
         </IconButton>
         {showsPosition ? (
@@ -189,7 +190,7 @@ export const Root: FC<
           size="sm"
         >
           <span className={styles.arrow}>
-            <ChevronIcon direction="right" size="sm" />
+            <ChevronRightIcon size="sm" />
           </span>
         </IconButton>
       </div>

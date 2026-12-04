@@ -69,8 +69,8 @@ export const appPathname = (pathname = location.pathname): string =>
  * client application and under the framework, where there is no route table
  * in the browser at all.
  *
- * It is not `useRoute`: this answers "what is the URL", which a navigation
- * link needs, while `useRoute` answers "which route won", which only a table
+ * It is not `useParams`: this answers "what is the URL", which a navigation
+ * link needs, while `useParams` answers "which route won", which only a table
  * can say.
  *
  * The search string is deliberately absent. A component that re-rendered on

@@ -17,37 +17,33 @@ import {
 } from './write';
 
 describe('exportsOf on a page', () => {
-  const exportsSchema = (source: string): boolean =>
-    exportsOf(source, 'page.tsx').has('paramsSchema');
+  const exportsParams = (source: string): boolean =>
+    exportsOf(source, 'page.tsx').has('params');
 
   it('sees the spellings a person writes', () => {
-    expect(exportsSchema('export const paramsSchema = z.object({});')).toBe(
-      true,
-    );
-    expect(exportsSchema('export let paramsSchema = z.object({});')).toBe(true);
+    expect(exportsParams('export const params = z.object({});')).toBe(true);
+    expect(exportsParams('export let params = z.object({});')).toBe(true);
+    expect(exportsParams('const params = 1;\nexport { params };')).toBe(true);
     expect(
-      exportsSchema('const paramsSchema = 1;\nexport { paramsSchema };'),
-    ).toBe(true);
-    expect(
-      exportsSchema('const schema = 1;\nexport { schema as paramsSchema };'),
+      exportsParams(
+        'const declaration = 1;\nexport { declaration as params };',
+      ),
     ).toBe(true);
   });
 
   it('sees a destructured export, which a lint autofix writes', () => {
-    expect(exportsSchema('export const { paramsSchema } = locales;')).toBe(
+    expect(exportsParams('export const { params } = locales;')).toBe(true);
+    expect(exportsParams('export const { params, other } = locales;')).toBe(
       true,
     );
-    expect(
-      exportsSchema('export const { paramsSchema, other } = locales;'),
-    ).toBe(true);
   });
 
   it('reads TSX with types, since that is what a route file is', () => {
     expect(
-      exportsSchema(
+      exportsParams(
         [
           "import type { FC } from 'react';",
-          'export const paramsSchema: Schema<{ id: number }> = z.object({});',
+          'export const params: Schema<{ id: number }> = z.object({});',
           'const Page: FC<{ params: { id: number } }> = ({ params }) => <h1>{params.id}</h1>;',
           'export default Page;',
         ].join('\n'),
@@ -56,28 +52,26 @@ describe('exportsOf on a page', () => {
   });
 
   it('is not fooled by the word elsewhere', () => {
-    expect(exportsSchema('export default function Page({ params }) {}')).toBe(
+    expect(exportsParams('export default function Page({ params }) {}')).toBe(
       false,
     );
     expect(
-      exportsSchema(
-        'const paramsSchema = 1; export const other = paramsSchema;',
-      ),
+      exportsParams('const params = 1; export const other = params;'),
     ).toBe(false);
-    expect(exportsSchema('export const params = 1;')).toBe(false);
+    expect(exportsParams('export const paramsSchema = 1;')).toBe(false);
     // The words inside a string — a code sample on a docs page — are not
     // an export.
     expect(
-      exportsSchema(
-        'export const EXAMPLE = `export const paramsSchema = locales.paramsSchema;`;',
+      exportsParams(
+        'export const EXAMPLE = `export const { params } = locales;`;',
       ),
     ).toBe(false);
-    expect(exportsSchema('// export const paramsSchema = 1;')).toBe(false);
-    expect(exportsSchema('export type paramsSchema = string;')).toBe(false);
+    expect(exportsParams('// export const params = 1;')).toBe(false);
+    expect(exportsParams('export type params = string;')).toBe(false);
   });
 
   it('declares nothing for a file that does not parse', () => {
-    expect(exportsSchema('export const paramsSchema = ;')).toBe(false);
+    expect(exportsParams('export const params = ;')).toBe(false);
   });
 });
 
@@ -199,7 +193,7 @@ describe('silentRoutes', () => {
       silentRoutes(
         new Map([
           ['feed.xml/route.ts', new Set(['GET'])],
-          ['api/route.ts', new Set(['paramsSchema', 'handler'])],
+          ['api/route.ts', new Set(['params', 'handler'])],
           ['page.tsx', new Set(['default'])],
         ]),
       ),
@@ -336,7 +330,7 @@ const exporting = (exportsLocales: boolean) => ({
 
 const DEFINED = [
   "import { defineLocales } from '@k8ordo/i18n';",
-  "export const locales = defineLocales({ en: { timeZone: 'UTC', dir: 'ltr' } });",
+  "export const locales = defineLocales({ locales: { en: { timeZone: 'UTC', dir: 'ltr' } } });",
 ].join('\n');
 
 describe('localeSetOf', () => {
@@ -364,7 +358,7 @@ describe('localeSetOf', () => {
       await localeSetIn({
         i18n: [
           "import { defineLocales } from '@k8ordo/i18n';",
-          "const locales = defineLocales({ en: { timeZone: 'UTC', dir: 'ltr' } });",
+          "const locales = defineLocales({ locales: { en: { timeZone: 'UTC', dir: 'ltr' } } });",
           'export const { getLocale } = locales;',
         ].join('\n'),
       }),
@@ -448,7 +442,7 @@ describe('generate, for an application with a locale set', () => {
 
 describe('generate, for an application declaring its environment', () => {
   const DECLARATIONS = [
-    "import { field } from '@k8ordo/framework';",
+    "import { field } from '@k8ordo/field';",
     'export const server = field.object({ DATABASE_URL: field.url() });',
     'export const client = field.object({ VITE_PAGE_SIZE: field.integer() });',
   ].join('\n');
@@ -471,7 +465,7 @@ describe('generate, for an application declaring its environment', () => {
 
   it('holds import.meta.env to what src/env.ts declares even when it declares only the server', async () => {
     const { register } = await generatedIn({
-      env: 'export { server } from "./schemas";',
+      env: 'export { server } from "./declarations";',
     });
     expect(register).toContain("import type { server } from '../src/env';");
     expect(register).toContain('env: Produced<typeof server>;');
@@ -481,7 +475,7 @@ describe('generate, for an application declaring its environment', () => {
 
   it('registers nothing with @k8ordo/framework/env when src/env.ts declares only the public variables', async () => {
     const { register } = await generatedIn({
-      env: 'export const client = schema;',
+      env: 'export const client = declaration;',
     });
     expect(register).toContain("import type { client } from '../src/env';");
     expect(register).not.toContain("declare module '@k8ordo/framework/env'");
@@ -496,7 +490,7 @@ describe('generate, for an application declaring its environment', () => {
 
   it('warns when src/env.ts exports neither declaration by name, rather than reading nothing of it', async () => {
     const { register, warnings } = await generatedIn({
-      env: "export * from './schemas';\nexport type server = never;",
+      env: "export * from './declarations';\nexport type server = never;",
     });
     expect(register).not.toContain('src/env');
     expect(warnings).toStrictEqual([

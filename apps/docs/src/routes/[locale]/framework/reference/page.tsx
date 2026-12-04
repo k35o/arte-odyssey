@@ -45,7 +45,6 @@ export default defineConfig({
 
 const ROOT = `import {
   bindParams,
-  field,
   href,
   isNotFound,
   matchPath,
@@ -70,23 +69,6 @@ import type {
   RegisteredParams,
   RegisteredPattern,
   RouteContext,
-} from '@k8ordo/framework';
-import type {
-  BooleanData,
-  EnumData,
-  Field,
-  FieldData,
-  ListData,
-  NumberData,
-  ObjectData,
-  ScalarData,
-  TextBuilders,
-  TextData,
-  TextKind,
-  TimeData,
-  TimeKind,
-  ValueOf,
-  ValuesOf,
 } from '@k8ordo/framework';`;
 
 const COOKIES = `cookies().get('session');
@@ -258,58 +240,17 @@ export default function FrameworkReferencePage() {
       </DocSection>
 
       <ApiEntry
-        caveats={t.fieldCaveats}
-        fields={[
-          {
-            name: 'string / email / url / tel',
-            type: '(options?) => Field',
-            description: t.fieldText,
-          },
-          {
-            name: 'number / integer',
-            type: '(options?) => Field',
-            description: t.fieldNumber,
-          },
-          {
-            name: 'boolean',
-            type: '(options?) => Field',
-            description: t.fieldBoolean,
-          },
-          {
-            name: 'enum',
-            type: '(values, options?) => Field',
-            description: t.fieldEnum,
-          },
-          {
-            name: 'date / time / datetime',
-            type: '(options?) => Field',
-            description: t.fieldTime,
-          },
-          {
-            name: 'list',
-            type: '(item, options?) => Field',
-            description: t.fieldList,
-          },
-          {
-            name: 'object',
-            type: '(fields) => Field',
-            description: t.fieldObject,
-          },
-        ]}
-        from="@k8ordo/framework"
-        id="field"
-        name="field"
-        signature="const field: TextBuilders"
-        summary={t.fieldSummary}
-      />
-
-      <ApiEntry
         from="@k8ordo/framework"
         id="redirect-target"
         name="RedirectTarget"
         signature={`type RedirectTarget =
-  | string
-  | { to: string; permanent?: boolean };`}
+  | RedirectTo
+  | { readonly to: RedirectTo; readonly permanent?: boolean };
+
+type RedirectTo =
+  | PathFor<RegisteredNavigablePattern>
+  | \`https://\${string}\`
+  | \`http://\${string}\`;`}
         summary={t.redirectTargetSummary}
       />
 

@@ -4,8 +4,10 @@ import type { FC, ReactNode } from 'react';
 
 import { getMessages } from '../../../i18n/current';
 import { Spinner } from '../../feedback/spinner';
-import { AlertIcon } from '../../icons/alert';
 import { CheckIcon } from '../../icons/check';
+import { CircleAlertIcon } from '../../icons/circle-alert';
+import { InfoIcon } from '../../icons/info';
+import { TriangleAlertIcon } from '../../icons/triangle-alert';
 import { Collapsible } from '../_internal/collapsible';
 import type { ToolApproval, ToolApprovalResponse, ToolState } from '../types';
 import { ApprovalBar } from './approval-bar';
@@ -33,7 +35,7 @@ const stateIcon = (state: ToolState, awaitsUser: boolean): ReactNode => {
   if (awaitsUser) {
     return (
       <span className={styles.info}>
-        <AlertIcon size="sm" status="info" />
+        <InfoIcon size="sm" />
       </span>
     );
   }
@@ -47,14 +49,14 @@ const stateIcon = (state: ToolState, awaitsUser: boolean): ReactNode => {
   if (state === 'output-error') {
     return (
       <span className={styles.error}>
-        <AlertIcon size="sm" status="error" />
+        <CircleAlertIcon size="sm" />
       </span>
     );
   }
   if (state === 'output-denied') {
     return (
       <span className={styles.warning}>
-        <AlertIcon size="sm" status="warning" />
+        <TriangleAlertIcon size="sm" />
       </span>
     );
   }

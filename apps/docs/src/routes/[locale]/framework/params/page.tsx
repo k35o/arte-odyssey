@@ -21,59 +21,58 @@ export default function ProductPage({
   return <h1>{params.id.toUpperCase()}</h1>;
 }`;
 
-const SCHEMA = `import { field } from '@k8ordo/framework';
+const SCHEMA = `import { field } from '@k8ordo/field';
 import type { PageProps } from '@k8ordo/framework';
 
-export const paramsSchema = field.object({
+export const params = field.object({
   id: field.integer({ min: 1 }),
 });
 
 export default function ProductPage({
-  params,
+  params: { id },
 }: PageProps<'/products/:id'>) {
-  return <h1>{params.id.toFixed(0)}</h1>;
+  return <h1>{id.toFixed(0)}</h1>;
 }`;
 
-const STACK_LAYOUT = `import type { ReactNode } from 'react';
+const STACK_LAYOUT = `import type { LayoutProps } from '@k8ordo/framework';
 
 import { locales } from '../../i18n';
 
-export const { paramsSchema } = locales;
+export const { params } = locales;
 
 export default function LocaleLayout({
   children,
-}: {
-  children: ReactNode;
-}) {
+}: LayoutProps<'/:locale'>) {
   return children;
 }`;
 
-const STACK_PAGE = `import { field } from '@k8ordo/framework';
+const STACK_PAGE = `import { field } from '@k8ordo/field';
 import type { PageProps } from '@k8ordo/framework';
 
-export const paramsSchema = field.object({
+export const params = field.object({
   id: field.integer({ min: 1 }),
 });
 
 export default function ProductPage({
-  params,
+  params: { locale, id },
 }: PageProps<'/:locale/products/:id'>) {
-  return <h1 lang={params.locale}>{params.id.toFixed(0)}</h1>;
+  return <h1 lang={locale}>{id.toFixed(0)}</h1>;
 }`;
 
-const EXIST = `import { field, notFound } from '@k8ordo/framework';
+const EXIST = `import { field } from '@k8ordo/field';
+import { notFound } from '@k8ordo/framework';
 import type { PageProps } from '@k8ordo/framework';
 
 import { findProduct } from '../../../lib/catalog.server';
 
-export const paramsSchema = field.object({
+export const params = field.object({
   id: field.integer({ min: 1 }),
 });
 
 export default async function ProductPage({
-  params,
+  params: { id },
 }: PageProps<'/products/:id'>) {
-  const product = await findProduct(params.id);
+  const product = await findProduct(id);
   if (product === undefined) notFound();
   return <h1>{product.name}</h1>;
 }`;
@@ -94,18 +93,20 @@ export default function ProductsPage() {
   );
 }`;
 
-const REST = `import { field } from '@k8ordo/framework';
+const REST = `import { field } from '@k8ordo/field';
 import type { PageProps } from '@k8ordo/framework';
 
-export const paramsSchema = field.object({
+export const params = field.object({
   path: field.list(
     field.string({ pattern: '[a-z0-9]+(?:-[a-z0-9]+)*' }),
     { max: 4 },
   ),
 });
 
-export default function DocPage({ params }: PageProps<'/docs/:path+'>) {
-  return <h1>{params.path.join(' / ')}</h1>;
+export default function DocPage({
+  params: { path },
+}: PageProps<'/docs/:path+'>) {
+  return <h1>{path.join(' / ')}</h1>;
 }`;
 
 const PATHS = `import type { Paths } from '@k8ordo/framework';
@@ -234,6 +235,9 @@ export default function FrameworkParamsPage() {
         />
         <p>
           <Rich>{t.schemaExport()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.schemaDestructure()}</Rich>
         </p>
         <p>
           <Rich>{t.schemaKinds()}</Rich>

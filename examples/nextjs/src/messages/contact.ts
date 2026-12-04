@@ -21,7 +21,3 @@ export const emailInvalid = message({
   ja: 'メールアドレスの形で入力してください',
   en: 'Enter an email address',
 });
-export const bodyRequired = message({
-  ja: '本文を入力してください',
-  en: 'Enter a message',
-});

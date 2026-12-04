@@ -1,5 +1,6 @@
 import {
   acceptLocale,
+  currentLocale,
   localeSetSlot,
   localeStorageSlot,
 } from '@k8ordo/contracts';
@@ -7,7 +8,6 @@ import { read } from '@k8ordo/field';
 import type { ValueOf } from '@k8ordo/field';
 import { beforeEach, describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
-import { currentLocale } from './current';
 import { defineLocales } from './locales';
 import { message } from './message';
 
@@ -20,7 +20,7 @@ declare module './register' {
 
 const ja = { timeZone: 'Asia/Tokyo', dir: 'ltr' } as const;
 const en = { timeZone: 'America/New_York', dir: 'ltr' } as const;
-const locales = defineLocales({ ja, en });
+const locales = defineLocales({ locales: { ja, en } });
 
 const request = (headers: Record<string, string>) =>
   new Request('https://example.com/', { headers });
@@ -28,7 +28,9 @@ const request = (headers: Record<string, string>) =>
 describe('defineLocales', () => {
   it('takes the first locale as the default unless told otherwise', () => {
     expect(locales.default).toBe('ja');
-    expect(defineLocales({ ja, en }, { default: 'en' }).default).toBe('en');
+    expect(defineLocales({ locales: { ja, en }, default: 'en' }).default).toBe(
+      'en',
+    );
     expect(locales.all).toStrictEqual(['ja', 'en']);
     expectTypeOf(locales.default).toEqualTypeOf<'ja' | 'en'>();
     expectTypeOf(locales.all).toEqualTypeOf<ReadonlyArray<'ja' | 'en'>>();
@@ -36,8 +38,10 @@ describe('defineLocales', () => {
 
   it("gives back each locale's time zone and text direction", () => {
     const set = defineLocales({
-      ja,
-      ar: { timeZone: 'Africa/Cairo', dir: 'rtl' },
+      locales: {
+        ja,
+        ar: { timeZone: 'Africa/Cairo', dir: 'rtl' },
+      },
     });
     expect(set.definitions.ar).toStrictEqual({
       timeZone: 'Africa/Cairo',
@@ -48,30 +52,40 @@ describe('defineLocales', () => {
   });
 
   it('refuses an empty set, a default that is not listed, and a tag that is not BCP 47', () => {
-    expect(() => defineLocales({})).toThrow(/no locale is defined/u);
+    expect(() => defineLocales({ locales: {} })).toThrow(
+      /no locale is defined/u,
+    );
+    expect(() =>
+      // @ts-expect-error -- the locales go under `locales`; the runtime check is for JS callers
+      defineLocales({ ja, en }),
+    ).toThrow(/^defineLocales: no locales — list them as \{ locales: /u);
     expect(() =>
       // @ts-expect-error -- the default must be one of the list; the runtime check is for JS callers
-      defineLocales({ ja, en }, { default: 'fr' }),
+      defineLocales({ locales: { ja, en }, default: 'fr' }),
     ).toThrow(/default "fr" is not in/u);
-    expect(() => defineLocales({ ja, 'not a tag': en })).toThrow(
+    expect(() => defineLocales({ locales: { ja, 'not a tag': en } })).toThrow(
       /not a BCP 47 language tag/u,
     );
   });
 
   it('refuses a time zone the runtime does not know, and a missing one that would fall back to its own', () => {
     expect(() =>
-      defineLocales({ ja: { timeZone: 'Asia/Tokio', dir: 'ltr' } }),
+      defineLocales({
+        locales: { ja: { timeZone: 'Asia/Tokio', dir: 'ltr' } },
+      }),
     ).toThrow(/the timeZone of "ja", "Asia\/Tokio", is not a time zone/u);
     expect(() =>
       // @ts-expect-error -- timeZone is required; the runtime check is for JS callers
-      defineLocales({ ja: { dir: 'ltr' } }),
+      defineLocales({ locales: { ja: { dir: 'ltr' } } }),
     ).toThrow(/the timeZone of "ja", undefined, is not a time zone/u);
   });
 
   it('refuses a direction other than ltr and rtl', () => {
     expect(() =>
-      // @ts-expect-error -- dir is 'ltr' or 'rtl'; the runtime check is for JS callers
-      defineLocales({ ja: { timeZone: 'Asia/Tokyo', dir: 'auto' } }),
+      defineLocales({
+        // @ts-expect-error -- dir is 'ltr' or 'rtl'; the runtime check is for JS callers
+        locales: { ja: { timeZone: 'Asia/Tokyo', dir: 'auto' } },
+      }),
     ).toThrow(/the dir of "ja", "auto", is neither "ltr" nor "rtl"/u);
   });
 
@@ -86,7 +100,7 @@ describe('defineLocales', () => {
 
 describe('negotiate', () => {
   it('tries each requested tag in order: the exact tag, then its language', () => {
-    const set = defineLocales({ ja, en, 'en-GB': en });
+    const set = defineLocales({ locales: { ja, en, 'en-GB': en } });
     expect(set.negotiate(['en-GB'])).toBe('en-GB');
     expect(set.negotiate(['en-GB', 'en'])).toBe('en-GB');
     expect(set.negotiate(['en-US', 'en-GB'])).toBe('en');
@@ -97,14 +111,18 @@ describe('negotiate', () => {
   it('falls back to the first supported locale that speaks a requested language', () => {
     expect(locales.negotiate(['en-US'])).toBe('en');
     expect(locales.negotiate(['fr', 'en-AU', 'ja'])).toBe('en');
-    expect(defineLocales({ 'en-US': en, 'en-GB': en }).negotiate(['en'])).toBe(
-      'en-US',
-    );
+    expect(
+      defineLocales({ locales: { 'en-US': en, 'en-GB': en } }).negotiate([
+        'en',
+      ]),
+    ).toBe('en-US');
   });
 
   it('matches tags case-insensitively', () => {
     expect(locales.negotiate(['EN'])).toBe('en');
-    expect(defineLocales({ 'en-GB': en }).negotiate(['en-gb'])).toBe('en-GB');
+    expect(
+      defineLocales({ locales: { 'en-GB': en } }).negotiate(['en-gb']),
+    ).toBe('en-GB');
   });
 
   it('returns the default when nothing matches, and skips tags that are not BCP 47', () => {
@@ -207,25 +225,28 @@ describe('localize / delocalize', () => {
   });
 
   it('refuses to localize something that is not a pathname', () => {
-    expect(() => locales.localize('ui', 'en')).toThrow(/not a pathname/u);
+    expect(() => locales.localize('ui', 'en')).toThrow(
+      /^locales\.localize: "ui" is not a pathname/u,
+    );
   });
 });
 
-describe('paramsSchema', () => {
+describe('params', () => {
   it('declares the locale param as one of the set, and nothing else', () => {
-    expect(
-      read(locales.paramsSchema, { locale: 'en', slug: 'x' }),
-    ).toStrictEqual({ value: { locale: 'en' }, issues: [] });
-    expect(read(locales.paramsSchema, { locale: 'fr' }).issues).toMatchObject([
+    expect(read(locales.params, { locale: 'en', slug: 'x' })).toStrictEqual({
+      value: { locale: 'en' },
+      issues: [],
+    });
+    expect(read(locales.params, { locale: 'fr' }).issues).toMatchObject([
       { path: ['locale'], flag: 'typeMismatch' },
     ]);
-    expect(read(locales.paramsSchema, {}).issues).toMatchObject([
+    expect(read(locales.params, {}).issues).toMatchObject([
       { path: ['locale'], flag: 'valueMissing' },
     ]);
   });
 
   it('types the locale it reads as the set’s union', () => {
-    expectTypeOf<ValueOf<typeof locales.paramsSchema>>().toEqualTypeOf<{
+    expectTypeOf<ValueOf<typeof locales.params>>().toEqualTypeOf<{
       locale: 'ja' | 'en';
     }>();
   });
@@ -235,7 +256,7 @@ describe('message', () => {
   // 登録は後勝ちで、上の describe が別の集合を inline で定義しているので、
   // 文言が読む集合をここで戻す。
   beforeEach(() => {
-    defineLocales({ ja, en });
+    defineLocales({ locales: { ja, en } });
   });
 
   const nav = {
@@ -282,10 +303,10 @@ describe('message', () => {
     try {
       localeSetSlot.set(undefined);
       expect(() => nav.home()).toThrow(
-        /no locale set is defined here — the module that calls defineLocales has to run before any message/u,
+        /^message: no locale set is defined on this server — import the module that calls defineLocales from the root layout/u,
       );
       expect(() => locales.run('en', () => nav.home())).toThrow(
-        /no locale set is defined here/u,
+        /no locale set is defined on this server/u,
       );
     } finally {
       localeSetSlot.set(saved);
@@ -340,9 +361,9 @@ describe('getLocale / run (server)', () => {
   });
 });
 
-describe('currentLocale', () => {
+describe('currentLocale, the locale a library reads through @k8ordo/contracts', () => {
   it('is the locale named, else the default of the set', () => {
-    defineLocales({ ja, en });
+    defineLocales({ locales: { ja, en } });
     expect(currentLocale()).toBe('ja');
     expect(locales.run('en', () => currentLocale())).toBe('en');
   });

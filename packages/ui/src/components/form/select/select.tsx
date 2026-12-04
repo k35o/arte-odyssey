@@ -7,7 +7,7 @@ import { useFormStatus } from 'react-dom';
 
 import type { Option } from '../../../types/variables';
 import { ignoreSelectKeys } from '../../_internal/ignore-changes';
-import { ChevronIcon } from '../../icons/chevron';
+import { ChevronDownIcon } from '../../icons/chevron-down';
 import { chain } from './../../../helpers/chain';
 import { mergeRefs } from './../../../helpers/merge-refs';
 
@@ -87,7 +87,7 @@ export const Select: FC<Props> = ({
         ))}
       </select>
       <span aria-hidden className={styles.chevron}>
-        <ChevronIcon direction="down" size="sm" />
+        <ChevronDownIcon size="sm" />
       </span>
     </div>
   );

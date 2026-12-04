@@ -61,8 +61,8 @@ export const readersWhy = message({
 });
 
 export const readersHand = message({
-  ja: 'スクリプトでは`@k8ordo/state`のフィールドを使えないので、保存した値は手で確かめます。結果は、ストアがフィールドで読んだときと同じです。保存した値を読む式は`colorSchemeState.inlineRead()`が作り、キーと値の形は`@k8ordo/state`の定義から取ります。',
-  en: 'The script cannot use `@k8ordo/state`’s fields, so it checks the stored value by hand and gets the same result as the store. `colorSchemeState.inlineRead()` builds the expression that reads the stored value, taking the key and shape from the `@k8ordo/state` definition.',
+  ja: 'スクリプトでは`@k8ordo/state`のフィールドを使えないので、保存した値は手で確かめます。結果は、ストアがフィールドで読んだときと同じです。保存した値を読む式は、パッケージの中にある`@k8ordo/state`の定義の`inlineRead()`が作ります。キーと値の形も、その定義から取ります。',
+  en: 'The script cannot use `@k8ordo/state`’s fields, so it checks the stored value by hand and gets the same result as the store. The expression that reads the stored value comes from `inlineRead()` of the `@k8ordo/state` definition inside the package, which gives the key and the shape too.',
 });
 
 export const positionTitle = message({
@@ -126,8 +126,8 @@ export const afterProvider = message({
 });
 
 export const afterChoice = message({
-  ja: '訪問者が選んだとき：`useAppState(colorSchemeState)`の`update`がストアを更新し、新しい値は次の描画に反映されます。localStorageへの書き込みは、同じタスクの終わりにまとめて行われます。',
-  en: 'The visitor chooses: the `update` of `useAppState(colorSchemeState)` updates the store, and the new value shows in the next render. The write to localStorage is batched to the end of the same task.',
+  ja: '訪問者が選んだとき：`useColorScheme()`の`update`がストアを更新し、新しい値は次の描画に反映されます。localStorageへの書き込みは、同じタスクの終わりにまとめて行われます。',
+  en: 'The visitor chooses: the `update` of `useColorScheme()` updates the store, and the new value shows in the next render. The write to localStorage is batched to the end of the same task.',
 });
 
 export const afterSystem = message({
@@ -152,8 +152,8 @@ export const inspectorDescription = message({
 
 export const inspectorSteps = [
   message({
-    ja: 'ヘッダーにある配色の切り替えボタンを押すと、`localStorage.getItem`と`useAppState`の行が変わり、結果の3行も変わります。',
-    en: 'Press the scheme switch in the header. The `localStorage.getItem` and `useAppState` rows change, and so do all three result rows.',
+    ja: 'ヘッダーにある配色の切り替えボタンを押すと、`localStorage.getItem`の行が変わり、結果の3行も変わります。',
+    en: 'Press the scheme switch in the header. The `localStorage.getItem` row changes, and so do all three result rows.',
   }),
   message({
     ja: "「システムに戻す」を押すと、`localStorage.getItem`の行は`'{}'`になり、`preference`は`undefined`になります。保存した値は消えず、`{}`が残ります。",
@@ -200,8 +200,8 @@ export const guaranteeDefault = message({
 });
 
 export const guaranteeWrite = message({
-  ja: 'localStorageに書き込むのは、`colorSchemeState`の`update`を呼んだときだけです。既定値も、初めて訪れたときのOSの設定も保存しません。',
-  en: 'localStorage is written only when the `update` of `colorSchemeState` is called. Neither the default nor the OS setting on the first visit is stored.',
+  ja: 'localStorageに書き込むのは、`useColorScheme()`の`update`を呼んだときだけです。既定値も、初めて訪れたときのOSの設定も保存しません。',
+  en: 'localStorage is written only when the `update` of `useColorScheme()` is called. Neither the default nor the OS setting on the first visit is stored.',
 });
 
 export const guaranteeTabs = message({

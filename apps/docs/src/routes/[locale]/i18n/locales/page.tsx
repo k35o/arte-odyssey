@@ -10,14 +10,14 @@ const t = m.i18nLocales;
 const DEFINE = `import { defineLocales } from '@k8ordo/i18n';
 import type { LocaleOf } from '@k8ordo/i18n';
 
-export const locales = defineLocales(
-  {
+export const locales = defineLocales({
+  locales: {
     ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
     'en-US': { timeZone: 'America/New_York', dir: 'ltr' },
     ar: { timeZone: 'Africa/Cairo', dir: 'rtl' },
   },
-  { default: 'en-US' },
-);
+  default: 'en-US',
+});
 
 export type Locale = LocaleOf<typeof locales>;
 
@@ -37,15 +37,17 @@ import { en, registerMessages } from '@k8ordo/ui/i18n';
 import type { Messages } from '@k8ordo/ui/i18n';
 
 export const locales = defineLocales({
-  ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
-  en: { timeZone: 'UTC', dir: 'ltr' },
-  ar: { timeZone: 'Africa/Cairo', dir: 'rtl' },
+  locales: {
+    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+    en: { timeZone: 'UTC', dir: 'ltr' },
+    ar: { timeZone: 'Africa/Cairo', dir: 'rtl' },
+  },
 });
 
 const ar: Messages = { ...en, close: 'إغلاق' };
 registerMessages('ar', ar);`;
 
-const ERROR = `defineLocales({ ja: { timeZone: 'Asia/Tokio', dir: 'ltr' } });
+const ERROR = `defineLocales({ locales: { ja: { timeZone: 'Asia/Tokio', dir: 'ltr' } } });
 // TypeError: defineLocales: the timeZone of "ja", "Asia/Tokio", is not a time zone`;
 
 export default function I18nLocalesPage() {
@@ -133,7 +135,7 @@ export default function I18nLocalesPage() {
         <CodeBlock
           code={ADD}
           lang="ts"
-          marks={{ 8: 'add', 11: 'add', 12: 'add' }}
+          marks={{ 9: 'add', 13: 'add', 14: 'add' }}
           title="src/i18n.ts"
         />
         <p>

@@ -1,6 +1,9 @@
+import { use } from 'react';
+
 import {
   hydratingPathnameSlot,
   localeSetSlot,
+  localeSourcesSlot,
   localeStorageSlot,
 } from './globals';
 
@@ -17,6 +20,14 @@ export type LocaleStorage = {
   enterWith: (locale: string) => void;
   run: <T>(locale: string, fn: () => T) => T;
 };
+
+/**
+ * The locale an environment names where it is asked — a framework that keeps
+ * the request's locale in its own scope rather than in `LocaleStorage` — or
+ * `undefined` where it names none, which leaves the question to the URL in
+ * the browser and to `LocaleStorage` on a server.
+ */
+export type LocaleSource = () => string | undefined;
 
 /** What the current locale is resolved against: the default, and membership. */
 export type RegisteredSet = {
@@ -81,10 +92,31 @@ export const browserPathname = (): string => {
 
 const browserSegment = (): string => browserPathname().split('/')[1] ?? '';
 
-const namedLocale = (): string | null => {
+/**
+ * Plugs `source` in for the React module graph this copy runs in. The RSC
+ * graph, the SSR graph and the browser each plug their own; a later plug in
+ * the same graph replaces the earlier one.
+ */
+export const plugLocaleSource = (source: LocaleSource): void => {
+  const sources = localeSourcesSlot.get() ?? new Map<unknown, LocaleSource>();
+  sources.set(use, source);
+  localeSourcesSlot.set(sources);
+};
+
+/**
+ * The locale this environment names, unchecked: the plugged source's, else
+ * the URL's first segment in the browser, else `LocaleStorage`'s on a server.
+ */
+export const namedLocale = (): string | undefined => {
+  const plugged = localeSourcesSlot.get()?.get(use)?.();
+  if (plugged !== undefined) return plugged;
+  return inBrowser ? browserSegment() : localeStorage()?.getStore();
+};
+
+const knownLocale = (): string | null => {
   const set = localeSetSlot.get();
   if (set === undefined) return null;
-  const named = inBrowser ? browserSegment() : localeStorage()?.getStore();
+  const named = namedLocale();
   if (named === undefined || !set.is(named)) return null;
   return named;
 };
@@ -99,7 +131,7 @@ const namedLocale = (): string | null => {
 export const currentLocale = (): string | null => {
   const set = localeSetSlot.get();
   if (set === undefined) return null;
-  return namedLocale() ?? set.default;
+  return knownLocale() ?? set.default;
 };
 
 /**
@@ -122,7 +154,7 @@ export const acceptLocale = (
   const storage = localeStorage();
   if (storage === null) {
     throw new Error(
-      'acceptLocale: this runtime has no AsyncLocalStorage to scope a locale to',
+      'locales.params: this runtime has no AsyncLocalStorage to scope a locale to',
     );
   }
   // 描画を包めないので run ではなく enterWith で書く。どの描画に届くかは、

@@ -11,8 +11,8 @@ export const installTitle = message({
 });
 
 export const installStateBefore = message({
-  ja: 'プロバイダは、選んだ配色を`@k8ordo/state`のローカル状態としてlocalStorageに保存します。配色を変えるときも`@k8ordo/state`の`useAppState`を使うので、`@k8ordo/state`が必要です。保存の形は',
-  en: 'The provider stores the chosen scheme in localStorage as an `@k8ordo/state` local state, and a switch changes it with `@k8ordo/state`’s `useAppState`, which is why `@k8ordo/state` is needed. What is stored is described in ',
+  ja: 'プロバイダは、選んだ配色を`@k8ordo/state`のローカル状態としてlocalStorageに保存するので、`@k8ordo/state`も入れます。保存の形は',
+  en: 'The provider stores the chosen scheme in localStorage as an `@k8ordo/state` local state, which is why `@k8ordo/state` is installed too. What is stored is described in ',
 });
 
 export const installStateAfter = message({
@@ -121,8 +121,8 @@ export const switchSetCallout = message({
 });
 
 export const switchHook = message({
-  ja: 'Client Componentで`useColorScheme()`を呼ぶと、表示中の配色が返ります。配色を変えるときは、`useAppState(colorSchemeState)`が返す`update`で`preference`を保存します。保存した配色はlocalStorageに残り、プロバイダが`<html>`のクラスを付け替えます。',
-  en: 'Call `useColorScheme()` in a Client Component, and it returns the scheme on screen. To change it, store a `preference` with the `update` that `useAppState(colorSchemeState)` returns. The preference is kept in localStorage, and the provider swaps the class on `<html>`.',
+  ja: 'Client Componentで`useColorScheme()`を呼ぶと、`[{ scheme, preference }, update]`が返ります。`scheme`は表示中の配色です。配色を変えるときは、`update`で`preference`を保存します。保存した配色はlocalStorageに残り、プロバイダが`<html>`のクラスを付け替えます。',
+  en: 'Call `useColorScheme()` in a Client Component, and it returns `[{ scheme, preference }, update]`. `scheme` is the scheme on screen. To change it, store a `preference` with `update`. The preference is kept in localStorage, and the provider swaps the class on `<html>`.',
 });
 
 export const switchGuessBefore = message({

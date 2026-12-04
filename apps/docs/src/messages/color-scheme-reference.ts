@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: '`@k8ordo/color-scheme`がexportする関数とコンポーネント、フック、値、型の一覧です。',
-  en: 'Everything `@k8ordo/color-scheme` exports: the functions, the components, the hook, values and types.',
+  ja: '`@k8ordo/color-scheme`がexportする関数とコンポーネント、フック、型の一覧です。',
+  en: 'Everything `@k8ordo/color-scheme` exports: the functions, the components, the hook and the types.',
 });
 
 export const defineSummary = message({
@@ -97,13 +97,28 @@ export const providerCaveats = [
 ] as const;
 
 export const hookSummary = message({
-  ja: '画面に出ている配色を返します。Client Componentで使います。訪問者の選択は、`colorSchemeState`で読み書きします。',
-  en: 'Returns the scheme on screen. Use it in a Client Component. The visitor’s choice is read and changed through `colorSchemeState`.',
+  ja: '画面に出ている配色と訪問者の選択、選択を変える`update`を返します。Client Componentで使います。',
+  en: 'Returns the scheme on screen, the visitor’s choice, and the `update` that changes the choice. Use it in a Client Component.',
 });
 
 export const hookReturns = message({
-  ja: "`'light'`か`'dark'`です。訪問者の選択、定義の既定値、OSの設定の順で決まります。",
-  en: "`'light'` or `'dark'`, decided by the visitor’s choice, then the definition’s default, then the OS setting.",
+  ja: '`useState`と同じく、読む値と書く関数の組です。',
+  en: 'What is read and how to change it, as `useState` returns them.',
+});
+
+export const hookScheme = message({
+  ja: "画面に出ている配色で、`'light'`か`'dark'`です。訪問者の選択、定義の既定値、OSの設定の順で決まります。",
+  en: "The scheme on screen, `'light'` or `'dark'`, decided by the visitor’s choice, then the definition’s default, then the OS setting.",
+});
+
+export const hookPreference = message({
+  ja: '訪問者が選んだ値です。何も選んでいないときは`undefined`で、解決した`scheme`とは違います。',
+  en: 'What the visitor chose; `undefined` while nothing is chosen. It is not the resolved `scheme`.',
+});
+
+export const hookUpdate = message({
+  ja: "選択を保存する、`@k8ordo/state`の`update`そのものです。`update({ preference: 'dark' })`で選択を保存し、`update({ preference: undefined })`で選択を消します。",
+  en: "`@k8ordo/state`’s own `update` of the choice. `update({ preference: 'dark' })` stores a choice, and `update({ preference: undefined })` clears it.",
 });
 
 export const hookCaveats = [
@@ -112,12 +127,20 @@ export const hookCaveats = [
     en: 'Called outside the provider, it throws an error starting with `useColorScheme: no <ColorSchemeProvider> above it`. It does not return the default.',
   }),
   message({
-    ja: 'プロバイダが決めた値を読むだけです。`<html>`のクラスもlocalStorageも書き換えません。',
-    en: 'It only reads what the provider decided. It never changes the class on `<html>` or localStorage.',
+    ja: '`<html>`のクラスは自分で書き換えません。`update`で保存した選択から、プロバイダがクラスを付け替えます。',
+    en: 'It never changes the class on `<html>` itself. The provider swaps the class from the choice stored with `update`.',
   }),
   message({
-    ja: "サーバーの描画とハイドレーションの描画では、既定値から決めた値を返します。既定値が`'system'`なら`'light'`です。保存した選択とOSの設定は、その次の描画から反映されます。",
-    en: "In the server render and the hydration render it returns the value decided from the default, which is `'light'` for a `'system'` default. The stored choice and the OS setting are reflected from the render after that.",
+    ja: "サーバーの描画とハイドレーションの描画では、`preference`は`undefined`です。`scheme`は既定値から決めた値で、既定値が`'system'`なら`'light'`です。保存した選択とOSの設定は、その次の描画から反映されます。",
+    en: "In the server render and the hydration render, `preference` is `undefined`, and `scheme` is decided from the default: `'light'` for a `'system'` default. The stored choice and the OS setting are reflected from the render after that.",
+  }),
+  message({
+    ja: '同じタブで`localStorage.setItem`を直接呼んだ値は、再読み込みまで画面に反映されません。',
+    en: 'A direct `localStorage.setItem` in the same tab is not reflected until a reload.',
+  }),
+  message({
+    ja: "アプリの中で`defineLocalState('color-scheme', …)`を定義しないでください。種類と名前が同じなので、選択を保存するストアを共有します。",
+    en: "Do not define `defineLocalState('color-scheme', …)` in the application. With the same kind and name, it would share the store that keeps the choice.",
   }),
 ] as const;
 
@@ -130,51 +153,6 @@ export const hookExampleAfter = message({
   ja: 'を見てください。',
   en: ' guide.',
 });
-
-export const stateSummary = message({
-  ja: '訪問者の選択の保存先を表す、`@k8ordo/state`の`defineLocalState`の定義です。localStorageの`k8ordo-state:color-scheme`に、`preference`だけを持つオブジェクトとして保存します。',
-  en: 'The `@k8ordo/state` `defineLocalState` definition that says where the visitor’s choice is stored. It is saved in localStorage under `k8ordo-state:color-scheme`, as an object with one field, `preference`.',
-});
-
-export const stateKind = message({
-  ja: "状態の置き場所の種類です。localStorageなので`'local'`です。",
-  en: "The kind of place the state is stored in. `'local'`, for localStorage.",
-});
-
-export const stateKey = message({
-  ja: '`@k8ordo/state`の中での名前です。ストアはこの名前ごとに1つです。',
-  en: 'Its name within `@k8ordo/state`. There is one store per name.',
-});
-
-export const stateFields = message({
-  ja: '定義に渡したフィールドです。`preference`には`default`が無いので、何も選んでいないときは`undefined`を読みます。',
-  en: 'The fields the definition was given. `preference` has no `default`, so it reads `undefined` while nothing is chosen.',
-});
-
-export const stateStorageKey = message({
-  ja: 'localStorageのキーです。`k8ordo-state:`に`key`をつなげた値です。',
-  en: 'The localStorage key: `k8ordo-state:` followed by `key`.',
-});
-
-export const stateInlineRead = message({
-  ja: 'インラインスクリプトに書くJavaScriptの式を返します。式を評価すると保存したオブジェクトになり、値を読めないときは`null`になります。',
-  en: 'Returns a JavaScript expression for an inline script. It evaluates to the stored object, or to `null` when the value cannot be read.',
-});
-
-export const stateCaveats = [
-  message({
-    ja: "`useAppState(colorSchemeState)`で、保存した`preference`を読み、`update`で変えます。値は`'light' | 'dark' | undefined`で、解決した`scheme`ではありません。`update({ preference: undefined })`で選択を消します。",
-    en: "`useAppState(colorSchemeState)` reads the stored `preference`, and its `update` changes it. The value is `'light' | 'dark' | undefined`, not the resolved `scheme`. `update({ preference: undefined })` clears the choice.",
-  }),
-  message({
-    ja: '同じタブで`localStorage.setItem`を直接呼んだ値は、再読み込みまで画面に反映されません。',
-    en: 'A direct `localStorage.setItem` in the same tab is not reflected until a reload.',
-  }),
-  message({
-    ja: "`defineLocalState('color-scheme', …)`をもう1つ定義しないでください。ストアは名前で共有されるので、2つの定義が同じ保存した値を読み書きします。",
-    en: "Do not define another `defineLocalState('color-scheme', …)`. Stores are shared by name, so both definitions would read and write the same stored value.",
-  }),
-] as const;
 
 export const hashSummary = message({
   ja: "`ColorSchemeScript`が描画するインラインスクリプトのSHA-256を、CSPのソースの形（`'sha256-…'`）で返します。nonceを使わずにスクリプトを許可するポリシーに入れます。",
@@ -212,9 +190,35 @@ export const hashExampleAfter = message({
   en: ' guide.',
 });
 
+export const resetSummary = message({
+  ja: 'ブラウザのテストの間で、初めて訪れたときの状態に戻します。保存した選択と`<html>`のクラス、インラインスクリプトが書いたtheme-colorの`<meta>`を消し、好みのストアを捨てます。',
+  en: 'Puts things back as a first visit finds them, between browser tests. It removes the stored choice, the class on `<html>` and the theme-color `<meta>` the inline script wrote, and drops the preference’s store.',
+});
+
+export const resetCaveats = [
+  message({
+    ja: '先にコンポーネントをアンマウントしてください。',
+    en: 'Unmount components first.',
+  }),
+  message({
+    ja: '好みのストアは`@k8ordo/state`のレジストリにあるので、レジストリごと空にします。ほかのstateのストアも消えます。',
+    en: 'The preference’s store lives in the `@k8ordo/state` registry, so the whole registry is emptied, and every other state’s store goes with it.',
+  }),
+] as const;
+
 export const colorSchemeSummary = message({
-  ja: '画面に出せる配色です。`useColorScheme()`が返す値の型です。',
-  en: 'A scheme that can be on screen. The type of what `useColorScheme()` returns.',
+  ja: '画面に出せる配色です。`useColorScheme()`が返す`scheme`の型です。',
+  en: 'A scheme that can be on screen. The type of the `scheme` `useColorScheme()` returns.',
+});
+
+export const valuesSummary = message({
+  ja: '`useColorScheme()`が返す組の1つ目、画面の配色と訪問者の選択の型です。',
+  en: 'The first of what `useColorScheme()` returns: the scheme on screen and the visitor’s choice.',
+});
+
+export const updateSummary = message({
+  ja: '`useColorScheme()`が返す`update`の型です。`@k8ordo/state`の`useAppState`が返す`update`と同じで、`{ committed, finished }`を返します。',
+  en: 'The type of the `update` `useColorScheme()` returns, the same as the `update` `@k8ordo/state`’s `useAppState` returns. It returns `{ committed, finished }`.',
 });
 
 export const preferenceSummary = message({

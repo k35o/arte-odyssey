@@ -7,7 +7,8 @@ import * as m from '../../../../messages';
 
 const t = m.stateEntry;
 
-const ENTRY = `import { definePageState, field } from '@k8ordo/state';
+const ENTRY = `import { field } from '@k8ordo/field';
+import { definePageState } from '@k8ordo/state';
 
 export const ordersState = definePageState('orders', {
   entry: {

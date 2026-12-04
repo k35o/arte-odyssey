@@ -81,8 +81,8 @@ export const helpersExplicitCallout = message({
 });
 
 export const helpersSteps = message({
-  ja: '`withBase`と`withoutBase`は、ルーターが行う付け外しを自分のコードで使うための関数です。`withoutBase`は、ベースパスの外のパスに`null`を返します。ベースパスそのもの（`/docs`）は、末尾のスラッシュが無くても`/`になります。',
-  en: '`withBase` and `withoutBase` let your own code add and remove the base path the way the router does. `withoutBase` returns `null` for a path outside the base path. The base path itself, `/docs`, becomes `/` with or without its trailing slash.',
+  ja: '`withBase`と`withoutBase`は、ルーターが行う付け外しを自分のコードで使うための関数です。ルート表にあるURLは、`fetch()`で読むものも`href`で作ります。`withBase`を使うのは、`public/`のファイルのような表の外のパスだけです。`withoutBase`は、ベースパスの外のパスに`null`を返します。ベースパスそのもの（`/docs`）は、末尾のスラッシュが無くても`/`になります。',
+  en: '`withBase` and `withoutBase` let your own code add and remove the base path the way the router does. A URL of the route table is built with `href`, one you `fetch()` included; `withBase` is only for a path outside the table, such as a file in `public/`. `withoutBase` returns `null` for a path outside the base path. The base path itself, `/docs`, becomes `/` with or without its trailing slash.',
 });
 
 export const helpersExplicit = message({

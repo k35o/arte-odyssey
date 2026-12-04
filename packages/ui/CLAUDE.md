@@ -60,7 +60,7 @@ A story that needs layout of its own puts it in `<name>.stories.module.css`.
 ### Boolean Props
 
 - **A boolean that describes state** → prefix with `is`: `isOpen`, `isStreaming`
-- **A boolean that selects a mode or variant** → no prefix: `interactive`, `animate`, `current`, `fullWidth`, `multiple`
+- **A boolean that selects a mode or variant** → no prefix: `interactive`, `animate`, `current`, `openInNewTab`, `multiple`
 - **A boolean that maps 1:1 onto a native HTML attribute or ARIA state** → keep the native name: `disabled`, `checked`, `required`, `invalid` (it is forwarded straight to `aria-invalid`, so no `is` prefix)
 
 ### Controllable Props (open/closed, selection, and similar state)
@@ -71,12 +71,12 @@ library. Reuse `useControllableState`.
 
 - **State (controlled)**: `isOpen` for open/closed; a meaningful name such as `selectedId` or `value` for a selection.
 - **Initial value (uncontrolled)**: `defaultOpen` / `defaultValue` / `defaultSelectedId`.
-- **Change notification**: the component's main state notifies through `onChange?: (next) => void` (a close-only action is `onClose?`); any other state notifies through `on<Prop>Change`, named after its prop (`expandedIds` → `onExpandedIdsChange`, `selectedIds` → `onSelectedIdsChange`).
+- **Change notification**: the component's main state notifies through `onChange?: (next) => void`, open/closed included (`onChange?: (isOpen: boolean) => void`), called for a change the component makes itself and never for a change of the controlled prop (a component with no open state, only a close button, takes `onClose?`: `Alert`); any other state notifies through `on<Prop>Change`, named after its prop (`expandedIds` → `onExpandedIdsChange`, `selectedIds` → `onSelectedIdsChange`).
 - **Arrays**: a prop that takes an array takes it `readonly` (`readonly string[]`), and a notification hands over a new `string[]`, so a `useState<string[]>` setter can be passed as it is.
 
-For example: `Dialog` and `Drawer` take `isOpen?` + `defaultOpen?` + `onClose?`;
+For example: `Dialog`, `Drawer`, and `CommandPalette` take `isOpen?` + `defaultOpen?` + `onChange?`;
 `Tabs.Root` takes `selectedId` + `onChange?`, or `defaultSelectedId` when uncontrolled;
-`Accordion.Item` takes `isOpen?` + `defaultOpen?` + `onChange?`.
+`Accordion.Item` takes `isOpen?` + `defaultOpen?` + `onChange?`; `Pagination` takes `value?` + `defaultValue?` + `onChange?`.
 
 ### Prop vocabulary
 
@@ -86,10 +86,12 @@ For example: `Dialog` and `Drawer` take `isOpen?` + `defaultOpen?` + `onClose?`;
 | `color`     | Which color-token family to use                     | Accents: `primary` / `secondary` / `base`; monochrome weight: `base` / `mute` / `subtle` |
 | `tone`      | Status semantics (this prop only)                   | `neutral` / `info` / `success` / `warning` / `error`                                     |
 | `size`      | Size                                                | `sm` / `md` / `lg`                                                                       |
+| `width`     | Inline size against its container                   | `fit` / `full` (`Button` / `Card`)                                                       |
 | `label`     | Visible text or accessible name                     | —                                                                                        |
 | `role`      | Which ARIA role to use                              | `dialog` / `alertdialog`                                                                 |
 | `side`      | Placement against a viewport edge                   | `center` / `bottom` / `right` / `left`                                                   |
 | `placement` | Placement relative to an anchor (`Placement`)       | `bottom-start`, …                                                                        |
+| `align`     | Alignment, in logical directions                    | `start` / `center` / `end` (`Table.Cell`; `Stack` adds `stretch`)                        |
 | `action`    | Work a press runs in a transition, shown as pending | `() => void \| Promise<void>` (`Button` / `IconButton` / `Card` / `Message.Action`)      |
 | `onAction`  | Activating an item (no event arg), called as is     | `() => void` (`DropdownMenu.Item` / `ContextMenu.Item` / `CommandPaletteItem`)           |
 
@@ -109,7 +111,8 @@ be blurred.
 `href`, `Anchor`, `Breadcrumb.Link`, `SideNav.Link`, `DropdownMenu.Item` /
 `ContextMenu.Item` with `href`, `Card` with `href`). The bag is _everything the
 component would have put on its own `<a>`_. For `Button` / `IconButton` that is
-`href`, the resolved `className`, the composed `children` (icons included),
+`href`, the resolved `className`, the composed `children` (icons included,
+and `Button`'s hidden new-tab wording), `target` / `rel` with `openInNewTab`,
 `ref`, the click handler, `aria-disabled`, and the caller's remaining anchor
 attributes (`IconButton` adds `aria-label` and the tooltip's handlers, chained
 with the caller's). A button is never replaced: `type`, `action` and the
@@ -271,9 +274,11 @@ grammar every icon shares: a 16×16 grid, `stroke-width` 1.25, round caps and
 joins, no fill, `currentColor`. Keep 2px of padding, round corners by 1.25–2.75,
 and fill a shape only where a line would not read (a dot, a half).
 
-- **Name the shape, not a use**: `BookmarkIcon`, not `SubscribeIcon`. Only
-  `AlertIcon` (`status`) and `ChevronIcon` (`direction`) pick a shape from a
-  meaning. No logos: a brand mark belongs to the application.
+- **Name the shape, not a use**: `BookmarkIcon`, not `SubscribeIcon`. A shape
+  that points or signals is one icon per glyph (`ChevronUpIcon`,
+  `TriangleAlertIcon`); no icon picks its shape from a prop, so a component
+  that chooses by direction or status keeps its own map (`STATUS_GLYPH` in
+  `_internal/status-tone.ts`). No logos: a brand mark belongs to the application.
 - **Each icon declares `size = 'md'` itself** and passes it to `LineIcon`.
   `scripts/extract-props.ts` reads a default only from the component's own
   parameter.
@@ -537,7 +542,7 @@ The authoritative list is the `exports` map in `package.json`.
 @k8ordo/ui                     core UI components and public types (AI chat is under /ai, icons under /icons)
 @k8ordo/ui/icons               line icons (one module each) and BaseIcon
 @k8ordo/ui/i18n                ja / en, registerMessages, getMessages, and the Messages type
-@k8ordo/ui/testing             resetMessageRegistry, for tests
+@k8ordo/ui/testing             resetMessages, for tests
 @k8ordo/ui/ai                  AI chat components
 @k8ordo/ui/ai/response         Response renderer only
 @k8ordo/ui/code-block          CodeBlock (Server Component; shiki is an optional peer, server-only a dependency)

@@ -7,7 +7,9 @@ import { registerMessages } from '../i18n/current';
 import { en } from '../i18n/en';
 import { renderers } from './render';
 
-defineLocales({ sv: { timeZone: 'Europe/Stockholm', dir: 'ltr' } });
+defineLocales({
+  locales: { sv: { timeZone: 'Europe/Stockholm', dir: 'ltr' } },
+});
 registerMessages('sv', en);
 
 it('DataTable は、閲覧者の言語（en-US なら ä は a の隣）ではなく、アプリの言語（sv なら ä は z の後）で並べ替える', async () => {

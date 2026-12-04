@@ -82,7 +82,7 @@ export type RegisteredNavigablePattern = Register extends {
 type RegisteredParamsMap = Register extends { params: infer M } ? M : null;
 
 /**
- * The pattern's params as anything with one spelling, before any schema — a
+ * The pattern's params as anything with one spelling, before any declaration — a
  * rest param as an array of them, one per segment.
  */
 type LooseParamsOf<P extends string> = {
@@ -93,14 +93,14 @@ type LooseParamsOf<P extends string> = {
 
 /**
  * A pattern's params as a link takes them: where the registered `params`
- * map — written by the framework from the schemas the route files declared
+ * map — written by the framework from the declarations the route files export
  * — says a page receives something, a link takes that same value (a number
- * in, a number's one spelling out), and a param those schemas leave alone is
- * the string the page receives. A pattern no schema covers at all takes
+ * in, a number's one spelling out), and a param those declarations leave alone is
+ * the string the page receives. A pattern no declaration covers at all takes
  * anything with one spelling in every param. Before `Register` is augmented
  * — a client application that has not, or the framework's generated file
  * not yet written — the same loose shape applies, so a link written for a
- * schema still compiles.
+ * declaration still compiles.
  */
 export type RegisteredParams<P extends string> =
   RegisteredParamsMap extends null
@@ -111,7 +111,7 @@ export type RegisteredParams<P extends string> =
       : LooseParamsOf<P>;
 
 /**
- * What a page under this pattern receives as `params`: the schemas' output
+ * What a page under this pattern receives as `params`: the declarations' output
  * where the framework ran one (the registered `params` map, written by the
  * generator), and the strings the URL carried elsewhere.
  */
@@ -152,12 +152,11 @@ type RegisteredSearch = Register extends { search: infer M } ? M : object;
 
 /**
  * The props a `page.tsx` receives under the framework, by the pattern its
- * directory puts it under: `params` typed by the schemas along its stack,
+ * directory puts it under: `params` typed by the declarations along its stack,
  * the `pathname` this render is for, in server mode the `request`,
- * and for a page that exports `search`, the `search` it reads. The generated
- * table checks the same thing at the import, so a page may equally declare
- * its props inline; this is the spelling that names the pattern once and
- * lets the schema say the rest.
+ * and for a page that exports `search`, the `search` it reads. It is how a
+ * page writes its props: the pattern is named once and the declarations say
+ * the rest. The generated table checks the same thing at the import.
  */
 export type PageProps<P extends RegisteredPattern> = {
   readonly params: RegisteredPageParams<P>;
@@ -171,7 +170,7 @@ export type PageProps<P extends RegisteredPattern> = {
  * included: the generated table checks the props against the layout's own
  * pattern at the import, so a wrong one fails there. Its params are strings
  * whatever it declared: a `not-found.tsx` renders under it whether or not
- * its schemas accepted, and a typed value there would be a lie.
+ * its declarations accepted, and a typed value there would be a lie.
  */
 export type LayoutProps<P extends string> = {
   readonly params: ParamsOf<P>;
@@ -182,7 +181,7 @@ export type LayoutProps<P extends string> = {
 /**
  * What a `route.ts` method export receives under the framework, by the
  * pattern its directory puts it under: the request, and `params` typed by
- * the schemas along its stack — the same as a page receives. Mode-free: a
+ * the declarations along its stack — the same as a page receives. Mode-free: a
  * build into files calls `GET` with a request of its own.
  */
 export type RouteContext<P extends RegisteredPattern> = {

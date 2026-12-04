@@ -59,7 +59,7 @@ export const NOT_FOUND_DIGEST = 'K8ORDO_NOT_FOUND';
 
 /**
  * Said by the handler under mode: 'static' alone, on the not-found a page
- * answered with `notFound()`: the build tells it apart from a param a schema
+ * answered with `notFound()`: the build tells it apart from a param a declaration
  * refused, which is a 404 as well.
  */
 export const NOT_FOUND_HEADER = 'x-k8ordo-not-found';

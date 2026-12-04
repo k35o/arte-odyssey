@@ -239,7 +239,7 @@ pnpm check         # check:write to auto-fix
 
 ```
 src/
-  fields.ts            field (StateBuilders), the place types (UrlField(s), HashField, StoredFields), refuseUnheld, FieldValues
+  fields.ts            the place types (UrlField(s), HashField, StoredField(s)), refuseUnheld, FieldValues
   values.ts            StateValues, isRecord, sameValue
   url/codec.ts         url fields ⇄ URLSearchParams: parse + canonical search
   hash/codec.ts        HashCodec: one field ⇄ the URL's fragment
@@ -265,17 +265,20 @@ fixtures/
 
 ## Declarations from `@k8ordo/field`
 
-`field` is `@k8ordo/field`'s builders, re-exported typed as `StateBuilders`
-(no `required`, `messages`, `password` or `file`), and every read and write
-goes through that package's `read`, `write` and `fallbackOf`. The package
-is private: `deps.alwaysBundle` in `vite.config.ts` bundles it into `dist`,
-so it is a devDependency here and never a peer. A declaration is plain data
-and may come from another copy of it — `@k8ordo/form`'s builders, typed
-with `required` — so the types are not the only guard: `refuseUnheld`
-(`fields.ts`) refuses by name, as `<api>: <place> field "<name>" …`, what a
-place cannot hold — a `file` or `password`, a `required` field, and in the
-url or hash anything a string cannot spell — recursing through a stored
-list's item and an object's fields. A stored slot is read as one
+Fields are `@k8ordo/field` declarations, which the application builds with
+that package's `field`; this package exports none, and takes the package as a
+required peer (never bundled, so an application and this package read one
+copy). Every read and write goes through its `read` and `write`. `field`
+holds every kind and option, so a place says what it takes twice. The types
+(`fields.ts`): `UrlField`, `HashField` and `StoredField` refuse
+`password` and `file`, the `required: true` mark, and outside `url` the
+`messages` mark (`@k8ordo/field` puts the marks on a builder's return
+type). And `refuseUnheld`, by name, as `<api>: <place> field "<name>" …`,
+for what reaches it past the types: a `file` or `password`, a `required`
+field, `messages` outside `url`, and in the url or hash anything a string
+cannot spell — recursing through a stored list's item and an object's
+fields. A url field keeps its `messages` because a GET form whose fields are
+the url declaration shows them. A stored slot is read as one
 `field.object(fields)` (`entry/codec.ts`), so salvage descends into objects
 and lists the same way in every place; a url param is read with
 `read(declared, getAll(key))`, a scalar taking the first string, and the url

@@ -101,8 +101,9 @@ const CLIENT_DEPS = [
  */
 const CLIENT_UNBUNDLED = [
   '@k8ordo/color-scheme',
-  '@k8ordo/external',
+  '@k8ordo/effects',
   '@k8ordo/form',
+  '@k8ordo/i18n',
   FRAMEWORK,
   '@k8ordo/router',
   '@k8ordo/state',
@@ -417,7 +418,7 @@ export const engine = (
     // Vite waits for this hook before it moves a change through the module
     // graph. A route file deleted while the old table still imports it would
     // otherwise be re-imported from that table, and fail, before the table
-    // caught up. A file gaining or losing its `paramsSchema` export changes
+    // caught up. A file gaining or losing its `params` export changes
     // the table too; writeIfChanged keeps an edit that changed nothing from
     // restarting HMR. The locale set's module is read for `@k8ordo/i18n`'s
     // `Register`, so its gaining or losing `locales` regenerates as well —

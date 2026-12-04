@@ -13,7 +13,7 @@ import type {
 import type { Placement } from '../../../types/variables';
 import { Button } from '../../buttons/button';
 import { IconButton } from '../../buttons/icon-button';
-import { ChevronIcon } from '../../icons/chevron';
+import { ChevronDownIcon } from '../../icons/chevron-down';
 import { useListNavigation } from '../_internal';
 import { PopoverBase, useOpenContext } from '../popover';
 import { MenuContextProvider, useMenuContent, useMenuItem } from './hooks';
@@ -163,7 +163,7 @@ export const Trigger: FC<{
       <Button
         {...props}
         color={color}
-        endIcon={<ChevronIcon direction="down" />}
+        endIcon={<ChevronDownIcon />}
         size={size}
         type="button"
         variant={variant}

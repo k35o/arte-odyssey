@@ -43,10 +43,12 @@ so substituting a framework `<Link>` loses nothing. Spread the bag onto whatever
 you render.
 
 - `Button` and `IconButton` hand back `href`, `className`, the composed
-  `children` (icons included), `ref`, `onClick`, `aria-disabled`, and every
-  anchor attribute the caller passed. `IconButton` adds `aria-label` and the
-  tooltip's handlers, chained with any the caller passed. While `disabled`, the
-  supplied `onClick` calls `preventDefault()`, so the link does not navigate.
+  `children` (icons included, and on `Button` the hidden new-tab wording),
+  `ref`, `onClick`, `aria-disabled`, `target` / `rel` with `openInNewTab`,
+  and every anchor attribute the caller passed. `IconButton` adds
+  `aria-label` and the tooltip's handlers, chained with any the caller
+  passed. While `disabled`, the supplied `onClick` calls `preventDefault()`,
+  so the link does not navigate.
 - `Anchor` hands back `href`, `className`, `children` (with the new-tab icon
   and the visually hidden new-tab wording on an external link), `target` /
   `rel` on an external link, and every other
@@ -91,7 +93,7 @@ import { Button } from '@k8ordo/ui';
   color="primary" | "secondary" | "base"
   variant="solid" | "outline" | "skeleton"
   type="button" | "submit" | "reset"
-  fullWidth={false}
+  width="fit" | "full"
   startIcon={<Icon />}
   endIcon={<Icon />}
   disabled={false}
@@ -108,14 +110,15 @@ Props:
 - `color`: `'primary'` | `'secondary'` | `'base'` (default: `'primary'`)
 - `disabled`: `boolean` (default: `false`)
 - `endIcon`: `ReactNode`
-- `fullWidth`: `boolean` (default: `false`)
 - `href`: `T`
+- `openInNewTab`: `boolean`
 - `renderAnchor`: `(props: RenderAnchorProps<T>) => ReactNode`
 - `size`: `'sm'` | `'md'` | `'lg'` (default: `'md'`)
 - `startIcon`: `ReactNode`
 - `type`: `'button'` | `'submit'` | `'reset'` (default: `'button'`)
 - `variant`: `'solid'` | `'outline'` | `'skeleton'` (default: `'solid'`)
-- Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `aria-disabled`.
+- `width`: `'fit'` | `'full'` (default: `'fit'`)
+- Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `aria-disabled` / `rel` / `target`.
 
 `action` runs inside a transition. While the promise it returns is pending —
 and, with `type="submit"`, while the form's action is pending — the button shows
@@ -138,8 +141,12 @@ pressed item by its ground instead, and the text is `fg-base` (see
 switch its `variant` or `color` with the state.
 
 With `href`, `Button` renders an `<a>` with the same look. That form takes
-anchor attributes (`target`, `rel`, `download`, `data-*`) and no `type` or
-`action`. `disabled` sets `aria-disabled` and stops the click from navigating.
+anchor attributes (`download`, `data-*`, …) and no `type` or `action`.
+`openInNewTab` opens the link in a new tab, as `Anchor` and `Card` do: it
+sets `target="_blank"` and `rel="noopener noreferrer"` and adds the hidden
+new-tab wording (`opensInNewTab`) to the link's name, so there is no
+`target` or `rel` to pass. `disabled` sets `aria-disabled` and stops the
+click from navigating.
 `renderAnchor` draws a link component of your own, such as Next.js's `<Link>`;
 see [Render props](#render-props) for what it receives. The type of `href` is
 kept in the bag, so a typed route stays typed.
@@ -152,7 +159,14 @@ kept in the bag, so a typed route stays typed.
 <Button href="/settings" renderAnchor={(props) => <Link {...props} />}>
   Settings
 </Button>
+
+<Button href="https://example.com/docs" openInNewTab variant="outline">
+  Docs
+</Button>
 ```
+
+`width="full"` stretches the button across its container, as `Card`'s does;
+the default, `fit`, wraps the content.
 
 ### IconButton
 
@@ -180,13 +194,14 @@ Props:
 - `color`: `'primary'` | `'secondary'` | `'base'` (default: `'primary'`)
 - `disabled`: `boolean` (default: `false`)
 - `href`: `T`
+- `openInNewTab`: `boolean`
 - `renderAnchor`: `(props: RenderAnchorProps<T>) => ReactNode`
 - `size`: `'sm'` | `'md'` | `'lg'` (default: `'md'`)
 - `tooltipDisabled`: `boolean` (default: `false`)
 - `tooltipPlacement`: `Placement` (default: `'top'`)
 - `type`: `'button'` | `'submit'` | `'reset'` (default: `'button'`)
 - `variant`: `'solid'` | `'skeleton'` (default: `'skeleton'`)
-- Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `aria-disabled`.
+- Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `aria-disabled` / `rel` / `target`.
 
 `action` keeps the button busy the way `Button`'s does — `aria-busy`,
 `aria-disabled`, presses ignored, focus kept — without the spinner. `type`
@@ -194,7 +209,9 @@ takes `'button'`, `'submit'`, or `'reset'`, and only a submit button follows
 the form's pending state.
 
 With `href`, `IconButton` renders an `<a>`, named by `label` and with the same
-tooltip. `renderAnchor` replaces that `<a>` under the same contract as
+tooltip. `openInNewTab` opens it in a new tab as `Button`'s does, and adds the
+new-tab wording to its name after `label`; the tooltip stays `label`.
+`renderAnchor` replaces that `<a>` under the same contract as
 `Button`'s; the bag also carries `aria-label` and the tooltip's handlers and
 `ref`, so spreading it keeps the tooltip.
 
@@ -345,24 +362,26 @@ Props (Breadcrumb.Item):
 
 ### Pagination
 
-Pagination. It shows previous/next buttons and the current page only — there is no list of page numbers.
+Pagination. It shows previous/next buttons and the current page only — there is no list of page numbers. Pages count from 1. Pass `value` to own the page yourself, or `defaultValue` to let the component keep it; either way `onChange` receives the page a button moves to.
 
 ```tsx
 import { Pagination } from '@k8ordo/ui';
 
-<Pagination currentPage={page} onChange={setPage} totalPages={10} />;
+<Pagination onChange={setPage} totalPages={10} value={page} />;
+<Pagination defaultValue={1} onChange={load} totalPages={10} />;
 ```
 
 Props:
 
-- `currentPage`: `number` (required)
-- `onChange`: `(page: number) => void` (required)
 - `totalPages`: `number` (required)
+- `defaultValue`: `number`
 - `disabled`: `boolean` (default: `false`)
 - `label`: `string`
 - `nextLabel`: `string`
+- `onChange`: `(page: number) => void`
 - `prevLabel`: `string`
 - `ref`: `Ref<HTMLElement>`
+- `value`: `number`
 - Other props are forwarded to `HTMLAttributes<HTMLElement>`, except `className` / `style` / `children` / `aria-label`.
 
 ### Stepper
@@ -1829,7 +1848,8 @@ Props:
 
 A data table, as a compound component. `Table.EmptyState` is the row to put in
 `Table.Body` when there are no rows: it spans `colSpan` columns and draws an
-`EmptyState` with the rest of its props.
+`EmptyState` with the rest of its props. A cell's `align` is logical, like
+`Stack`'s: `start` and `end` follow the text direction.
 
 ```tsx
 import { Table } from '@k8ordo/ui';
@@ -1838,13 +1858,13 @@ import { Table } from '@k8ordo/ui';
   <Table.Head>
     <Table.Row>
       <Table.HeaderCell>Name</Table.HeaderCell>
-      <Table.HeaderCell align="right">Amount</Table.HeaderCell>
+      <Table.HeaderCell align="end">Amount</Table.HeaderCell>
     </Table.Row>
   </Table.Head>
   <Table.Body>
     <Table.Row interactive>
       <Table.Cell>Product A</Table.Cell>
-      <Table.Cell align="right">¥1,000</Table.Cell>
+      <Table.Cell align="end">¥1,000</Table.Cell>
     </Table.Row>
   </Table.Body>
 </Table.Root>;
@@ -1862,7 +1882,7 @@ Props (Table.Caption):
 
 Props (Table.Cell):
 
-- `align`: `CellAlign` (default: `'left'`)
+- `align`: `CellAlign` (default: `'start'`)
 - `children`: `ReactNode`
 - `color`: `'base'` | `'mute'` (default: `'base'`)
 - Other props are forwarded to `TdHTMLAttributes<HTMLTableCellElement>`, except `className` / `style`.
@@ -1883,7 +1903,7 @@ Props (Table.Head):
 
 Props (Table.HeaderCell):
 
-- `align`: `CellAlign` (default: `'left'`)
+- `align`: `CellAlign` (default: `'start'`)
 - `children`: `ReactNode`
 - `scope`: `'col'` | `'row'` | `'colgroup'` | `'rowgroup'` (default: `'col'`)
 - Other props are forwarded to `ThHTMLAttributes<HTMLTableCellElement>`, except `className` / `style`.
@@ -2339,21 +2359,21 @@ import { Button, Dialog } from '@k8ordo/ui';
   Content
 </Dialog>;
 
-<Dialog isOpen={open} onClose={() => setOpen(false)} title="Confirm">
+<Dialog isOpen={open} onChange={setOpen} title="Confirm">
   Content
 </Dialog>;
 
 <Dialog
   description="A deleted file cannot be restored."
   isOpen={open}
-  onClose={() => setOpen(false)}
+  onChange={setOpen}
   role="alertdialog"
   title="Delete the file?"
 >
   <Button onClick={remove}>Delete</Button>
 </Dialog>;
 
-<Dialog isOpen={open} label="Image preview" onClose={() => setOpen(false)}>
+<Dialog isOpen={open} label="Image preview" onChange={setOpen}>
   <img alt="" src={src} />
 </Dialog>;
 ```
@@ -2365,23 +2385,25 @@ Props:
 - `description`: `ReactNode`
 - `isOpen`: `boolean`
 - `label`: `string`
-- `onClose`: `() => void`
+- `onChange`: `(isOpen: boolean) => void`
 - `ref`: `Ref<HTMLDialogElement>`
 - `renderTrigger`: `(props: DialogTriggerProps) => ReactNode`
 - `role`: `'dialog'` | `'alertdialog'`
 - `side`: `DialogSide` (default: `'center'`)
 - `title`: `ReactNode`
 
-`onClose` is called when the dialog closes while it is meant to be open —
-Escape, a click on the backdrop, the close button, a `<form method="dialog">`,
-`close()` on the `<dialog>` — and never when you set `isOpen` to `false`
-yourself, so a route-bound dialog that goes back in `onClose` does not go back
-twice. When an `<Activity>` hides an open dialog, the dialog leaves the top
-layer, so the page is not left inert behind a dialog nobody sees. It opens
-again when the `<Activity>` shows it, without calling `onClose` or changing
-`isOpen`. The children stay mounted while the dialog is closed, so an
-uncontrolled field keeps what was typed until the next opening; render them
-under `isOpen` when they should start over. `ref` is the `<dialog>` element.
+`onChange` is called with `false` when the dialog closes while it is meant to
+be open — Escape, a click on the backdrop, the close button, a
+`<form method="dialog">`, `close()` on the `<dialog>` — and with `true` when
+an uncontrolled dialog is opened by its trigger or by `showModal()` on the
+`<dialog>`. It is never called when you change `isOpen` yourself, so a
+route-bound dialog that goes back in `onChange` does not go back twice. When an
+`<Activity>` hides an open dialog, the dialog leaves the top layer, so the page
+is not left inert behind a dialog nobody sees. It opens again when the
+`<Activity>` shows it, without calling `onChange` or changing `isOpen`. The
+children stay mounted while the dialog is closed, so an uncontrolled field
+keeps what was typed until the next opening; render them under `isOpen` when
+they should start over. `ref` is the `<dialog>` element.
 
 A dialog opens in the browser's top layer, and the page behind it is inert, so
 anything portaled to `document.body` ends up behind it and cannot be pressed.
@@ -2401,7 +2423,7 @@ it; focus stays in the search field throughout (the WAI-ARIA combobox, with the
 list always shown). Items that share a `group` are gathered under that heading,
 in the order the group first appears, and `shortcut` keys are drawn with `Kbd`.
 Each opening starts from an empty search. Open and close it like `Dialog`
-(`isOpen` / `defaultOpen` / `onClose`); a key such as ⌘K / Ctrl+K is the
+(`isOpen` / `defaultOpen` / `onChange`); a key such as ⌘K / Ctrl+K is the
 application's to wire.
 
 ```tsx
@@ -2409,7 +2431,7 @@ import { CommandPalette } from '@k8ordo/ui';
 
 <CommandPalette
   isOpen={isOpen}
-  onClose={() => setIsOpen(false)}
+  onChange={setIsOpen}
   items={[
     {
       id: 'new-file',
@@ -2434,7 +2456,7 @@ Props:
 - `defaultOpen`: `boolean`
 - `isOpen`: `boolean`
 - `label`: `string`
-- `onClose`: `() => void`
+- `onChange`: `(isOpen: boolean) => void`
 - `placeholder`: `string`
 - `ref`: `Ref<HTMLDialogElement>`
 
@@ -2442,12 +2464,14 @@ Props:
 
 A panel that slides in from the left or right edge of the screen, in a
 `<dialog>` like `Dialog`. `title` is drawn as an `h2` heading with a close
-button and names the drawer, and `description`, drawn above the children, is
-the only text it is described by. The body scrolls on its own below the
-heading. Opening and closing follow `Dialog`'s rules: `renderTrigger` draws a
-button that opens it without JavaScript, or `isOpen` opens it from state;
-`onClose` is called only when the drawer closes while it is meant to be open,
-and the children stay mounted while it is closed.
+button and names the drawer; a drawer that draws no heading is named by
+`label` instead (one or the other, never both). `description`, drawn above
+the children, is the only text it is described by. The body scrolls on its own
+below the heading. Opening and closing follow `Dialog`'s rules: `renderTrigger`
+draws a button that opens it without JavaScript, or `isOpen` opens it from
+state; `onChange` reports a close the drawer made itself and an open its
+trigger made, never a change of `isOpen`, and the children stay mounted while
+it is closed.
 
 ```tsx
 import { Button, Drawer } from '@k8ordo/ui';
@@ -2460,22 +2484,27 @@ import { Button, Drawer } from '@k8ordo/ui';
   Content
 </Drawer>;
 
-<Drawer isOpen={open} onClose={() => setOpen(false)} side="left" title="Menu">
+<Drawer isOpen={open} onChange={setOpen} side="left" title="Menu">
+  Content
+</Drawer>;
+
+<Drawer isOpen={open} label="Filters" onChange={setOpen}>
   Content
 </Drawer>;
 ```
 
 Props:
 
-- `title`: `ReactNode` (required)
 - `children`: `ReactNode`
 - `defaultOpen`: `boolean`
 - `description`: `ReactNode`
 - `isOpen`: `boolean`
-- `onClose`: `() => void`
+- `label`: `string`
+- `onChange`: `(isOpen: boolean) => void`
 - `ref`: `Ref<HTMLDialogElement>`
 - `renderTrigger`: `(props: DrawerTriggerProps) => ReactNode`
 - `side`: `DrawerSide` (default: `'right'`)
+- `title`: `ReactNode`
 
 ### Popover
 
@@ -2889,50 +2918,48 @@ the accessible name belongs to the control around it — an `IconButton`'s
 takes the text color of where it sits.
 
 ```tsx
-import { AlertIcon, ChevronIcon, XIcon } from '@k8ordo/ui/icons';
+import { ChevronDownIcon, TriangleAlertIcon, XIcon } from '@k8ordo/ui/icons';
 
 <XIcon />
-<ChevronIcon direction="down" size="sm" />
-<AlertIcon status="warning" />
+<ChevronDownIcon size="sm" />
+<TriangleAlertIcon />
 ```
 
 An icon is named for what it draws, not for what it means in one application:
-`BookmarkIcon`, not "subscribe"; `EyeIcon`, not "show". Each one is a module of
-its own, so a bundler ships only the icons a page draws.
+`BookmarkIcon`, not "subscribe"; `EyeIcon`, not "show". A shape that points or
+signals is a module per glyph — `ChevronUpIcon` to `ChevronRightIcon`,
+`CircleCheckIcon` / `InfoIcon` / `TriangleAlertIcon` / `CircleAlertIcon` —
+and the application picks one for its direction or status. Each one is a
+module of its own, so a bundler ships only the icons a page draws.
 
 Every icon takes one optional prop and nothing else:
 
 - `size`: `'xs'` | `'sm'` | `'md'` | `'lg'` | `'xl'` | `'2xl'` | `'3xl'` (default: `'md'`)
 
-Two of them also require a prop that picks the glyph:
-
-- `ChevronIcon`: `direction`: `Direction` (`'up'` | `'down'` | `'left'` | `'right'`)
-- `AlertIcon`: `status`: `Status` (`'success'` | `'info'` | `'warning'` | `'error'`)
-
 <!-- generated:icons -->
 
-The icons: `AlertIcon`, `ArrowDownIcon`, `ArrowLeftIcon`, `ArrowRightIcon`,
-`ArrowUpIcon`, `BellIcon`, `BlendIcon`, `BookmarkIcon`, `BookTextIcon`,
-`BotIcon`, `BotMessageIcon`, `CalendarIcon`, `CheckIcon`, `ChevronDownIcon`,
-`ChevronIcon`, `ChevronLeftIcon`, `ChevronRightIcon`, `ChevronsUpDownIcon`,
-`ChevronUpIcon`, `CircleAlertIcon`, `CircleCheckIcon`, `CircleHelpIcon`,
-`CircleXIcon`, `ClipboardCheckIcon`, `ClockIcon`, `CodeIcon`, `ColorScaleIcon`,
-`ContrastIcon`, `CopyIcon`, `DownloadIcon`, `EllipsisIcon`,
-`EllipsisVerticalIcon`, `ExternalLinkIcon`, `EyeClosedIcon`, `EyeIcon`,
-`FileIcon`, `FileTextIcon`, `FilterIcon`, `FlaskIcon`, `FolderIcon`,
-`FolderOpenIcon`, `GitForkIcon`, `GitPullRequestIcon`, `GlobeIcon`, `GridIcon`,
-`GripVerticalIcon`, `HeartIcon`, `HistoryIcon`, `HomeIcon`, `ImageIcon`,
-`InfoIcon`, `LightbulbIcon`, `LinkIcon`, `ListIcon`, `LockIcon`, `LockOpenIcon`,
-`LogInIcon`, `LogOutIcon`, `MailIcon`, `MapPinIcon`, `MaximizeIcon`, `MenuIcon`,
-`MessageCircleIcon`, `MinimizeIcon`, `MinusIcon`, `MonitorIcon`, `MoonIcon`,
-`PackageIcon`, `PaintBucketIcon`, `PaletteIcon`, `PanelLeftIcon`,
-`PaperclipIcon`, `PauseIcon`, `PencilIcon`, `PinIcon`, `PlayIcon`, `PlusIcon`,
-`PresentationIcon`, `RedoIcon`, `RefreshIcon`, `RocketIcon`, `RssIcon`,
-`SearchIcon`, `SendIcon`, `SettingsIcon`, `ShareIcon`, `ShieldCheckIcon`,
-`SmileIcon`, `SparklesIcon`, `SquareIcon`, `SquircleIcon`, `StarIcon`,
-`SunIcon`, `TableIcon`, `TagIcon`, `TextHorizontalIcon`, `TextVerticalIcon`,
-`ThumbsDownIcon`, `ThumbsUpIcon`, `TrashIcon`, `TriangleAlertIcon`, `UndoIcon`,
-`UploadIcon`, `UserIcon`, `UsersIcon`, `XIcon`.
+The icons: `ArrowDownIcon`, `ArrowLeftIcon`, `ArrowRightIcon`, `ArrowUpIcon`,
+`BellIcon`, `BlendIcon`, `BookmarkIcon`, `BookTextIcon`, `BotIcon`,
+`BotMessageIcon`, `CalendarIcon`, `CheckIcon`, `ChevronDownIcon`,
+`ChevronLeftIcon`, `ChevronRightIcon`, `ChevronsUpDownIcon`, `ChevronUpIcon`,
+`CircleAlertIcon`, `CircleCheckIcon`, `CircleHelpIcon`, `CircleXIcon`,
+`ClipboardCheckIcon`, `ClockIcon`, `CodeIcon`, `ColorScaleIcon`, `ContrastIcon`,
+`CopyIcon`, `DownloadIcon`, `EllipsisIcon`, `EllipsisVerticalIcon`,
+`ExternalLinkIcon`, `EyeClosedIcon`, `EyeIcon`, `FileIcon`, `FileTextIcon`,
+`FilterIcon`, `FlaskIcon`, `FolderIcon`, `FolderOpenIcon`, `GitForkIcon`,
+`GitPullRequestIcon`, `GlobeIcon`, `GridIcon`, `GripVerticalIcon`, `HeartIcon`,
+`HistoryIcon`, `HomeIcon`, `ImageIcon`, `InfoIcon`, `LightbulbIcon`, `LinkIcon`,
+`ListIcon`, `LockIcon`, `LockOpenIcon`, `LogInIcon`, `LogOutIcon`, `MailIcon`,
+`MapPinIcon`, `MaximizeIcon`, `MenuIcon`, `MessageCircleIcon`, `MinimizeIcon`,
+`MinusIcon`, `MonitorIcon`, `MoonIcon`, `PackageIcon`, `PaintBucketIcon`,
+`PaletteIcon`, `PanelLeftIcon`, `PaperclipIcon`, `PauseIcon`, `PencilIcon`,
+`PinIcon`, `PlayIcon`, `PlusIcon`, `PresentationIcon`, `RedoIcon`,
+`RefreshIcon`, `RocketIcon`, `RssIcon`, `SearchIcon`, `SendIcon`,
+`SettingsIcon`, `ShareIcon`, `ShieldCheckIcon`, `SmileIcon`, `SparklesIcon`,
+`SquareIcon`, `SquircleIcon`, `StarIcon`, `SunIcon`, `TableIcon`, `TagIcon`,
+`TextHorizontalIcon`, `TextVerticalIcon`, `ThumbsDownIcon`, `ThumbsUpIcon`,
+`TrashIcon`, `TriangleAlertIcon`, `UndoIcon`, `UploadIcon`, `UserIcon`,
+`UsersIcon`, `XIcon`.
 
 <!-- /generated:icons -->
 
@@ -3050,7 +3077,7 @@ are `string`.
 - ColorPicker: `colorPickerHue`, `colorPickerSaturation`, `colorPickerLightness`, `colorPickerSwatches`, `colorPickerOpen`
 - PasswordInput: `passwordShow`, `passwordHide`
 - ListBox: `listBoxPlaceholder`
-- Anchor / Card: `opensInNewTab`
+- Anchor / Button / Card / IconButton: `opensInNewTab`
 - Breadcrumb: `breadcrumb`
 - Tabs (generative UI): `tabList`
 - Pagination: `paginationLabel`, `paginationPrevious`, `paginationNext`

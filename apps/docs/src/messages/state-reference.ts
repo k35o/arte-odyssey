@@ -30,61 +30,6 @@ export const versionedOptionsParam = message({
   en: 'The stored values, declared under `fields`. Once the stored shape has changed, `version` and `migrate` go beside it; without them, the stored value is the bare values object.',
 });
 
-export const fieldSummary = message({
-  ja: '状態の値を1つずつ宣言するビルダーです。宣言から値の型を作り、置き場所から読み戻すときの検証にも使います。',
-  en: 'The builders that declare a state’s values one by one. The value types come from the declaration, and so does the check on every value read back from a place.',
-});
-
-export const fieldText = message({
-  ja: '文字列。`email`はHTMLのメールアドレスの形を、`url`は`URL.canParse`で読める値を受け付けます。`pattern`は値全体に`v`フラグで当てます。',
-  en: 'A string. `email` accepts HTML’s email address pattern and `url` what `URL.canParse` accepts. `pattern` matches the whole value, with the `v` flag.',
-});
-
-export const fieldNumber = message({
-  ja: '数。HTMLの数の入力欄が送る綴りだけを読み、`0x10`や`Infinity`は読みません。`integer`は整数だけを受け付けます。',
-  en: 'A number, read only in the spelling an HTML number input submits, so `0x10` and `Infinity` do not read. `integer` accepts whole numbers only.',
-});
-
-export const fieldBoolean = message({
-  ja: '真偽値。URLでは`true`と`false`だけを読みます。',
-  en: 'A boolean. In a URL only `true` and `false` read.',
-});
-
-export const fieldEnum = message({
-  ja: '`values`に並べた文字列のどれか1つ。',
-  en: 'One of the strings listed in `values`.',
-});
-
-export const fieldTime = message({
-  ja: '`YYYY-MM-DD`、`HH:MM`、`YYYY-MM-DDTHH:MM`の文字列。`Date`にはしません。`min`と`max`も同じ形の文字列で書きます。',
-  en: 'A string in the form `YYYY-MM-DD`, `HH:MM` or `YYYY-MM-DDTHH:MM`, never a `Date`. `min` and `max` are strings of the same form.',
-});
-
-export const fieldList = message({
-  ja: '`item`の値の配列。読めた要素だけを残します。`min`と`max`は要素の数です。',
-  en: 'An array of `item`’s values, keeping the items that read. `min` and `max` count the items.',
-});
-
-export const fieldObject = message({
-  ja: '中のフィールドの値のオブジェクト。フィールドごとに読みます。',
-  en: 'An object of its fields’ values, read field by field.',
-});
-
-export const fieldCaveats = [
-  message({
-    ja: "値が無いときは`default`を読みます。`default`が無ければ、文字列は`''`、真偽値は`false`、配列は`[]`で、ほかの種類は`undefined`です。",
-    en: "A missing value reads as the `default`. Without one, text reads `''`, a boolean `false`, a list `[]`, and any other kind `undefined`.",
-  }),
-  message({
-    ja: 'その種類が取らないオプションは型エラーです。`min`が`max`より大きいような矛盾した宣言は、作った時点で`field.<kind>:`で始まるエラーになります。',
-    en: 'An option the kind does not take is a type error. A declaration that contradicts itself, such as `min` above `max`, throws as `field.<kind>: …` where it is built.',
-  }),
-  message({
-    ja: '値の変換、種類のunion、`null`、フィールドをまたいだ検証はありません。',
-    en: 'There is no transform, no union of kinds, no `null`, and no check across fields.',
-  }),
-] as const;
-
 export const pageSummary = message({
   ja: 'ページの状態を定義します。`url`の値はURLのクエリに、`entry`の値は履歴エントリの状態に、`hash`の値はURLのフラグメントに保存します。',
   en: 'Defines page state. `url` values go in the URL query, `entry` values in the history entry’s state, and the `hash` value in the URL’s fragment.',
@@ -132,12 +77,12 @@ export const pageHref = message({
 
 export const pageCaveats = [
   message({
-    ja: 'どのフィールドも、値が無ければ既定値を読みます。`@k8ordo/form`の`required`を付けた宣言を渡すと、定義の時点で`is required`を含むエラーになります。',
-    en: 'Every field reads a missing value as its default. A declaration with `@k8ordo/form`’s `required` throws `is required` as the definition is made.',
+    ja: 'フィールドは`@k8ordo/field`の`field`で作った宣言です。どのフィールドも、値が無ければ既定値を読みます。`required`を付けた宣言と、`password`と`file`の宣言は型エラーになり、定義の時点でもエラーになります。',
+    en: 'Fields are declarations built with `field` from `@k8ordo/field`. Every field reads a missing value as its default. A declaration with `required`, and a `password` or a `file`, is a type error and throws as the definition is made.',
   }),
   message({
-    ja: '`url`に置けるのは、文字列で書ける種類と、その配列だけです。`url`の配列には`default`を付けられません。`hash`には、文字列で書ける種類を1つだけ置けます。ほかは定義の時点でエラーになります。',
-    en: '`url` holds only the kinds a string can spell and lists of them, and a list in `url` takes no `default`. `hash` holds one kind a string can spell. Anything else throws as the definition is made.',
+    ja: '`url`に置けるのは、文字列で書ける種類と、その配列だけです。`url`の配列には`default`を付けられません。`hash`には、文字列で書ける種類を1つだけ置けます。`messages`を付けられるのは`url`だけで、GETフォームが表示します。ほかは定義の時点でエラーになります。',
+    en: '`url` holds only the kinds a string can spell and lists of them, and a list in `url` takes no `default`. `hash` holds one kind a string can spell. Only `url` takes `messages`, which a GET form shows. Anything else throws as the definition is made.',
   }),
   message({
     ja: '同じフィールドを`url`と`entry`の両方に書くと型エラーになり、実行時にも`declares in both url and entry`を含むエラーになります。どれも渡さないときは`declares neither url, entry nor hash`を含むエラーになります。',

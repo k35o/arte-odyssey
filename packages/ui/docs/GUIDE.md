@@ -228,7 +228,7 @@ Japanese-only app defines a set of one:
 import { defineLocales } from '@k8ordo/i18n';
 
 export const locales = defineLocales({
-  ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+  locales: { ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' } },
 });
 ```
 
@@ -236,7 +236,8 @@ The module that defines the set has to be loaded in the browser too, not
 only by the server render: where no set is defined the components speak
 English, and would disagree with the HTML. `@k8ordo/framework` loads
 `src/i18n.ts` in the browser before anything renders; elsewhere, import it
-from a client module the root renders.
+from a client module the root renders (under Next.js, the client providers
+beside `@k8ordo/i18n/next`'s `LocaleProvider`).
 
 `ja` and `en` ship with the library. Any other locale is registered next to
 the set, and a regional tag without a dictionary of its own (`en-US`) reads
@@ -594,18 +595,18 @@ placement, or visibility there means very little — the thing you wanted to
 check is the thing it cannot model.
 
 A dictionary `registerMessages` registered lives on `globalThis` and outlasts
-a test. `resetMessageRegistry()` from `@k8ordo/ui/testing`, an entry of its
+a test. `resetMessages()` from `@k8ordo/ui/testing`, an entry of its
 own, forgets every one, so the components speak the built-in `ja` and `en`
 again. The locale they speak is `@k8ordo/i18n`'s, reset with its own
-`resetLocaleRegistry()`.
+`resetLocales()`.
 
 ```ts
-import { resetLocaleRegistry } from '@k8ordo/i18n/testing';
-import { resetMessageRegistry } from '@k8ordo/ui/testing';
+import { resetLocales } from '@k8ordo/i18n/testing';
+import { resetMessages } from '@k8ordo/ui/testing';
 
 afterEach(() => {
-  resetMessageRegistry();
-  resetLocaleRegistry();
+  resetMessages();
+  resetLocales();
 });
 ```
 

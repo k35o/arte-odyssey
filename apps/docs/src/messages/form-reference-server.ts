@@ -109,66 +109,6 @@ export const defineFormCaveats = [
   }),
 ] as const;
 
-export const fieldSummary = message({
-  ja: '入力欄の種類と制約を1つ宣言します。関数の名前が種類を、オプションが制約を表します。',
-  en: 'Declares one field: the builder names its kind, and the options its constraints.',
-});
-
-export const fieldRequired = message({
-  ja: '空の送信を`valueMissing`として拒みます。`field.list()`と`field.object()`は取りません。',
-  en: 'Refuses an empty submission as `valueMissing`. `field.list()` and `field.object()` do not take it.',
-});
-
-export const fieldDefault = message({
-  ja: '空欄を読むときの値。入力欄に表示する値ではありません。',
-  en: 'What a blank reads as; not what the control is rendered with.',
-});
-
-export const fieldLength = message({
-  ja: '文字列の種類の長さ。UTF-16のコード単位で数えます。',
-  en: 'The length of a text kind, counted in UTF-16 code units.',
-});
-
-export const fieldPattern = message({
-  ja: '文字列の種類の値全体に当てはめる正規表現。`v`フラグで読みます。',
-  en: 'A regular expression a text kind’s whole value must match, read with the `v` flag.',
-});
-
-export const fieldRange = message({
-  ja: '数値の範囲、日付や時刻の範囲（`"2026-01-01"`のような文字列）、`field.list()`の個数。',
-  en: 'A number’s range, a date’s or a time’s range (a string such as `"2026-01-01"`), or the item count of a `field.list()`.',
-});
-
-export const fieldStep = message({
-  ja: '数値の刻み。`min`から数えます。',
-  en: 'A number’s step, counted from `min`.',
-});
-
-export const fieldAccept = message({
-  ja: '`field.file()`の`accept`属性。選択画面の候補を絞るだけで、ファイルの種類は確かめません。',
-  en: 'The `accept` attribute of `field.file()`. It only narrows the file picker; the type is not checked.',
-});
-
-export const fieldMessages = message({
-  ja: '値を拒む理由ごとの文言。キーは`valueMissing`や`tooLong`、リストの`tooFew`と`tooMany`です。書かなかった理由には組み込みの文言が出ます。',
-  en: 'A message per reason a value is refused, keyed by `valueMissing`, `tooLong` and the rest, or a list’s `tooFew` and `tooMany`. Any reason left out shows the built-in message.',
-});
-
-export const fieldCaveats = [
-  message({
-    ja: '`required: true`か`default`のある数値、選択肢、日付、時刻は、値の型から`undefined`が外れます。`required: true`のファイルも同じです。',
-    en: 'A number, choice, date or time with `required: true` or a `default` drops `undefined` from its value type, as does a file with `required: true`.',
-  }),
-  message({
-    ja: '矛盾した宣言は、その場で`field.<kind>: …`のエラーになります。その種類が取らないオプション、`max`より大きい`min`、自分の制約に合わない`default`がそうです。',
-    en: 'A declaration that contradicts itself throws where it is written, as `field.<kind>: …`: an option its kind does not take, `min` above `max`, a `default` its own constraints refuse.',
-  }),
-  message({
-    ja: '`@k8ordo/state`の`field`で作った宣言も、同じデータなので`defineForm`に渡せます。ただし、そちらには`required`、`messages`、`password`、`file`がありません。',
-    en: 'A declaration built with `@k8ordo/state`’s `field` is the same data and goes into `defineForm` too, though it has no `required`, `messages`, `password` or `file`.',
-  }),
-] as const;
-
 export const sameAsSummary = message({
   ja: '`field`の値が`other`の値と同じであることを求めます。パスワードの確認に使います。',
   en: 'Requires `field` to equal `other`. Use it to confirm a password.',

@@ -1,4 +1,4 @@
-import { field as formField } from '@k8ordo/field';
+import { field } from '@k8ordo/field';
 import { href } from '@k8ordo/router';
 import {
   afterEach,
@@ -11,7 +11,6 @@ import {
 } from 'vite-plus/test';
 
 import { defineCookieState } from './cookie-state';
-import { field } from './fields';
 import { defineMemoryState } from './memory-state';
 import { definePageState, urlReader } from './page-state';
 import { defineLocalState, defineSessionState } from './storage-state';
@@ -157,10 +156,38 @@ describe('definePageState', () => {
   it('refuses what only a form declares, naming it', () => {
     expect(() =>
       definePageState('form-field', {
-        url: { q: formField.string({ required: true }) },
+        // @ts-expect-error a state never requires a value
+        url: { q: field.string({ required: true }) },
       }),
     ).toThrow(
       /^definePageState: url field "q" is required — a state reads an absent value as its default$/u,
+    );
+    expect(() =>
+      definePageState('password-field', {
+        // @ts-expect-error a password is a form's control, never a state's
+        url: { secret: field.password() },
+      }),
+    ).toThrow(
+      /^definePageState: url field "secret" is a password, which a state never holds$/u,
+    );
+  });
+
+  it('keeps a url field’s messages, for a GET form whose fields they are', () => {
+    const words = { rangeUnderflow: 'Page 1 or later' };
+    const paged = definePageState('worded', {
+      url: { page: field.integer({ min: 1, messages: words }) },
+    });
+    expect(paged.url.page.messages).toBe(words);
+  });
+
+  it('refuses messages outside the url, where nothing shows them', () => {
+    expect(() =>
+      definePageState('worded-entry', {
+        // @ts-expect-error an entry is shown to no visitor
+        entry: { step: field.integer({ messages: { badInput: 'A step' } }) },
+      }),
+    ).toThrow(
+      /^definePageState: entry field "step" has messages — a state shows a visitor no refusal; only a GET form whose fields are a url declaration does$/u,
     );
   });
 

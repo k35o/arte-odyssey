@@ -25,12 +25,7 @@ const Sample: FC<{ closeLabel?: string; prevLabel?: string }> = ({
       onClose={noop}
       tone="success"
     />
-    <Pagination
-      currentPage={2}
-      onChange={noop}
-      prevLabel={prevLabel}
-      totalPages={3}
-    />
+    <Pagination defaultValue={2} prevLabel={prevLabel} totalPages={3} />
   </div>
 );
 

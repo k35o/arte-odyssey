@@ -69,17 +69,15 @@ export function ProductsLink() {
   );
 }`;
 
-const LOCALE_LAYOUT = `import type { ReactNode } from 'react';
+const LOCALE_LAYOUT = `import type { LayoutProps } from '@k8ordo/framework';
 
 import { locales } from '../../i18n';
 
-export const { paramsSchema } = locales;
+export const { params } = locales;
 
 export default function LocaleLayout({
   children,
-}: {
-  children: ReactNode;
-}) {
+}: LayoutProps<'/:locale'>) {
   return children;
 }`;
 
@@ -232,10 +230,10 @@ export default function ProductPage({
 
 const PAGE_VIEWS = `'use client';
 
-import { usePageShow } from '@k8ordo/framework';
+import { usePageView } from '@k8ordo/framework';
 
 export function PageViews() {
-  usePageShow(({ url }) => {
+  usePageView(({ url }) => {
     gtag('event', 'page_view', {
       page_location: url.href,
       page_title: document.title,
@@ -246,11 +244,11 @@ export function PageViews() {
 
 const VIEW_COUNTER = `'use client';
 
-import { usePageShow } from '@k8ordo/framework';
+import { href, usePageView } from '@k8ordo/framework';
 
 export function ViewCounter({ slug }: { slug: string }) {
-  usePageShow(() => {
-    void fetch(\`/api/posts/\${slug}/views\`, {
+  usePageView(() => {
+    void fetch(href('/api/posts/:slug/views', { slug }), {
       method: 'POST',
       keepalive: true,
     });

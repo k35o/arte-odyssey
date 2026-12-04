@@ -32,7 +32,8 @@ import {
   subscribeToDateChange,
 } from '../../../internal/iso-date';
 import { IconButton } from '../../buttons/icon-button';
-import { ChevronIcon } from '../../icons/chevron';
+import { ChevronLeftIcon } from '../../icons/chevron-left';
+import { ChevronRightIcon } from '../../icons/chevron-right';
 
 import focusRing from '../../_internal/focus-ring.module.css';
 import styles from './calendar.module.css';
@@ -198,7 +199,7 @@ const CalendarBody: FC<Props> = ({
           size="sm"
           tooltipDisabled
         >
-          <ChevronIcon direction="left" size="sm" />
+          <ChevronLeftIcon size="sm" />
         </IconButton>
         <p aria-live="polite" className={styles.month} id={labelId}>
           {monthFormat.format(formatDate(focused))}
@@ -212,7 +213,7 @@ const CalendarBody: FC<Props> = ({
           size="sm"
           tooltipDisabled
         >
-          <ChevronIcon direction="right" size="sm" />
+          <ChevronRightIcon size="sm" />
         </IconButton>
       </div>
       <table

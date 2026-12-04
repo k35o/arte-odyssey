@@ -1,7 +1,6 @@
 'use client';
 
-import { colorSchemeState, useColorScheme } from '@k8ordo/color-scheme';
-import { useAppState } from '@k8ordo/state';
+import { useColorScheme } from '@k8ordo/color-scheme';
 import { IconButton } from '@k8ordo/ui';
 import { MoonIcon, SunIcon } from '@k8ordo/ui/icons';
 
@@ -10,8 +9,7 @@ import * as m from '../messages';
 import styles from './theme-switcher.module.css';
 
 export function ThemeSwitcher() {
-  const scheme = useColorScheme();
-  const [, update] = useAppState(colorSchemeState);
+  const [{ scheme }, update] = useColorScheme();
 
   // アイコンは scheme から選ばず両方を描く。dark クラスは最初の描画の前に
   // 付いているので、ハイドレーションを待たずに正しいほうが見える

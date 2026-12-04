@@ -3,9 +3,9 @@ import type {
   EnumData,
   Field,
   FieldData,
+  FieldMessages,
   FileData,
   ListData,
-  FieldMessages,
   NumberData,
   ObjectData,
   TextData,
@@ -17,23 +17,17 @@ import type {
 } from './kinds';
 import { patternOf, read } from './read';
 
-/**
- * What the place a package declares for accepts beyond the shared options:
- * `required` where a missing value is refused rather than defaulted (a form,
- * an environment variable), `messages` where a visitor is shown why (a form).
- */
-export type Mode = {
-  readonly required: boolean;
-  readonly messages: boolean;
-};
+// 型には required と messages を、渡されたときだけ印として残す。種類の data
+// 型のまま（required?: boolean）だと、宣言を受け取るパッケージが「required で
+// ない」「messages を持たない」を型で求められない。Omit を別名にしないのは、
+// 利用者の d.ts に公開していない型の名前が書かれないようにするため
+type RequiredMark<Required> = [Required] extends [true]
+  ? { readonly required: true }
+  : unknown;
 
-type Extra<
-  M extends Mode,
-  Required extends boolean,
-> = (M['required'] extends true ? { readonly required?: Required } : unknown) &
-  (M['messages'] extends true
-    ? { readonly messages?: FieldMessages }
-    : unknown);
+type MessagesMark<Messages> = [Messages] extends [undefined]
+  ? unknown
+  : { readonly messages: FieldMessages };
 
 type Present<Value, Default, Required> = [Default] extends [undefined]
   ? [Required] extends [true]
@@ -41,71 +35,117 @@ type Present<Value, Default, Required> = [Default] extends [undefined]
     : Value | undefined
   : Value;
 
-type TextOptions = {
+type TextBuilder<Kind extends TextKind> = <
+  const Required extends boolean = false,
+  const Messages extends FieldMessages | undefined = undefined,
+>(options?: {
   readonly default?: string;
   readonly minLength?: number;
   readonly maxLength?: number;
   readonly pattern?: string;
-};
-
-type TextBuilder<M extends Mode, Kind extends TextKind> = (
-  options?: TextOptions & Extra<M, boolean>,
-) => Field<string, TextData & { readonly '~kind': Kind }>;
-
-type NumberBuilder<M extends Mode, Kind extends 'number' | 'integer'> = <
-  const Default extends number | undefined = undefined,
-  const Required extends boolean = false,
->(
-  options?: {
-    readonly default?: Default;
-    readonly min?: number;
-    readonly max?: number;
-    readonly step?: number;
-  } & Extra<M, Required>,
-) => Field<
-  Present<number, Default, Required>,
-  NumberData & { readonly '~kind': Kind }
+  readonly required?: Required;
+  readonly messages?: Messages;
+}) => Field<
+  string,
+  Omit<TextData, 'required' | 'messages'> & {
+    readonly '~kind': Kind;
+  } & RequiredMark<Required> &
+    MessagesMark<Messages>
 >;
 
-type BooleanBuilder<M extends Mode> = (
-  options?: { readonly default?: boolean } & Extra<M, boolean>,
-) => Field<boolean, BooleanData>;
+type NumberBuilder<Kind extends 'number' | 'integer'> = <
+  const Default extends number | undefined = undefined,
+  const Required extends boolean = false,
+  const Messages extends FieldMessages | undefined = undefined,
+>(options?: {
+  readonly default?: Default;
+  readonly min?: number;
+  readonly max?: number;
+  readonly step?: number;
+  readonly required?: Required;
+  readonly messages?: Messages;
+}) => Field<
+  Present<number, Default, Required>,
+  Omit<NumberData, 'required' | 'messages'> & {
+    readonly '~kind': Kind;
+  } & RequiredMark<Required> &
+    MessagesMark<Messages>
+>;
 
-type EnumBuilder<M extends Mode> = <
+// 既定の true も印にする。チェックの外れた箱は何も送らず既定に読まれるので、
+// form は既定 true の boolean を型で拒む
+type BooleanBuilder = <
+  const Default extends boolean | undefined = undefined,
+  const Required extends boolean = false,
+  const Messages extends FieldMessages | undefined = undefined,
+>(options?: {
+  readonly default?: Default;
+  readonly required?: Required;
+  readonly messages?: Messages;
+}) => Field<
+  boolean,
+  Omit<BooleanData, 'required' | 'messages' | 'default'> &
+    ([Default] extends [true] ? { readonly default: true } : unknown) &
+    RequiredMark<Required> &
+    MessagesMark<Messages>
+>;
+
+type EnumBuilder = <
   const Values extends readonly [string, ...string[]],
   const Default extends Values[number] | undefined = undefined,
   const Required extends boolean = false,
+  const Messages extends FieldMessages | undefined = undefined,
 >(
   values: Values,
-  options?: { readonly default?: Default } & Extra<M, Required>,
-) => Field<Present<Values[number], Default, Required>, EnumData>;
-
-type TimeBuilder<M extends Mode, Kind extends TimeKind> = <
-  const Default extends string | undefined = undefined,
-  const Required extends boolean = false,
->(
   options?: {
     readonly default?: Default;
-    readonly min?: string;
-    readonly max?: string;
-  } & Extra<M, Required>,
+    readonly required?: Required;
+    readonly messages?: Messages;
+  },
 ) => Field<
+  Present<Values[number], Default, Required>,
+  Omit<EnumData, 'required' | 'messages'> &
+    RequiredMark<Required> &
+    MessagesMark<Messages>
+>;
+
+type TimeBuilder<Kind extends TimeKind> = <
+  const Default extends string | undefined = undefined,
+  const Required extends boolean = false,
+  const Messages extends FieldMessages | undefined = undefined,
+>(options?: {
+  readonly default?: Default;
+  readonly min?: string;
+  readonly max?: string;
+  readonly required?: Required;
+  readonly messages?: Messages;
+}) => Field<
   Present<string, Default, Required>,
-  TimeData & { readonly '~kind': Kind }
+  Omit<TimeData, 'required' | 'messages'> & {
+    readonly '~kind': Kind;
+  } & RequiredMark<Required> &
+    MessagesMark<Messages>
 >;
 
 type Item<F> = Exclude<ValueOf<F>, undefined>;
 
-type ListBuilder<M extends Mode> = <const F extends Field>(
+type ListBuilder = <
+  const F extends Field,
+  const Messages extends FieldMessages | undefined = undefined,
+>(
   item: F,
   options?: {
     readonly default?: ReadonlyArray<Item<F>>;
     readonly min?: number;
     readonly max?: number;
-  } & (M['messages'] extends true
-    ? { readonly messages?: FieldMessages }
-    : unknown),
-) => Field<Array<Item<F>>, Omit<ListData, 'item'> & { readonly item: F }>;
+    readonly messages?: Messages;
+  },
+) => Field<
+  Array<Item<F>>,
+  Omit<ListData, 'item' | 'messages'> & {
+    readonly item: F;
+  } & MessagesMark<Messages>
+>;
 
 type ObjectBuilder = <const Fields extends Readonly<Record<string, Field>>>(
   fields: Fields,
@@ -114,46 +154,38 @@ type ObjectBuilder = <const Fields extends Readonly<Record<string, Field>>>(
   Omit<ObjectData, 'fields'> & { readonly fields: Fields }
 >;
 
-type FileBuilder<M extends Mode> = <const Required extends boolean = false>(
-  options?: { readonly accept?: string } & Extra<M, Required>,
-) => Field<[Required] extends [true] ? File : File | undefined, FileData>;
+type FileBuilder = <
+  const Required extends boolean = false,
+  const Messages extends FieldMessages | undefined = undefined,
+>(options?: {
+  readonly accept?: string;
+  readonly required?: Required;
+  readonly messages?: Messages;
+}) => Field<
+  [Required] extends [true] ? File : File | undefined,
+  Omit<FileData, 'required' | 'messages'> &
+    RequiredMark<Required> &
+    MessagesMark<Messages>
+>;
 
-/** The builders of the kinds every place shares. */
-export type Builders<M extends Mode> = {
-  readonly string: TextBuilder<M, 'string'>;
-  readonly email: TextBuilder<M, 'email'>;
-  readonly url: TextBuilder<M, 'url'>;
-  readonly tel: TextBuilder<M, 'tel'>;
-  readonly number: NumberBuilder<M, 'number'>;
-  readonly integer: NumberBuilder<M, 'integer'>;
-  readonly boolean: BooleanBuilder<M>;
-  readonly enum: EnumBuilder<M>;
-  readonly date: TimeBuilder<M, 'date'>;
-  readonly time: TimeBuilder<M, 'time'>;
-  readonly datetime: TimeBuilder<M, 'datetime'>;
-  readonly list: ListBuilder<M>;
+/** The type of `field`: a builder per kind of value. */
+export type Builders = {
+  readonly string: TextBuilder<'string'>;
+  readonly email: TextBuilder<'email'>;
+  readonly url: TextBuilder<'url'>;
+  readonly tel: TextBuilder<'tel'>;
+  readonly password: TextBuilder<'password'>;
+  readonly number: NumberBuilder<'number'>;
+  readonly integer: NumberBuilder<'integer'>;
+  readonly boolean: BooleanBuilder;
+  readonly enum: EnumBuilder;
+  readonly date: TimeBuilder<'date'>;
+  readonly time: TimeBuilder<'time'>;
+  readonly datetime: TimeBuilder<'datetime'>;
+  readonly file: FileBuilder;
+  readonly list: ListBuilder;
   readonly object: ObjectBuilder;
 };
-
-type FormMode = { readonly required: true; readonly messages: true };
-
-/** A form's builders: the shared kinds, and the two only a form holds. */
-export type FormBuilders = Builders<FormMode> & {
-  readonly password: TextBuilder<FormMode, 'password'>;
-  readonly file: FileBuilder<FormMode>;
-};
-
-/** A state's builders: nothing is required, and a visitor is shown nothing. */
-export type StateBuilders = Builders<{
-  readonly required: false;
-  readonly messages: false;
-}>;
-
-/** A route param's or an environment variable's builders. */
-export type TextBuilders = Builders<{
-  readonly required: true;
-  readonly messages: false;
-}>;
 
 const COMMON = ['default', 'required', 'messages'];
 const OPTIONS: Readonly<Record<FieldData['~kind'], readonly string[]>> = {
@@ -239,11 +271,14 @@ const time =
     define(options, { ...options, '~kind': kind });
 
 /**
- * Every builder. A package hands its users the ones its places hold, typed
- * as `StateBuilders`, `FormBuilders` or `TextBuilders`: the declaration is
- * the same data whichever package built it, so a form reads a state's.
+ * Declares a value: its kind, its constraints, its default, and for a form
+ * its words — `field.integer({ min: 1, default: 1 })`. The declaration is
+ * plain, frozen data that any package reads, so one declared for a page
+ * state's URL is also a GET form's fields. A package refuses, as it is
+ * handed one, what its place cannot hold (a page state a `password`, a form
+ * a `boolean` that defaults to `true`), by type where it can.
  */
-export const field: FormBuilders = {
+export const field: Builders = {
   string: text('string'),
   email: text('email'),
   url: text('url'),
@@ -269,4 +304,4 @@ export const field: FormBuilders = {
   ): ListData => define(options, { ...options, '~kind': 'list', item }),
   object: (fields: Readonly<Record<string, FieldData>>): ObjectData =>
     define(undefined, { '~kind': 'object', fields: { ...fields } }),
-} as FormBuilders;
+} as Builders;

@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { FC, KeyboardEvent, PropsWithChildren } from 'react';
 
 import { mergeRefs } from '../../../helpers';
-import { ChevronIcon } from '../../icons/chevron';
+import { ChevronRightIcon } from '../../icons/chevron-right';
 import { useCanHover, useHoverIntent, useListNavigation } from '../_internal';
 import { PopoverBase } from '../popover';
 import { useOpenContext, usePopoverContext } from '../popover/hooks';
@@ -180,7 +180,7 @@ const SubMenuInner: FC<
         ref={mergeRefs(triggerRef, popover.setTriggerRef, parentItemProps.ref)}
       >
         <span>{label}</span>
-        <ChevronIcon direction="right" size="sm" />
+        <ChevronRightIcon size="sm" />
       </button>
       <MenuContextProvider value={{ ...nav, closeRoot: parentMenu.closeRoot }}>
         <PopoverBase.Content

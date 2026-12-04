@@ -1,6 +1,7 @@
 'use client';
 
-import { definePageState, field, useAppState } from '@k8ordo/state';
+import { field } from '@k8ordo/field';
+import { definePageState, useAppState } from '@k8ordo/state';
 import { Badge, DataTable, EmptyState, Pagination } from '@k8ordo/ui';
 import type { DataTableColumn, DataTableSort } from '@k8ordo/ui';
 import { useState } from 'react';
@@ -34,7 +35,7 @@ const COLUMNS: Array<DataTableColumn<Member>> = [
     id: 'projects',
     header: 'Projects',
     cell: (member) => member.projects,
-    align: 'right',
+    align: 'end',
     sortable: true,
   },
 ];
@@ -132,11 +133,11 @@ export function DataTableUrlStatePreview() {
         sort={current}
       />
       <Pagination
-        currentPage={page}
         onChange={(next) => {
           update({ page: next }, { history: 'push' });
         }}
         totalPages={totalPages}
+        value={page}
       />
     </div>
   );
