@@ -369,9 +369,13 @@ The default is never stored, so changing the definition's
 
 ## Testing
 
-Under a browser, `localStorage.clear()`, remove the class from
-`document.documentElement`, and `resetStateRegistry()` from
-`@k8ordo/state/testing` between tests; render the hook under
+Under a browser, call `resetColorScheme()` from
+`@k8ordo/color-scheme/testing` between tests, once what the last test
+rendered is unmounted. It puts the document back as a first visit finds
+it: the stored row, the `dark` class on `<html>` and the theme-color
+`<meta>` the script wrote go, and `@k8ordo/state`'s registry is emptied —
+the preference's store lives there, so every other state's store goes with
+it, as `resetStateRegistry()` would. Render the hook under
 `<ColorSchemeProvider scheme={defineColorScheme()}>` (a `wrapper`) — with
 `{ defaultPreference: 'dark' }` to test a default — and change the
 preference through `useAppState(colorSchemeState)`, as a component does.

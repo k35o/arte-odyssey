@@ -1,5 +1,4 @@
 import { useAppState } from '@k8ordo/state';
-import { resetStateRegistry } from '@k8ordo/state/testing';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { hydrateRoot } from 'react-dom/client';
@@ -14,6 +13,7 @@ import {
 } from 'vite-plus/test';
 import { renderHook } from 'vitest-browser-react';
 
+import * as main from './index';
 import { ColorSchemeProvider, useColorScheme } from './provider';
 import {
   colorSchemeScriptHash,
@@ -23,6 +23,7 @@ import {
 } from './scheme';
 import type { ColorSchemePreference } from './scheme';
 import { ColorSchemeScript } from './script';
+import { resetColorScheme } from './testing';
 
 type Options = Parameters<typeof defineColorScheme>[0];
 
@@ -80,12 +81,37 @@ const useChoice = () => {
 };
 
 beforeEach(() => {
-  localStorage.clear();
-  root.classList.remove('dark');
-  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
-    meta.remove();
-  }
-  resetStateRegistry();
+  resetColorScheme();
+});
+
+it('offers resetColorScheme from the testing entry and never from the main one', () => {
+  expect(resetColorScheme).toBeTypeOf('function');
+  expect(Object.keys(main)).not.toContain('resetColorScheme');
+});
+
+describe('resetColorScheme', () => {
+  it('puts back what a visit left: the stored choice, the class, the theme colour and the store', async () => {
+    run({ themeColor });
+    const first = await renderHook(() => useChoice(), {
+      wrapper: SystemByDefault,
+    });
+    first.result.current.setPreference('dark');
+    await vi.waitFor(() => {
+      expect(root.classList.contains('dark')).toBe(true);
+    });
+    await first.unmount();
+
+    resetColorScheme();
+
+    expect(localStorage.getItem(colorSchemeState.storageKey)).toBeNull();
+    expect(root.classList.contains('dark')).toBe(false);
+    expect(document.querySelector('meta[name="theme-color"]')).toBeNull();
+    const next = await renderHook(() => useChoice(), {
+      wrapper: SystemByDefault,
+    });
+    expect(next.result.current.preference).toBe('system');
+    expect(next.result.current.scheme).toBe('light');
+  });
 });
 
 describe('useColorScheme', () => {

@@ -34,9 +34,10 @@ When installed via npm, these docs live under `node_modules/@k8ordo/color-scheme
   allowing the inline script under a Content-Security-Policy (by nonce or by
   hash, and what a blocked script costs), reading the scheme with the hook
   and the preference through `@k8ordo/state` (a toggle and a three-way
-  switcher), the stored row, what it guarantees, and testing.
+  switcher), the stored row, what it guarantees, and testing
+  (`resetColorScheme()` from `/testing` between tests).
 
-## Entry point
+## Entry points
 
 - `@k8ordo/color-scheme` —
   `defineColorScheme({ defaultPreference?, themeColor? }?)` returns the
@@ -70,3 +71,8 @@ When installed via npm, these docs live under `node_modules/@k8ordo/color-scheme
   default applies again.
   Types: `ColorScheme`, `ColorSchemeDefinition`, `ColorSchemePreference`,
   `ColorSchemeProviderProps`, `ColorSchemeScriptProps`.
+- `@k8ordo/color-scheme/testing` — `resetColorScheme()`, for browser tests
+  once what was rendered is unmounted: removes the stored row, the `dark`
+  class on `<html>` and the theme-color `<meta>` the script wrote, and
+  empties `@k8ordo/state`'s registry, where the preference's store lives
+  (every other state's store with it).

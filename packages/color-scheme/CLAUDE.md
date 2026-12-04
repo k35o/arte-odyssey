@@ -121,14 +121,18 @@ src/
   script.tsx      ColorSchemeScript ('use client': only its props reach the payload)
   provider.tsx    ColorSchemeProvider + useColorScheme ('use client')
   index.ts
+  testing.ts      the ./testing entry: resetColorScheme()
 ```
 
 ## Conventions
 
 - `type`, not `interface`; comments explain why the straightforward version
   was not used.
-- Browser tests clear localStorage, the class, the theme-color `<meta>`,
-  and the state registry between cases; the test browser prefers light,
+- Browser tests call `resetColorScheme()` (`src/testing.ts`, the
+  `./testing` entry users get) between cases — the stored row, the class,
+  the theme-color `<meta>` the script marked, and `@k8ordo/state`'s
+  registry, the one way to drop the preference's store, so it empties every
+  state's; the test browser prefers light,
   which is what "system" resolves to there. A client-only mount
   (`renderHook`) renders no script — React does not execute an inline
   `<script>` it creates, and logs a development error saying so — so the

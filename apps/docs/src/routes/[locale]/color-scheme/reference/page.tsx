@@ -240,6 +240,15 @@ export default function ColorSchemeReferencePage() {
       </ApiEntry>
 
       <ApiEntry
+        caveats={t.resetCaveats}
+        from={`${FROM}/testing`}
+        id="reset-color-scheme"
+        name="resetColorScheme"
+        signature="resetColorScheme(): void"
+        summary={t.resetSummary}
+      />
+
+      <ApiEntry
         from={FROM}
         id="color-scheme"
         name="ColorScheme"

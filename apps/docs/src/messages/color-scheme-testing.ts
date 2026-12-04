@@ -10,29 +10,19 @@ export const resetTitle = message({
   en: 'Resetting between tests',
 });
 
-export const resetStorageCallout = message({
-  ja: '前のテストで保存した選択を消す',
-  en: 'Removes the preference an earlier test stored',
-});
-
-export const resetClassCallout = message({
-  ja: 'プロバイダのeffectが付けたクラスを外す',
-  en: 'Removes the class the provider’s effect added',
-});
-
-export const resetRegistryCallout = message({
-  ja: '@k8ordo/stateのストアをリセットする',
-  en: 'Resets the @k8ordo/state stores',
+export const resetCallout = message({
+  ja: '前のテストが残した選択とクラス、ストアを片付ける',
+  en: 'Clears what an earlier test left: the choice, the class and the store',
 });
 
 export const resetWhy = message({
-  ja: 'localStorageと`<html>`のクラス、`@k8ordo/state`のストアは、どれもテストをまたいで残ります。ストアはキーごとに1つ作られ、`resetStateRegistry()`を呼ぶまで前のテストの値を保ちます。',
-  en: 'localStorage, the class on `<html>` and the `@k8ordo/state` stores all persist across tests. A store is created once per key and keeps an earlier test’s values until `resetStateRegistry()` runs.',
+  ja: 'localStorageに保存した選択と`<html>`のクラス、`@k8ordo/state`のストアは、どれもテストをまたいで残ります。`resetColorScheme()`は、これらを初めて訪れたときの状態に戻します。インラインスクリプトが書いたtheme-colorの`<meta>`も消します。',
+  en: 'The choice stored in localStorage, the class on `<html>` and the `@k8ordo/state` store all persist across tests. `resetColorScheme()` puts them back as a first visit finds them, and removes the theme-color `<meta>` the inline script wrote too.',
 });
 
 export const resetUnmount = message({
-  ja: '`resetStateRegistry()`は、フックを使うコンポーネントをアンマウントしてから呼びます。マウントされたままのフックは古いストアを持ち続けます。vitest-browser-reactなら、前のテストの描画は各テストの前に片付けられます。',
-  en: 'Call `resetStateRegistry()` after every component using the hook is unmounted. A hook that stays mounted keeps its old store. With vitest-browser-react, the previous test’s render is cleaned up before each test.',
+  ja: '好みのストアは`@k8ordo/state`のレジストリにあるので、`resetColorScheme()`はレジストリごと空にします。ほかのstateのストアも消えます。呼ぶのは、フックを使うコンポーネントをアンマウントしてからです。マウントされたままのフックは古いストアを持ち続けます。vitest-browser-reactなら、前のテストの描画は各テストの前に片付けられます。',
+  en: 'The preference’s store lives in the `@k8ordo/state` registry, so `resetColorScheme()` empties the whole registry, and every other state’s store goes with it. Call it after every component using the hook is unmounted: a hook that stays mounted keeps its old store. With vitest-browser-react, the previous test’s render is cleaned up before each test.',
 });
 
 export const renderTitle = message({

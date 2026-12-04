@@ -212,6 +212,22 @@ export const hashExampleAfter = message({
   en: ' guide.',
 });
 
+export const resetSummary = message({
+  ja: 'ブラウザのテストの間で、初めて訪れたときの状態に戻します。保存した選択と`<html>`のクラス、インラインスクリプトが書いたtheme-colorの`<meta>`を消し、好みのストアを捨てます。',
+  en: 'Puts things back as a first visit finds them, between browser tests. It removes the stored choice, the class on `<html>` and the theme-color `<meta>` the inline script wrote, and drops the preference’s store.',
+});
+
+export const resetCaveats = [
+  message({
+    ja: '先にコンポーネントをアンマウントしてください。',
+    en: 'Unmount components first.',
+  }),
+  message({
+    ja: '好みのストアは`@k8ordo/state`のレジストリにあるので、レジストリごと空にします。ほかのstateのストアも消えます。',
+    en: 'The preference’s store lives in the `@k8ordo/state` registry, so the whole registry is emptied, and every other state’s store goes with it.',
+  }),
+] as const;
+
 export const colorSchemeSummary = message({
   ja: '画面に出せる配色です。`useColorScheme()`が返す値の型です。',
   en: 'A scheme that can be on screen. The type of what `useColorScheme()` returns.',

@@ -7,13 +7,11 @@ import * as m from '../../../../messages';
 
 const t = m.colorSchemeTesting;
 
-const RESET = `import { resetStateRegistry } from '@k8ordo/state/testing';
+const RESET = `import { resetColorScheme } from '@k8ordo/color-scheme/testing';
 import { beforeEach } from 'vitest';
 
 beforeEach(() => {
-  localStorage.clear();
-  document.documentElement.classList.remove('dark');
-  resetStateRegistry();
+  resetColorScheme();
 });`;
 
 const RENDER = `import {
@@ -96,11 +94,7 @@ export default function ColorSchemeTestingPage() {
     <DocPage introduction={t.introduction} path="/:locale/color-scheme/testing">
       <DocSection id="reset" title={t.resetTitle}>
         <CodeBlock
-          callouts={{
-            5: t.resetStorageCallout(),
-            6: t.resetClassCallout(),
-            7: t.resetRegistryCallout(),
-          }}
+          callouts={{ 5: t.resetCallout() }}
           code={RESET}
           lang="ts"
           title="color-scheme.test.tsx"
