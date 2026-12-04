@@ -88,12 +88,12 @@ export type Locales<
   readonly delocalize: (pathname: string) => Delocalized<L>;
   /**
    * The params declaration of a `[locale]` route segment, for
-   * `@k8ordo/framework`: `export const paramsSchema = locales.paramsSchema`
-   * makes `/fr/…` a pathname the pattern does not answer. On a server, the
+   * `@k8ordo/framework`: exported from the segment's layout, it makes
+   * `/fr/…` a pathname the pattern does not answer. On a server, the
    * framework makes the locale it accepted the current one for the render of
    * the page that accepted it, which is how `getLocale()` knows it there.
    */
-  readonly paramsSchema: Field<{ locale: L }, ObjectData>;
+  readonly params: Field<{ locale: L }, ObjectData>;
   /**
    * The locale of the render in progress. In the browser it is the first
    * segment of `location.pathname` below Vite's `base`; on the server it is the locale a
@@ -186,9 +186,10 @@ const resolveTimeZone = (value: unknown): string | null => {
 
 /**
  * Declares the locale set once. Everything that needs to know which locales
- * exist — the params schema of the `[locale]` segment, the static build's
- * path expansion, the language switcher, negotiation for a `/` redirect,
- * every message — reads this value, so the list is spelled in one place.
+ * exist — the params declaration of the `[locale]` segment, the static
+ * build's path expansion, the language switcher, negotiation for a `/`
+ * redirect, every message — reads this value, so the list is spelled in one
+ * place.
  *
  * ```ts
  * export const locales = defineLocales({
@@ -305,7 +306,7 @@ export const defineLocales = <
   };
 
   // 件数は上で確かめた
-  const paramsSchema = field.object({
+  const params = field.object({
     locale: field.enum(list as [L, ...L[]], { required: true }),
   });
 
@@ -322,7 +323,7 @@ export const defineLocales = <
     negotiateRequest,
     localize,
     delocalize,
-    paramsSchema,
+    params,
     getLocale,
     run,
     ...intlFormats(getLocale, byTag),

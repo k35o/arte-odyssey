@@ -229,21 +229,22 @@ describe('localize / delocalize', () => {
   });
 });
 
-describe('paramsSchema', () => {
+describe('params', () => {
   it('declares the locale param as one of the set, and nothing else', () => {
-    expect(
-      read(locales.paramsSchema, { locale: 'en', slug: 'x' }),
-    ).toStrictEqual({ value: { locale: 'en' }, issues: [] });
-    expect(read(locales.paramsSchema, { locale: 'fr' }).issues).toMatchObject([
+    expect(read(locales.params, { locale: 'en', slug: 'x' })).toStrictEqual({
+      value: { locale: 'en' },
+      issues: [],
+    });
+    expect(read(locales.params, { locale: 'fr' }).issues).toMatchObject([
       { path: ['locale'], flag: 'typeMismatch' },
     ]);
-    expect(read(locales.paramsSchema, {}).issues).toMatchObject([
+    expect(read(locales.params, {}).issues).toMatchObject([
       { path: ['locale'], flag: 'valueMissing' },
     ]);
   });
 
   it('types the locale it reads as the set’s union', () => {
-    expectTypeOf<ValueOf<typeof locales.paramsSchema>>().toEqualTypeOf<{
+    expectTypeOf<ValueOf<typeof locales.params>>().toEqualTypeOf<{
       locale: 'ja' | 'en';
     }>();
   });
