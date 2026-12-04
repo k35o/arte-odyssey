@@ -1,4 +1,4 @@
-export { definePageState, urlReader } from './page-state';
+export { definePageState } from './page-state';
 export type { HashOf, PageState, SlotOf } from './page-state';
 export type {
   FieldValues,

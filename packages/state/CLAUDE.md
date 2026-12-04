@@ -245,6 +245,7 @@ src/
   hash/codec.ts        HashCodec: one field ⇄ the URL's fragment
   entry/codec.ts       StoredCodec: read stored values as field.object(fields) (entry, local, session, cookie)
   page-state.ts        definePageState(); slot disjointness; urlReader (a url declaration's reader, for the framework)
+  internal.ts          the ./internal entry: urlReader, which only the framework's generated table imports
   storage-state.ts     defineLocalState() / defineSessionState(); storageKey, inlineRead
   cookie-state.ts      defineCookieState(); cookie name, parseCookies, cookie() for a server's write
   row/codec.ts         RowCodec: [version, values] envelope, migrate, stale write-back flag

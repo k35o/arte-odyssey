@@ -337,11 +337,6 @@ Static mode refuses the export: a file is the same whatever the search
 holds. Building links is unaffected — `href` is pure and runs anywhere,
 including in a Server Component.
 
-`urlReader(fields)` is that reading on its own — a url declaration in,
-`(input) => values` out, the codec built once — for code handed the
-declaration without its definition; the framework's generated table calls
-it.
-
 `href` is pure: unspecified fields mean their default, and default values are
 omitted from the query, so every link is canonical and as short as it can be.
 What it is handed is the URL the router built, not a path of its own — see

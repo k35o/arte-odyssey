@@ -693,7 +693,7 @@ export const emitRoutesModule = (
     '',
     `import { defineRoutes } from '${GENERATED_FROM}';`,
     ...(searchReaders.size > 0
-      ? [`import { urlReader } from '@k8ordo/state';`]
+      ? [`import { urlReader } from '@k8ordo/state/internal';`]
       : []),
     `import type { ${typeImports.join(', ')} } from '${GENERATED_FROM}';`,
     ...(hasLazy ? [`import { lazy } from 'react';`] : []),

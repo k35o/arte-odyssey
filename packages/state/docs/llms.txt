@@ -61,8 +61,6 @@ When installed via npm, these docs live under `node_modules/@k8ordo/state/docs/`
   server mode a page that exports `search = listState.url` receives the slot parsed as
   `search` and is loaded again when the search moves; any other framework
   page never sees the search, and the url slot is read in the browser);
-  `urlReader(fields)` is that reading for a url declaration alone, the codec
-  built once (what the framework's generated table calls);
   `href(url, values?)` puts the state on the URL the router built —
   `@k8ordo/router`'s `href()` (`listState.href(href('/products'), { page: 2 })`),
   a Next.js `Route`, or `''` for the page itself (`?page=2`) — rewriting only

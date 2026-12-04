@@ -783,7 +783,8 @@ pnpm check         # check:write to auto-fix
 - **Only a page that declared it reads the search.** A page exporting
   `search` (a `@k8ordo/state` url declaration) is found by parsing, like
   `params`; the generated table reads it through state's
-  `urlReader` in `searchReaders`, made from the page's module (the handler
+  `urlReader` (`@k8ordo/state/internal`, the entry no application imports)
+  in `searchReaders`, made from the page's module (the handler
   keeps one per module), types the page's `search` by what that returns
   (`SearchReads`), and the generated `Register` carries it for `PageProps` — which is
   why the generator refuses the export in an application that does not

@@ -38,6 +38,11 @@ describe('urlReader', () => {
     });
   });
 
+  it('is offered from the internal entry the framework imports, never from the main one', async () => {
+    expect(Object.keys(await import('./index'))).not.toContain('urlReader');
+    expect((await import('./internal')).urlReader).toBe(urlReader);
+  });
+
   it('refuses fields a URL cannot hold, when it is built', () => {
     expect(() =>
       urlReader({ tags: field.list(field.string(), { default: ['a'] }) }),

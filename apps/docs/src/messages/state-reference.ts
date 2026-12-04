@@ -90,28 +90,6 @@ export const pageCaveats = [
   }),
 ] as const;
 
-export const readerSummary = message({
-  ja: '`url`のフィールドだけから、`parseUrl`と同じ手順でクエリを読む関数を作ります。定義を持たず、`url`の宣言だけを渡されたコードで使います。',
-  en: 'Builds, from `url` fields alone, a function that reads a query the way `parseUrl` does. For code that is handed the declaration without its definition.',
-});
-
-export const readerFields = message({
-  ja: '`url`のフィールド。定義の`url`をそのまま渡せます。',
-  en: 'The `url` fields. A definition’s `url` fits as it is.',
-});
-
-export const readerReturns = message({
-  ja: 'クエリを読む関数。読む手順は`urlReader`を呼んだときに1回だけ組み立てます。',
-  en: 'A function that reads a query. The reader is built once, when `urlReader` is called.',
-});
-
-export const readerCaveats = [
-  message({
-    ja: '`@k8ordo/framework`のserverモードは、`search`をexportしたページのクエリをこれで読みます。',
-    en: '`@k8ordo/framework`’s server mode reads the query of a page that exports `search` through it.',
-  }),
-] as const;
-
 export const localSummary = message({
   ja: 'localStorageに置く状態を定義します。消すまで残り、同じ端末のすべてのタブで共有されます。',
   en: 'Defines state in localStorage. It stays until deleted and is shared by every tab on the device.',
@@ -421,8 +399,8 @@ export const storedFieldsSummary = message({
 });
 
 export const urlInputSummary = message({
-  ja: '`parseUrl`と、`urlReader`が返す関数が受け取るクエリの型です。`URLSearchParams`か、フレームワークがページに渡す形のオブジェクトです。',
-  en: 'The query `parseUrl` and the function from `urlReader` take: a `URLSearchParams`, or an object in the shape frameworks hand a page.',
+  ja: '`parseUrl`が受け取るクエリの型です。`URLSearchParams`か、フレームワークがページに渡す形のオブジェクトです。',
+  en: 'The query `parseUrl` takes: a `URLSearchParams`, or an object in the shape frameworks hand a page.',
 });
 
 export const updateFnSummary = message({

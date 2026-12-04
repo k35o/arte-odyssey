@@ -69,24 +69,6 @@ export default function StateReferencePage() {
       </ApiEntry>
 
       <ApiEntry
-        caveats={t.readerCaveats}
-        from={FROM}
-        id="url-reader"
-        name="urlReader"
-        params={[
-          { name: 'fields', type: 'UrlFields', description: t.readerFields },
-        ]}
-        returns={{
-          type: '(input: UrlInput) => ValuesOf<Url>',
-          description: t.readerReturns,
-        }}
-        signature={`urlReader<Url extends UrlFields>(
-  fields: Url,
-): (input: UrlInput) => ValuesOf<Url>`}
-        summary={t.readerSummary}
-      />
-
-      <ApiEntry
         caveats={t.localCaveats}
         fields={[
           { name: 'kind', type: "'local'", description: t.fieldKind },
