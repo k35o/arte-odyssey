@@ -412,8 +412,8 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 
 ### Overlays
 
-- **Dialog** — \`title\`（h2 の見出しと閉じるボタン）か \`label\`, \`description?\`, \`role?: 'dialog'|'alertdialog'\`, \`isOpen?\`/\`defaultOpen?\`/\`onClose?\`, \`side: 'center'|'bottom'\`（\`DialogSide\`）。onClose は閉じる操作のときだけ呼ばれ、閉じても子は残る
-- **Drawer** — \`title\`, \`description?\`, \`isOpen?\`/\`defaultOpen?\`/\`onClose?\`, \`side: 'left'|'right'\`（\`DrawerSide\`）
+- **Dialog** — \`title\`（h2 の見出しと閉じるボタン）か \`label\`, \`description?\`, \`role?: 'dialog'|'alertdialog'\`, \`isOpen?\`/\`defaultOpen?\`/\`onChange?(isOpen)\`, \`side: 'center'|'bottom'\`（\`DialogSide\`）。onChange はダイアログ自身が開閉したときだけ呼ばれ（\`isOpen\` を変えたときは呼ばれない）、閉じても子は残る
+- **Drawer** — \`title\`, \`description?\`, \`isOpen?\`/\`defaultOpen?\`/\`onChange?(isOpen)\`, \`side: 'left'|'right'\`（\`DrawerSide\`）
 - **Popover**（compound: \`Root\` / \`Trigger\` / \`Content\`、\`placement\`。いつも dialog で、\`Content\` は \`label\` を名前にして面（地・角丸・影）を描く。余白は中身で作る）
 - **Tooltip**（compound: \`Root\` / \`Trigger\` / \`Content\`、\`placement\`）
 - **DropdownMenu**（compound: \`Root\`(\`placement\`) / \`Trigger\`(\`label\`, \`size\`, \`variant\`, \`color\`) / \`IconTrigger\`(\`icon\`, \`label\`, \`size\`, \`variant\`, \`color\`) / \`Content\` / \`Item\`(\`label\` と \`onAction\`、またはリンクなら \`href\`)）

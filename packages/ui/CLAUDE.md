@@ -71,10 +71,10 @@ library. Reuse `useControllableState`.
 
 - **State (controlled)**: `isOpen` for open/closed; a meaningful name such as `selectedId` or `value` for a selection.
 - **Initial value (uncontrolled)**: `defaultOpen` / `defaultValue` / `defaultSelectedId`.
-- **Change notification**: the component's main state notifies through `onChange?: (next) => void` (a close-only action is `onClose?`); any other state notifies through `on<Prop>Change`, named after its prop (`expandedIds` → `onExpandedIdsChange`, `selectedIds` → `onSelectedIdsChange`).
+- **Change notification**: the component's main state notifies through `onChange?: (next) => void`, open/closed included (`onChange?: (isOpen: boolean) => void`), called for a change the component makes itself and never for a change of the controlled prop (a component with no open state, only a close button, takes `onClose?`: `Alert`); any other state notifies through `on<Prop>Change`, named after its prop (`expandedIds` → `onExpandedIdsChange`, `selectedIds` → `onSelectedIdsChange`).
 - **Arrays**: a prop that takes an array takes it `readonly` (`readonly string[]`), and a notification hands over a new `string[]`, so a `useState<string[]>` setter can be passed as it is.
 
-For example: `Dialog` and `Drawer` take `isOpen?` + `defaultOpen?` + `onClose?`;
+For example: `Dialog`, `Drawer`, and `CommandPalette` take `isOpen?` + `defaultOpen?` + `onChange?`;
 `Tabs.Root` takes `selectedId` + `onChange?`, or `defaultSelectedId` when uncontrolled;
 `Accordion.Item` takes `isOpen?` + `defaultOpen?` + `onChange?`.
 

@@ -34,7 +34,7 @@ export const Default = meta.story({
   },
   args: {
     isOpen: true,
-    onClose: fn(),
+    onChange: fn(),
     title: 'メニュー',
     children: (
       <nav className={styles.nav}>
@@ -70,7 +70,7 @@ export const Left = meta.story({
   },
   args: {
     isOpen: true,
-    onClose: fn(),
+    onChange: fn(),
     side: 'left',
     title: 'メニュー',
     children: (
@@ -127,7 +127,7 @@ export const Uncontrolled = meta.story({
 export const ClickInside = meta.story({
   args: {
     defaultOpen: true,
-    onClose: fn(),
+    onChange: fn(),
     title: 'メニュー',
     children: <p>中身</p>,
   },
@@ -145,9 +145,8 @@ export const ClickInside = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: '閉じる' }));
 
     await expect(dialog).not.toHaveAttribute('open');
-    await waitFor(() => {
-      expect(args.onClose).toHaveBeenCalledOnce();
-    });
+    await expect(args.onChange).toHaveBeenCalledOnce();
+    await expect(args.onChange).toHaveBeenCalledWith(false);
   },
 });
 
@@ -155,7 +154,7 @@ export const WithTrigger = meta.story({
   args: {
     title: 'フィルター',
     children: <p>一覧に出す項目を選びます。</p>,
-    onClose: fn(),
+    onChange: fn(),
     renderTrigger: (trigger) => <Button {...trigger}>フィルターを開く</Button>,
   },
   play: async ({ args, canvas, userEvent }) => {
@@ -165,12 +164,14 @@ export const WithTrigger = meta.story({
     const dialog = canvas.getByRole('dialog', { name: 'フィルター' });
     await expect(dialog).toHaveAttribute('open');
     await expect(dialog.matches(':modal')).toBe(true);
+    await waitFor(() => {
+      expect(args.onChange).toHaveBeenCalledWith(true);
+    });
 
     await userEvent.click(canvas.getByRole('button', { name: '閉じる' }));
     await expect(dialog).not.toHaveAttribute('open');
-    await waitFor(() => {
-      expect(args.onClose).toHaveBeenCalledOnce();
-    });
+    await expect(args.onChange).toHaveBeenCalledTimes(2);
+    await expect(args.onChange).toHaveBeenLastCalledWith(false);
     await expect(trigger).toHaveFocus();
   },
 });
@@ -178,10 +179,10 @@ export const WithTrigger = meta.story({
 // メニューの開閉を state で持ち、中身は開いている間だけ描く。Drawer は閉じても
 // 置いたままにし、枠ごと <Activity> で隠れるページの中にある
 const MenuFrameRender = ({
-  onClose,
+  onChange,
   title,
 }: {
-  onClose: () => void;
+  onChange: (isOpen: boolean) => void;
   title: ReactNode;
 }) => {
   const [hidden, setHidden] = useState(false);
@@ -205,9 +206,9 @@ const MenuFrameRender = ({
         </Button>
         <Drawer
           isOpen={menuOpen}
-          onClose={() => {
-            onClose();
-            setMenuOpen(false);
+          onChange={(next) => {
+            onChange(next);
+            setMenuOpen(next);
           }}
           side="left"
           title={title}
@@ -228,9 +229,9 @@ const MenuFrameRender = ({
 };
 
 export const MenuClosed = meta.story({
-  args: { onClose: fn(), title: 'サイト' },
-  render: ({ onClose, title }) => (
-    <MenuFrameRender onClose={onClose ?? (() => undefined)} title={title} />
+  args: { onChange: fn(), title: 'サイト' },
+  render: ({ onChange, title }) => (
+    <MenuFrameRender onChange={onChange ?? (() => undefined)} title={title} />
   ),
   play: async ({ args, canvas, userEvent }) => {
     const menu = canvas.getByRole('button', { name: 'メニュー' });
@@ -243,9 +244,8 @@ export const MenuClosed = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: '閉じる' }));
 
     await expect(dialog).not.toHaveAttribute('open');
-    await waitFor(() => {
-      expect(args.onClose).toHaveBeenCalledOnce();
-    });
+    await expect(args.onChange).toHaveBeenCalledOnce();
+    await expect(args.onChange).toHaveBeenCalledWith(false);
     await expect(menu).toHaveFocus();
     await expect(dialog).toBeInTheDocument();
     await expect(
@@ -255,11 +255,11 @@ export const MenuClosed = meta.story({
 });
 
 // 開いたまま枠ごと隠れると top layer から降り、戻ると state どおりに開き直す。
-// 隠れたことは閉じる操作ではないので onClose を呼ばない
+// 隠れたことは閉じる操作ではないので onChange を呼ばない
 export const MenuHiddenWithFrame = meta.story({
-  args: { onClose: fn(), title: 'サイト' },
-  render: ({ onClose, title }) => (
-    <MenuFrameRender onClose={onClose ?? (() => undefined)} title={title} />
+  args: { onChange: fn(), title: 'サイト' },
+  render: ({ onChange, title }) => (
+    <MenuFrameRender onChange={onChange ?? (() => undefined)} title={title} />
   ),
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'メニュー' }));
@@ -278,7 +278,7 @@ export const MenuHiddenWithFrame = meta.story({
 
     await expect(dialog).not.toHaveAttribute('open');
     await expect(document.querySelector(':modal')).toBeNull();
-    await expect(args.onClose).not.toHaveBeenCalled();
+    await expect(args.onChange).not.toHaveBeenCalled();
 
     await userEvent.click(canvas.getByRole('button', { name: '枠に戻る' }));
 
@@ -288,6 +288,6 @@ export const MenuHiddenWithFrame = meta.story({
     await expect(
       canvas.getByRole('button', { name: '別のページへ移る' }),
     ).toBeVisible();
-    await expect(args.onClose).not.toHaveBeenCalled();
+    await expect(args.onChange).not.toHaveBeenCalled();
   },
 });

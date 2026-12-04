@@ -171,7 +171,7 @@ export const SplitGroups = meta.story({
   },
 });
 
-const closed = fn();
+const changed = fn();
 
 // ⌘K / Ctrl+K で開く配線はアプリが持つ。閉じるとフォーカスは開く前の場所へ戻る
 const WithShortcut = () => {
@@ -200,9 +200,9 @@ const WithShortcut = () => {
       <CommandPalette
         isOpen={isOpen}
         items={ITEMS}
-        onClose={() => {
-          closed();
-          setIsOpen(false);
+        onChange={(next) => {
+          changed(next);
+          setIsOpen(next);
         }}
       />
     </>
@@ -227,7 +227,7 @@ export const Shortcut = meta.story({
 
     await expect(toggleTheme).toHaveBeenCalledOnce();
     await waitFor(async () => {
-      await expect(closed).toHaveBeenCalled();
+      await expect(changed).toHaveBeenCalledWith(false);
     });
     await waitFor(async () => {
       await expect(trigger).toHaveFocus();
@@ -255,7 +255,11 @@ export const Labelled = meta.story({
   },
 });
 
-const HidingCommandRender = ({ onClose }: { onClose: () => void }) => {
+const HidingCommandRender = ({
+  onChange,
+}: {
+  onChange: (isOpen: boolean) => void;
+}) => {
   const [hidden, setHidden] = useState(false);
   const [isOpen, setIsOpen] = useState(true);
   return (
@@ -279,9 +283,9 @@ const HidingCommandRender = ({ onClose }: { onClose: () => void }) => {
               },
             },
           ]}
-          onClose={() => {
-            onClose();
-            setIsOpen(false);
+          onChange={(next) => {
+            onChange(next);
+            setIsOpen(next);
           }}
         />
       </Activity>
@@ -290,11 +294,11 @@ const HidingCommandRender = ({ onClose }: { onClose: () => void }) => {
 };
 
 // 項目を選ぶとパレットを閉じてから onAction を呼ぶ。onAction がパレットのいる
-// 画面を <Activity> で隠しても、閉じたことは onClose に届き、戻っても開かない
+// 画面を <Activity> で隠しても、閉じたことは onChange に届き、戻っても開かない
 export const ActionHidesItsView = meta.story({
-  args: { onClose: fn() },
-  render: ({ onClose }) => (
-    <HidingCommandRender onClose={onClose ?? (() => undefined)} />
+  args: { onChange: fn() },
+  render: ({ onChange }) => (
+    <HidingCommandRender onChange={onChange ?? (() => undefined)} />
   ),
   play: async ({ args, canvas, userEvent }) => {
     const dialog = await waitFor(() =>
@@ -305,11 +309,12 @@ export const ActionHidesItsView = meta.story({
       canvas.getByRole('option', { name: '別の画面へ移る' }),
     );
 
-    await expect(args.onClose).toHaveBeenCalledOnce();
+    await expect(args.onChange).toHaveBeenCalledOnce();
+    await expect(args.onChange).toHaveBeenCalledWith(false);
 
     await userEvent.click(canvas.getByRole('button', { name: '表示する' }));
 
     await expect(dialog).not.toHaveAttribute('open');
-    await expect(args.onClose).toHaveBeenCalledOnce();
+    await expect(args.onChange).toHaveBeenCalledOnce();
   },
 });

@@ -2339,21 +2339,21 @@ import { Button, Dialog } from '@k8ordo/ui';
   Content
 </Dialog>;
 
-<Dialog isOpen={open} onClose={() => setOpen(false)} title="Confirm">
+<Dialog isOpen={open} onChange={setOpen} title="Confirm">
   Content
 </Dialog>;
 
 <Dialog
   description="A deleted file cannot be restored."
   isOpen={open}
-  onClose={() => setOpen(false)}
+  onChange={setOpen}
   role="alertdialog"
   title="Delete the file?"
 >
   <Button onClick={remove}>Delete</Button>
 </Dialog>;
 
-<Dialog isOpen={open} label="Image preview" onClose={() => setOpen(false)}>
+<Dialog isOpen={open} label="Image preview" onChange={setOpen}>
   <img alt="" src={src} />
 </Dialog>;
 ```
@@ -2365,23 +2365,25 @@ Props:
 - `description`: `ReactNode`
 - `isOpen`: `boolean`
 - `label`: `string`
-- `onClose`: `() => void`
+- `onChange`: `(isOpen: boolean) => void`
 - `ref`: `Ref<HTMLDialogElement>`
 - `renderTrigger`: `(props: DialogTriggerProps) => ReactNode`
 - `role`: `'dialog'` | `'alertdialog'`
 - `side`: `DialogSide` (default: `'center'`)
 - `title`: `ReactNode`
 
-`onClose` is called when the dialog closes while it is meant to be open —
-Escape, a click on the backdrop, the close button, a `<form method="dialog">`,
-`close()` on the `<dialog>` — and never when you set `isOpen` to `false`
-yourself, so a route-bound dialog that goes back in `onClose` does not go back
-twice. When an `<Activity>` hides an open dialog, the dialog leaves the top
-layer, so the page is not left inert behind a dialog nobody sees. It opens
-again when the `<Activity>` shows it, without calling `onClose` or changing
-`isOpen`. The children stay mounted while the dialog is closed, so an
-uncontrolled field keeps what was typed until the next opening; render them
-under `isOpen` when they should start over. `ref` is the `<dialog>` element.
+`onChange` is called with `false` when the dialog closes while it is meant to
+be open — Escape, a click on the backdrop, the close button, a
+`<form method="dialog">`, `close()` on the `<dialog>` — and with `true` when
+an uncontrolled dialog is opened by its trigger or by `showModal()` on the
+`<dialog>`. It is never called when you change `isOpen` yourself, so a
+route-bound dialog that goes back in `onChange` does not go back twice. When an
+`<Activity>` hides an open dialog, the dialog leaves the top layer, so the page
+is not left inert behind a dialog nobody sees. It opens again when the
+`<Activity>` shows it, without calling `onChange` or changing `isOpen`. The
+children stay mounted while the dialog is closed, so an uncontrolled field
+keeps what was typed until the next opening; render them under `isOpen` when
+they should start over. `ref` is the `<dialog>` element.
 
 A dialog opens in the browser's top layer, and the page behind it is inert, so
 anything portaled to `document.body` ends up behind it and cannot be pressed.
@@ -2401,7 +2403,7 @@ it; focus stays in the search field throughout (the WAI-ARIA combobox, with the
 list always shown). Items that share a `group` are gathered under that heading,
 in the order the group first appears, and `shortcut` keys are drawn with `Kbd`.
 Each opening starts from an empty search. Open and close it like `Dialog`
-(`isOpen` / `defaultOpen` / `onClose`); a key such as ⌘K / Ctrl+K is the
+(`isOpen` / `defaultOpen` / `onChange`); a key such as ⌘K / Ctrl+K is the
 application's to wire.
 
 ```tsx
@@ -2409,7 +2411,7 @@ import { CommandPalette } from '@k8ordo/ui';
 
 <CommandPalette
   isOpen={isOpen}
-  onClose={() => setIsOpen(false)}
+  onChange={setIsOpen}
   items={[
     {
       id: 'new-file',
@@ -2434,7 +2436,7 @@ Props:
 - `defaultOpen`: `boolean`
 - `isOpen`: `boolean`
 - `label`: `string`
-- `onClose`: `() => void`
+- `onChange`: `(isOpen: boolean) => void`
 - `placeholder`: `string`
 - `ref`: `Ref<HTMLDialogElement>`
 
@@ -2446,8 +2448,9 @@ button and names the drawer, and `description`, drawn above the children, is
 the only text it is described by. The body scrolls on its own below the
 heading. Opening and closing follow `Dialog`'s rules: `renderTrigger` draws a
 button that opens it without JavaScript, or `isOpen` opens it from state;
-`onClose` is called only when the drawer closes while it is meant to be open,
-and the children stay mounted while it is closed.
+`onChange` reports a close the drawer made itself and an open its trigger
+made, never a change of `isOpen`, and the children stay mounted while it is
+closed.
 
 ```tsx
 import { Button, Drawer } from '@k8ordo/ui';
@@ -2460,7 +2463,7 @@ import { Button, Drawer } from '@k8ordo/ui';
   Content
 </Drawer>;
 
-<Drawer isOpen={open} onClose={() => setOpen(false)} side="left" title="Menu">
+<Drawer isOpen={open} onChange={setOpen} side="left" title="Menu">
   Content
 </Drawer>;
 ```
@@ -2472,7 +2475,7 @@ Props:
 - `defaultOpen`: `boolean`
 - `description`: `ReactNode`
 - `isOpen`: `boolean`
-- `onClose`: `() => void`
+- `onChange`: `(isOpen: boolean) => void`
 - `ref`: `Ref<HTMLDialogElement>`
 - `renderTrigger`: `(props: DrawerTriggerProps) => ReactNode`
 - `side`: `DrawerSide` (default: `'right'`)

@@ -36,8 +36,13 @@ export const Drawer: FC<
       /** Drawn above the children; the only text the drawer is described by. */
       description?: ReactNode;
       defaultOpen?: boolean;
-      /** Called when the drawer closes while it is meant to be open, never when `isOpen` turns false or an `<Activity>` hides it. */
-      onClose?: () => void;
+      /**
+       * Called with `false` when the drawer closes while it is meant to be open
+       * (Escape, the close button, a press outside it), and with `true` when
+       * its trigger or `showModal()` opens it while uncontrolled. Never called
+       * when `isOpen` changes or an `<Activity>` hides it.
+       */
+      onChange?: (isOpen: boolean) => void;
       ref?: Ref<HTMLDialogElement>;
     }
   >
@@ -48,7 +53,7 @@ export const Drawer: FC<
   isOpen,
   renderTrigger,
   defaultOpen,
-  onClose,
+  onChange,
   ref,
   children,
 }) => {
@@ -66,7 +71,7 @@ export const Drawer: FC<
         defaultOpen={defaultOpen}
         id={dialogId}
         isOpen={isOpen}
-        onClose={onClose}
+        onChange={onChange}
         ref={ref}
         side={side}
       >

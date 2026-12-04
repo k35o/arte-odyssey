@@ -330,11 +330,7 @@ function MyComponent() {
   return (
     <>
       <Button onClick={() => setIsOpen(true)}>Open Dialog</Button>
-      <Dialog
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        title="Confirm Action"
-      >
+      <Dialog isOpen={isOpen} onChange={setIsOpen} title="Confirm Action">
         <p>Are you sure you want to continue?</p>
         <Button onClick={() => setIsOpen(false)}>Confirm</Button>
       </Dialog>

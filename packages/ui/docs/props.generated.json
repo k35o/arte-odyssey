@@ -1466,8 +1466,8 @@
           "required": false
         },
         {
-          "name": "onClose",
-          "types": ["() => void"],
+          "name": "onChange",
+          "types": ["(isOpen: boolean) => void"],
           "defaultValue": null,
           "required": false
         },
@@ -1868,8 +1868,8 @@
           "required": false
         },
         {
-          "name": "onClose",
-          "types": ["() => void"],
+          "name": "onChange",
+          "types": ["(isOpen: boolean) => void"],
           "defaultValue": null,
           "required": false
         },
@@ -1956,8 +1956,8 @@
           "required": false
         },
         {
-          "name": "onClose",
-          "types": ["() => void"],
+          "name": "onChange",
+          "types": ["(isOpen: boolean) => void"],
           "defaultValue": null,
           "required": false
         },

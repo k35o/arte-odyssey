@@ -31,7 +31,7 @@ export const Modal: FC<
     role?: 'dialog' | 'alertdialog' | undefined;
     defaultOpen?: boolean | undefined;
     isOpen?: boolean | undefined;
-    onClose?: (() => void) | undefined;
+    onChange?: ((isOpen: boolean) => void) | undefined;
     label?: string | undefined;
     'aria-labelledby'?: string | undefined;
     'aria-describedby'?: string | undefined;
@@ -43,7 +43,7 @@ export const Modal: FC<
   role,
   defaultOpen,
   isOpen,
-  onClose,
+  onChange,
   label,
   'aria-labelledby': ariaLabelledBy,
   'aria-describedby': ariaDescribedBy,
@@ -55,7 +55,12 @@ export const Modal: FC<
   const open = isOpen ?? dialogOpen;
   const reportClose = useEffectEvent(() => {
     setDialogOpen(false);
-    onClose?.();
+    onChange?.(false);
+  });
+  const reportOpen = useEffectEvent(() => {
+    if (dialogOpen) return;
+    setDialogOpen(true);
+    onChange?.(true);
   });
 
   // 閉じるのは後始末に任せる。依存が変わったときも、Activity で隠れて effect が
@@ -85,14 +90,15 @@ export const Modal: FC<
   }, [open]);
 
   // ref の showModal() や起動ボタンの command で開かれたときに、非制御の state を
-  // 開いた側へそろえる。閉じた側は close イベントで受ける
+  // 開いた側へそろえる。自分の effect が開いたときは state がもう開いているので
+  // 知らせない。閉じた側は beforetoggle で受ける
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || isOpen !== undefined) return undefined;
 
     const observer = new MutationObserver(() => {
       if (dialog.open) {
-        setDialogOpen(true);
+        reportOpen();
       }
     });
     observer.observe(dialog, { attributes: true, attributeFilter: ['open'] });
