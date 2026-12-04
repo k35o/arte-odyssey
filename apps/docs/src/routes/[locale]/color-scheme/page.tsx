@@ -19,8 +19,7 @@ const HERO_LAYOUT = `<html lang="ja" suppressHydrationWarning>
   </body>
 </html>`;
 
-const HERO_TOGGLE = `const scheme = useColorScheme();
-const [, update] = useAppState(colorSchemeState);
+const HERO_TOGGLE = `const [{ scheme }, update] = useColorScheme();
 
 update({ preference: scheme === 'dark' ? 'light' : 'dark' });`;
 
@@ -33,13 +32,11 @@ const CLAIM_CSP_HASH = `const scriptSrc = [
   await colorSchemeScriptHash(colorScheme),
 ];`;
 
-const CLAIM_STORAGE = `colorSchemeState.storageKey;
-// 'k8ordo-state:color-scheme'
-
-localStorage.getItem(colorSchemeState.storageKey);
+const CLAIM_STORAGE = `localStorage.getItem('k8ordo-state:color-scheme');
 // '{"preference":"dark"}'
 
-const [{ preference }] = useAppState(colorSchemeState);`;
+const [{ preference }] = useColorScheme();
+// 'dark'`;
 
 export default function ColorSchemePage() {
   return (

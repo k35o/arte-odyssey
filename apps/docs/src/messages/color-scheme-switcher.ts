@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: '`useColorScheme()`と`useAppState(colorSchemeState)`で、ライトとダークのトグルと「システム」を含む3択を作ります。ハイドレーションの前に表示が食い違わない書き方も扱います。',
-  en: 'Build a light/dark toggle and a three-way choice with “System” from `useColorScheme()` and `useAppState(colorSchemeState)`, and keep markup from showing the wrong scheme before hydration.',
+  ja: '`useColorScheme()`で、ライトとダークのトグルと「システム」を含む3択を作ります。ハイドレーションの前に表示が食い違わない書き方も扱います。',
+  en: 'Build a light/dark toggle and a three-way choice with “System” from `useColorScheme()`, and keep markup from showing the wrong scheme before hydration.',
 });
 
 export const hookTitle = message({
@@ -11,28 +11,28 @@ export const hookTitle = message({
 });
 
 export const hookTwo = message({
-  ja: 'Client Componentでは、2つのフックから3つの値を受け取ります。',
-  en: 'In a Client Component, three values come from two hooks.',
+  ja: 'Client Componentでは、`useColorScheme()`から3つの値を受け取ります。',
+  en: 'In a Client Component, `useColorScheme()` gives three values.',
 });
 
 export const hookScheme = message({
-  ja: "`scheme`：`useColorScheme()`が返す、画面に出ている配色です。`'light'`か`'dark'`で、訪問者の選択があればその値、無ければ定義の既定値です。既定値が`'system'`ならOSの設定に従います。",
-  en: "`scheme`: what `useColorScheme()` returns, the scheme on screen, `'light'` or `'dark'`. It is the visitor’s choice if there is one, otherwise the definition’s default, which follows the OS setting when it is `'system'`.",
+  ja: "`scheme`：画面に出ている配色です。`'light'`か`'dark'`で、訪問者の選択があればその値、無ければ定義の既定値です。既定値が`'system'`ならOSの設定に従います。",
+  en: "`scheme`: the scheme on screen, `'light'` or `'dark'`. It is the visitor’s choice if there is one, otherwise the definition’s default, which follows the OS setting when it is `'system'`.",
 });
 
 export const hookPreference = message({
-  ja: "`preference`：`useAppState(colorSchemeState)`が返す、訪問者が選んだ値です。`'light'`か`'dark'`で、何も選んでいないときは`undefined`です。",
-  en: "`preference`: what the visitor chose, from `useAppState(colorSchemeState)`, `'light'` or `'dark'`. It is `undefined` while nothing is chosen.",
+  ja: "`preference`：訪問者が選んだ値です。`'light'`か`'dark'`で、何も選んでいないときは`undefined`です。",
+  en: "`preference`: what the visitor chose, `'light'` or `'dark'`. It is `undefined` while nothing is chosen.",
 });
 
 export const hookUpdate = message({
-  ja: '`update`：選んだ値を保存する関数です。`update({ preference: undefined })`で選択を消すと、定義の既定値に戻ります。',
-  en: '`update`: stores a choice. `update({ preference: undefined })` clears it, and the definition’s default applies again.',
+  ja: '`update`：選んだ値を保存する関数で、`@k8ordo/state`の`update`そのものです。`update({ preference: undefined })`で選択を消すと、定義の既定値に戻ります。',
+  en: '`update`: stores a choice; it is `@k8ordo/state`’s own `update`. `update({ preference: undefined })` clears it, and the definition’s default applies again.',
 });
 
 export const hookOnlyReads = message({
-  ja: '`useColorScheme()`はプロバイダが決めた値を読むだけで、`<html>`のクラスにもlocalStorageにも触りません。`colorSchemeState`はプロバイダと同じストアを読むので、`update`で保存するとプロバイダが配色を決め直します。ボタンがいくつあっても1つのプロバイダが決めるので、表示は食い違いません。',
-  en: '`useColorScheme()` only reads what the provider decided. It never touches the class on `<html>` or localStorage. `colorSchemeState` reads the same store the provider does, so a choice stored with `update` makes the provider decide again. However many switches a page has, one provider decides for all of them, so they never disagree.',
+  ja: '`useColorScheme()`はプロバイダが決めた値を読むだけで、`<html>`のクラスにもlocalStorageにも触りません。`update`はプロバイダが購読するストアに書くので、保存するとプロバイダが配色を決め直します。ボタンがいくつあっても1つのプロバイダが決めるので、表示は食い違いません。',
+  en: '`useColorScheme()` only reads what the provider decided. It never touches the class on `<html>` or localStorage. `update` writes to the store the provider subscribes to, so a stored choice makes the provider decide again. However many switches a page has, one provider decides for all of them, so they never disagree.',
 });
 
 export const toggleTitle = message({

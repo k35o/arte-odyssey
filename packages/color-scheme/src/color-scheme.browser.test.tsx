@@ -1,4 +1,3 @@
-import { useAppState } from '@k8ordo/state';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { hydrateRoot } from 'react-dom/client';
@@ -66,11 +65,9 @@ const DarkByDefault = ({ children }: { children: ReactNode }) => (
   </ColorSchemeProvider>
 );
 
-// 配色を切り替える部品の書き方そのもの。好みは state のものなので、
-// useAppState で読み書きし、画面の配色は useColorScheme で読む
+// 配色を切り替える部品の書き方そのもの
 const useChoice = () => {
-  const scheme = useColorScheme();
-  const [{ preference }, update] = useAppState(colorSchemeState);
+  const [{ scheme, preference }, update] = useColorScheme();
   return {
     scheme,
     preference: preference ?? 'system',
@@ -84,9 +81,15 @@ beforeEach(() => {
   resetColorScheme();
 });
 
-it('offers resetColorScheme from the testing entry and never from the main one', () => {
+it('offers resetColorScheme from the testing entry, and keeps the preference’s state definition to itself', () => {
   expect(resetColorScheme).toBeTypeOf('function');
-  expect(Object.keys(main)).not.toContain('resetColorScheme');
+  expect(Object.keys(main).toSorted()).toStrictEqual([
+    'ColorSchemeProvider',
+    'ColorSchemeScript',
+    'colorSchemeScriptHash',
+    'defineColorScheme',
+    'useColorScheme',
+  ]);
 });
 
 describe('resetColorScheme', () => {
@@ -203,6 +206,54 @@ describe('useColorScheme', () => {
     );
   });
 
+  it('hands out @k8ordo/state’s update: a patch from the current choice, and a handle that settles once it is stored', async () => {
+    const { result } = await renderHook(() => useColorScheme(), {
+      wrapper: SystemByDefault,
+    });
+
+    const [, update] = result.current;
+    const seen: unknown[] = [];
+    const handle = update((current) => {
+      seen.push(current);
+      return { preference: 'dark' };
+    });
+    await handle.committed;
+
+    expect(seen).toStrictEqual([{ preference: undefined }]);
+    expect(localStorage.getItem(colorSchemeState.storageKey)).toBe(
+      '{"preference":"dark"}',
+    );
+    await vi.waitFor(() => {
+      expect(result.current[0]).toStrictEqual({
+        scheme: 'dark',
+        preference: 'dark',
+      });
+    });
+  });
+
+  it('follows a choice made in another tab', async () => {
+    const { result } = await renderHook(() => useChoice(), {
+      wrapper: SystemByDefault,
+    });
+
+    // storage イベントは書いたタブには届かないので、ほかのタブの書き込みを再現する
+    const row = JSON.stringify({ preference: 'dark' });
+    localStorage.setItem(colorSchemeState.storageKey, row);
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: colorSchemeState.storageKey,
+        newValue: row,
+        storageArea: localStorage,
+      }),
+    );
+
+    await vi.waitFor(() => {
+      expect(result.current.scheme).toBe('dark');
+    });
+    expect(result.current.preference).toBe('dark');
+    expect(root.classList.contains('dark')).toBe(true);
+  });
+
   it('keeps the theme colour with what the visitor picks, and hands it back to the system on system', async () => {
     run({ themeColor });
     const { result } = await renderHook(() => useChoice(), {
@@ -229,7 +280,7 @@ describe('useColorScheme', () => {
 });
 
 const Probe = ({ onCommit }: { onCommit?: (scheme: string) => void }) => {
-  const scheme = useColorScheme();
+  const [{ scheme }] = useColorScheme();
   useEffect(() => {
     onCommit?.(scheme);
   }, [onCommit, scheme]);
