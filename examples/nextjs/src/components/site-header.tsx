@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { locales } from '../i18n';
 import {
   contact,
-  external,
+  effects,
   home,
   news,
   preferences,
@@ -22,7 +22,7 @@ export function SiteHeader() {
         <Link href={`/${locale}/preferences`}>{preferences()}</Link>
         <Link href={`/${locale}/products`}>{products()}</Link>
         <Link href={`/${locale}/contact`}>{contact()}</Link>
-        <Link href={`/${locale}/external`}>{external()}</Link>
+        <Link href={`/${locale}/effects`}>{effects()}</Link>
       </nav>
       <LocaleSwitch />
       <SchemeToggle />

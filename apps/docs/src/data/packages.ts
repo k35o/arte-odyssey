@@ -384,42 +384,42 @@ export const PACKAGES: PackageEntry[] = [
     ],
   },
   {
-    name: '@k8ordo/external',
-    label: 'External',
-    path: '/:locale/external',
-    description: m.external.description,
+    name: '@k8ordo/effects',
+    label: 'Effects',
+    path: '/:locale/effects',
+    description: m.effects.description,
     groups: [
       {
         label: m.nav.groupStart,
         sections: [
-          { path: '/:locale/external/get-started', label: m.nav.getStarted },
+          { path: '/:locale/effects/get-started', label: m.nav.getStarted },
         ],
       },
       {
         label: m.nav.groupGuides,
         sections: [
           {
-            path: '/:locale/external/browser-state',
-            label: m.external.navBrowserState,
+            path: '/:locale/effects/browser-state',
+            label: m.effects.navBrowserState,
           },
-          { path: '/:locale/external/events', label: m.external.navEvents },
-          { path: '/:locale/external/tabs', label: m.external.navTabs },
-          { path: '/:locale/external/timers', label: m.external.navTimers },
-          { path: '/:locale/external/polling', label: m.external.navPolling },
+          { path: '/:locale/effects/events', label: m.effects.navEvents },
+          { path: '/:locale/effects/tabs', label: m.effects.navTabs },
+          { path: '/:locale/effects/timers', label: m.effects.navTimers },
+          { path: '/:locale/effects/polling', label: m.effects.navPolling },
           {
-            path: '/:locale/external/resources',
-            label: m.external.navResources,
+            path: '/:locale/effects/resources',
+            label: m.effects.navResources,
           },
-          { path: '/:locale/external/instead', label: m.external.navInstead },
-          { path: '/:locale/external/testing', label: m.external.navTesting },
+          { path: '/:locale/effects/instead', label: m.effects.navInstead },
+          { path: '/:locale/effects/testing', label: m.effects.navTesting },
         ],
       },
       {
         label: m.nav.groupConcepts,
         sections: [
           {
-            path: '/:locale/external/how-it-works',
-            label: m.external.navHowItWorks,
+            path: '/:locale/effects/how-it-works',
+            label: m.effects.navHowItWorks,
           },
         ],
       },
@@ -427,8 +427,8 @@ export const PACKAGES: PackageEntry[] = [
         label: m.nav.groupReference,
         sections: [
           {
-            path: '/:locale/external/reference',
-            label: m.external.navReference,
+            path: '/:locale/effects/reference',
+            label: m.effects.navReference,
           },
         ],
       },

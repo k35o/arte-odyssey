@@ -36,10 +36,10 @@ Every package here commits to the same four things:
 | [`@k8ordo/framework`](packages/framework)       | The application framework: routes from `src/routes/`, rendered at build time to run with no server (`mode: 'static'`) or per request on a server with Server Actions (`mode: 'server'`)   |
 | [`@k8ordo/i18n`](packages/i18n)                 | The locale axis: one locale set for the URL segment, negotiation, and the params schema; each message a function that reads the locale where it is called, on either side of the network  |
 | [`@k8ordo/color-scheme`](packages/color-scheme) | The colour-scheme axis: the visitor's light / dark / system preference, stored through `@k8ordo/state`, on `<html>` before the first paint                                                |
-| [`@k8ordo/external`](packages/external)         | Synchronization with the systems outside React — the browser's state, window and document events, other tabs, the clock, polling, browser-only reads — so components write no `useEffect` |
+| [`@k8ordo/effects`](packages/effects)           | Synchronization with the systems outside React — the browser's state, window and document events, other tabs, the clock, polling, browser-only reads — so components write no `useEffect` |
 
 `@k8ordo/ui`, `@k8ordo/form`, `@k8ordo/state`, `@k8ordo/i18n`,
-`@k8ordo/color-scheme`, and `@k8ordo/external` are concern packages: each works
+`@k8ordo/color-scheme`, and `@k8ordo/effects` are concern packages: each works
 on its own wherever React 19 runs. `@k8ordo/router` and `@k8ordo/framework` are
 the foundation an application is built on; the router runs in any Vite
 application, with or without the framework. `@k8ordo/i18n` is added, never assumed: without it the
@@ -90,10 +90,10 @@ packages/
   framework-engine/      # private engine, bundled into @k8ordo/framework
   i18n/                  # @k8ordo/i18n
   color-scheme/          # @k8ordo/color-scheme
-  external/              # @k8ordo/external
+  effects/               # @k8ordo/effects
 examples/
   ui-integrations/       # @k8ordo/ui × A2UI, json-render, OpenUI, and the AI SDK (Vite)
-  nextjs/                # ui, state, i18n, color-scheme, form, and external × Next.js (App Router)
+  nextjs/                # ui, state, i18n, color-scheme, form, and effects × Next.js (App Router)
   ui-css-modules/        # @k8ordo/ui with CSS Modules, no Tailwind
   static-basic/          # an application on @k8ordo/framework, mode: 'static'
   server-basic/          # an application on @k8ordo/framework, mode: 'server', with @k8ordo/form
@@ -104,7 +104,7 @@ in either mode, plus whichever `@k8ordo/*` packages they need. The concern
 packages also show themselves inside someone else's framework, since working
 wherever React runs is what makes each one a package of its own: `nextjs` runs
 `@k8ordo/ui`, `@k8ordo/state`, `@k8ordo/i18n`, `@k8ordo/color-scheme`,
-`@k8ordo/form`, and `@k8ordo/external` on Next.js's App Router, and the `ui-*`
+`@k8ordo/form`, and `@k8ordo/effects` on Next.js's App Router, and the `ui-*`
 examples run `@k8ordo/ui` on plain Vite.
 
 | Command                   |                                                                                                      |
