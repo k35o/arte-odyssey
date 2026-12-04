@@ -52,11 +52,7 @@ export function HandleDemo({ fields }: Props) {
         }
         label={m.formAsyncCheck.demoLabelHandle()}
         renderInput={(props) => (
-          <TextField
-            {...props}
-            {...handle.input}
-            autoComplete="off"
-          />
+          <TextField {...props} {...handle.input} autoComplete="off" />
         )}
         required={handle.required}
       />

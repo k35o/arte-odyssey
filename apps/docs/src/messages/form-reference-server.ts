@@ -15,6 +15,11 @@ export const formFieldsDefinition = message({
   en: 'A definition made with `defineForm`.',
 });
 
+export const formFieldsValues = message({
+  ja: 'フォームが始まる値。型は宣言から決まります。GETの絞り込みなら`parseUrl`で読んだクエリを、編集フォームなら保存したレコードを渡します。各入力欄は、サーバーのHTMLからこの値で始まります。あとの描画で違う値を渡すと、`useForm`がフォームをその値に戻します。省くと、どの入力欄も空から始まります。',
+  en: 'The values the form starts from, typed by the declaration: for a GET filter, the query read with `parseUrl`; for an edit form, the saved record. Every field starts from them, in the server’s HTML too. When a later render passes different values, `useForm` puts the form back to them. Left out, every field starts empty.',
+});
+
 export const formFieldsReturns = message({
   ja: '`fields`、`arrays`、`rules`を持つJSON。そのまま`useForm`に渡します。',
   en: 'JSON holding `fields`, `arrays` and `rules`. Pass it to `useForm` as it is.',
@@ -32,6 +37,10 @@ export const formFieldsCaveats = [
   message({
     ja: '今のロケールの文言が組み込みにも登録にも無いと、`formFields: no words for "fr"`のエラーになります。`registerMessages`で登録します。',
     en: 'When neither the built-in messages nor a registration cover the current locale, it fails with `formFields: no words for "fr"`. Register them with `registerMessages`.',
+  }),
+  message({
+    ja: '`values`で`password`か`file`のフィールドに値を渡すと、`which a page never carries a value back into`を含むエラーになります。',
+    en: 'A `values` entry for a `password` or a `file` field fails with an error containing `which a page never carries a value back into`.',
   }),
 ] as const;
 

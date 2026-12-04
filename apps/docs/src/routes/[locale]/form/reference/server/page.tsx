@@ -55,12 +55,20 @@ export default function FormReferenceServerPage() {
             type: 'FormDefinition',
             description: t.formFieldsDefinition,
           },
+          {
+            name: 'options.values',
+            type: 'Partial<ValuesOf<fields>>',
+            description: t.formFieldsValues,
+          },
         ]}
         returns={{
           type: 'FormFields<typeof definition>',
           description: t.formFieldsReturns,
         }}
-        signature="formFields(definition: FormDefinition): FormFields<typeof definition>"
+        signature={`formFields(
+  definition: FormDefinition,
+  options?: { values?: Partial<ValuesOf<fields>> },
+): FormFields<typeof definition>`}
         summary={t.formFieldsSummary}
       />
 

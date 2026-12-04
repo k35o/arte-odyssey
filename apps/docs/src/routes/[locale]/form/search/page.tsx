@@ -25,18 +25,22 @@ export const listState = definePageState('product-list', {
 
 export const listForm = defineForm({ fields: listState.url });`;
 
-const SHARE_PAGE = `export default function ProductsPage() {
-  return <Filters fields={formFields(listForm)} />;
+const SHARE_PAGE = `export const search = listState.url;
+
+export default function ProductsPage({
+  search,
+}: PageProps<'/products'>) {
+  const fields = formFields(listForm, { values: search });
+  return <Filters fields={fields} />;
 }`;
 
 const FORM = `const form = useForm(fields);
-const [current] = useAppState(listState);
 const q = form.field('q');
 const inStock = form.field('inStock');
 
 <form {...form.props} method="get">
-  <input {...q.input} defaultValue={current.q} type="search" />
-  <input {...inStock.input} defaultChecked={current.inStock} />
+  <input {...q.input} type="search" />
+  <input {...inStock.input} />
   <button type="submit">Filter</button>
 </form>`;
 
@@ -53,7 +57,7 @@ export default function FormSearchPage() {
         <CodeBlock
           code={SHARE_PAGE}
           lang="tsx"
-          marks={{ 2: 'highlight' }}
+          marks={{ 1: 'highlight', 6: 'highlight' }}
           title="src/routes/products/page.tsx"
         />
         <p>
@@ -89,7 +93,7 @@ export default function FormSearchPage() {
         <CodeBlock
           code={FORM}
           lang="tsx"
-          marks={{ 1: 'highlight', 7: 'highlight', 8: 'highlight' }}
+          marks={{ 1: 'highlight', 6: 'highlight', 7: 'highlight' }}
           title="src/components/filters.tsx"
         />
         <p>

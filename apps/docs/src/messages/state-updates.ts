@@ -225,11 +225,6 @@ export const keysNoneCallout = message({
   en: 'Subscribes to nothing (write-only)',
 });
 
-export const keysOptionsCallout = message({
-  ja: 'オプションはキーの配列のあと',
-  en: 'Options come after the key array',
-});
-
 export const keysInline = message({
   ja: '`useAppState`の2つ目の引数にキーの配列を渡すと、そのキーが変わったときだけ再描画されます。配列はインラインで書いてかまいません。内部で正規化してから比べるので、`useMemo`は要りません。',
   en: 'Pass `useAppState` an array of keys as its second argument, and it re-renders only when one of those keys changes. The array can be written inline. It is normalized internally, so `useMemo` is not needed.',

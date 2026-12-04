@@ -11,7 +11,8 @@ const SHAPE = `shared   definePageState / defineLocalState / defineSessionState
            ↓ import                     ↓ import
 server   parseUrl(searchParams)       client   useAppState(def)
          parseCookies(cookies)                 → [state, update]
-         href(path, values)`;
+         href(path, values)
+         <StateSeed search cookies>`;
 
 export default function StateHowItWorksPage() {
   return (

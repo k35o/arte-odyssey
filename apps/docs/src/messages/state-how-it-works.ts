@@ -21,8 +21,8 @@ export const shapeStore = message({
 });
 
 export const shapeServer = message({
-  ja: 'サーバーではストアを作りません。サーバーの描画とハイドレーションの描画では、`useAppState`は既定値を返します。メモリの状態なら初期値です。`initialUrl`や`initialCookie`で渡したフィールドだけは、渡した値になります。ブラウザの値に切り替わるのは、ハイドレーションのあとです。',
-  en: 'No store is created on the server. In the server render and the hydration render, `useAppState` returns the defaults, or a memory state’s initial values. Only the fields handed in through `initialUrl` or `initialCookie` take the values passed. The browser’s values take over after hydration.',
+  ja: 'サーバーではストアを作りません。サーバーの描画とハイドレーションの描画では、`useAppState`は既定値を返します。メモリの状態なら初期値です。`StateSeed`の下では、ページの状態の`url`とCookieの状態がリクエストの値になります。`@k8ordo/framework`のserverモードでは、フレームワークがどのページにもリクエストの値を渡します。ブラウザの値に切り替わるのは、ハイドレーションのあとです。',
+  en: 'No store is created on the server. In the server render and the hydration render, `useAppState` returns the defaults, or a memory state’s initial values. Below a `StateSeed`, a page state’s `url` values and a cookie state take the request’s values instead, and `@k8ordo/framework`’s server mode seeds every page by itself. The browser’s values take over after hydration.',
 });
 
 export const providerTitle = message({

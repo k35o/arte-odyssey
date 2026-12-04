@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: '`@k8ordo/state`がexportする関数と型の一覧です。`useAppState`だけはClient Componentのフックで、ほかはサーバーでもクライアントでも呼べます。',
-  en: 'The functions and types `@k8ordo/state` exports. `useAppState` is a Client Component hook; everything else runs on the server and in the browser.',
+  ja: '`@k8ordo/state`がexportする関数と型の一覧です。`useAppState`はClient Componentのフックで、`StateSeed`はServer Componentで描画するコンポーネントです。ほかはサーバーでもクライアントでも呼べます。',
+  en: 'The functions and types `@k8ordo/state` exports. `useAppState` is a Client Component hook, and `StateSeed` a component to render in a Server Component; everything else runs on the server and in the browser.',
 });
 
 export const fieldKind = message({
@@ -258,11 +258,6 @@ export const appStateKeys = message({
   en: 'The keys to subscribe to. Only a change to one of them re-renders. `[]` subscribes to nothing.',
 });
 
-export const appStateOptions = message({
-  ja: 'サーバーで読んだ値。`initialUrl`は`url`を持つページの状態にだけ、`initialCookie`はCookieの状態にだけ渡せます。`undefined`を渡すと、渡さなかったときと同じです。',
-  en: 'What the server read. `initialUrl` is accepted only by a page state with `url`, `initialCookie` only by a cookie state. Passing `undefined` is the same as leaving it out.',
-});
-
 export const appStateReturns = message({
   ja: '今の値と、値を変える関数。',
   en: 'The current values, and the function that changes them.',
@@ -274,8 +269,8 @@ export const appStateCaveats = [
     en: 'A page state’s values are its `url`, `entry` and `hash` merged into one object.',
   }),
   message({
-    ja: 'サーバーの描画とハイドレーションの描画は既定値で行います。`initialUrl`か`initialCookie`を渡すとその値で、メモリの状態なら初期値で描画します。',
-    en: 'The server render and the hydration render show the defaults. With `initialUrl` or `initialCookie` they show those values, and a memory state shows its initial values.',
+    ja: 'サーバーの描画とハイドレーションの描画は既定値で行い、メモリの状態なら初期値で行います。`StateSeed`の下と`@k8ordo/framework`のserverモードでは、ページの状態の`url`とCookieの状態をリクエストの値で描画します。',
+    en: 'The server render and the hydration render show the defaults, or a memory state’s initial values. Below a `StateSeed`, and under `@k8ordo/framework`’s server mode, a page state’s `url` values and a cookie state show the request’s values.',
   }),
   message({
     ja: '`update(patch, options?)`はその場で値を反映し、`UpdateHandle`を返します。メモリの状態を除き、同じハンドラの中の呼び出しは1回の書き込みにまとめます。`options`はページの状態にだけあります。',
@@ -284,6 +279,41 @@ export const appStateCaveats = [
   message({
     ja: 'Providerは要りません。ストアは最初に呼ばれたときに作られます。',
     en: 'No Provider is needed. The store is created on first use.',
+  }),
+] as const;
+
+export const seedSummary = message({
+  ja: 'リクエストのクエリとCookieを、この下の状態の最初の描画に渡します。サーバーの描画とハイドレーションの描画が、既定値でなくリクエストの値で行われます。',
+  en: 'Hands the request’s query and cookies to the states rendered below it, so the server render and the hydration render show the request’s values rather than the defaults.',
+});
+
+export const seedSearch = message({
+  ja: 'ページのクエリ。`URLSearchParams`か、Next.jsの`await searchParams`の値を渡します。この下のページの状態は、`url`の値をここから読みます。',
+  en: 'The page’s query: a `URLSearchParams`, or the value of Next.js’s `await searchParams`. The page states below read their `url` values from it.',
+});
+
+export const seedCookies = message({
+  ja: 'リクエストのCookie。`{ name, value }`の配列を返す`getAll()`を持つものを渡します。Next.jsの`await cookies()`はそのまま渡せます。この型は`CookieList`としてexportしています。',
+  en: 'The request’s cookies: anything whose `getAll()` lists `{ name, value }` pairs. Next.js’s `await cookies()` fits as it is. The type is exported as `CookieList`.',
+});
+
+export const seedChildren = message({
+  ja: 'リクエストの値で描画する部分。',
+  en: 'What renders with the request’s values.',
+});
+
+export const seedCaveats = [
+  message({
+    ja: 'Server Componentで描画します。ブラウザに渡るのは、クエリの文字列と、名前が`k8ordo-state.`で始まるCookieだけです。セッションのようなほかのCookieは、ページに含まれません。',
+    en: 'Render it in a Server Component. Only the query, as a string, and the cookies whose names start with `k8ordo-state.` reach the browser; other cookies, such as a session, never go into the page.',
+  }),
+  message({
+    ja: '`StateSeed`は、上にある`StateSeed`に重なります。ページで渡した`search`は、レイアウトで渡した`cookies`に足されます。',
+    en: 'A `StateSeed` goes over the one above it: the `search` a page passes adds to the `cookies` a layout passed.',
+  }),
+  message({
+    ja: '`@k8ordo/framework`のserverモードでは、フレームワークがどのページにもリクエストの値を渡します。`StateSeed`は要りません。',
+    en: 'Under `@k8ordo/framework`’s server mode, the framework seeds every page itself, so no `StateSeed` is needed.',
   }),
 ] as const;
 
@@ -377,8 +407,8 @@ export const resetCaveats = [
 ] as const;
 
 export const valuesOfSummary = message({
-  ja: '宣言したフィールドが読む値の型です。`initialUrl`や`initialCookie`を受け取るpropsの型を書くときに使います。',
-  en: 'The values a set of declared fields reads as. Use it to type the props that carry `initialUrl` or `initialCookie`.',
+  ja: '宣言したフィールドが読む値の型です。`parseUrl`が返す値を受け取る関数を型付けするときに使います。',
+  en: 'The values a set of declared fields reads as. Use it to type a function that takes what `parseUrl` returns.',
 });
 
 export const valuesOfCaveats = [
@@ -399,8 +429,8 @@ export const storedFieldsSummary = message({
 });
 
 export const urlInputSummary = message({
-  ja: '`parseUrl`が受け取るクエリの型です。`URLSearchParams`か、フレームワークがページに渡す形のオブジェクトです。',
-  en: 'The query `parseUrl` takes: a `URLSearchParams`, or an object in the shape frameworks hand a page.',
+  ja: '`parseUrl`と`StateSeed`の`search`が受け取るクエリの型です。`URLSearchParams`か、フレームワークがページに渡す形のオブジェクトです。',
+  en: 'The query `parseUrl` and `StateSeed`’s `search` take: a `URLSearchParams`, or an object in the shape frameworks hand a page.',
 });
 
 export const updateFnSummary = message({

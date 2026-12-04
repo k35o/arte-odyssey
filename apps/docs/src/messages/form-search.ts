@@ -21,8 +21,8 @@ export const see = message({
 });
 
 export const shareFields = message({
-  ja: 'その宣言をそのまま`defineForm`の`fields`にして、できたフォームを`formFields`に渡します。フォームが送る名前と綴りは、stateが読み返すものと同じです。',
-  en: 'Make that declaration the `fields` of `defineForm` as it is, and pass the form to `formFields`. The form submits the names and spellings the state reads back.',
+  ja: 'その宣言をそのまま`defineForm`の`fields`にして、できたフォームを`formFields`に渡します。`values`に今の条件を渡すと、各入力欄がその値から始まります。フォームが送る名前と綴りは、stateが読み返すものと同じです。',
+  en: 'Make that declaration the `fields` of `defineForm` as it is, and pass the form to `formFields`. Hand it the current conditions as `values`, and each field starts from them. The form submits the names and spellings the state reads back.',
 });
 
 export const shareWords = message({
@@ -51,8 +51,8 @@ export const formNoState = message({
 });
 
 export const formDefault = message({
-  ja: '入力欄には、`useAppState`で読んだ現在の値を`defaultValue`と`defaultChecked`で渡します。',
-  en: 'Each field starts from the current value read with `useAppState`, passed as `defaultValue` or `defaultChecked`.',
+  ja: '入力欄には`input`を展開するだけです。`formFields`に渡した`values`は、`input`の`defaultValue`と`defaultChecked`に入っています。',
+  en: 'Each field takes its `input` and nothing more. The `values` handed to `formFields` are already in `input`, as `defaultValue` or `defaultChecked`.',
 });
 
 export const formRouter = message({
@@ -61,8 +61,8 @@ export const formRouter = message({
 });
 
 export const formTraverse = message({
-  ja: '`defaultValue`と`defaultChecked`は最初の描画でしか使われません。そのため、戻るボタンでURLが変わっても入力欄の値は変わりません。入力欄もURLに合わせるには、`<form key={search}>`のようにURLが変わるたびにフォームを作り直します。',
-  en: '`defaultValue` and `defaultChecked` only apply on the first render, so the back button changes the URL but not the fields. To make the fields follow the URL, rebuild the form whenever it changes, with `<form key={search}>`.',
+  ja: '戻るボタンでURLが変わると、ページは新しい条件で描画し直されます。`useForm`は違う`values`を受け取ると、送信していない入力も含めてフォームをその値に戻します。',
+  en: 'When the back button changes the URL, the page renders again with the new conditions. `useForm` puts the form back to `values` that differ, edits not yet submitted included.',
 });
 
 export const demoTitle = message({

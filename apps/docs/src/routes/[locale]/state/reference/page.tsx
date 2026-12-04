@@ -22,6 +22,10 @@ const APP_STATE_EXAMPLE = `const [{ page }, update] = useAppState(listState, ['p
 
 update({ page: page + 1 }, { history: 'push' });`;
 
+const SEED_EXAMPLE = `<StateSeed cookies={await cookies()}>
+  {children}
+</StateSeed>`;
+
 export default function StateReferencePage() {
   return (
     <DocPage introduction={t.introduction} path="/:locale/state/reference">
@@ -229,21 +233,36 @@ export default function StateReferencePage() {
             type: 'readonly Key[]',
             description: t.appStateKeys,
           },
-          {
-            name: 'options',
-            type: '{ initialUrl? } | { initialCookie? }',
-            description: t.appStateOptions,
-          },
         ]}
         returns={{
           type: '[state, update]',
           description: t.appStateReturns,
         }}
-        signature={`useAppState(def, options?): [state, update]
-useAppState(def, keys, options?): [Pick<state, Key>, update]`}
+        signature={`useAppState(def): [state, update]
+useAppState(def, keys): [Pick<state, Key>, update]`}
         summary={t.appStateSummary}
       >
         <CodeBlock code={APP_STATE_EXAMPLE} lang="tsx" title="pager.tsx" />
+      </ApiEntry>
+
+      <ApiEntry
+        caveats={t.seedCaveats}
+        from={FROM}
+        id="state-seed"
+        name="StateSeed"
+        params={[
+          { name: 'search', type: 'UrlInput', description: t.seedSearch },
+          {
+            name: 'cookies',
+            type: '{ getAll(): { name, value }[] }',
+            description: t.seedCookies,
+          },
+          { name: 'children', type: 'ReactNode', description: t.seedChildren },
+        ]}
+        signature="StateSeed(props: StateSeedProps): ReactNode"
+        summary={t.seedSummary}
+      >
+        <CodeBlock code={SEED_EXAMPLE} lang="tsx" title="app/layout.tsx" />
       </ApiEntry>
 
       <ApiEntry
