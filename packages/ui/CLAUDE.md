@@ -110,7 +110,8 @@ be blurred.
 `href`, `Anchor`, `Breadcrumb.Link`, `SideNav.Link`, `DropdownMenu.Item` /
 `ContextMenu.Item` with `href`, `Card` with `href`). The bag is _everything the
 component would have put on its own `<a>`_. For `Button` / `IconButton` that is
-`href`, the resolved `className`, the composed `children` (icons included),
+`href`, the resolved `className`, the composed `children` (icons included,
+and `Button`'s hidden new-tab wording), `target` / `rel` with `openInNewTab`,
 `ref`, the click handler, `aria-disabled`, and the caller's remaining anchor
 attributes (`IconButton` adds `aria-label` and the tooltip's handlers, chained
 with the caller's). A button is never replaced: `type`, `action` and the

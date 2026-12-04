@@ -110,8 +110,8 @@ export const button = {
     en: 'As a link',
   }),
   linkDescription: message({
-    ja: '`href`を渡すと`<a>`を描きます。見た目はボタンと同じで、`target`などの属性は`<a>`に渡ります。Next.jsの`Link`のようなリンク部品は、`renderAnchor`で受け取ったpropsを展開して描きます。',
-    en: 'With `href`, it renders an `<a>` that looks the same, and attributes such as `target` go to the `<a>`. A link component such as Next.js’s `Link` is drawn through `renderAnchor`, spreading the props it receives.',
+    ja: '`href`を渡すと`<a>`を描きます。見た目はボタンと同じで、`download`などの属性は`<a>`に渡ります。新しいタブで開くときは、`target`の代わりに`openInNewTab`を渡します。`rel`と、新しいタブで開くことを読み上げる文言も付きます。Next.jsの`Link`のようなリンク部品は、`renderAnchor`で受け取ったpropsを展開して描きます。',
+    en: 'With `href`, it renders an `<a>` that looks the same, and attributes such as `download` go to the `<a>`. To open it in a new tab, pass `openInNewTab` instead of `target`; it adds `rel` and wording that tells a screen reader so. A link component such as Next.js’s `Link` is drawn through `renderAnchor`, spreading the props it receives.',
   }),
 };
 

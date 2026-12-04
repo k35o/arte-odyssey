@@ -645,6 +645,12 @@
           "required": false
         },
         {
+          "name": "openInNewTab",
+          "types": ["boolean"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "renderAnchor",
           "types": ["(props: RenderAnchorProps<T>) => ReactNode"],
           "defaultValue": null,
@@ -682,7 +688,7 @@
         }
       ],
       "inherits": "ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>",
-      "omitted": ["className", "style", "aria-disabled"]
+      "omitted": ["className", "style", "aria-disabled", "rel", "target"]
     },
     {
       "name": "Calendar",
@@ -2746,6 +2752,12 @@
           "required": false
         },
         {
+          "name": "openInNewTab",
+          "types": ["boolean"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "renderAnchor",
           "types": ["(props: RenderAnchorProps<T>) => ReactNode"],
           "defaultValue": null,
@@ -2783,7 +2795,7 @@
         }
       ],
       "inherits": "ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>",
-      "omitted": ["className", "style", "aria-disabled"]
+      "omitted": ["className", "style", "aria-disabled", "rel", "target"]
     },
     {
       "name": "ImageIcon",
@@ -5923,7 +5935,7 @@
     },
     {
       "key": "opensInNewTab",
-      "usedBy": ["Anchor", "Card"]
+      "usedBy": ["Anchor", "Button", "Card", "IconButton"]
     },
     {
       "key": "breadcrumb",

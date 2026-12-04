@@ -43,10 +43,12 @@ so substituting a framework `<Link>` loses nothing. Spread the bag onto whatever
 you render.
 
 - `Button` and `IconButton` hand back `href`, `className`, the composed
-  `children` (icons included), `ref`, `onClick`, `aria-disabled`, and every
-  anchor attribute the caller passed. `IconButton` adds `aria-label` and the
-  tooltip's handlers, chained with any the caller passed. While `disabled`, the
-  supplied `onClick` calls `preventDefault()`, so the link does not navigate.
+  `children` (icons included, and on `Button` the hidden new-tab wording),
+  `ref`, `onClick`, `aria-disabled`, `target` / `rel` with `openInNewTab`,
+  and every anchor attribute the caller passed. `IconButton` adds
+  `aria-label` and the tooltip's handlers, chained with any the caller
+  passed. While `disabled`, the supplied `onClick` calls `preventDefault()`,
+  so the link does not navigate.
 - `Anchor` hands back `href`, `className`, `children` (with the new-tab icon
   and the visually hidden new-tab wording on an external link), `target` /
   `rel` on an external link, and every other
@@ -109,13 +111,14 @@ Props:
 - `disabled`: `boolean` (default: `false`)
 - `endIcon`: `ReactNode`
 - `href`: `T`
+- `openInNewTab`: `boolean`
 - `renderAnchor`: `(props: RenderAnchorProps<T>) => ReactNode`
 - `size`: `'sm'` | `'md'` | `'lg'` (default: `'md'`)
 - `startIcon`: `ReactNode`
 - `type`: `'button'` | `'submit'` | `'reset'` (default: `'button'`)
 - `variant`: `'solid'` | `'outline'` | `'skeleton'` (default: `'solid'`)
 - `width`: `'fit'` | `'full'` (default: `'fit'`)
-- Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `aria-disabled`.
+- Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `aria-disabled` / `rel` / `target`.
 
 `action` runs inside a transition. While the promise it returns is pending —
 and, with `type="submit"`, while the form's action is pending — the button shows
@@ -138,8 +141,12 @@ pressed item by its ground instead, and the text is `fg-base` (see
 switch its `variant` or `color` with the state.
 
 With `href`, `Button` renders an `<a>` with the same look. That form takes
-anchor attributes (`target`, `rel`, `download`, `data-*`) and no `type` or
-`action`. `disabled` sets `aria-disabled` and stops the click from navigating.
+anchor attributes (`download`, `data-*`, …) and no `type` or `action`.
+`openInNewTab` opens the link in a new tab, as `Anchor` and `Card` do: it
+sets `target="_blank"` and `rel="noopener noreferrer"` and adds the hidden
+new-tab wording (`opensInNewTab`) to the link's name, so there is no
+`target` or `rel` to pass. `disabled` sets `aria-disabled` and stops the
+click from navigating.
 `renderAnchor` draws a link component of your own, such as Next.js's `<Link>`;
 see [Render props](#render-props) for what it receives. The type of `href` is
 kept in the bag, so a typed route stays typed.
@@ -151,6 +158,10 @@ kept in the bag, so a typed route stays typed.
 
 <Button href="/settings" renderAnchor={(props) => <Link {...props} />}>
   Settings
+</Button>
+
+<Button href="https://example.com/docs" openInNewTab variant="outline">
+  Docs
 </Button>
 ```
 
@@ -183,13 +194,14 @@ Props:
 - `color`: `'primary'` | `'secondary'` | `'base'` (default: `'primary'`)
 - `disabled`: `boolean` (default: `false`)
 - `href`: `T`
+- `openInNewTab`: `boolean`
 - `renderAnchor`: `(props: RenderAnchorProps<T>) => ReactNode`
 - `size`: `'sm'` | `'md'` | `'lg'` (default: `'md'`)
 - `tooltipDisabled`: `boolean` (default: `false`)
 - `tooltipPlacement`: `Placement` (default: `'top'`)
 - `type`: `'button'` | `'submit'` | `'reset'` (default: `'button'`)
 - `variant`: `'solid'` | `'skeleton'` (default: `'skeleton'`)
-- Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `aria-disabled`.
+- Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `aria-disabled` / `rel` / `target`.
 
 `action` keeps the button busy the way `Button`'s does — `aria-busy`,
 `aria-disabled`, presses ignored, focus kept — without the spinner. `type`
@@ -197,7 +209,9 @@ takes `'button'`, `'submit'`, or `'reset'`, and only a submit button follows
 the form's pending state.
 
 With `href`, `IconButton` renders an `<a>`, named by `label` and with the same
-tooltip. `renderAnchor` replaces that `<a>` under the same contract as
+tooltip. `openInNewTab` opens it in a new tab as `Button`'s does, and adds the
+new-tab wording to its name after `label`; the tooltip stays `label`.
+`renderAnchor` replaces that `<a>` under the same contract as
 `Button`'s; the bag also carries `aria-label` and the tooltip's handlers and
 `ref`, so spreading it keeps the tooltip.
 
@@ -3064,7 +3078,7 @@ are `string`.
 - ColorPicker: `colorPickerHue`, `colorPickerSaturation`, `colorPickerLightness`, `colorPickerSwatches`, `colorPickerOpen`
 - PasswordInput: `passwordShow`, `passwordHide`
 - ListBox: `listBoxPlaceholder`
-- Anchor / Card: `opensInNewTab`
+- Anchor / Button / Card / IconButton: `opensInNewTab`
 - Breadcrumb: `breadcrumb`
 - Tabs (generative UI): `tabList`
 - Pagination: `paginationLabel`, `paginationPrevious`, `paginationNext`

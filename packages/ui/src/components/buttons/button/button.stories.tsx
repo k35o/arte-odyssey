@@ -332,6 +332,26 @@ export const LinkDisabled = meta.story({
   },
 });
 
+/**
+ * `openInNewTab` は `Anchor` と同じく新しいタブで開き、`rel` で開いた先から
+ * 戻れなくする。新しいタブで開くことは、隠した文言でリンクの名前に足す。
+ */
+export const LinkInNewTab = meta.story({
+  render: () => (
+    <Button href="https://example.com" openInNewTab>
+      ドキュメント
+    </Button>
+  ),
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole('link', {
+      name: 'ドキュメント 新しいタブで開きます',
+    });
+
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  },
+});
+
 const renderedClick = fn();
 
 /**

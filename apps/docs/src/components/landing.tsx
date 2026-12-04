@@ -56,9 +56,8 @@ export function LandingHero({
           <Button
             color="base"
             href={`https://github.com/k35o/k8ordo/tree/main/packages/${directory}`}
-            rel="noopener noreferrer"
+            openInNewTab
             startIcon={<GitHubIcon />}
-            target="_blank"
             variant="skeleton"
           >
             {m.common.github()}
@@ -66,8 +65,7 @@ export function LandingHero({
           <Button
             color="base"
             href={`https://www.npmjs.com/package/${name}`}
-            rel="noopener noreferrer"
-            target="_blank"
+            openInNewTab
             variant="skeleton"
           >
             npm
