@@ -4,7 +4,6 @@ import type { FC } from 'react';
 import { describe, expect, it, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-react';
 
-import { useAsyncCheck } from './async-check';
 import { formFields } from './derive/form-fields';
 import { HiddenValue } from './hidden-value';
 import { parseForm } from './parse/parse-form';
@@ -362,14 +361,13 @@ const AsyncSlug: FC<{
   check?: (value: string) => Promise<string | undefined>;
 }> = ({ check = checkTaken }) => {
   const form = useForm(asyncFields, NO_STATE);
-  const slug = form.field('slug');
-  const taken = useAsyncCheck(check, form.revalidate);
+  const slug = form.field('slug', { check });
 
   return (
     <form {...form.props}>
-      <input aria-label="slug" {...slug.input} {...taken.props} />
+      <input aria-label="slug" {...slug.input} />
       <p data-testid="slug-error">{slug.error ?? ''}</p>
-      <p data-testid="slug-checking">{String(taken.isChecking)}</p>
+      <p data-testid="slug-checking">{String(slug.isChecking)}</p>
       <button type="button">away</button>
     </form>
   );
@@ -1452,6 +1450,28 @@ describe('useForm in a browser', () => {
     await expect
       .element(screen.getByTestId('slug-error'))
       .toHaveTextContent('');
+  });
+
+  it('says the field is being checked until its answer lands', async () => {
+    const { answers, check } = checkByHand();
+    const screen = await render(<AsyncSlug check={check} />);
+
+    await expect
+      .element(screen.getByTestId('slug-checking'))
+      .toHaveTextContent('false');
+    await screen.getByLabelText('slug').fill('taken');
+    await screen.getByRole('button', { name: 'away' }).click();
+    await expect
+      .element(screen.getByTestId('slug-checking'))
+      .toHaveTextContent('true');
+
+    answers[0]?.resolve('使われています');
+    await expect
+      .element(screen.getByTestId('slug-checking'))
+      .toHaveTextContent('false');
+    await expect
+      .element(screen.getByTestId('slug-error'))
+      .toHaveTextContent('使われています');
   });
 
   it('shows an answer without telling the form of a blur that never happened', async () => {

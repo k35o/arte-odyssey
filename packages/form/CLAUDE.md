@@ -23,11 +23,12 @@ pnpm check         # check:write to auto-fix
 
 **Values live in the DOM. React state holds only what the DOM cannot express.**
 
-Today that is exactly five things: which message to show for a field the
+Today that is exactly six things: which message to show for a field the
 browser has judged invalid, which server errors are still current (the
 `edited` set), the identity of each repeated row, one dirty flag read back
-from the DOM, and the row counts the server state rendered with (adding or
-removing a row is measured against them). Anything that would mirror a
+from the DOM, the row counts the server state rendered with (adding or
+removing a row is measured against them), and which fields wait for a
+`check`'s answer (the set `isChecking` reads). Anything that would mirror a
 field's value into React state breaks the package.
 
 This is also the test for a new feature. `isDirty` is fine because
@@ -56,7 +57,6 @@ src/
     messages.ts       Messages: the dictionary type
     index.ts          the @k8ordo/form/i18n entry
   use-form.ts         useForm(): the client hook
-  async-check.ts      useAsyncCheck(): a per-field check the server answers
   hidden-value.tsx    HiddenValue: a value from a component with no input
   paths.ts            FieldInputsOf / ArrayInputsOf: paths and input types from the declaration's type
   types.ts            the serializable shapes that cross to the client
@@ -109,8 +109,8 @@ the words a visitor is shown, and the layout of a FormData.
 ## Conventions
 
 - `type`, not `interface`; no `@ts-ignore`; no skipped tests.
-- A verdict that lands outside an event — `useAsyncCheck`'s answer — reaches
-  the hook through `revalidate(control)`, never a dispatched event: a
+- A verdict that lands outside an event — a `check`'s answer — reaches
+  the hook through `evaluate`, as `revalidate(control)` does, never a dispatched event: a
   synthetic `focusout` re-enters the control's own `onBlur` and tells every
   blur listener of a blur that never happened.
 - A throw or a `console.warn` starts with the API it comes from

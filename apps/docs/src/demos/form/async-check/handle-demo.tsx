@@ -1,6 +1,6 @@
 'use client';
 
-import { useAsyncCheck, useForm } from '@k8ordo/form';
+import { useForm } from '@k8ordo/form';
 import type { FormFields } from '@k8ordo/form';
 import { Button, FormControl, TextField } from '@k8ordo/ui';
 import { useState } from 'react';
@@ -28,8 +28,7 @@ const checkHandle = async (value: string): Promise<string | undefined> => {
 
 export function HandleDemo({ fields }: Props) {
   const form = useForm(fields);
-  const handle = form.field('handle');
-  const taken = useAsyncCheck(checkHandle, form.revalidate);
+  const handle = form.field('handle', { check: checkHandle });
   const [sent, setSent] = useState(false);
 
   return (
@@ -49,21 +48,20 @@ export function HandleDemo({ fields }: Props) {
       <FormControl
         errorText={handle.error}
         helpText={
-          taken.isChecking ? m.formAsyncCheck.demoChecking() : undefined
+          handle.isChecking ? m.formAsyncCheck.demoChecking() : undefined
         }
         label={m.formAsyncCheck.demoLabelHandle()}
         renderInput={(props) => (
           <TextField
             {...props}
             {...handle.input}
-            {...taken.props}
             autoComplete="off"
           />
         )}
         required={handle.required}
       />
       <div className={styles.actions}>
-        <Button disabled={taken.isChecking} type="submit" variant="solid">
+        <Button disabled={handle.isChecking} type="submit" variant="solid">
           {m.formAsyncCheck.demoSubmit()}
         </Button>
         <p aria-live="polite" className={styles.sent}>

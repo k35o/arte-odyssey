@@ -107,6 +107,30 @@ export type FieldView<Input = FieldInput> = {
   error: string | undefined;
   invalid: boolean;
   required: boolean;
+  /** True while the `check` given to `field(path, { check })` waits for its answer. */
+  isChecking: boolean;
+};
+
+/**
+ * Asks the server about the value a field holds as the person leaves it —
+ * whether a name is taken, which only the server knows. Resolves to the
+ * words to show, or `undefined` when the value is fine.
+ */
+export type FieldCheck = (value: string) => Promise<string | undefined>;
+
+/** What `field(path, { check })` adds to the input: the blur that asks. */
+export type CheckedInput = {
+  onBlur: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+};
+
+// check を取る形を先に置く。ReturnType はオーバーロードの最後の形を読むので、
+// 素の field(path) の戻り値を指すのは最後の形になる
+type FieldOf<Inputs> = {
+  <Path extends keyof Inputs & string>(
+    path: Path,
+    options: { check: FieldCheck },
+  ): FieldView<Inputs[Path] & CheckedInput>;
+  <Path extends keyof Inputs & string>(path: Path): FieldView<Inputs[Path]>;
 };
 
 /**
@@ -189,9 +213,7 @@ type UseFormReturnBy<Inputs, Arrays> = {
     onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
     ref: Ref<HTMLFormElement>;
   };
-  field: <Path extends keyof Inputs & string>(
-    path: Path,
-  ) => FieldView<Inputs[Path]>;
+  field: FieldOf<Inputs>;
   array: <Path extends keyof Arrays & string>(
     path: Path,
   ) => ArrayViewBy<Arrays[Path]>;
@@ -200,8 +222,8 @@ type UseFormReturnBy<Inputs, Arrays> = {
   isDirty: boolean;
   /**
    * Reads a control's validity again and shows what it says, as leaving the
-   * control does — for a verdict that lands after the blur, such as
-   * `useAsyncCheck`'s answer.
+   * control does — for a verdict the application sets on a control itself,
+   * with `setCustomValidity`, after the blur.
    */
   revalidate: (control: Control) => void;
 };
@@ -344,8 +366,9 @@ const shiftSet = (
  * Values are never copied into React state — the DOM holds them. What lives
  * here is only what the DOM cannot express: which message to show for a field
  * the browser has judged invalid, which server errors are still current, the
- * identity of each repeated row, one dirty flag, and the row counts adding or
- * removing a row is measured against.
+ * identity of each repeated row, one dirty flag, the row counts adding or
+ * removing a row is measured against, and which fields wait for a check's
+ * answer.
  */
 export const useForm = <Inputs, Arrays>(
   fields: FieldsBy<Inputs, Arrays>,
@@ -378,6 +401,15 @@ export const useForm = <Inputs, Arrays>(
     setNotes(blankNotes(result, true, lookup, state, notes.rowKeys));
   }
   const { clientErrors, edited, domDirty, baselineRows, rowKeys } = notes;
+  // 問い合わせ中の欄は結果ごと・リセットごとに消す notes とは別に持つ。
+  // 答えは送信やリセットをまたいで届く
+  const [checking, setChecking] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  // 欄ごとの最新の問い合わせの番号と、最新の答えが扱った値
+  const checks = useRef(
+    new Map<string, { latest: number; answered: string | null }>(),
+  );
 
   // Moving focus to the first failure is the only way someone using a screen
   // reader learns the submit failed and where.
@@ -474,6 +506,72 @@ export const useForm = <Inputs, Arrays>(
   const revalidate = useCallback(
     (control: Control) => {
       evaluate(control, false);
+    },
+    [evaluate],
+  );
+
+  const runCheck = useCallback(
+    (control: HTMLInputElement | HTMLTextAreaElement, check: FieldCheck) => {
+      const { name, value } = control;
+      let ticket = checks.current.get(name);
+      if (ticket === undefined) {
+        ticket = { latest: 0, answered: null };
+        checks.current.set(name, ticket);
+      }
+      if (value === ticket.answered) {
+        return;
+      }
+      // Whatever was in flight is about an older value now.
+      ticket.latest += 1;
+      if (value === '') {
+        // An emptied field no longer holds the value a previous answer was
+        // about; without this, "taken" would outlive the value it described.
+        // The blur is still bubbling, so the form's own pass reads the cleared
+        // validity.
+        ticket.answered = null;
+        control.setCustomValidity('');
+        return;
+      }
+      const issued = ticket.latest;
+      const current = ticket;
+      setChecking((previous) => new Set(previous).add(name));
+
+      void (async () => {
+        try {
+          const message = await check(value);
+          // Answers can arrive out of order; only the newest one counts — and
+          // only while the control is still on the page holding the value it
+          // was issued for.
+          if (
+            issued !== current.latest ||
+            !control.isConnected ||
+            control.value !== value
+          ) {
+            return;
+          }
+          current.answered = value;
+          control.setCustomValidity(message ?? '');
+          evaluate(control, false);
+        } catch (error) {
+          // 失敗した問い合わせはどちらの判定も付けない（送信はサーバーが確かめる）。
+          // 誰も待っていないので、投げられたものは捕まえられなかったエラーと同じく報告する。
+          // `.catch(reportError)` ではなく、この関数の中で呼ぶ。WebKit は報告の出どころを
+          // 呼び出し履歴とエラー自身の位置から決め、どちらも無いと中身を隠して
+          // "Script error." にする。反応ジョブから直に呼ぶと履歴にスクリプトが無く、
+          // 位置を持たないエラー（通信の失敗や、GC で位置を手放したエラー）が隠される。
+          // `(e) => reportError(e)` も、strict mode の末尾呼び出しで矢印関数のフレームが
+          // 消えるので同じことになる
+          reportError(error);
+        } finally {
+          if (issued === current.latest) {
+            setChecking((previous) => {
+              const next = new Set(previous);
+              next.delete(name);
+              return next;
+            });
+          }
+        }
+      })();
     },
     [evaluate],
   );
@@ -609,22 +707,39 @@ export const useForm = <Inputs, Arrays>(
           field.group === undefined
             ? (field.input.required ?? false)
             : (field.group.minItems ?? 0) >= 1,
+        isChecking: checking.has(name),
       };
     },
-    [clientErrors, edited, state],
+    [checking, clientErrors, edited, state],
   );
 
   const field = useCallback(
-    (path: string): FieldView<AnyFieldInput> => {
+    (
+      path: string,
+      options?: { check: FieldCheck },
+    ): FieldView<AnyFieldInput & Partial<CheckedInput>> => {
       const derived = lookup.fields[path];
       if (derived === undefined) {
         throw new Error(
           `useForm: the form has no field '${path}'; reach a field inside repeated rows through array()`,
         );
       }
-      return viewOf(derived, derived.input.name);
+      const view = viewOf(derived, derived.input.name);
+      if (options === undefined) {
+        return view;
+      }
+      const { check } = options;
+      return {
+        ...view,
+        input: {
+          ...view.input,
+          onBlur: (event) => {
+            runCheck(event.currentTarget, check);
+          },
+        },
+      };
     },
-    [lookup, viewOf],
+    [lookup, runCheck, viewOf],
   );
 
   const array = useCallback(

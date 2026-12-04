@@ -776,8 +776,9 @@ built-in words follow the request on their own ([Words](#words)).
 
 ## Asking the server about one field
 
-Whether a name is already taken is something only the server knows. `useAsyncCheck`
-runs on blur, keeps the newest answer when replies arrive out of order, and
+Whether a name is already taken is something only the server knows. Hand the
+field a `check` — `form.field(path, { check })` — and its `input` asks on
+blur, keeps the newest answer when replies arrive out of order, and
 applies the result with `setCustomValidity` — so the answer shows up through the
 same path as every other message. Leaving the field while it still holds the
 value the last answer was about does not ask again — a blur while a check is
@@ -789,20 +790,23 @@ answer.
 either way; the server still checks the submission, and what it rejected with
 goes to `reportError`, which reports it the way an uncaught error is.
 
-The answer lands after the blur, so `useAsyncCheck` is handed
-`form.revalidate`, which reads a control's validity again and shows what it
-says, as leaving the control does. Anything else that changes a control's
-validity outside an event can call it the same way.
+`field.isChecking` is `true` while the answer is out, for a submit button
+that waits for it. The check is the field's, so the form shows its answer
+when it lands, with nothing else to wire.
 
 ```tsx
-const slug = form.field('slug');
-const taken = useAsyncCheck(checkSlugAvailable, form.revalidate); // a Server Action
+const slug = form.field('slug', { check: checkSlugAvailable }); // a Server Action
 
-<input {...slug.input} {...taken.props} />;
-<button disabled={taken.isChecking} type="submit">
+<input {...slug.input} />;
+<button disabled={slug.isChecking} type="submit">
   保存
 </button>;
 ```
+
+Anything else that changes a control's validity outside an event —
+`setCustomValidity` on a control of the application's own — calls
+`form.revalidate(control)`, which reads the validity again and shows what it
+says, as leaving the control does.
 
 ## Components that submit nothing
 

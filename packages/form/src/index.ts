@@ -1,13 +1,13 @@
 export { useForm } from './use-form';
 export type {
   ArrayView,
+  CheckedInput,
+  FieldCheck,
   FieldView,
   FormErrorView,
   RowView,
   UseFormReturn,
 } from './use-form';
-export { useAsyncCheck } from './async-check';
-export type { AsyncCheck } from './async-check';
 export { HiddenValue } from './hidden-value';
 export { defineForm } from './rules/define-form';
 export type {

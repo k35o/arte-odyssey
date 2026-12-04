@@ -55,15 +55,19 @@ the server only.
   `error` is the list's own message, with `errorProps` to let focus land on
   it), `formError` (the message no field owns, with the props that let focus
   land on it), `isDirty`, and `revalidate(control)`, which reads a control's
-  validity again and shows what it says, as leaving it does. On submit it checks every field — untouched ones
+  validity again and shows what it says, as leaving it does.
+  `field(path, { check })` asks the server about the field on blur — `check`
+  takes the value and resolves to the words to show, or `undefined` — keeps
+  the newest answer when replies arrive out of order, applies it with
+  `setCustomValidity`, and adds the blur to `input`; `isChecking` is `true`
+  while the answer is out. On submit it checks every field — untouched ones
   and the rules included — and stops a failing submission, a GET form with no
   action as much as one with (a `formNoValidate` button skips the check);
   after a submission stopped here or failed on the server, focus moves to the
   first failure in document order, and a first failure the hook has no
   message for (a control outside the declaration) is reported by the browser
-  itself through `reportValidity()`. Also `useAsyncCheck(check, form.revalidate)` for server-answered
-  per-field checks and `HiddenValue` for components that render no input of
-  their own. The types
+  itself through `reportValidity()`. Also `HiddenValue` for components that
+  render no input of their own. The types
   of the `formFields` result (`FormFields`, `DerivedField`, `DerivedArray`,
   `Rule`, `DerivedRule`, and
   the input types `field()` gives per control: `NumberInput`, `CheckboxInput`
@@ -72,7 +76,8 @@ the server only.
   `FieldInput` for the rest) are exported here, since the result crosses to
   the client as a prop, and so are `FormState`, `FormDefinition`,
   `FormFieldsDeclaration`, the return types (`UseFormReturn`, `FieldView`,
-  `ArrayView`, `RowView`, `FormErrorView`, `AsyncCheck`); the declaration
+  `ArrayView`, `RowView`, `FormErrorView`, and `FieldCheck` and
+  `CheckedInput` for a field's `check`); the declaration
   types (`Field`, `ValuesOf`, `Flag`, …) are `@k8ordo/field`'s. `FormFields` and
   `UseFormReturn` take one type argument, the definition
   (`fields: FormFields<typeof talkForm>`, with the definition imported as a

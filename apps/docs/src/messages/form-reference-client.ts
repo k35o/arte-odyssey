@@ -31,8 +31,8 @@ export const formHookProps = message({
 });
 
 export const formHookField = message({
-  ja: 'パスを渡すと、その入力欄の`FieldView`を返します。入れ子のフィールドは`user.email`のようにドットでつなぎます。',
-  en: 'Returns the `FieldView` for a path. A nested field is written with dots, as in `user.email`.',
+  ja: 'パスを渡すと、その入力欄の`FieldView`を返します。入れ子のフィールドは`user.email`のようにドットでつなぎます。2つ目の引数の`check`で、サーバーへの問い合わせを付けます。',
+  en: 'Returns the `FieldView` for a path. A nested field is written with dots, as in `user.email`. A `check` in the second argument asks the server about it.',
 });
 
 export const formHookArray = message({
@@ -51,8 +51,8 @@ export const formHookIsDirty = message({
 });
 
 export const formHookRevalidate = message({
-  ja: '入力欄の検証の結果を読み直し、入力欄から離れたときと同じように文言を表示します。`useAsyncCheck`に渡します。',
-  en: 'Reads a control’s validity again and shows its message, as leaving the control does. Pass it to `useAsyncCheck`.',
+  ja: '入力欄の検証の結果を読み直し、入力欄から離れたときと同じように文言を表示します。アプリが自分で`setCustomValidity`を呼んだ入力欄に使います。',
+  en: 'Reads a control’s validity again and shows its message, as leaving the control does. Use it on a control the application calls `setCustomValidity` on itself.',
 });
 
 export const formHookCaveats = [
@@ -216,33 +216,13 @@ export const formErrorViewProps = message({
 });
 
 export const asyncCheckSummary = message({
-  ja: '入力欄から離れたときに、その値をサーバーに問い合わせます。名前がすでに使われていないかなど、サーバーにしか分からない検証に使います。',
-  en: 'Asks the server about a control’s value when the person leaves it. Use it for a check only the server can answer, such as whether a name is already taken.',
-});
-
-export const asyncCheckCheck = message({
-  ja: '値を受け取り、表示する文言を返す関数。問題が無ければ`undefined`を返します。Server Actionをそのまま渡せます。',
-  en: 'A function that takes the value and resolves to the message to show, or to `undefined` when the value is fine. A Server Action can be passed as it is.',
-});
-
-export const asyncCheckRevalidate = message({
-  ja: '`useForm`が返す`revalidate`。結果を受け取ったら、これで入力欄の文言を表示します。',
-  en: 'The `revalidate` that `useForm` returns. Once the result is in, it shows the control’s message through it.',
-});
-
-export const asyncCheckReturns = message({
-  ja: '入力欄に展開する`props`と、問い合わせの途中かどうか。',
-  en: 'The `props` to spread onto the control, and whether a check is in progress.',
-});
-
-export const asyncCheckProps = message({
-  ja: '入力欄に展開する`onBlur`と`ref`。`field().input`と並べて展開します。',
-  en: 'The `onBlur` and `ref` to spread onto the control, next to `field().input`.',
+  ja: '`form.field(path, { check })`に渡すと、入力欄から離れたときにその値をサーバーに問い合わせます。名前がすでに使われていないかなど、サーバーにしか分からない検証に使います。値を受け取り、表示する文言を返す関数で、問題が無ければ`undefined`を返します。Server Actionをそのまま渡せます。`input`には問い合わせる`onBlur`が入ります。',
+  en: 'Handed to `form.field(path, { check })`, it asks the server about a control’s value when the person leaves it. Use it for a check only the server can answer, such as whether a name is already taken. It takes the value and resolves to the message to show, or to `undefined` when the value is fine; a Server Action can be passed as it is. `input` then carries the `onBlur` that asks.',
 });
 
 export const asyncCheckIsChecking = message({
-  ja: '結果を待っている間は`true`。送信ボタンを無効にするのに使います。',
-  en: '`true` while a result is pending. Use it to disable the submit button.',
+  ja: '`check`の結果を待っている間は`true`。送信ボタンを無効にするのに使います。',
+  en: '`true` while the `check`’s result is pending. Use it to disable the submit button.',
 });
 
 export const asyncCheckCaveats = [
