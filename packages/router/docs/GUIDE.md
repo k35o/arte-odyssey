@@ -635,6 +635,73 @@ Server Component layout can render it directly.
 `@k8ordo/ui`'s stylesheet turns view-transition animations off under
 `prefers-reduced-motion`; an application without it adds that rule itself.
 
+## When a page is shown
+
+```tsx
+'use client';
+
+import { usePageShow } from '@k8ordo/router';
+
+export function PageViews() {
+  usePageShow(({ url }) => {
+    gtag('event', 'page_view', {
+      page_location: url.href,
+      page_title: document.title,
+    });
+  });
+  return null;
+}
+```
+
+`usePageShow(callback)` calls `callback` each time the visitor is shown a page
+with the component on it — what a view counter or an analytics tool counts,
+without an effect in the application. In the root layout it hears every page;
+in a page, only the showings of that page:
+
+```tsx
+'use client';
+
+export function ViewCounter({ slug }: { slug: string }) {
+  usePageShow(() => {
+    void fetch(`/api/posts/${slug}/views`, { method: 'POST', keepalive: true });
+  });
+  return null;
+}
+```
+
+A page is shown by:
+
+- the document's load, when the page hydrates or first renders;
+- a page change — a link, `navigation.navigate()`, going back or forward to
+  another page;
+- the back/forward cache bringing the document back.
+
+A navigation that keeps the pathname shows no page: the search or the
+fragment moving, `@k8ordo/state`'s `update()`, a page the framework renders
+again for its search. Nor does a page change called off before its page
+arrived. A server render calls nothing.
+
+`callback` receives `{ url, navigationType }`. `url` is the URL the page was
+shown at — for the document's load, the URL it was loaded at, before any script
+or state update rewrote its search. `navigationType` is `push`, `replace` or
+`traverse` for a page change, the load's own kind for the document's first
+page (`navigation.activation`, so `reload` too), and `traverse` for the
+back/forward cache. A counter that leaves out going back skips `traverse`.
+
+It runs after the page is painted — after the animation, under a
+`<ViewTransition>` — with the new page's `<title>` in place, and once per
+component for each page shown. A component that appears after its page was
+shown — under a `<Suspense>` that resolved later, or in a panel the visitor
+opened — is told about that page when it appears. Strict Mode running effects
+twice, or an `<Activity>` hiding and showing the component, does not tell it
+again. `callback` is read when it runs, so it sees the component's current
+props and needs no memoizing.
+
+An analytics tool's own counting of history changes counts these page changes
+again, and a search change too: turn it off. `usePageShow` needs a `<Router>`
+above it, or a page rendered by `@k8ordo/framework` around it, and throws
+without one.
+
 ## Testing
 
 Nothing here is mocked, so a test needs a browser environment (this package's
@@ -682,7 +749,7 @@ instead of `<Outlet />`. What stays is navigation: both build on
 
 ```tsx
 const [latest, setLatest] = useState(initial);
-const { generation } = useInterceptedNavigation<Value>({
+const { generation, shown } = useInterceptedNavigation<Value>({
   claim: (url) => boolean, // synchronous: the only moment interception is possible
   load: (url, signal) => Value | Promise<Value>,
   apply: setLatest, // an ordinary update, never inside a transition
@@ -706,8 +773,12 @@ itself follows: `generation` and `finished` move in the same deferred commit.
 
 `generation` changes exactly when a new tree is put on screen — not when the
 URL moved — and a host provides it through `<NavigationGeneration value>` so
-the table's `error` boundaries know when to let a failure go. `<Router>` does
-this itself; the framework's runtime does too.
+the table's `error` boundaries know when to let a failure go. `shown` is which
+showing of a page is on screen: it moves with a page change's tree, not with a
+tree loaded again in place, and when the back/forward cache brings the
+document back. A host provides it through `<ShownPage value>`, so
+`usePageShow` below hears the pages it shows. `<Router>` provides both itself;
+the framework's runtime does too.
 
 The table itself stays on the server, generated from `routes/`, and the
 framework walks it with `matchAll(pathname)`: every pattern that fits, in
@@ -730,7 +801,7 @@ Under a client `<Router>` there is no status to answer with, and `notFound()`
 is an error like any other.
 
 What carries across unchanged is everything that needs no table: `href` and
-`bindParams`, `usePathname`, `useMatch` and `matchPath`, and
+`bindParams`, `usePathname`, `useMatch` and `matchPath`, `usePageShow`, and
 `normalizePathname` — an application on the framework imports them from
 `@k8ordo/framework`, which re-exports them by name, and never names this
 package. `usePathname` needs one thing on the server,

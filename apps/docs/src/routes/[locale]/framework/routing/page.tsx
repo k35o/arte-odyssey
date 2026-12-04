@@ -232,24 +232,29 @@ export default function ProductPage({
 
 const PAGE_VIEWS = `'use client';
 
-import { useEffect } from 'react';
+import { usePageShow } from '@k8ordo/framework';
 
 export function PageViews() {
-  useEffect(() => {
-    let counted = location.pathname;
-    const count = () => {
-      if (location.pathname === counted) return;
-      counted = location.pathname;
-      gtag('event', 'page_view', {
-        page_location: location.href,
-        page_title: document.title,
-      });
-    };
-    navigation.addEventListener('navigatesuccess', count);
-    return () => {
-      navigation.removeEventListener('navigatesuccess', count);
-    };
-  }, []);
+  usePageShow(({ url }) => {
+    gtag('event', 'page_view', {
+      page_location: url.href,
+      page_title: document.title,
+    });
+  });
+  return null;
+}`;
+
+const VIEW_COUNTER = `'use client';
+
+import { usePageShow } from '@k8ordo/framework';
+
+export function ViewCounter({ slug }: { slug: string }) {
+  usePageShow(() => {
+    void fetch(\`/api/posts/\${slug}/views\`, {
+      method: 'POST',
+      keepalive: true,
+    });
+  });
   return null;
 }`;
 
@@ -661,17 +666,27 @@ export default function FrameworkRoutingPage() {
         <CodeBlock
           code={PAGE_VIEWS}
           lang="tsx"
-          marks={{ 16: 'highlight' }}
+          marks={{ 6: 'highlight' }}
           title="src/components/page-views.tsx"
         />
         <p>
           <Rich>{t.viewsWhen()}</Rich>
         </p>
         <p>
-          <Rich>{t.viewsWhere()}</Rich>
+          <Rich>{t.viewsWhy()}</Rich>
         </p>
+        <CodeBlock
+          code={VIEW_COUNTER}
+          lang="tsx"
+          marks={{ 6: 'highlight' }}
+          title="src/components/view-counter.tsx"
+        />
         <p>
-          <Rich>{t.viewsNot()}</Rich>
+          <Rich>{t.viewsPage()}</Rich>
+          <LocaleAnchor path="/:locale/router/location">
+            <Rich>{t.viewsPageLink()}</Rich>
+          </LocaleAnchor>
+          <Rich>{t.viewsPageAfter()}</Rich>
         </p>
       </DocSection>
 
