@@ -108,7 +108,7 @@ pnpm --filter @k8ordo/ui exec svrt approve # accept changes as the new baseline
 Approval flow on CI ([`.github/workflows/vrt.yml`](.github/workflows/vrt.yml)):
 
 - Every pull request captures story screenshots and compares them against the latest baseline from a successful `main` run (comparison is skipped if no baseline exists yet).
-- The result is posted as a sticky PR comment with a link to the visual report (published to Cloudflare Pages when configured, and always uploaded as the `vrt-report` artifact); when there are no differences and no earlier comment, nothing is posted.
+- The result is posted as a sticky PR comment with a link to the visual report (published to a Cloudflare Workers Preview when configured, and always uploaded as the `vrt-report` artifact); when there are no differences and no earlier comment, nothing is posted.
 - Visual differences do **not** fail CI — they only produce a warning annotation. Deciding whether a diff is intended is a human review step based on the report.
 - Merging the pull request makes its screenshots the next baseline: each push to `main` uploads a fresh `vrt-baseline` artifact.
 
