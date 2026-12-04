@@ -573,10 +573,11 @@ and `defineForm` throws on it ([What it guarantees](#what-it-guarantees)).
 
 ## Radio groups
 
-Do not spread an enum's `input` onto a hand-written radio: once `state`
-carries `values`, `input` holds the echoed choice as `defaultValue`, which
-collides with each radio's own `value` and restores no selection. Take `name`
-and `required` from it and restore the choice per option (`@k8ordo/ui`'s
+Do not spread an enum's `input` onto a hand-written radio: once the form has
+a choice to show — the echo of a submission, or the `values` it started
+from — `input` holds it as `defaultValue`, which collides with each radio's
+own `value` and restores no selection. Take `name` and `required` from it
+and restore the choice per option (`@k8ordo/ui`'s
 `Radio` and `RadioCard` take the spread instead — see
 [Working with @k8ordo/ui](#working-with-k8ordoui)):
 
@@ -584,7 +585,7 @@ and `required` from it and restore the choice per option (`@k8ordo/ui`'s
 const plan = form.field('plan');
 
 <input
-  defaultChecked={state.values?.plan === option}
+  defaultChecked={plan.input.defaultValue === option}
   name={plan.input.name}
   required={plan.input.required}
   type="radio"
