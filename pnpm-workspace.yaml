@@ -6,7 +6,7 @@ packages:
 allowBuilds:
   '@openuidev/lang-core': false
   esbuild: false
-  # wranglerの依存。previewはAPIアップロードのみでworkerd実行は不要
+  # cfの依存。previewは静的アセットのアップロードだけでworkerd実行は不要
   workerd: false
 
 blockExoticSubdeps: true
