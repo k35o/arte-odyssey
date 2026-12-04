@@ -31,7 +31,7 @@ const createStorageStore = (
   storage: Area,
 ): Store => {
   const { storageKey } = def;
-  const row = `the ${def.kind === 'local' ? 'localStorage' : 'sessionStorage'} row ${storageKey}`;
+  const where = `the ${def.kind === 'local' ? 'localStorage' : 'sessionStorage'} row ${storageKey}`;
 
   const write = (values: Readonly<StateValues>): void => {
     storage.setItem(storageKey, JSON.stringify(codec.row(values)));
@@ -56,7 +56,7 @@ const createStorageStore = (
     reported = text;
     reportError(
       new Error(
-        `useAppState: the migrate of "${def.key}" threw on ${row}, which reads as nothing stored and is left as it is`,
+        `useAppState: the migrate of "${def.key}" threw on ${where}, which reads as nothing stored and is left as it is`,
         { cause: error },
       ),
     );
@@ -131,7 +131,7 @@ const createStorageStore = (
       if (stored.failed) {
         current.fail(
           new Error(
-            `update: the migrate of "${def.key}" threw on ${row}, which is left as it is rather than written over`,
+            `update: the migrate of "${def.key}" threw on ${where}, which is left as it is rather than written over`,
             { cause: stored.error },
           ),
         );
