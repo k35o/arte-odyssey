@@ -1147,6 +1147,7 @@ src/
   runtime/env-schema.ts      readEnv: a src/env.ts declaration read over its side of the environment, what it cannot read refused first, refusals worded without a value
   runtime/env-store.ts       settleEnv, run as the handler loads, and what env reads
   runtime/env.ts             @k8ordo/framework/env: env, Register, Env
+  runtime/testing.ts         @k8ordo/framework/testing: resetFramework, the hydrating pathname and the env sources forgotten
   plugin/env.ts              publicEnv (the client declaration's defines), the environment handed to vite dev and a static build, virtual:k8ordo/env, the import refusal
   runtime/virtual.d.ts       types of virtual:k8ordo/routes, virtual:k8ordo/env and K8ORDO_MODE
   host.ts                    Mode, EngineOptions and FRAMEWORK, the package the engine is bundled into

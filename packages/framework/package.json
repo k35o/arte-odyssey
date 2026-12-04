@@ -61,6 +61,10 @@
       "types": "./dist/generated.d.mts",
       "default": "./dist/generated.mjs"
     },
+    "./testing": {
+      "types": "./dist/runtime/testing.d.mts",
+      "default": "./dist/runtime/testing.mjs"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {

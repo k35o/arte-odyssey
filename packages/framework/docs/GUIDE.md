@@ -296,6 +296,8 @@ The package is split by where the code runs.
   `beforeFiles` and `beforeNotFound`.
 - `@k8ordo/framework/generated` — what the generated `.k8ordo/` files
   import. Not for code written by hand.
+- `@k8ordo/framework/testing` — `resetFramework()`, which forgets what the
+  framework keeps on `globalThis` between tests ([Testing](#testing)).
 - `k8ordo generate` — the package's command, run in the application's
   directory: writes `.k8ordo/` from its Vite config and builds nothing, for
   `tsc` where a build cannot run
@@ -432,6 +434,23 @@ one they throw `… needs a request`. For a real HTTP round trip — the
 `close()` stops it ([Running the build](references/deploy.md#running-the-build)).
 A static build is tested by the files it wrote under `dist/client/`, or
 served the same way, as a static host serves them.
+
+A test that runs the framework in its own process — a dev server it starts
+with Vite's `createServer`, a static build, a document it hydrates — leaves
+two values on `globalThis` behind: the environment handed to the handler,
+and the pathname a document rendered for another URL is hydrated as, which
+`@k8ordo/i18n`'s messages read in place of the URL. `resetFramework()`
+from `@k8ordo/framework/testing` forgets both; call it once what the test
+started has stopped:
+
+```ts
+import { resetFramework } from '@k8ordo/framework/testing';
+
+afterEach(async () => {
+  await server.close();
+  resetFramework();
+});
+```
 
 ## References
 

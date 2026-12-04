@@ -305,6 +305,11 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   `^/posts/`).
 - `@k8ordo/framework/generated` — what the generated `.k8ordo/` files
   import (`defineRoutes`, `Register`, …). Not for code written by hand.
+- `@k8ordo/framework/testing` — `resetFramework()`: forgets what the
+  framework keeps on `globalThis` — the environment a dev server or a
+  static build handed the handler, and the pathname a document rendered for
+  another URL is hydrated as — for a test that starts either in its own
+  process.
 - `k8ordo generate` — the package's one command (its `bin`), run in the
   application's directory: resolves the Vite config there as `vite build`
   does and writes `.k8ordo/` as the build does when it begins, then stops —

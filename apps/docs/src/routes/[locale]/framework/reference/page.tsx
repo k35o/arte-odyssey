@@ -474,6 +474,15 @@ type RedirectTo =
       >
         <CodeBlock code={VERCEL} lang="ts" title="vite.config.ts" />
       </ApiEntry>
+
+      <ApiEntry
+        caveats={t.resetFrameworkCaveats}
+        from="@k8ordo/framework/testing"
+        id="reset-framework"
+        name="resetFramework"
+        signature="resetFramework(): void"
+        summary={t.resetFrameworkSummary}
+      />
     </DocPage>
   );
 }

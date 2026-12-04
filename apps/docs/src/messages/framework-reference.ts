@@ -45,8 +45,24 @@ export const entriesList = [
     en: '`@k8ordo/framework/generated`: what the generated `.k8ordo/` files import. Code written by hand does not import it.',
   }),
   message({
+    ja: '`@k8ordo/framework/testing`：テストで使う`resetFramework()`です。',
+    en: '`@k8ordo/framework/testing`: `resetFramework()`, for tests.',
+  }),
+  message({
     ja: '`k8ordo generate`：パッケージのコマンドです。アプリのディレクトリで実行すると、Viteの設定から`.k8ordo/`を書き、ビルドはしません。',
     en: '`k8ordo generate`: the package’s command. Run in the application’s directory, it writes `.k8ordo/` from the Vite config and builds nothing.',
+  }),
+] as const;
+
+export const resetFrameworkSummary = message({
+  ja: 'フレームワークが`globalThis`に置く2つの値を消します。`vite dev`と静的ビルドがハンドラに渡す環境変数と、別のURLのために描いたHTMLをhydrateしている間に`@k8ordo/i18n`の文言が読むpathnameです。',
+  en: 'Forgets the two values the framework keeps on `globalThis`: the environment `vite dev` and a static build hand the handler, and the pathname `@k8ordo/i18n`’s messages read while HTML rendered for another URL is hydrated.',
+});
+
+export const resetFrameworkCaveats = [
+  message({
+    ja: 'dev serverや静的ビルドをテストのプロセスの中で動かしたときに、止めてから呼びます。動いているdev serverは、渡された値で答え続けます。',
+    en: 'Call it after a test that ran a dev server or a static build in its own process, once that has stopped: a dev server still running keeps answering with what it was handed.',
   }),
 ] as const;
 

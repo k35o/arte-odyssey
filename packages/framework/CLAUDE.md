@@ -221,7 +221,10 @@ pnpm check         # check:write to auto-fix
   from (see the engine's `CLAUDE.md`). Either mode refuses it in a module
   the browser loads, by name; `src/refusals.test.ts` builds and serves
   `fixtures/env-client`, and `entry-types.test.ts` holds that its types
-  reach no package.
+  reach no package. `./testing` points at the engine's
+  `runtime/testing.ts` too, whose `resetFramework()` clears the two values
+  the framework keeps on `globalThis` (the root's `CLAUDE.md`, Entry
+  points: every package that keeps a `globalThis` slot has one).
   `./serve` (`src/serve.ts`) is the Node server, and
   `./vercel` the Vercel plugin. The root and `./generated` are the router's
   names and the `Paths` type, plus `RedirectTarget` on the root and
