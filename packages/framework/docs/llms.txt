@@ -203,7 +203,7 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   `MatchOptions` and the `Registered*` types; and two
   types of its own, `Paths<Pattern>`, what a `paths.ts` exports by default,
   and `RedirectTarget`, what a `redirect.ts` does.
-  Not `useParams` or `useRoute`: a page receives `params` as a prop. Also
+  Not `useParams`: a page receives `params` as a prop. Also
   `field`, the builders of a route's `paramsSchema` and of `src/env.ts`'s
   `server` and `client` (`string`, `email`, `url`, `tel`, `number`,
   `integer`, `boolean`, `enum`, `date`, `time`, `datetime`, `list`,

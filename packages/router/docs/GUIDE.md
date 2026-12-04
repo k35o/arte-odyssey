@@ -220,7 +220,7 @@ layout, or around the lazy component itself.
 ## Links and navigation
 
 ```tsx
-import { href, useParams, usePathname, useRoute } from '@k8ordo/router';
+import { href, useParams, usePathname } from '@k8ordo/router';
 
 <a href={href('/products/:id', { id })}>…</a>;
 <a href={href('/products')}>…</a>; // no params, no second argument
@@ -229,7 +229,6 @@ navigation.navigate(href('/products/:id', { id })); // the same URL, from code
 navigation.navigate(href('/products'), { history: 'replace' });
 
 const { id } = useParams('/products/:id');
-const { pattern } = useRoute(); // untyped: the winning pattern and its params
 const pathname = usePathname(); // where the browser is, table or no table
 ```
 
@@ -264,8 +263,8 @@ as much as below it asks `useMatch('/products/*', { inclusive: true })`;
 `matchPath` takes the same options as its third argument. `useMatch` is
 built on `usePathname`, so it re-renders on the pathname and never on the
 search, and it needs no table in the browser — which is what makes it the one
-of these that also works under the framework, where `useRoute` has no match
-to read.
+of these that also works under the framework, where `useParams` has no
+match to read.
 
 `usePathname` answers in the table's terms: a `base` the application is
 served under is taken off (see _Served under a base_).
@@ -284,8 +283,8 @@ returned — it resolves when the tree is on screen (below).
 
 `usePathname` reads the platform rather than the table, which is why it is the
 one that also works under the framework, where the browser holds no table at
-all. It answers _where the URL is_; `useRoute` answers _which route won_, and
-only something holding the table can say that. The search string is
+all. It answers _where the URL is_; `useParams` answers _which route won_,
+and only something holding the table can say that. The search string is
 deliberately not on offer here: a component re-rendering on every search change
 would defeat `@k8ordo/state`'s keyed subscriptions, and the split at the `?` is
 the boundary between the two packages.
@@ -774,9 +773,8 @@ What carries across unchanged is everything that needs no table: `href` and
 `@k8ordo/framework`, which re-exports them by name, and never names this
 package. `usePathname` reads the pathname the render is for on the server,
 which the framework's runtime supplies in either mode. What does not
-carry across is `useRoute` and `useParams` —
-both read the match from context, and under the framework there is no match in
-the browser to read. A framework page receives its `params` as a prop from the
+carry across is `useParams` — it reads the match from context, and under the
+framework there is no match in the browser to read. A framework page receives its `params` as a prop from the
 server instead, which is the only form Server Components can take them in.
 
 Those props have a type here, by the pattern the directory puts the file

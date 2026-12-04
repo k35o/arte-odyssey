@@ -41,4 +41,4 @@ export type {
 export { Outlet } from './outlet';
 export { usePageShow } from './page-show';
 export type { PageShow } from './page-show';
-export { Router, useParams, useRoute } from './router';
+export { Router, useParams } from './router';

@@ -270,8 +270,8 @@ The package is split by where the code runs.
   `PageProps`, `LayoutProps`, `RouteContext` and `ErrorProps`, re-exported
   from `@k8ordo/router`, with the two types of its own a route file of
   either mode is written against: `Paths` (a `paths.ts`) and
-  `RedirectTarget` (a `redirect.ts`). `useParams` and `useRoute` are not among them: they
-  read a `<Router>` the framework never renders, and a page receives
+  `RedirectTarget` (a `redirect.ts`). `useParams` is not among them: it
+  reads a `<Router>` the framework never renders, and a page receives
   `params` as a prop instead. And `field`, the builders of what an
   application declares to the framework — a route file's `paramsSchema`
   ([Parameters](references/params.md#parameters-with-a-declaration)) and the

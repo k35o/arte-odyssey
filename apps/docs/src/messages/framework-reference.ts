@@ -265,8 +265,8 @@ export const rootTitle = message({
 });
 
 export const rootDescription = message({
-  ja: 'ほとんどは`@k8ordo/router`のexportを、名前で再exportしたものです。フレームワーク自身のものは、`paths.ts`と`redirect.ts`のdefault exportの型`Paths`と`RedirectTarget`、宣言を作る`field`とその型です。`useParams`と`useRoute`は、フレームワークが描画しない`<Router>`を読むので含みません。ページは`params`をpropsで受け取ります。ルーターのものの説明は`@k8ordo/router`の',
-  en: 'Most are exports of `@k8ordo/router`, re-exported by name. The framework’s own are `Paths` and `RedirectTarget`, the types of a `paths.ts`’s and a `redirect.ts`’s default export, and `field` with the types of a declaration. `useParams` and `useRoute` are not among them: they read a `<Router>` the framework never renders. A page receives `params` as a prop instead. The router’s are described on the ',
+  ja: 'ほとんどは`@k8ordo/router`のexportを、名前で再exportしたものです。フレームワーク自身のものは、`paths.ts`と`redirect.ts`のdefault exportの型`Paths`と`RedirectTarget`、宣言を作る`field`とその型です。`useParams`は、フレームワークが描画しない`<Router>`を読むので含みません。ページは`params`をpropsで受け取ります。ルーターのものの説明は`@k8ordo/router`の',
+  en: 'Most are exports of `@k8ordo/router`, re-exported by name. The framework’s own are `Paths` and `RedirectTarget`, the types of a `paths.ts`’s and a `redirect.ts`’s default export, and `field` with the types of a declaration. `useParams` is not among them: it reads a `<Router>` the framework never renders. A page receives `params` as a prop instead. The router’s are described on the ',
 });
 
 export const rootLinkTail = message({

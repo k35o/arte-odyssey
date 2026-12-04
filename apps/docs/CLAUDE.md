@@ -225,8 +225,8 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   `@k8ordo/i18n`'s current locale, and the framework loads `src/i18n.ts` in
   the browser before anything renders, which defines the set there
 - **Where the browser is**: `usePathname()` from `@k8ordo/framework`. Under the
-  framework the browser holds no route table, so `useRoute` / `useParams` have
-  no match to read — a page receives `params` as a prop, and anything else asks
+  framework the browser holds no route table, so `useParams` has no match to
+  read — a page receives `params` as a prop, and anything else asks
   the platform.
 
 ### Directory Structure

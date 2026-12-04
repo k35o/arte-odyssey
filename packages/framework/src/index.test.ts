@@ -13,8 +13,6 @@ const WITHHELD: Readonly<Record<string, string>> = {
   Router:
     'the framework renders the table on the server; an application mounts no <Router>',
   Outlet: "a layout receives its page as children; Outlet is <Router>'s",
-  useRoute:
-    'reads the match a <Router> provides, and under the framework the browser holds no table',
   useParams:
     'reads the match a <Router> provides; a framework page receives its params as a prop',
   withoutBase:

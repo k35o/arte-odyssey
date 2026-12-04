@@ -155,8 +155,8 @@ export const whereTitle = message({
 });
 
 export const whereNoTable = message({
-  ja: 'このフレームワークでは、ブラウザはルート表を持たず、ページのコンポーネントツリーをサーバーから受け取ります。そのため、`useRoute()`と`useParams()`は`@k8ordo/framework`からexportしていません。',
-  en: 'In this framework the browser holds no route table and receives the page’s component tree from the server. So `@k8ordo/framework` does not export `useRoute()` or `useParams()`.',
+  ja: 'このフレームワークでは、ブラウザはルート表を持たず、ページのコンポーネントツリーをサーバーから受け取ります。そのため、`useParams()`は`@k8ordo/framework`からexportしていません。',
+  en: 'In this framework the browser holds no route table and receives the page’s component tree from the server. So `@k8ordo/framework` does not export `useParams()`.',
 });
 
 export const whereUse = message({

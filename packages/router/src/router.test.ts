@@ -4,22 +4,19 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { usePathname } from './location';
 import { Outlet } from './outlet';
-import { useParams, useRoute } from './router';
+import { useParams } from './router';
 
 // @k8ordo/framework は <Router> を置かないので、そこで import されたフックは
 // 必ずここで落ちる。エラー文が代わりの読み方を言わないと、型検査もビルドも
 // 通ったあとで理由がわからない
 describe('outside a <Router>', () => {
-  it.each([
-    ['useRoute', () => useRoute()],
-    ['useParams', () => useParams('/posts/:id')],
-  ])('%s says how a framework page reads its params instead', (name, hook) => {
+  it('useParams says how a framework page reads its params instead', () => {
     const Reader = () => {
-      hook();
+      useParams('/posts/:id');
       return null;
     };
     expect(() => renderToString(createElement(Reader))).toThrow(
-      `${name}: no matched <Router> above it — under @k8ordo/framework a page receives params as a prop, and useMatch reads them below it`,
+      'useParams: no matched <Router> above it — under @k8ordo/framework a page receives params as a prop, and useMatch reads them below it',
     );
   });
 

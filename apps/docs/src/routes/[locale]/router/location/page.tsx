@@ -66,7 +66,7 @@ export function ProductPage() {
 const PARAMS_ERROR =
   'useParams: asked for the params of "/products/:id" under a page of "/products"';
 
-const ROUTE = 'const { pattern, params } = useRoute();';
+const SHARED = "const product = useMatch('/products/:id');";
 
 export default function RouterLocationPage() {
   return (
@@ -184,9 +184,9 @@ export default function RouterLocationPage() {
         </p>
         <CodeBlock code={PARAMS_ERROR} lang="text" />
         <p>
-          <Rich>{t.paramsRoute()}</Rich>
+          <Rich>{t.paramsShared()}</Rich>
         </p>
-        <CodeBlock code={ROUTE} lang="ts" />
+        <CodeBlock code={SHARED} lang="ts" />
         <Pitfall>
           <p>
             <Rich>{t.paramsFrameworkBefore()}</Rich>

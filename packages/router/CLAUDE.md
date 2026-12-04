@@ -245,7 +245,7 @@ pnpm check         # check:write to auto-fix
   From another _origin_ of the same site the same traversal is announced,
   keyless (above).
 - **`useMatch` reads the platform, never the table.** It is `matchPath` over
-  `usePathname`, which is why it works under the framework where `useRoute`
+  `usePathname`, which is why it works under the framework where `useParams`
   cannot; `/*` on a table pattern is the one extension of the grammar it
   accepts, meaning "and everything below".
 - **`matchPath` is server-safe.** `match.ts` carries no directive, so a
@@ -378,7 +378,7 @@ src/
   match.ts          matchPath / useMatch ("which section am I in", without the table)
   boundary.tsx      RouteErrorBoundary (the boundary that renders the table's error)
   outlet.tsx        Outlet (a layout's hole, nested by context; the table's boundaries render it too)
-  router.tsx        Router / useRoute / useParams
+  router.tsx        Router / useParams
   not-found.ts      notFound / isNotFound (the framework answers it; branded, not a class)
   host.ts           ./host: useInterceptedNavigation and the contexts a host provides (TreePathname re-exported)
   testing.ts        resetRouter (./testing): the positions left at and the pending pathname forgotten

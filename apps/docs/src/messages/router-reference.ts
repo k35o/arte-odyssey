@@ -245,25 +245,12 @@ export const paramsHookCaveats = [
     en: 'Rendered under another pattern, it throws an error of the form `useParams: asked for the params of "/a" under a page of "/b"`.',
   }),
   message({
+    ja: '`<Router>`の外や、合ったページが無いところでは`useParams: no matched <Router> above it`で始まるエラーになります。',
+    en: 'Outside `<Router>`, or where no page matched, it throws an error starting with `useParams: no matched <Router> above it`.',
+  }),
+  message({
     ja: '`<Router>`の下でだけ使えます。`@k8ordo/framework`のページでは使えません。',
     en: 'It works only under `<Router>`, not in pages under `@k8ordo/framework`.',
-  }),
-] as const;
-
-export const routeHookSummary = message({
-  ja: '今選ばれているパターンとparamを、型の無い形で返します。',
-  en: 'Returns the pattern that matched and its params, untyped.',
-});
-
-export const routeHookReturns = message({
-  ja: '選ばれたパターンと、そのparam。',
-  en: 'The matched pattern and its params.',
-});
-
-export const routeHookCaveats = [
-  message({
-    ja: '`<Router>`の外や、合ったページが無いところでは`useRoute: no matched <Router> above it`で始まるエラーになります。',
-    en: 'Outside `<Router>`, or where no page matched, it throws an error starting with `useRoute: no matched <Router> above it`.',
   }),
 ] as const;
 

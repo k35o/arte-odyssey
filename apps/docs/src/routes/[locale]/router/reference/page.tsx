@@ -266,22 +266,6 @@ export default function RouterReferencePage() {
       />
 
       <ApiEntry
-        caveats={t.routeHookCaveats}
-        from={FROM}
-        id="use-route"
-        name="useRoute"
-        returns={{
-          type: "Pick<Match, 'pattern' | 'params'>",
-          description: t.routeHookReturns,
-        }}
-        signature={`useRoute(): {
-  pattern: string;
-  params: Readonly<Record<string, string>>;
-}`}
-        summary={t.routeHookSummary}
-      />
-
-      <ApiEntry
         caveats={t.normalizeCaveats}
         from={FROM}
         id="normalize-pathname"

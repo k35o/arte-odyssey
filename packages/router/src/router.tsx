@@ -80,40 +80,25 @@ export function Router({ routes }: { routes: Routes }): ReactNode {
   );
 }
 
-const useRouterMatch = (api: 'useRoute' | 'useParams'): Match => {
-  const current = use(RouterContext)?.match ?? null;
-  if (current === null) {
-    throw new Error(
-      `${api}: no matched <Router> above it — under @k8ordo/framework a page receives params as a prop, and useMatch reads them below it`,
-    );
-  }
-  return current;
-};
-
-/**
- * The winning pattern and its params, untyped — `useParams` narrows. It reads
- * the match `<Router>` provides, so under `@k8ordo/framework`, which mounts
- * no `<Router>`, a page receives `params` as a prop and a component below it
- * reads them with `useMatch`.
- */
-export function useRoute(): Pick<Match, 'pattern' | 'params'> {
-  const current = useRouterMatch('useRoute');
-  return { pattern: current.pattern, params: current.params };
-}
-
 /**
  * Typed params for the pattern this component believes it renders under —
  * inferred from the pattern literal, verified against `Register`, and read
  * from context at runtime, so no component imports the route table. The
  * belief is checked: rendering under any other pattern throws instead of
- * silently returning params of the wrong shape. Like `useRoute`, it needs a
- * `<Router>` above it: under `@k8ordo/framework` a page receives `params` as
- * a prop, and a component below it reads them with `useMatch`.
+ * silently returning params of the wrong shape. It needs a `<Router>` above
+ * it: under `@k8ordo/framework` a page receives `params` as a prop, and a
+ * component below it reads them with `useMatch`.
  */
 export function useParams<P extends RegisteredPattern>(
   pattern: P,
 ): ParamsOf<P> {
-  const { pattern: current, params } = useRouterMatch('useParams');
+  const match = use(RouterContext)?.match ?? null;
+  if (match === null) {
+    throw new Error(
+      'useParams: no matched <Router> above it — under @k8ordo/framework a page receives params as a prop, and useMatch reads them below it',
+    );
+  }
+  const { pattern: current, params } = match;
   if (current !== pattern) {
     throw new Error(
       `useParams: asked for the params of "${pattern}" under a page of "${current}"`,

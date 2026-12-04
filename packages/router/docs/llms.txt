@@ -63,8 +63,8 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   `paramsSchema` declaration (`field.object({ … })`) reads, a param the
   pattern names never `undefined` — so `href` takes a param as the page receives it
   (`ParsedParams` / `ParsedParamsMap` / `ParamsSchemaFor` / `ParamsOf` /
-  `ErrorComponent` are the types the generated code imports); `useRoute()`
-  is the untyped form. `@k8ordo/state` builds on the URL `href` returns
+  `ErrorComponent` are the types the generated code imports); a component
+  several pages share asks `useMatch` instead. `@k8ordo/state` builds on the URL `href` returns
   (`listState.href(href('/products'), { page: 2 })`), with no `Register` of
   its own; a path is never checked on its own — a URL is built with `href`.
   `usePathname()` reads the platform's

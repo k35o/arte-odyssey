@@ -172,8 +172,8 @@ pnpm check         # check:write to auto-fix
   and bundled (`deps.alwaysBundle`), and the engine's `dist/field/` is copied
   beside `dist/runtime/` as `dist/contracts/` is, so the runtime's relative
   import of it resolves. The same test holds that these are the only names
-  of its own. `useParams` and
-  `useRoute` are withheld because the framework never renders a `<Router>`.
+  of its own. `useParams` is
+  withheld because the framework never renders a `<Router>`.
   The router stays a peer and is never bundled, so a page and the framework
   share its one copy.
 - **The generated files name this package, never the router.** They import

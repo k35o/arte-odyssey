@@ -194,8 +194,8 @@ export const routerCarry = message({
 });
 
 export const routerNoMatch = message({
-  ja: '`useParams`と`useRoute`は、`@k8ordo/framework`にはありません。ブラウザはルート表を持たないためです。代わりの読み方は',
-  en: '`useParams` and `useRoute` are not in `@k8ordo/framework`: the browser holds no route table, so they would have no route to read. What to use instead is covered in ',
+  ja: '`useParams`は、`@k8ordo/framework`にはありません。ブラウザはルート表を持たないためです。代わりの読み方は',
+  en: '`useParams` is not in `@k8ordo/framework`: the browser holds no route table, so it would have no route to read. What to use instead is covered in ',
 });
 
 export const localeTitle = message({
