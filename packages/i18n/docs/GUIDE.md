@@ -826,7 +826,8 @@ anything.
 
   ```ts
   // src/lib/talk-form.ts
-  import { defineForm, field, requiredWhen } from '@k8ordo/form';
+  import { field } from '@k8ordo/field';
+  import { defineForm, requiredWhen } from '@k8ordo/form';
 
   import { reasonRequired, titleTooLong } from '../messages/talk';
 

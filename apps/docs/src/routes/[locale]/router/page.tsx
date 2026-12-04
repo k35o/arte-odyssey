@@ -67,7 +67,7 @@ export default function RouterPage() {
           </>
         }
         directory="router"
-        install="@k8ordo/router"
+        install="@k8ordo/router @k8ordo/field"
         name="@k8ordo/router"
         tagline={m.router.tagline}
       />

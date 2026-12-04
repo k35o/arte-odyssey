@@ -73,6 +73,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "@k8ordo/field": "workspace:^",
     "@types/react": ">=19.3.0",
     "next": ">=16.3.0",
     "react": ">=19.3.0",

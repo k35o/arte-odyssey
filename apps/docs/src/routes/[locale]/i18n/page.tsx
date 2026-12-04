@@ -78,7 +78,7 @@ export default function I18nPage() {
           </>
         }
         directory="i18n"
-        install="@k8ordo/i18n"
+        install="@k8ordo/i18n @k8ordo/field"
         name="@k8ordo/i18n"
         tagline={m.i18n.tagline}
       />

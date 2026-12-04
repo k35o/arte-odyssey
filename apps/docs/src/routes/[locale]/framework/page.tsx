@@ -51,7 +51,7 @@ export default function FrameworkPage() {
           </>
         }
         directory="framework"
-        install="-D @k8ordo/framework @k8ordo/router"
+        install="-D @k8ordo/framework @k8ordo/router @k8ordo/field"
         name="@k8ordo/framework"
         tagline={m.framework.tagline}
       />

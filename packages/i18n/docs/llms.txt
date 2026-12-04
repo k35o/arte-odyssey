@@ -49,7 +49,7 @@ When installed via npm, these docs live under `node_modules/@k8ordo/i18n/docs/`.
   dateTimeFormat, numberFormat, relativeTimeFormat, pluralRules, listFormat }`;
   `params` is the `[locale]` segment's declaration,
   `field.object({ locale: field.enum(all, { required: true }) })` (plain
-  data, typed `Field<{ locale: L }, ObjectData>`), which a `[locale]` layout
+  data, typed as `@k8ordo/field`'s builders type it), which a `[locale]` layout
   exports (`export const paramsSchema = locales.params`) — `@k8ordo/framework`
   reads it and makes the locale it accepted current for that pattern's
   render, guards and Server Actions; the last five

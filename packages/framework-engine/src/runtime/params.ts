@@ -2,7 +2,7 @@ import { AsyncLocalStorage, AsyncResource } from 'node:async_hooks';
 
 import { acceptLocale } from '@k8ordo/contracts';
 import { read } from '@k8ordo/field';
-import type { ObjectData } from '@k8ordo/field';
+import type { FieldData, ObjectData } from '@k8ordo/field';
 import type { Match } from '@k8ordo/router';
 
 export type ParsedParams = {
@@ -17,6 +17,19 @@ const kindOf = (value: unknown): string => {
   return typeof value === 'object' ? 'an object' : `a ${typeof value}`;
 };
 
+// param は文字（rest param はその並び）なので、フォームの入力欄の種類と、訪問者に
+// 見せる文言は持てない
+const unheld = (declared: FieldData): string | null => {
+  const kind = declared['~kind'];
+  if (kind === 'file' || kind === 'password') {
+    return `is a ${kind}, which only a form's control is`;
+  }
+  if ('messages' in declared && declared.messages !== undefined) {
+    return 'has messages — a refused param is a 404, which shows no words of its own';
+  }
+  return kind === 'list' ? unheld(declared.item) : null;
+};
+
 // 生成した表の型検査は route ファイルの export を見るが、型エラーのままでも
 // dev は動くので、ここで読む前に確かめる
 const declarationOf = (schema: unknown): ObjectData => {
@@ -26,10 +39,17 @@ const declarationOf = (schema: unknown): ObjectData => {
     '~kind' in schema &&
     schema['~kind'] === 'object'
   ) {
-    return schema as ObjectData;
+    const declaration = schema as ObjectData;
+    for (const [name, declared] of Object.entries(declaration.fields)) {
+      const problem = unheld(declared);
+      if (problem !== null) {
+        throw new TypeError(`paramsSchema: param "${name}" ${problem}`);
+      }
+    }
+    return declaration;
   }
   throw new TypeError(
-    `paramsSchema: a route file exports ${kindOf(schema)} as paramsSchema, which takes field.object({ … }) from '@k8ordo/framework'`,
+    `paramsSchema: a route file exports ${kindOf(schema)} as paramsSchema, which takes field.object({ … }) from '@k8ordo/field'`,
   );
 };
 

@@ -1,3 +1,4 @@
+import { field } from '@k8ordo/field';
 import { useActionState, useEffect, useLayoutEffect, useState } from 'react';
 import type { FC } from 'react';
 import { describe, expect, it, vi } from 'vite-plus/test';
@@ -5,7 +6,6 @@ import { render } from 'vitest-browser-react';
 
 import { useAsyncCheck } from './async-check';
 import { formFields } from './derive/form-fields';
-import { field } from './fields';
 import { HiddenValue } from './hidden-value';
 import { parseForm } from './parse/parse-form';
 import { defineForm } from './rules/define-form';

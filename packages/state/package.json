@@ -73,6 +73,7 @@
     "vitest-browser-react": "catalog:"
   },
   "peerDependencies": {
+    "@k8ordo/field": "workspace:^",
     "@k8ordo/router": "workspace:^",
     "@types/react": ">=19.3.0",
     "react": ">=19.3.0",

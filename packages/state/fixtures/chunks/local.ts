@@ -1,4 +1,5 @@
-import { defineLocalState, field, useAppState } from '@k8ordo/state';
+import { field } from '@k8ordo/field';
+import { defineLocalState, useAppState } from '@k8ordo/state';
 
 const localState = defineLocalState('local', {
   fields: { on: field.boolean() },

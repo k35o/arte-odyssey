@@ -35,6 +35,7 @@ dependencies in either mode: the build bundles what the application runs.
 
 | Package               | Version           | Required | Needed for                                                     |
 | --------------------- | ----------------- | -------- | -------------------------------------------------------------- |
+| `@k8ordo/field`       | ^5.0.0            | yes      | the declarations of a route's params and `src/env.ts`          |
 | `@k8ordo/router`      | ^5.0.0            | yes      | routing, re-exported by the framework                          |
 | `react`               | ≥19.3.0           | yes      | rendering                                                      |
 | `react-dom`           | ≥19.3.0           | yes      | rendering                                                      |
@@ -81,7 +82,8 @@ src/routes/
 
 ```tsx
 // src/routes/products/[id]/page.tsx
-import { field, notFound } from '@k8ordo/framework';
+import { field } from '@k8ordo/field';
+import { notFound } from '@k8ordo/framework';
 import type { PageProps } from '@k8ordo/framework';
 
 // /products/shoes is not this page: the walk goes on to not-found.tsx
@@ -153,7 +155,7 @@ loads that imports `env` is refused:
 
 ```ts
 // src/env.ts
-import { field } from '@k8ordo/framework';
+import { field } from '@k8ordo/field';
 
 export const server = field.object({
   DATABASE_URL: field.url({ required: true }),

@@ -1,7 +1,7 @@
+import { field } from '@k8ordo/field';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { formFields } from '../derive/form-fields';
-import { field } from '../fields';
 import { parseForm } from '../parse/parse-form';
 import { defineForm } from './define-form';
 import { breachOf, requiredWhen, sameAs } from './rules';

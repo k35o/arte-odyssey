@@ -1,9 +1,9 @@
+import { field } from '@k8ordo/field';
 import type { FC } from 'react';
 import { useLayoutEffect } from 'react';
 import { afterEach, expect, it } from 'vite-plus/test';
 import { render } from 'vitest-browser-react';
 
-import { field } from './fields';
 import * as main from './index';
 import { definePageState } from './page-state';
 import { mountPageUrl, resetStateRegistry } from './testing';

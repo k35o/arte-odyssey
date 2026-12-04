@@ -33,12 +33,13 @@ pnpm add @k8ordo/i18n
 
 <!-- peers -->
 
-| Package        | Version | Required | Needed for                    |
-| -------------- | ------- | -------- | ----------------------------- |
-| `react`        | ≥19.3.0 | yes      | reading the current locale    |
-| `next`         | ≥16.3.0 | optional | `@k8ordo/i18n/next`           |
-| `@types/react` | ≥19.3.0 | optional | the shipped type declarations |
-| `typescript`   | ≥7.0.0  | optional | the shipped type declarations |
+| Package         | Version | Required | Needed for                                          |
+| --------------- | ------- | -------- | --------------------------------------------------- |
+| `@k8ordo/field` | ^5.0.0  | yes      | the `[locale]` params declaration, `locales.params` |
+| `react`         | ≥19.3.0 | yes      | reading the current locale                          |
+| `next`          | ≥16.3.0 | optional | `@k8ordo/i18n/next`                                 |
+| `@types/react`  | ≥19.3.0 | optional | the shipped type declarations                       |
+| `typescript`    | ≥7.0.0  | optional | the shipped type declarations                       |
 
 <!-- /peers -->
 

@@ -1,10 +1,10 @@
 # @k8ordo/form
 
 > Declare a form's fields once — `defineForm({ fields, rules })`, built with
-> `field` — and derive the HTML constraint attributes, the words for each
-> refusal, and the server's reading of a submission from it. The DOM holds the
-> values; React state holds only what the DOM cannot express. Forms work with
-> JavaScript disabled or not yet loaded.
+> `@k8ordo/field`'s `field` — and derive the HTML constraint attributes, the
+> words for each refusal, and the server's reading of a submission from it.
+> The DOM holds the values; React state holds only what the DOM cannot
+> express. Forms work with JavaScript disabled or not yet loaded.
 >
 > Like every k8ordo package it assumes React 19 and Server Components, uses only
 > what has reached Baseline newly available, and ships no polyfills or legacy
@@ -34,13 +34,16 @@ the server only.
 
 ## Entry points
 
-- `@k8ordo/form` — client, and the definition. `field` builds each declaration
-  (`string`, `email`, `url`, `tel`, `password`, `number`, `integer`,
-  `boolean`, `enum`, `date`, `time`, `datetime`, `file`, `list`, `object`),
-  each taking `required` and `messages` (a string or a function per flag) with
-  its kind's constraints; `defineForm({ fields, rules })` makes the one
-  definition every other API takes, and `fields` may be a page state's url
-  declaration for a GET form (`defineForm({ fields: listState.url })`);
+- `@k8ordo/form` — client, and the definition. Each field is a declaration
+  built with `field` from `@k8ordo/field` (this package exports none), of
+  any kind (`string`, `email`, `url`, `tel`, `password`, `number`,
+  `integer`, `boolean`, `enum`, `date`, `time`, `datetime`, `file`,
+  `list`, `object`), with `required` and `messages` (a string or a function
+  per flag) and its kind's constraints, but no `boolean` that defaults to
+  `true` (a type error, and a throw naming the field);
+  `defineForm({ fields, rules })` makes the one definition every other API
+  takes, and `fields` may be a page state's url declaration for a GET form
+  (`defineForm({ fields: listState.url })`, whose url `messages` it shows);
   `sameAs` and `requiredWhen` are its rules, typed against the fields' paths,
   each with a message that is a string or a function called when the rule is
   reported. `useForm(fields, state?)` takes the whole
@@ -69,9 +72,8 @@ the server only.
   `FieldInput` for the rest) are exported here, since the result crosses to
   the client as a prop, and so are `FormState`, `FormDefinition`,
   `FormFieldsDeclaration`, the return types (`UseFormReturn`, `FieldView`,
-  `ArrayView`, `RowView`, `FormErrorView`, `AsyncCheck`), and the declaration
-  types (`Field`, `FieldData`, `ValueOf`, `ValuesOf`, `Flag`, `Message`,
-  `Messages`, `FormBuilders`, and the data type per kind). `FormFields` and
+  `ArrayView`, `RowView`, `FormErrorView`, `AsyncCheck`); the declaration
+  types (`Field`, `ValuesOf`, `Flag`, …) are `@k8ordo/field`'s. `FormFields` and
   `UseFormReturn` take one type argument, the definition
   (`fields: FormFields<typeof talkForm>`, with the definition imported as a
   type), and the paths and each field's `input` type follow it; `ArrayView`,

@@ -57,7 +57,7 @@ export default function StatePage() {
           </>
         }
         directory="state"
-        install="@k8ordo/state"
+        install="@k8ordo/state @k8ordo/field"
         name="@k8ordo/state"
         tagline={m.state.tagline}
       />

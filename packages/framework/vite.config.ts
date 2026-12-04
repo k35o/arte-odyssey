@@ -21,12 +21,11 @@ export default defineConfig({
     // three environments Vite is pointed at, and the request API `./server`
     // names, which is not bundled here so that an application's import of it
     // is the module the handler imports.
-    deps: { alwaysBundle: ['@k8ordo/framework-engine', '@k8ordo/field'] },
+    deps: { alwaysBundle: ['@k8ordo/framework-engine'] },
     copy: [
       { from: '../framework-engine/dist/runtime', to: 'dist' },
-      // runtime が同梱した @k8ordo/contracts と @k8ordo/field を、runtime からの相対の位置に置く
+      // runtime が同梱した @k8ordo/contracts を、runtime からの相対の位置に置く
       { from: '../framework-engine/dist/contracts', to: 'dist' },
-      { from: '../framework-engine/dist/field', to: 'dist' },
     ],
   },
   test: {

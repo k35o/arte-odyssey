@@ -25,12 +25,13 @@ pnpm add @k8ordo/form
 
 <!-- peers -->
 
-| Package        | Version | Required | Needed for                    |
-| -------------- | ------- | -------- | ----------------------------- |
-| `react`        | ≥19.3.0 | yes      | `useForm` and Server Actions  |
-| `react-dom`    | ≥19.3.0 | yes      | rendering                     |
-| `typescript`   | ≥7.0.0  | optional | the shipped type declarations |
-| `@types/react` | ≥19.3.0 | optional | the shipped type declarations |
+| Package         | Version | Required | Needed for                          |
+| --------------- | ------- | -------- | ----------------------------------- |
+| `@k8ordo/field` | ^5.0.0  | yes      | the declarations of a form's fields |
+| `react`         | ≥19.3.0 | yes      | `useForm` and Server Actions        |
+| `react-dom`     | ≥19.3.0 | yes      | rendering                           |
+| `typescript`    | ≥7.0.0  | optional | the shipped type declarations       |
+| `@types/react`  | ≥19.3.0 | optional | the shipped type declarations       |
 
 <!-- /peers -->
 
@@ -44,7 +45,8 @@ server's reading of a submission:
 
 ```ts
 // src/lib/talk-form.ts
-import { defineForm, field } from '@k8ordo/form';
+import { field } from '@k8ordo/field';
+import { defineForm } from '@k8ordo/form';
 
 export const talkForm = defineForm({
   fields: {
@@ -135,7 +137,7 @@ Point your agent at them once by pasting this into your project's `CLAUDE.md` /
 ```markdown
 Use `@k8ordo/form` for forms. Before writing or changing a form, read
 `node_modules/@k8ordo/form/docs/GUIDE.md`. One `defineForm({ fields, rules })`,
-its fields built with `field`, is the single source: derive with
+its fields built with `field` from `@k8ordo/field`, is the single source: derive with
 `formFields(form)` on the server, wire with `useForm(fields, state)` on the
 client, read with `parseForm(form, formData)` in the Server Action. Never
 duplicate a constraint in JSX that the declaration already states.

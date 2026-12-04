@@ -1,7 +1,6 @@
-import { field as formField } from '@k8ordo/field';
+import { field } from '@k8ordo/field';
 import { describe, expect, it } from 'vite-plus/test';
 
-import { field } from './fields';
 import { defineMemoryState } from './memory-state';
 import { defineLocalState, defineSessionState } from './storage-state';
 
@@ -37,7 +36,8 @@ describe('defineLocalState', () => {
   it('refuses a field a state never holds, naming it', () => {
     expect(() =>
       defineLocalState('strict-local', {
-        fields: { secret: formField.password() },
+        // @ts-expect-error a state never holds a password
+        fields: { secret: field.password() },
       }),
     ).toThrow(
       /^defineLocalState: local field "secret" is a password, which a state never holds$/u,
@@ -133,7 +133,8 @@ describe('defineSessionState', () => {
   it('refuses a field a state never holds, naming it', () => {
     expect(() =>
       defineSessionState('strict-session', {
-        fields: { upload: formField.file() },
+        // @ts-expect-error a state never holds a file
+        fields: { upload: field.file() },
       }),
     ).toThrow(
       /^defineSessionState: session field "upload" is a file, which a state never holds$/u,

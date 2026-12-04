@@ -324,6 +324,9 @@ importers:
       '@k8ordo/color-scheme':
         specifier: workspace:^
         version: link:../../packages/color-scheme
+      '@k8ordo/field':
+        specifier: workspace:^
+        version: link:../../packages/field
       '@k8ordo/form':
         specifier: workspace:^
         version: link:../../packages/form
@@ -388,6 +391,9 @@ importers:
       '@k8ordo/external':
         specifier: workspace:^
         version: link:../../packages/external
+      '@k8ordo/field':
+        specifier: workspace:^
+        version: link:../../packages/field
       '@k8ordo/form':
         specifier: workspace:^
         version: link:../../packages/form
@@ -440,6 +446,9 @@ importers:
       '@k8ordo/color-scheme':
         specifier: workspace:^
         version: link:../../packages/color-scheme
+      '@k8ordo/field':
+        specifier: workspace:^
+        version: link:../../packages/field
       '@k8ordo/form':
         specifier: workspace:^
         version: link:../../packages/form
@@ -492,6 +501,9 @@ importers:
       '@k8ordo/color-scheme':
         specifier: workspace:^
         version: link:../../packages/color-scheme
+      '@k8ordo/field':
+        specifier: workspace:^
+        version: link:../../packages/field
       '@k8ordo/i18n':
         specifier: workspace:^
         version: link:../../packages/i18n
@@ -672,6 +684,9 @@ importers:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'
         version: 0.18.5
+      '@k8ordo/field':
+        specifier: workspace:^
+        version: link:../field
       '@k8ordo/state':
         specifier: workspace:^
         version: link:../state
@@ -777,6 +792,12 @@ importers:
 
   packages/field:
     devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: 'catalog:'
+        version: 0.18.5
+      publint:
+        specifier: 'catalog:'
+        version: 0.3.25
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -1164,6 +1185,9 @@ importers:
       '@k8ordo/contracts':
         specifier: workspace:^
         version: link:../contracts
+      '@k8ordo/field':
+        specifier: workspace:^
+        version: link:../field
       '@k8ordo/form':
         specifier: workspace:^
         version: link:../form

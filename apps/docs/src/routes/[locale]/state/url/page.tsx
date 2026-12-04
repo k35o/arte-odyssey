@@ -10,7 +10,8 @@ const t = m.stateUrl;
 const ABSENCE = `page: field.integer({ min: 1, default: 1 }),
 sort: field.enum(['price', 'name']),`;
 
-const CATALOG = `import { definePageState, field } from '@k8ordo/state';
+const CATALOG = `import { field } from '@k8ordo/field';
+import { definePageState } from '@k8ordo/state';
 
 export const catalogState = definePageState('catalog', {
   url: {

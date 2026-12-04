@@ -1,4 +1,5 @@
-import { defineForm, field, requiredWhen } from '@k8ordo/form';
+import { field } from '@k8ordo/field';
+import { defineForm, requiredWhen } from '@k8ordo/form';
 
 import * as m from '../../../messages';
 
