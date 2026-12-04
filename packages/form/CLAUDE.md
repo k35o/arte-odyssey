@@ -52,7 +52,7 @@ src/
     define-form.ts    defineForm(): fields plus rules typed against their paths
   i18n/
     en.ts, ja.ts      the built-in words, one function per flag
-    current.ts        the current locale's words, and registerMessages
+    current.ts        the current locale's words, registerMessages and resetMessages
     messages.ts       Messages: the dictionary type
     index.ts          the @k8ordo/form/i18n entry
   use-form.ts         useForm(): the client hook
@@ -62,6 +62,7 @@ src/
   types.ts            the serializable shapes that cross to the client
   index.ts            client entry: the hooks, defineForm and the rules
   server.ts           server entry: formFields and parseForm
+  testing.ts          ./testing: resetMessages, so a test never empties a slot by its name
 ```
 
 ## Declarations come from `@k8ordo/field`

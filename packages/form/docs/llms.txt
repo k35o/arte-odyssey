@@ -102,3 +102,5 @@ the server only.
   function per flag, to start from. The locale is `@k8ordo/i18n`'s current
   one when the application has it, `en` otherwise; a regional tag with no
   words of its own reads its language's. Type: `Messages`.
+- `@k8ordo/form/testing` — `resetMessages()`, which forgets every dictionary
+  `registerMessages` registered, for tests.

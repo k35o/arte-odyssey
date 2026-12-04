@@ -454,6 +454,10 @@ with no words, registered or built in, fails the first time a word is needed:
 formFields: no words for "fr" — register them with registerMessages("fr", …) from '@k8ordo/form/i18n'
 ```
 
+A registration outlives the test that made it. `resetMessages()` from
+`@k8ordo/form/testing` forgets every dictionary registered, so the next test
+starts from the built-in words.
+
 ## Nested objects and repeated rows
 
 A `field.object()` nests its fields, and a nested field is addressed by its

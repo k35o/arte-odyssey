@@ -1,17 +1,21 @@
-import { formMessagesSlot, localeSetSlot } from '@k8ordo/contracts';
 import { field } from '@k8ordo/field';
+import { defineLocales } from '@k8ordo/i18n';
+import { resetLocales } from '@k8ordo/i18n/testing';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { en } from '../i18n/en';
 import { registerMessages } from '../i18n/index';
 import { defineForm } from '../rules/define-form';
 import { sameAs } from '../rules/rules';
+import { resetMessages } from '../testing';
 import { formFields } from './form-fields';
 
 afterEach(() => {
-  localeSetSlot.set(undefined);
-  formMessagesSlot().set(undefined);
+  resetLocales();
+  resetMessages();
 });
+
+const tokyo = { timeZone: 'Asia/Tokyo', dir: 'ltr' } as const;
 
 describe('formFields', () => {
   it('derives the attributes HTML spells each kind with', () => {
@@ -169,7 +173,7 @@ describe('formFields', () => {
   });
 
   it('words a refusal in the current locale of @k8ordo/i18n', () => {
-    localeSetSlot.set({ default: 'ja', is: (value) => value === 'ja' });
+    defineLocales({ locales: { ja: tokyo } });
     const { fields } = formFields(
       defineForm({ fields: { title: field.string({ required: true }) } }),
     );
@@ -187,7 +191,7 @@ describe('formFields', () => {
   });
 
   it('refuses a locale with no words, naming where to register them', () => {
-    localeSetSlot.set({ default: 'fr', is: (value) => value === 'fr' });
+    defineLocales({ locales: { fr: { timeZone: 'Europe/Paris', dir: 'ltr' } } });
     expect(() =>
       formFields(defineForm({ fields: { title: field.string() } })),
     ).not.toThrow();

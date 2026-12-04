@@ -20,6 +20,15 @@ const registry = (): Map<string, Messages> => {
 };
 
 /**
+ * Forgets every dictionary `registerMessages` registered, so a form speaks
+ * the built-in `ja` and `en` again. For tests, through
+ * `@k8ordo/form/testing`.
+ */
+export const resetMessages = (): void => {
+  REGISTRY.set(undefined);
+};
+
+/**
  * Registers the words a form shows for a refused value in one locale — a
  * locale `ja` and `en` do not cover, or one of them with some flags replaced
  * (`{ ...en, valueMissing: () => 'Required.' }`). Call it in a module both

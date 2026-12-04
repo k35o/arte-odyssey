@@ -38,6 +38,10 @@
       "types": "./dist/i18n/index.d.mts",
       "default": "./dist/i18n/index.mjs"
     },
+    "./testing": {
+      "types": "./dist/testing.d.mts",
+      "default": "./dist/testing.mjs"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
