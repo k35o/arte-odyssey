@@ -38,6 +38,8 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   with shiki (optional peer `shiki`).
 - `@k8ordo/ui/i18n` — `ja`, `en`, `registerMessages`, `getMessages`, and the
   `Messages` type.
+- `@k8ordo/ui/testing` — `resetMessages()`, which forgets every dictionary
+  `registerMessages` registered, for tests.
 - `@k8ordo/ui/catalog` — the generative-UI catalog (server-safe);
   `@k8ordo/ui/catalog/render` — how each entry is drawn (client).
 - `@k8ordo/ui/tokens` and `@k8ordo/ui/props.json` — data, under Data exports
@@ -52,7 +54,7 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
 - [Color](references/color.md): semantic token system and dark mode.
 - [Spacing & layout](references/spatial-design.md): spacing scale and layout patterns.
 - [Interaction](references/interaction-design.md): motion and interaction guidelines.
-- [Types](references/types.md): the shared types for typing component props (`Status` / `Placement` / `DialogSide` / `DrawerSide` / `Option`).
+- [Types](references/types.md): the shared types for typing component props (`Status` / `Placement` / `DialogSide` / `DrawerSide` / `Option`), and the icons' own types from `@k8ordo/ui/icons`.
 
 ## Data exports
 

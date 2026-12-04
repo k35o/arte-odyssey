@@ -87,4 +87,10 @@ code around it:
 | `CheckboxCardOption` / `RadioCardOption`      | A choice in `CheckboxCard` / `RadioCard`: `value` and `label`, plus `description`, `visual`, `disabled`     |
 | `StepperStep`                                 | A step in `Stepper`: `label`, plus `description`                                                            |
 | `CellAlign`                                   | A table cell's `align`: `'start'`, `'center'`, or `'end'`                                                   |
-| `BaseIconProps` / `IconRenderProps`           | An icon's `size`, and the props an icon puts on its `<svg>`                                                 |
+
+`@k8ordo/ui/icons` exports the icons' own types, for drawing an icon of your
+own with `BaseIcon`:
+
+| Type                                | What it types                                               |
+| ----------------------------------- | ----------------------------------------------------------- |
+| `BaseIconProps` / `IconRenderProps` | An icon's `size`, and the props an icon puts on its `<svg>` |
