@@ -58,12 +58,10 @@ body {
 
 const TOGGLE = `'use client';
 
-import { colorSchemeState, useColorScheme } from '@k8ordo/color-scheme';
-import { useAppState } from '@k8ordo/state';
+import { useColorScheme } from '@k8ordo/color-scheme';
 
 export function SchemeToggle() {
-  const scheme = useColorScheme();
-  const [, update] = useAppState(colorSchemeState);
+  const [{ scheme }, update] = useColorScheme();
   const next = scheme === 'dark' ? 'light' : 'dark';
 
   return (
@@ -162,10 +160,10 @@ export default function ColorSchemeGetStartedPage() {
 
       <DocSection id="switch" title={t.switchTitle}>
         <CodeBlock
-          callouts={{ 7: t.switchSchemeCallout(), 14: t.switchSetCallout() }}
+          callouts={{ 6: t.switchSchemeCallout(), 12: t.switchSetCallout() }}
           code={TOGGLE}
           lang="tsx"
-          marks={{ 7: 'highlight', 8: 'highlight', 14: 'highlight' }}
+          marks={{ 6: 'highlight', 12: 'highlight' }}
           title="scheme-toggle.tsx"
         />
         <p>
