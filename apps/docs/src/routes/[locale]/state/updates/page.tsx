@@ -51,8 +51,7 @@ const FUNCTIONAL = `update((current) => ({ page: current.page + 1 }));`;
 
 const KEYS = `useAppState(listState);
 useAppState(listState, ['page']);
-useAppState(listState, []);
-useAppState(listState, ['page'], { initialUrl });`;
+useAppState(listState, []);`;
 
 const SEARCH_BOX = `export function SearchBox() {
   const [{ q }, update] = useAppState(catalogState, ['q']);
@@ -220,7 +219,6 @@ export default function StateUpdatesPage() {
             1: t.keysAllCallout(),
             2: t.keysPageCallout(),
             3: t.keysNoneCallout(),
-            4: t.keysOptionsCallout(),
           }}
           code={KEYS}
           lang="tsx"

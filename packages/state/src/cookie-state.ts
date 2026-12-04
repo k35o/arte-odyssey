@@ -1,3 +1,5 @@
+import { STATE_COOKIE_PREFIX } from '@k8ordo/contracts';
+
 import type { FieldValues, StoredFields } from './fields';
 import { createRowCodec, versioningOf } from './row/codec';
 import type { RowRead, VersionedOptions } from './row/codec';
@@ -63,17 +65,13 @@ type CookieAttributes = {
   readonly httpOnly: false;
 };
 
-// localStorage の行と同じ名前空間だが、区切りは `.`。Cookie の名前は HTTP の
-// token で、`:` は token に入らない
-const COOKIE_NAME_PREFIX = 'k8ordo-state.';
-
 const TOKEN = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/u;
 
 export const defineCookieState = <const Fields extends StoredFields>(
   key: string,
   options: VersionedOptions<Fields>,
 ): CookieState<Fields> => {
-  const cookieName = `${COOKIE_NAME_PREFIX}${key}`;
+  const cookieName = `${STATE_COOKIE_PREFIX}${key}`;
   if (!TOKEN.test(cookieName)) {
     throw new TypeError(
       `defineCookieState: "${key}" cannot name a cookie — use letters, digits and !#$%&'*+-.^_\`|~`,
@@ -130,7 +128,8 @@ export const defineCookieState = <const Fields extends StoredFields>(
   };
   setKind(def, {
     store: () => cookieStoreOf(def, codec),
-    initial: ({ initialCookie }) => cookieInitialSnapshot(codec, initialCookie),
+    initial: (seed) =>
+      cookieInitialSnapshot(codec, seed?.cookies?.[cookieName]),
   });
   return def;
 };

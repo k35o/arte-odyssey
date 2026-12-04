@@ -61,7 +61,9 @@ const linkRuntime = async (): Promise<string> => {
 // する @k8ordo/state も依存に無いので、フィクスチャの読み方に差し替える
 const alias = {
   '@k8ordo/framework/generated': '@k8ordo/router',
-  '@k8ordo/state': fileURLToPath(new URL('./state.ts', import.meta.url)),
+  '@k8ordo/state/internal': fileURLToPath(
+    new URL('./state.ts', import.meta.url),
+  ),
 };
 
 /**

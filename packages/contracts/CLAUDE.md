@@ -27,12 +27,18 @@ pnpm check         # check:write to auto-fix
   graphs in one process, so a value two copies must share lives on
   `globalThis` under a registry symbol. `globals.ts` is the one list of
   those names (`Slot`), and `tree-pathname.ts` keeps the one React context
-  there. A `Symbol.for('@k8ordo/…')` anywhere outside this package is a
+  there, as `request-seed-context.ts` keeps the other. A
+  `Symbol.for('@k8ordo/…')` anywhere outside this package is a
   second spelling of a promise, and `pnpm check:principles` refuses it.
 - **Only what two packages agree on, or a name on `globalThis`.** A
   promise between members: the context a tree's pathname is provided under
   (`TreePathname`: the router and the framework provide it, state reads
-  it), how a pathname is compared (`normalizePathname`: the router, state
+  it), what a page's request seeds a state's first render with
+  (`RequestSeed`, under `RequestSeedContext`: the framework provides it
+  under server mode and state's `StateSeed` elsewhere, `useAppState` reads
+  it; `stateCookies` keeps the cookies whose names start with
+  `STATE_COOKIE_PREFIX`, the ones a cookie state writes, so no other cookie
+  of the request is written into the page), how a pathname is compared (`normalizePathname`: the router, state
   and the framework), which navigations the router intercepts
   (`routerIntercepts`: the router, and state's `mountPageUrl`, which stands
   in for it in a test), the brand on `notFound()` (two copies of the
@@ -67,6 +73,8 @@ src/
   globals.ts        Slot, and every name the family keeps on globalThis
   locale.ts         where the current locale is kept, how a route's locale becomes it (acceptLocale), and how it is read
   tree-pathname.ts  TreePathname, the pathname each tree was applied for ('use client')
+  request-seed.ts   RequestSeed, STATE_COOKIE_PREFIX, stateCookies
+  request-seed-context.ts  RequestSeedContext, the seed a tree renders first with ('use client')
   pathname.ts       normalizePathname
   navigation.ts     routerIntercepts, NavigationFacts
   not-found.ts      NOT_FOUND_BRAND

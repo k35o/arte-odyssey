@@ -150,6 +150,7 @@ export const createCookies = (
   url: URL,
 ): {
   readonly cookies: Cookies;
+  readonly current: () => ReadonlyMap<string, string>;
   readonly lines: () => string[];
 } => {
   const secureByDefault = securesByDefault(url);
@@ -186,5 +187,9 @@ export const createCookies = (
       );
     },
   };
-  return { cookies, lines: () => [...lines.values()] };
+  return {
+    cookies,
+    current: () => new Map(values),
+    lines: () => [...lines.values()],
+  };
 };

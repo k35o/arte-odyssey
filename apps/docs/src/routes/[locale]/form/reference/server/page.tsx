@@ -55,12 +55,20 @@ export default function FormReferenceServerPage() {
             type: 'FormDefinition',
             description: t.formFieldsDefinition,
           },
+          {
+            name: 'options.values',
+            type: 'Partial<ValuesOf<fields>>',
+            description: t.formFieldsValues,
+          },
         ]}
         returns={{
           type: 'FormFields<typeof definition>',
           description: t.formFieldsReturns,
         }}
-        signature="formFields(definition: FormDefinition): FormFields<typeof definition>"
+        signature={`formFields(
+  definition: FormDefinition,
+  options?: { values?: Partial<ValuesOf<fields>> },
+): FormFields<typeof definition>`}
         summary={t.formFieldsSummary}
       />
 
@@ -114,7 +122,7 @@ export default function FormReferenceServerPage() {
           RULE_PARAMS.message,
         ]}
         returns={RULE_RETURNS}
-        signature="sameAs(field: FieldPath, other: FieldPath, message: RuleMessage): Rule"
+        signature="sameAs(field: FieldPath, other: FieldPath, message: string | (() => string)): Rule"
         summary={t.sameAsSummary}
       />
 
@@ -129,7 +137,7 @@ export default function FormReferenceServerPage() {
           RULE_PARAMS.message,
         ]}
         returns={RULE_RETURNS}
-        signature="requiredWhen(field: FieldPath, when: FieldPath, equals: string, message: RuleMessage): Rule"
+        signature="requiredWhen(field: FieldPath, when: FieldPath, equals: string, message: string | (() => string)): Rule"
         summary={t.requiredWhenSummary}
       />
 
@@ -141,7 +149,7 @@ export default function FormReferenceServerPage() {
         params={[
           {
             name: 'locale',
-            type: 'string',
+            type: 'RegisteredLocale',
             description: t.registerMessagesLocale,
           },
           {
@@ -150,7 +158,7 @@ export default function FormReferenceServerPage() {
             description: t.registerMessagesMessages,
           },
         ]}
-        signature="registerMessages(locale: string, messages: Messages): void"
+        signature="registerMessages(locale: RegisteredLocale, messages: Messages): void"
         summary={t.registerMessagesSummary}
       />
 

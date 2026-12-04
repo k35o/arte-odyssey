@@ -1,3 +1,4 @@
+import { stateCookies } from '@k8ordo/contracts';
 import {
   isNotFound,
   normalizePathname,
@@ -70,6 +71,7 @@ import { Redirect, redirectResponse, resolveRedirects } from './redirect';
 import { renderMatch, renderNotFound } from './render';
 import {
   answer,
+  currentCookies,
   inPhase,
   signingNonce,
   withRequest,
@@ -555,6 +557,14 @@ const respond = async (request: Request): Promise<Response> => {
       ? undefined
       : searchReaderOf(match.pattern, leaf);
   const search = readSearch?.(url.searchParams);
+  // ページの描画と同じ Cookie を読む。ガードとアクションが書いた後の値
+  const seed =
+    import.meta.env.K8ORDO_MODE === 'server'
+      ? {
+          search: url.search.slice(1),
+          cookies: stateCookies(currentCookies()),
+        }
+      : undefined;
 
   /**
    * What the table answers for a URL nothing matched here — the nearest
@@ -589,6 +599,7 @@ const respond = async (request: Request): Promise<Response> => {
         tree,
         pathname,
         search: renderedSearch,
+        seed,
         notFound,
         client: ssr.clientEntry,
         returnValue: action.returnValue,

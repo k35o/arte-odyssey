@@ -170,13 +170,23 @@ export const searchTitle = message({
 });
 
 export const searchSplit = message({
-  ja: 'フレームワークが扱うのは、URLのpathnameまでです。`?`から後ろのクエリは`@k8ordo/state`が読みます。ページはクエリを受け取らず、Client Componentの`useAppState`がブラウザで読みます。',
-  en: 'The framework handles the URL up to its pathname. The query after the `?` is read by `@k8ordo/state`. A page does not receive the query; `useAppState` reads it in the browser, in a Client Component.',
+  ja: 'フレームワークが扱うのは、URLのpathnameまでです。`?`から後ろのクエリは`@k8ordo/state`が読みます。ページはクエリを受け取らず、Client Componentの`useAppState`が読みます。',
+  en: 'The framework handles the URL up to its pathname. The query after the `?` is read by `@k8ordo/state`. A page does not receive the query; `useAppState` reads it, in a Client Component.',
+});
+
+export const searchRenderServer = message({
+  ja: 'serverモードでは、フレームワークがリクエストのクエリをどのページの状態にも渡します。サーバー側の描画もハイドレーションも、URLの値を使います。',
+  en: 'In server mode, the framework seeds every page’s states with the request’s query. The server render and the hydration both use the URL’s values.',
+});
+
+export const searchRenderStatic = message({
+  ja: 'staticモードでは、ファイルはリクエストを受けずに描画されます。サーバー側の描画には`url`の置き場所の既定値が使われ、ハイドレーションで実際のURLの値に変わります。',
+  en: 'In static mode, a file is rendered without a request. The server render shows the defaults of the `url` slot, and the real URL takes over on hydration.',
 });
 
 export const searchRender = message({
-  ja: 'サーバー側の描画には`url`の置き場所の既定値が使われ、ハイドレーションで実際のURLの値に変わります。クエリだけが変わってもページは変わらないので、再マウントもスクロールの移動も起きません。戻ると進むでは、そのエントリを離れたときの位置に戻ります。',
-  en: 'The server render shows the defaults of the `url` slot, and the real URL takes over on hydration. Changing only the query does not change the page: nothing remounts, and the scroll position stays. Back and forward return to where that entry was left.',
+  ja: 'クエリだけが変わってもページは変わらないので、再マウントもスクロールの移動も起きません。戻ると進むでは、そのエントリを離れたときの位置に戻ります。',
+  en: 'Changing only the query does not change the page: nothing remounts, and the scroll position stays. Back and forward return to where that entry was left.',
 });
 
 export const searchMode = message({

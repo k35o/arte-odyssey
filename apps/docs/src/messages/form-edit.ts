@@ -11,18 +11,18 @@ export const defaultsTitle = message({
 });
 
 export const defaultsHow = message({
-  ja: '今の値は`defaultValue`で渡します。チェックボックスは`defaultChecked`です。入力欄は非制御なので、`value`と`onChange`で値を持つ必要はありません。',
-  en: 'Pass the current values as `defaultValue`, or `defaultChecked` for a checkbox. The fields are uncontrolled, so there is no `value` or `onChange` to wire up.',
+  ja: '今の値は、ページで`formFields`の`values`に渡します。各入力欄は、その値を`input`の`defaultValue`か`defaultChecked`に持つので、`input`を展開するだけです。入力欄は非制御なので、`value`と`onChange`で値を持つ必要はありません。',
+  en: 'Pass the current values to `formFields` as `values`, in the page. Each field carries its value in `input`, as `defaultValue` or `defaultChecked`, so spreading `input` is all it takes. The fields are uncontrolled, so there is no `value` or `onChange` to wire up.',
 });
 
 export const defaultsOrder = message({
-  ja: '`defaultValue`は、`input`を展開する前に書きます。送信に失敗したあとは、`input`が送信した値を`defaultValue`として持ち、前に書いた今の値を上書きします。それ以外のときは`input`に`defaultValue`が無いので、今の値が入力欄に入ります。',
-  en: 'Write `defaultValue` before spreading `input`. After a failed submission, `input` carries the submitted value as `defaultValue` and overrides the current value written before it. Otherwise `input` has no `defaultValue`, so the field shows the current value.',
+  ja: '送信に失敗したあとは、`input`が`values`の代わりに送信した値を持ちます。入力した内容は消えません。',
+  en: 'After a failed submission, `input` carries the submitted value in place of `values`, so what was typed stays.',
 });
 
 export const defaultsPitfall = message({
-  ja: '`input`のあとに`defaultValue`を書くと、送信に失敗したときも今の値で上書きされ、入力した内容が消えます。',
-  en: 'Written after the spread, `defaultValue` replaces the submitted value with the current one, so a failed submission wipes out what was typed.',
+  ja: '別の記録を開くなどして`values`が変わると、`useForm`がフォームをその値に戻します。送信していない入力も戻ります。',
+  en: 'When `values` change, as when another record opens, `useForm` puts the form back to them, edits not yet submitted included.',
 });
 
 export const dirtyTitle = message({

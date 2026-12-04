@@ -388,9 +388,9 @@ three cases, and each has one place:
   reason: it only changes the look, but a form without JavaScript sets it,
   and the Server Action receiving that form can write a cookie, not
   localStorage. Keep it in a cookie with `defineCookieState`, under
-  `mode: 'server'`. A render
-  reads it with `def.parseCookies(cookies())` and hands that to
-  `useAppState` as `initialCookie`, so the default never flashes; a guard,
+  `mode: 'server'`. The framework seeds every page's states with the
+  request's cookies that a cookie state wrote, so `useAppState` renders the
+  visitor's value from the first render and the default never flashes; a guard,
   a `route.ts` or a Server Action reads `def.parseCookies(cookies())` and
   writes `cookies().set(...def.cookie(patch, cookies()))`; the browser
   writes through `useAppState`'s `update()`

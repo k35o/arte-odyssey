@@ -189,7 +189,8 @@ src/
   `react-server` condition, and render with React's Flight
   (`@vitejs/plugin-rsc`'s vendored `react-server-dom`). There is no bundler
   there to swap a `'use client'` module for a reference, so the test does it
-  by hand (`./client`, and `@k8ordo/contracts`' `tree-pathname`), and mocks
+  by hand (`./client`, and `@k8ordo/contracts`' `tree-pathname` and
+  `request-seed-context`, every `'use client'` module of its index), and mocks
   `next/root-params` and `next/navigation`. Next.js itself is covered by
   `examples/nextjs`.
 - Tests state a guarantee in their name, English; comments and commits are

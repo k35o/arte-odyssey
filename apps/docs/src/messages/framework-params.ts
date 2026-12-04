@@ -484,9 +484,9 @@ export const searchSchemaCallout = message({
   en: 'The query declaration this page reads',
 });
 
-export const searchInitialCallout = message({
-  ja: 'ProductListがuseAppStateにinitialUrlとして渡す',
-  en: 'ProductList hands it to useAppState as initialUrl',
+export const searchFetchCallout = message({
+  ja: '読んだ値でデータを取得する',
+  en: 'Fetches by the values read',
 });
 
 export const searchDeclare = message({
@@ -499,7 +499,7 @@ export const searchState = message({
   en: 'A missing parameter takes its default, and a value its field refuses resets that field alone to its default. The `search` export is the `url` declaration of a `definePageState` from `@k8ordo/state`, so the application depends on `@k8ordo/state`. Defining one is described on ',
 });
 
-export const searchInitial = message({
-  ja: '受け取った値は、`initialUrl`として`useAppState`に渡します。サーバーでの描画もハイドレーションも、URLの値を使います。クエリが変わる遷移では、そのページがその場で読み込み直されます。再マウントもスクロールの移動も起きません。戻ると進むでは、読み込み直したページが出てから、そのエントリを離れたときの位置に戻ります。',
-  en: 'Pass the values on to `useAppState` as `initialUrl`. The server render and the hydration both use the values from the URL. A navigation that changes the query loads that page again in place; nothing remounts, and the scroll position stays. On back and forward, the scroll position returns to where that entry was left once the page loaded again is on screen.',
+export const searchClient = message({
+  ja: '受け取った値は、データの取得に使います。Client Componentには渡しません。フレームワークはどのページでも、リクエストのクエリを状態に渡します。そのため`useAppState(listState)`は、サーバーでの描画からURLの値を返します。クエリが変わる遷移では、そのページがその場で読み込み直されます。再マウントもスクロールの移動も起きません。戻ると進むでは、読み込み直したページが出てから、そのエントリを離れたときの位置に戻ります。',
+  en: 'Use the values to fetch, and pass nothing on to a Client Component. The framework seeds every page’s states with the request’s query, so `useAppState(listState)` returns the URL’s values from the server render on. A navigation that changes the query loads that page again in place; nothing remounts, and the scroll position stays. On back and forward, the scroll position returns to where that entry was left once the page loaded again is on screen.',
 });

@@ -1,11 +1,10 @@
 'use client';
 
-import { TreePathname } from '@k8ordo/contracts';
+import { RequestSeedContext, TreePathname } from '@k8ordo/contracts';
 import type { ValuesOf } from '@k8ordo/field';
 import { use, useCallback, useMemo, useSyncExternalStore } from 'react';
 
 import type { CookieState } from './cookie-state';
-import type { UrlFields } from './fields';
 import type { MemoryState } from './memory-state';
 import type { HashOf, PageState, SlotOf } from './page-state';
 import type { LocalState, SessionState } from './storage-state';
@@ -34,14 +33,12 @@ type StateOf<Def> =
             ? Values
             : never;
 
-type UrlStateOf<Def> = Def extends PageState<infer Url> ? SlotOf<Url> : never;
-
-type Options = {
-  initialUrl?: Readonly<StateValues> | undefined;
-  initialCookie?: Readonly<StateValues> | undefined;
-};
-
-type UpdateFn<Def> = (
+/**
+ * The second item `useAppState` returns: lays a patch — values, or a
+ * function of the current state returning them — over the state, and
+ * returns the write's handle. Takes `UpdateOptions` on a page state only.
+ */
+export type UpdateFn<Def extends AnyState> = (
   patch:
     | Readonly<Partial<StateOf<Def>>>
     | ((current: StateOf<Def>) => Partial<StateOf<Def>>),
@@ -50,65 +47,24 @@ type UpdateFn<Def> = (
   ...rest: Def extends PageState ? [options?: UpdateOptions] : []
 ) => UpdateHandle;
 
-// `Record<never, never>` would admit any object literal, so a memory or
-// local state would silently accept `{ initialUrl }`. `never` is what says
-// "this kind takes no options".
-type OptionsFor<Def> = Def extends { kind: 'page'; url: UrlFields }
-  ? {
-      /**
-       * The RSC-parsed url state, passed down as a prop. It seeds SSR and
-       * the hydration render; without it those two renders see the defaults,
-       * which flashes once the live URL takes over. The entry slot has no
-       * server-side source, so it always starts from defaults there.
-       * `undefined` is the same as leaving it out.
-       */
-      initialUrl?: Readonly<UrlStateOf<Def>> | undefined;
-    }
-  : Def extends CookieState<infer Fields>
-    ? {
-        /**
-         * What `parseCookies(request.cookies)` returned on the server, passed
-         * down as a prop. It seeds SSR and the hydration render; without it
-         * those two renders see the defaults, which flashes once the cookie
-         * is read in the browser. `undefined` is the same as leaving it out.
-         */
-        initialCookie?: Readonly<ValuesOf<Fields>> | undefined;
-      }
-    : never;
-
 const storeOf = (def: AnyState): Store => kindOf(def).store();
-
-const initialOf = (def: AnyState, options: Options | undefined): StateValues =>
-  kindOf(def).initial(options ?? {});
 
 const FULL = '*';
 
 export function useAppState<Def extends AnyState>(
   def: Def,
-  options?: OptionsFor<Def>,
 ): [StateOf<Def>, UpdateFn<Def>];
 export function useAppState<
   Def extends AnyState,
   const Key extends Extract<keyof StateOf<Def>, string>,
->(
-  def: Def,
-  keys: readonly Key[],
-  options?: OptionsFor<Def>,
-): [Pick<StateOf<Def>, Key>, UpdateFn<Def>];
+>(def: Def, keys: readonly Key[]): [Pick<StateOf<Def>, Key>, UpdateFn<Def>];
 export function useAppState(
   def: AnyState,
-  keysOrOptions?: readonly string[] | Options,
-  maybeOptions?: Options,
+  picked?: readonly string[],
 ): [StateValues, (patch: Patch, options?: UpdateOptions) => UpdateHandle] {
-  const gotKeys = Array.isArray(keysOrOptions);
-  const options = gotKeys
-    ? maybeOptions
-    : (keysOrOptions as Options | undefined);
   // The signature both normalizes an inline key array (no useMemo required
   // at the call site) and serves as the pick-cache slot in the store.
-  const sig = gotKeys
-    ? JSON.stringify((keysOrOptions as readonly string[]).toSorted())
-    : FULL;
+  const sig = picked === undefined ? FULL : JSON.stringify(picked.toSorted());
   const keys = useMemo(
     () => (sig === FULL ? null : (JSON.parse(sig) as readonly string[])),
     [sig],
@@ -125,21 +81,20 @@ export function useAppState(
     () => storeOf(def).getSnapshot(sig, keys, tree),
     [def, sig, keys, tree],
   );
-  const initialUrl = options?.initialUrl;
-  const initialCookie = options?.initialCookie;
+  const seed = use(RequestSeedContext);
   // useSyncExternalStore compares snapshots by identity, so the hydration one
   // has to be the same object on every call. It is built with the render
   // rather than memoized inside the getter, which would be a render-phase
   // write to a value the next render still reads.
   const serverSnapshot = useMemo(() => {
-    const base = initialOf(def, { initialUrl, initialCookie });
+    const base = kindOf(def).initial(seed);
     if (keys === null) {
       return base;
     }
     const pick: StateValues = {};
     for (const key of keys) pick[key] = base[key];
     return pick;
-  }, [def, initialUrl, initialCookie, keys]);
+  }, [def, seed, keys]);
   const getServerSnapshot = useCallback(() => serverSnapshot, [serverSnapshot]);
 
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);

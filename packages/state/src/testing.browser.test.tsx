@@ -6,7 +6,7 @@ import { render } from 'vitest-browser-react';
 
 import * as main from './index';
 import { definePageState } from './page-state';
-import { mountPageUrl, resetStateRegistry } from './testing';
+import { mountPageUrl, resetState } from './testing';
 import { useAppState } from './use-app-state';
 
 const deckState = definePageState('testing-deck', {
@@ -41,9 +41,9 @@ afterEach(() => {
   restore = undefined;
 });
 
-it('offers resetStateRegistry from the testing entry and never from the main one', () => {
-  expect(resetStateRegistry).toBeTypeOf('function');
-  expect(Object.keys(main)).not.toContain('resetStateRegistry');
+it('offers resetState from the testing entry and never from the main one', () => {
+  expect(resetState).toBeTypeOf('function');
+  expect(Object.keys(main)).not.toContain('resetState');
 });
 
 it('puts the search and the fragment in the URL a component mounts into', async () => {

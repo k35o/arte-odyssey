@@ -1,3 +1,4 @@
+import { Note } from '../../../../components/callout';
 import { CodeBlock } from '../../../../components/code-block';
 import { DocPage, DocSection } from '../../../../components/doc-page';
 import { LocaleAnchor } from '../../../../components/locale-anchor';
@@ -16,7 +17,8 @@ export const listState = definePageState('product-list', {
   },
 });`;
 
-const PAGE = `import Link from 'next/link';
+const PAGE = `import { StateSeed } from '@k8ordo/state';
+import Link from 'next/link';
 
 import { Filters } from './filters';
 import { listState } from './state';
@@ -24,7 +26,8 @@ import { listState } from './state';
 export default async function Page({
   searchParams,
 }: PageProps<'/products'>) {
-  const url = listState.parseUrl(await searchParams);
+  const search = await searchParams;
+  const url = listState.parseUrl(search);
   const products = await fetchProducts(url);
   const nextPage = listState.href('/products', {
     ...url,
@@ -32,25 +35,22 @@ export default async function Page({
   });
 
   return (
-    <>
-      <Filters initialUrl={url} />
+    <StateSeed search={search}>
+      <Filters />
       <ProductList products={products} />
       <Link href={nextPage}>Next page</Link>
-    </>
+    </StateSeed>
   );
 }`;
 
 const FILTERS = `'use client';
 
 import { useAppState } from '@k8ordo/state';
-import type { ValuesOf } from '@k8ordo/field';
 
 import { listState } from './state';
 
-type FiltersProps = { initialUrl: ValuesOf<typeof listState.url> };
-
-export function Filters({ initialUrl }: FiltersProps) {
-  const [{ inStock }] = useAppState(listState, { initialUrl });
+export function Filters() {
+  const [{ inStock }] = useAppState(listState);
 
   return (
     <form action="/products" method="get">
@@ -68,19 +68,19 @@ export function Filters({ initialUrl }: FiltersProps) {
   );
 }`;
 
-const COOKIE_LAYOUT = `import { cookies } from 'next/headers';
+const COOKIE_LAYOUT = `import { StateSeed } from '@k8ordo/state';
+import { cookies } from 'next/headers';
 
-import { Shell } from './shell';
-import { density } from './state';
-
-export default async function Layout({
+export default async function RootLayout({
   children,
 }: LayoutProps<'/'>) {
-  const store = await cookies();
-  const initialCookie = density.parseCookies({
-    get: (name) => store.get(name)?.value,
-  });
-  return <Shell initialCookie={initialCookie}>{children}</Shell>;
+  return (
+    <html lang="en">
+      <body>
+        <StateSeed cookies={await cookies()}>{children}</StateSeed>
+      </body>
+    </html>
+  );
 }`;
 
 const COOKIE_ACTION = `'use server';
@@ -116,7 +116,7 @@ export default function StateNextjsPage() {
         <CodeBlock
           code={PAGE}
           lang="tsx"
-          marks={{ 9: 'highlight', 18: 'highlight' }}
+          marks={{ 11: 'highlight', 19: 'highlight' }}
           title="app/products/page.tsx"
         />
         <p>
@@ -128,14 +128,17 @@ export default function StateNextjsPage() {
         <p>
           <Rich>{t.serverHref()}</Rich>
         </p>
+        <p>
+          <Rich>{t.serverSeed()}</Rich>
+        </p>
         <CodeBlock
           code={FILTERS}
           lang="tsx"
-          marks={{ 11: 'highlight' }}
+          marks={{ 8: 'highlight' }}
           title="app/products/filters.tsx"
         />
         <p>
-          <Rich>{t.serverInitial()}</Rich>
+          <Rich>{t.serverFilters()}</Rich>
         </p>
       </DocSection>
 
@@ -143,12 +146,20 @@ export default function StateNextjsPage() {
         <CodeBlock
           code={COOKIE_LAYOUT}
           lang="tsx"
-          marks={{ 10: 'highlight', 11: 'highlight', 12: 'highlight' }}
+          marks={{ 10: 'highlight' }}
           title="app/layout.tsx"
         />
         <p>
-          <Rich>{t.cookieRead()}</Rich>
+          <Rich>{t.cookieSeed()}</Rich>
         </p>
+        <p>
+          <Rich>{t.cookieLayer()}</Rich>
+        </p>
+        <Note>
+          <p>
+            <Rich>{t.cookieDynamic()}</Rich>
+          </p>
+        </Note>
         <CodeBlock
           code={COOKIE_ACTION}
           lang="ts"
@@ -157,6 +168,9 @@ export default function StateNextjsPage() {
         />
         <p>
           <Rich>{t.cookieWrite()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.cookieSpread()}</Rich>
         </p>
       </DocSection>
 

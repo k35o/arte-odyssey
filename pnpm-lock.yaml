@@ -825,6 +825,9 @@ importers:
       '@k8ordo/field':
         specifier: workspace:^
         version: link:../field
+      '@k8ordo/i18n':
+        specifier: workspace:^
+        version: link:../i18n
       '@k8ordo/state':
         specifier: workspace:^
         version: link:../state

@@ -205,7 +205,7 @@ export function definePageState(
   };
   setKind(def, {
     store: () => pageStoreOf(def, page),
-    initial: ({ initialUrl }) => pageInitialSnapshot(page, initialUrl),
+    initial: (seed) => pageInitialSnapshot(page, seed?.search),
   });
   return def;
 }

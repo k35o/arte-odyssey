@@ -191,20 +191,16 @@ guard or a Server Action wrote earlier in the same request.
 ```tsx
 // src/routes/layout.tsx
 import type { LayoutProps } from '@k8ordo/framework';
-import { cookies, requestHeaders } from '@k8ordo/framework/server';
+import { requestHeaders } from '@k8ordo/framework/server';
 
 import { Analytics } from '../components/analytics';
-import { Shell } from '../components/shell';
-import { density } from '../state';
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   const optedOut = requestHeaders().get('sec-gpc') === '1';
   return (
     <html lang="en">
       <body>
-        <Shell initialCookie={density.parseCookies(cookies())}>
-          {children}
-        </Shell>
+        {children}
         {optedOut ? null : <Analytics />}
       </body>
     </html>
@@ -212,19 +208,21 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 }
 ```
 
-A preference kept in a `@k8ordo/state` cookie state renders without a flash
-of the default this way: the layout above reads it with
-`density.parseCookies(cookies())` and hands the result to the client
-component as `initialCookie`. The header the layout reads is Global Privacy
-Control's `Sec-GPC`, which decides whether the page carries an analytics
-script at all.
+A preference kept in a `@k8ordo/state` cookie state is not read here at
+all: the framework seeds every page's states with the request's cookies
+that a cookie state wrote, and only those, so `useAppState(density)`
+renders the visitor's value from the first render, without a flash of the
+default. A guard, a `route.ts` or a Server Action reads it with
+`density.parseCookies(cookies())`. The header the layout reads is Global
+Privacy Control's `Sec-GPC`, which decides whether the page carries an
+analytics script at all.
 
-Both are read in a Server Component. A client component imports neither —
+`cookies()` and `requestHeaders()` are read in a Server Component. A client
+component imports neither —
 its props are written into the page for the browser to render it with, and
 what the request carried is not the browser's to read: a cookie kept from
 scripts, a header a proxy added. Read the request in a Server Component and
-hand a client component the values it needs, as the layout above hands
-`Shell` its `initialCookie`.
+hand a client component the values it needs.
 
 Nothing lets a page write to the response — no status, no `Set-Cookie`, no
 header — because a page is a render, and a render that answered the request

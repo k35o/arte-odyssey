@@ -730,7 +730,9 @@ describe('a page that exports search', () => {
   );
 
   it('lists, per page, what reads its search, made from the page through @k8ordo/state', () => {
-    expect(source).toContain("import { urlReader } from '@k8ordo/state';");
+    expect(source).toContain(
+      "import { urlReader } from '@k8ordo/state/internal';",
+    );
     const start = source.indexOf('export const searchReaders = {');
     expect(source.slice(start, source.indexOf('} as const;', start))).toBe(
       "export const searchReaders = {\n  '/products': (page: Loaded<typeof products_page>) => urlReader(page.search),\n  '/products/:id': (page: Loaded<typeof products_id_page>) => urlReader(page.search),\n",
@@ -750,7 +752,7 @@ describe('a page that exports search', () => {
     const plain = emit(['page.tsx']);
     expect(plain).toContain("lazy(page) satisfies Page<'/'>");
     expect(plain).toContain('export const searchReaders = {\n} as const;');
-    expect(plain).not.toContain("from '@k8ordo/state'");
+    expect(plain).not.toContain("from '@k8ordo/state");
   });
 });
 

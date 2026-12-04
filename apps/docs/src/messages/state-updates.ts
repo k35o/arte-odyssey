@@ -71,8 +71,8 @@ export const historyPush = message({
 });
 
 export const historyPageOnly = message({
-  ja: 'このオプションは`definePageState`の`update()`にだけあり、`url`の値が変わるときにだけ効きます。`entry`の値だけを変える更新は、今の履歴エントリをその場で書き換えます。同じバッチで1回でも`push`を指定すれば、そのバッチの遷移は`push`になります。',
-  en: 'The option exists only on `definePageState`’s `update()`, and takes effect only when a `url` value changes. An update that changes only `entry` values rewrites the current history entry in place. If any call in a batch asks for `push`, the batch’s navigation is a push.',
+  ja: 'このオプションは`definePageState`の`update()`にだけあり、`url`か`hash`の値が変わるときにだけ効きます。`entry`の値だけを変える更新は、今の履歴エントリをその場で書き換えます。同じバッチで1回でも`push`を指定すれば、そのバッチの遷移は`push`になります。',
+  en: 'The option exists only on `definePageState`’s `update()`, and takes effect only when a `url` or `hash` value changes. An update that changes only `entry` values rewrites the current history entry in place. If any call in a batch asks for `push`, the batch’s navigation is a push.',
 });
 
 export const historyPageChange = message({
@@ -223,11 +223,6 @@ export const keysPageCallout = message({
 export const keysNoneCallout = message({
   ja: '何も購読しない（書き込み専用）',
   en: 'Subscribes to nothing (write-only)',
-});
-
-export const keysOptionsCallout = message({
-  ja: 'オプションはキーの配列のあと',
-  en: 'Options come after the key array',
 });
 
 export const keysInline = message({

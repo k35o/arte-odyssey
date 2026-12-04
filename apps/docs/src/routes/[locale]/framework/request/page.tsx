@@ -71,18 +71,16 @@ export async function POST({ request }: RouteContext<'/api/chat'>) {
 
 const OPTIONS = `cookies().set('session', token, { maxAge: 3600, sameSite: 'strict' });`;
 
-const STATE_LAYOUT = `import type { LayoutProps } from '@k8ordo/framework';
-import { cookies } from '@k8ordo/framework/server';
+const STATE_SHELL = `'use client';
 
-import { Shell } from '../components/shell';
+import { useAppState } from '@k8ordo/state';
+import type { ReactNode } from 'react';
+
 import { density } from '../state';
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
-  return (
-    <Shell initialCookie={density.parseCookies(cookies())}>
-      {children}
-    </Shell>
-  );
+export function Shell({ children }: { children: ReactNode }) {
+  const [values] = useAppState(density);
+  return <div data-density={values.density}>{children}</div>;
 }`;
 
 const STATE_ACTION = `'use server';
@@ -204,10 +202,10 @@ export default function FrameworkRequestPage() {
       <DocSection id="state" title={t.stateTitle}>
         <CodeBlock
           callouts={{ 9: t.stateReadCallout() }}
-          code={STATE_LAYOUT}
+          code={STATE_SHELL}
           lang="tsx"
           marks={{ 9: 'highlight' }}
-          title="src/routes/layout.tsx"
+          title="src/components/shell.tsx"
         />
         <p>
           <Rich>{t.stateRead()}</Rich>
