@@ -1,7 +1,7 @@
 import {
   normalizePathname,
   notFound,
-  usePageShow,
+  usePageView,
   usePathname,
 } from '@k8ordo/router';
 import { TreePathname } from '@k8ordo/router/host';
@@ -1180,7 +1180,7 @@ describe('the pathname a tree is applied for', () => {
 describe('the pages the visitor is shown', () => {
   let told: string[] = [];
   function Reporter(): ReactNode {
-    usePageShow(({ url, navigationType }) => {
+    usePageView(({ url, navigationType }) => {
       told = [...told, `${navigationType} ${url.pathname}${url.search}`];
     });
     return null;
@@ -1192,7 +1192,7 @@ describe('the pages the visitor is shown', () => {
   // 文書の読み込みの種類は iframe ではエンジンで違うので、URL だけを比べる
   const urls = (): string[] => told.map((show) => show.split(' ')[1] ?? '');
 
-  it('tells usePageShow below it about the document’s page and each page a navigation shows', async () => {
+  it('tells usePageView below it about the document’s page and each page a navigation shows', async () => {
     rsc.payloads.set('next', () => ({
       tree: <Reporter />,
       pathname: '/next',

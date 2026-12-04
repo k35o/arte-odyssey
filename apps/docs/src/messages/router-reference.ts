@@ -383,17 +383,17 @@ export const browserPathnameCaveats = [
   }),
 ] as const;
 
-export const pageShowHookSummary = message({
+export const pageViewHookSummary = message({
   ja: 'そのコンポーネントを含むページが表示されるたびに、callbackを呼びます。',
   en: 'Calls the callback each time a page with the component on it is shown.',
 });
 
-export const pageShowHookCallback = message({
-  ja: '表示されたページの`PageShow`を受け取る関数。',
-  en: 'A function that receives the `PageShow` of the page shown.',
+export const pageViewHookCallback = message({
+  ja: '表示されたページの`PageView`を受け取る関数。',
+  en: 'A function that receives the `PageView` of the page shown.',
 });
 
-export const pageShowHookCaveats = [
+export const pageViewHookCaveats = [
   message({
     ja: '文書の読み込み、別のページへの移動、バックフォワードキャッシュからの復元で呼びます。戻る/進むも移動に含みます。クエリやフラグメントだけの変更では呼びません。',
     en: 'It calls back for the document’s load, a move to another page, and the back/forward cache bringing the document back. Going back and forward are moves too. A change of only the query or the fragment does not call it.',
@@ -403,8 +403,8 @@ export const pageShowHookCaveats = [
     en: 'It calls back after the new page is painted, once per component for each page shown.',
   }),
   message({
-    ja: '`<Router>`の下か、`@k8ordo/framework`が描くページの中で呼びます。それ以外では`usePageShow: no <Router> above it, and no page rendered by @k8ordo/framework around it`のエラーになります。',
-    en: 'Call it below a `<Router>` or in a page rendered by `@k8ordo/framework`. Anywhere else it throws `usePageShow: no <Router> above it, and no page rendered by @k8ordo/framework around it`.',
+    ja: '`<Router>`の下か、`@k8ordo/framework`が描くページの中で呼びます。それ以外では`usePageView: no <Router> above it, and no page rendered by @k8ordo/framework around it`のエラーになります。',
+    en: 'Call it below a `<Router>` or in a page rendered by `@k8ordo/framework`. Anywhere else it throws `usePageView: no <Router> above it, and no page rendered by @k8ordo/framework around it`.',
   }),
 ] as const;
 
@@ -426,8 +426,8 @@ export const generationCaveats = [
 ] as const;
 
 export const shownPageSummary = message({
-  ja: '画面にあるページの表示を、`usePageShow`に伝えるコンテキストです。',
-  en: 'A context that tells `usePageShow` which showing of a page is on screen.',
+  ja: '画面にあるページの表示を、`usePageView`に伝えるコンテキストです。',
+  en: 'A context that tells `usePageView` which showing of a page is on screen.',
 });
 
 export const shownPageValue = message({
@@ -446,8 +446,8 @@ export const interceptHookHandler = message({
 });
 
 export const interceptHookReturns = message({
-  ja: '新しいページが表示されるたびに変わる`generation`と、`usePageShow`が数えるページの表示を表す`shown`。',
-  en: 'A `generation` that changes each time a new page is put on screen, and `shown`, the showing of a page that `usePageShow` counts.',
+  ja: '新しいページが表示されるたびに変わる`generation`と、`usePageView`が数えるページの表示を表す`shown`。',
+  en: 'A `generation` that changes each time a new page is put on screen, and `shown`, the showing of a page that `usePageView` counts.',
 });
 
 export const interceptHookCaveats = [
@@ -588,17 +588,17 @@ export const boundParamsSummary = message({
   en: 'The type of what the function given to `bindParams` returns: values with exactly one URL spelling, by param name.',
 });
 
-export const pageShowTypeSummary = message({
-  ja: '`usePageShow`のcallbackが受け取る値の型です。',
-  en: 'The type of what the callback of `usePageShow` receives.',
+export const pageViewTypeSummary = message({
+  ja: '`usePageView`のcallbackが受け取る値の型です。',
+  en: 'The type of what the callback of `usePageView` receives.',
 });
 
-export const pageShowTypeUrl = message({
+export const pageViewTypeUrl = message({
   ja: 'ページが表示されたときのURL。文書の読み込みでは、読み込んだときのURL。',
   en: 'The URL the page was shown at. For the document’s load, the URL it was loaded at.',
 });
 
-export const pageShowTypeNavigationType = message({
+export const pageViewTypeNavigationType = message({
   ja: 'ページへの移り方。移動では`push`、`replace`、`traverse`のどれか。文書の読み込みでは`navigation.activation`の値で、`reload`もある。バックフォワードキャッシュからの復元では`traverse`。',
   en: 'How the visitor got to the page: `push`, `replace` or `traverse` for a move, the value of `navigation.activation` for the document’s load (`reload` included), and `traverse` for the back/forward cache.',
 });

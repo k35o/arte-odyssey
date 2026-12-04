@@ -232,10 +232,10 @@ export default function ProductPage({
 
 const PAGE_VIEWS = `'use client';
 
-import { usePageShow } from '@k8ordo/framework';
+import { usePageView } from '@k8ordo/framework';
 
 export function PageViews() {
-  usePageShow(({ url }) => {
+  usePageView(({ url }) => {
     gtag('event', 'page_view', {
       page_location: url.href,
       page_title: document.title,
@@ -246,10 +246,10 @@ export function PageViews() {
 
 const VIEW_COUNTER = `'use client';
 
-import { usePageShow } from '@k8ordo/framework';
+import { usePageView } from '@k8ordo/framework';
 
 export function ViewCounter({ slug }: { slug: string }) {
-  usePageShow(() => {
+  usePageView(() => {
     void fetch(\`/api/posts/\${slug}/views\`, {
       method: 'POST',
       keepalive: true,

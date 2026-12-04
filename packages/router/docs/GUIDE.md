@@ -634,15 +634,22 @@ Server Component layout can render it directly.
 `@k8ordo/ui`'s stylesheet turns view-transition animations off under
 `prefers-reduced-motion`; an application without it adds that rule itself.
 
-## When a page is shown
+## Page views
+
+`usePageView` is not the DOM's `pageshow` event. A document fires
+`pageshow` for its own load and when the back/forward cache brings it back,
+and for nothing the router does: a page change rendered in place fires none.
+`usePageView` hears all three — the document's load, every page change, and
+the back/forward cache — and nothing for a navigation that keeps the
+pathname, which is what a page-view counter or an analytics tool counts.
 
 ```tsx
 'use client';
 
-import { usePageShow } from '@k8ordo/router';
+import { usePageView } from '@k8ordo/router';
 
 export function PageViews() {
-  usePageShow(({ url }) => {
+  usePageView(({ url }) => {
     gtag('event', 'page_view', {
       page_location: url.href,
       page_title: document.title,
@@ -652,16 +659,15 @@ export function PageViews() {
 }
 ```
 
-`usePageShow(callback)` calls `callback` each time the visitor is shown a page
-with the component on it — what a view counter or an analytics tool counts,
-without an effect in the application. In the root layout it hears every page;
+`usePageView(callback)` calls `callback` each time the visitor is shown a page
+with the component on it, without an effect in the application. In the root layout it hears every page;
 in a page, only the showings of that page:
 
 ```tsx
 'use client';
 
 export function ViewCounter({ slug }: { slug: string }) {
-  usePageShow(() => {
+  usePageView(() => {
     void fetch(`/api/posts/${slug}/views`, { method: 'POST', keepalive: true });
   });
   return null;
@@ -697,7 +703,7 @@ again. `callback` is read when it runs, so it sees the component's current
 props and needs no memoizing.
 
 An analytics tool's own counting of history changes counts these page changes
-again, and a search change too: turn it off. `usePageShow` needs a `<Router>`
+again, and a search change too: turn it off. `usePageView` needs a `<Router>`
 above it, or a page rendered by `@k8ordo/framework` around it, and throws
 without one.
 
@@ -768,7 +774,7 @@ Under a client `<Router>` there is no status to answer with, and `notFound()`
 is an error like any other.
 
 What carries across unchanged is everything that needs no table: `href` and
-`bindParams`, `usePathname`, `useMatch` and `matchPath`, `usePageShow`, and
+`bindParams`, `usePathname`, `useMatch` and `matchPath`, `usePageView`, and
 `normalizePathname` — an application on the framework imports them from
 `@k8ordo/framework`, which re-exports them by name, and never names this
 package. `usePathname` reads the pathname the render is for on the server,
@@ -841,7 +847,7 @@ What the host renders is provided under the entry's contexts:
 - `<ShownPage value={shown}>` — `shown` (type `Shown`) is which showing of a
   page is on screen: it moves with a page change's tree, not with a tree
   loaded again in place, and when the back/forward cache brings the document
-  back. `usePageShow` hears the pages a host shows through it.
+  back. `usePageView` hears the pages a host shows through it.
 - `<TreePathname value>` — the pathname the tree on screen was applied for,
   normalized, in the URL's terms. `@k8ordo/state` reads it to keep a page
   state's values with the tree on screen while the URL already names the

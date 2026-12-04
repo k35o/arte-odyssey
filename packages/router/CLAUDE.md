@@ -67,19 +67,19 @@ pnpm check         # check:write to auto-fix
   deferred one — is pending on the root. The ViewTransition test fails if a
   React upgrade changes that.
 - **A page shown moves with its tree.** `useInterceptedNavigation` keeps
-  which showing of a page is on screen (`Shown`, `page-show.ts`): a page
+  which showing of a page is on screen (`Shown`, `page-view.ts`): a page
   change sets it beside `apply`, batched, so its deferred copy moves in the
   commit that puts the tree on screen; a load in place (`refresh(url)`) and
   a same-pathname navigation never touch it; a `pageshow` with `persisted`
   (the back/forward cache) sets a new one as a `traverse`. The first is the
   document's load, read from `navigation.activation` only when the callback
   runs, since a server render has nothing to ask. A host provides it under
-  `ShownPage`, and `usePageShow` runs its callback in a passive effect
+  `ShownPage`, and `usePageView` runs its callback in a passive effect
   keyed on it, remembering in a ref the showing it told: a Strict Mode
   re-run or an `<Activity>` showing the component again tells nothing,
   while a component that mounts later in the same showing is told once. It
   throws without a host, as `usePathname` does.
-  `page-show.browser.test.tsx` holds it, `traversal.test.ts` the kinds a
+  `page-view.browser.test.tsx` holds it, `traversal.test.ts` the kinds a
   document load and going back and forward report in a top-level page, and
   the engine's `app-router.browser.test.tsx` the framework's host.
 - **A state change is not a page change.** Same pathname as the tree ON
@@ -374,7 +374,7 @@ src/
   navigation.ts     useInterceptedNavigation (intercept and the commit contract), usePendingPathname
   left-at.ts        the position each entry was left at (kept to 100, mirrored into sessionStorage)
   location.tsx      usePathname / PathnameProvider / BrowserPathname (where you are, without the table)
-  page-show.ts      usePageShow / ShownPage (each page the visitor is shown)
+  page-view.ts      usePageView / ShownPage (each page the visitor is shown)
   match.ts          matchPath / useMatch ("which section am I in", without the table)
   boundary.tsx      RouteErrorBoundary (the boundary that renders the table's error)
   outlet.tsx        Outlet (a layout's hole, nested by context; the table's boundaries render it too)

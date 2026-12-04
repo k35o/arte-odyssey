@@ -237,19 +237,19 @@ export default function RouterReferencePage() {
       />
 
       <ApiEntry
-        caveats={t.pageShowHookCaveats}
+        caveats={t.pageViewHookCaveats}
         from={FROM}
-        id="use-page-show"
-        name="usePageShow"
+        id="use-page-view"
+        name="usePageView"
         params={[
           {
             name: 'callback',
-            type: '(page: PageShow) => void',
-            description: t.pageShowHookCallback,
+            type: '(page: PageView) => void',
+            description: t.pageViewHookCallback,
           },
         ]}
-        signature="usePageShow(callback: (page: PageShow) => void): void"
-        summary={t.pageShowHookSummary}
+        signature="usePageView(callback: (page: PageView) => void): void"
+        summary={t.pageViewHookSummary}
       />
 
       <ApiEntry
@@ -631,21 +631,21 @@ export default function RouterReferencePage() {
 
       <ApiEntry
         fields={[
-          { name: 'url', type: 'URL', description: t.pageShowTypeUrl },
+          { name: 'url', type: 'URL', description: t.pageViewTypeUrl },
           {
             name: 'navigationType',
             type: 'NavigationType',
-            description: t.pageShowTypeNavigationType,
+            description: t.pageViewTypeNavigationType,
           },
         ]}
         from={FROM}
-        id="page-show"
-        name="PageShow"
-        signature={`type PageShow = {
+        id="page-view"
+        name="PageView"
+        signature={`type PageView = {
   readonly url: URL;
   readonly navigationType: NavigationType;
 };`}
-        summary={t.pageShowTypeSummary}
+        summary={t.pageViewTypeSummary}
       />
 
       <ApiEntry

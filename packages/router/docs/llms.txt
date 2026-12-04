@@ -22,7 +22,7 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   (`finished` after commit, scroll to top or fragment on a new page, and
   back to where an entry was left on back and forward), how
   a `<ViewTransition>` animates page changes by the router's transition
-  types, `usePageShow` for counting the pages a visitor is shown, how
+  types, `usePageView` for counting the pages a visitor is shown, how
   the framework reuses the navigation half (an application on
   `@k8ordo/framework` imports that half from `@k8ordo/framework`, which
   re-exports it, with this package installed as its peer), and what a host
@@ -103,7 +103,8 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   `navigation-traverse` (`addTransitionType`), so a `<ViewTransition
   update={{ navigation: 'auto', default: 'none' }}>` around the pages'
   hole animates page changes and no other transition.
-  `usePageShow(callback)` calls `callback({ url, navigationType })` after
+  `usePageView(callback)` — not the DOM's `pageshow`, which a page change
+  never fires — calls `callback({ url, navigationType })` after
   paint each time the visitor is shown a page with the component on it — the
   document's load (`navigation.activation`'s kind and URL, `reload`
   included), a page change (`push` / `replace` / `traverse`), and the
@@ -124,7 +125,7 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   `field.object({ … })` a pattern's route file may declare), `ParsedParams`,
   `ParsedParamsMap`; options and handlers: `MatchOptions`
   (`{ inclusive? }`), `BoundParams` (what `bindParams`'s source returns),
-  `PageShow` (`{ url, navigationType }`, what `usePageShow`'s callback
+  `PageView` (`{ url, navigationType }`, what `usePageView`'s callback
   receives).
 - `@k8ordo/router/host` — what a host builds a router from; `<Router>` and
   `@k8ordo/framework`'s client runtime are the two hosts, and an application
@@ -138,7 +139,7 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   returns to where that entry was left once the page loaded again is on
   screen. The host provides `generation` under `<NavigationGeneration>`
   (what clears a branch's `error` boundary), `shown` (type `Shown`) under
-  `<ShownPage>` (what `usePageShow` hears), the pathname the tree on screen
+  `<ShownPage>` (what `usePageView` hears), the pathname the tree on screen
   was applied for under `<TreePathname>` (what `@k8ordo/state`'s page
   states read), and the pathname a render is for under
   `<PathnameProvider pathname>` (what `usePathname` reads on the server and

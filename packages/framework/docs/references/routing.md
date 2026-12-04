@@ -774,10 +774,10 @@ is not a fallback chain — React renders both.
 ```tsx
 'use client';
 
-import { usePageShow } from '@k8ordo/framework';
+import { usePageView } from '@k8ordo/framework';
 
 export function PageViews() {
-  usePageShow(({ url }) => {
+  usePageView(({ url }) => {
     gtag('event', 'page_view', {
       page_location: url.href,
       page_title: document.title,
@@ -792,7 +792,7 @@ the document's load, each page change — going back and forward included —
 and the back/forward cache bringing the document back. A page change here is
 not a document load, and it is not `pushState` either — the router commits
 it through the Navigation API — so an analytics script that counts only
-loads, or that watches the History API, misses it. `usePageShow` runs after
+loads, or that watches the History API, misses it. `usePageView` runs after
 the new page is painted, its `<title>` in place, and not for a navigation
 that keeps the pathname: a search or a fragment that moved, or a page that
 exports `search` rendered again for a new one.
@@ -803,10 +803,10 @@ hand:
 ```tsx
 'use client';
 
-import { usePageShow } from '@k8ordo/framework';
+import { usePageView } from '@k8ordo/framework';
 
 export function ViewCounter({ slug }: { slug: string }) {
-  usePageShow(() => {
+  usePageView(() => {
     void fetch(`/api/posts/${slug}/views`, { method: 'POST', keepalive: true });
   });
   return null;

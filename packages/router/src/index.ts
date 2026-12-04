@@ -39,6 +39,6 @@ export type {
   RouteContext,
 } from './register';
 export { Outlet } from './outlet';
-export { usePageShow } from './page-show';
-export type { PageShow } from './page-show';
+export { usePageView } from './page-view';
+export type { PageView } from './page-view';
 export { Router, useParams } from './router';

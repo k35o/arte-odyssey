@@ -3,5 +3,5 @@ export { TreePathname } from '@k8ordo/contracts';
 export { BrowserPathname, PathnameProvider } from './location';
 export { NavigationGeneration, useInterceptedNavigation } from './navigation';
 export type { NavigationHandler } from './navigation';
-export { ShownPage } from './page-show';
-export type { Shown } from './page-show';
+export { ShownPage } from './page-view';
+export type { Shown } from './page-view';

@@ -9,7 +9,7 @@ import type { Match, Routes } from './define-routes';
 import { appPathname, PathnameProvider } from './location';
 import { NavigationGeneration, useInterceptedNavigation } from './navigation';
 import { RenderStack } from './outlet';
-import { ShownPage } from './page-show';
+import { ShownPage } from './page-view';
 import type { ParamsOf } from './paths';
 import type { RegisteredPattern } from './register';
 

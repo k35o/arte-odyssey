@@ -561,8 +561,8 @@ export const viewsTitle = message({
 });
 
 export const viewsWhen = message({
-  ja: 'この部品をルートレイアウトから描くと、訪問者に表示されたすべてのページで`usePageShow`のcallbackが呼ばれます。文書の読み込みと、戻る/進むを含むページの移動と、バックフォワードキャッシュからの復元が対象です。クエリやフラグメントだけの変更では呼ばれません。`search`をexportするページを新しいクエリで描き直したときも呼ばれません。',
-  en: 'Rendered from the root layout, this calls the callback of `usePageShow` for every page the visitor is shown: the document’s load, each page change with going back and forward included, and the back/forward cache bringing the document back. A change of only the query or the fragment does not call it, nor does a page that exports `search` rendered again for a new query.',
+  ja: 'この部品をルートレイアウトから描くと、訪問者に表示されたすべてのページで`usePageView`のcallbackが呼ばれます。文書の読み込みと、戻る/進むを含むページの移動と、バックフォワードキャッシュからの復元が対象です。クエリやフラグメントだけの変更では呼ばれません。`search`をexportするページを新しいクエリで描き直したときも呼ばれません。',
+  en: 'Rendered from the root layout, this calls the callback of `usePageView` for every page the visitor is shown: the document’s load, each page change with going back and forward included, and the back/forward cache bringing the document back. A change of only the query or the fragment does not call it, nor does a page that exports `search` rendered again for a new query.',
 });
 
 export const viewsWhy = message({

@@ -129,9 +129,14 @@ export const showTitle = message({
   en: 'Page views',
 });
 
+export const showNotDom = message({
+  ja: '`usePageView`は、DOMの`pageshow`イベントとは別のものです。`pageshow`は文書の読み込みとバックフォワードキャッシュからの復元でだけ発火し、ルーターが描くページの移動では発火しません。',
+  en: '`usePageView` is not the DOM’s `pageshow` event. `pageshow` fires only when the document loads and when the back/forward cache brings it back, never for a page change the router renders.',
+});
+
 export const showCalls = message({
-  ja: '`usePageShow`は、そのコンポーネントを含むページが表示されるたびにcallbackを呼びます。ルートレイアウトに置けばすべてのページで呼ばれ、ページに置けばそのページだけで呼ばれます。',
-  en: '`usePageShow` calls the callback each time a page with the component on it is shown. In the root layout it is called for every page, and in a page only for that page.',
+  ja: '`usePageView`は、そのコンポーネントを含むページが表示されるたびにcallbackを呼びます。ルートレイアウトに置けばすべてのページで呼ばれ、ページに置けばそのページだけで呼ばれます。',
+  en: '`usePageView` calls the callback each time a page with the component on it is shown. In the root layout it is called for every page, and in a page only for that page.',
 });
 
 export const showWhen = message({

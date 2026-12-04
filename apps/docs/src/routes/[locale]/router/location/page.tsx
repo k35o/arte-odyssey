@@ -44,10 +44,10 @@ export function Progress() {
   return <p role="status">Loading {pending}…</p>;
 }`;
 
-const PAGE_SHOW = `import { usePageShow } from '@k8ordo/router';
+const PAGE_VIEW = `import { usePageView } from '@k8ordo/router';
 
 export function ViewCounter({ slug }: { slug: string }) {
-  usePageShow(() => {
+  usePageView(() => {
     void fetch(\`/api/posts/\${slug}/views\`, {
       method: 'POST',
       keepalive: true,
@@ -151,13 +151,16 @@ export default function RouterLocationPage() {
         </p>
       </DocSection>
 
-      <DocSection id="page-show" title={t.showTitle}>
+      <DocSection id="page-view" title={t.showTitle}>
         <CodeBlock
-          code={PAGE_SHOW}
+          code={PAGE_VIEW}
           lang="tsx"
           marks={{ 4: 'highlight' }}
           title="src/view-counter.tsx"
         />
+        <p>
+          <Rich>{t.showNotDom()}</Rich>
+        </p>
         <p>
           <Rich>{t.showCalls()}</Rich>
         </p>
