@@ -1,11 +1,6 @@
 import { defineForm, field } from '@k8ordo/form';
 
-import {
-  bodyRequired,
-  emailInvalid,
-  nameRequired,
-  nameTooLong,
-} from '../messages/contact';
+import { emailInvalid, nameRequired, nameTooLong } from '../messages/contact';
 
 export const contactForm = defineForm({
   fields: {
@@ -18,9 +13,6 @@ export const contactForm = defineForm({
       required: true,
       messages: { valueMissing: emailInvalid, typeMismatch: emailInvalid },
     }),
-    body: field.string({
-      required: true,
-      messages: { valueMissing: bodyRequired },
-    }),
+    body: field.string({ required: true }),
   },
 });

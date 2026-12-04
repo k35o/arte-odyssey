@@ -10,18 +10,21 @@ fails there.
 
 ## What each page shows
 
-| Page           | Packages           | What it does                                                                                                                                                                                |
-| -------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`            | ui, i18n           | ui components drawn from a Server Component; a toast through `ToastProvider`; ui's built-in text in the locale set's default                                                                |
-| every page     | color-scheme, i18n | `ColorSchemeScript` in `<head>`, `ColorSchemeProvider` and `ToastProvider` in a client `Providers`, which also imports `src/i18n.ts` so the browser defines the locale set                  |
-| `/preferences` | state              | a local state; a cookie state read on the server with `parseCookies` over `cookies()`, handed to `useAppState` as `initialCookie`, and written from a Server Action with `cookie()`         |
-| `/products`    | state, form, ui    | a page state read from `searchParams` with `parseUrl`, a GET form whose fields come from `formFields(productsState.url)`, and `<Link>`s built with `productsState.href` under `typedRoutes` |
-| `/contact`     | form, ui, i18n     | `formFields` in a Server Component, `useForm` with `useActionState`, `parseForm` in a Server Action, and constraint messages that are `message()`s                                          |
-| `/external`    | external, i18n     | `useOnline` with the server’s value in the HTML, `useWindowEvent`, and a resource whose `load` fetches a GET Route Handler, left to the browser under `<Suspense>`                          |
+Every page lives under `app/[locale]/`, in `ja` and `en`.
+
+| Page                    | Packages           | What it does                                                                                                                                                                                |
+| ----------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                     | i18n               | `src/proxy.ts` redirects to the locale `negotiateRequest` picks from `Accept-Language`                                                                                                      |
+| `/[locale]`             | ui, i18n           | ui components drawn from a Server Component, their built-in text in the URL's locale; a toast through `ToastProvider`; a localized title from `generateMetadata`                            |
+| every page              | color-scheme, i18n | the root layout `app/[locale]/layout.tsx`: `<html lang>`, `LocaleProvider` from `@k8ordo/i18n/next`, `ColorSchemeScript`, and a client `Providers`; a language switch through `next/link`   |
+| `/[locale]/news`        | i18n               | an async Server Component that awaits data, then `await accept()` before its text                                                                                                           |
+| `/[locale]/preferences` | state              | a local state; a cookie state read on the server with `parseCookies` over `cookies()`, handed to `useAppState` as `initialCookie`, and written from a Server Action with `cookie()`         |
+| `/[locale]/products`    | state, form, ui    | a page state read from `searchParams` with `parseUrl`, a GET form whose fields come from `formFields(productsState.url)`, and `<Link>`s built with `productsState.href` under `typedRoutes` |
+| `/[locale]/contact`     | form, ui, i18n     | `formFields` in a Server Component, `useForm` with `useActionState`, `parseForm` in a Server Action bound to the page's locale, and constraint messages that are `message()`s               |
+| `/[locale]/external`    | external, i18n     | `useOnline` with the server’s value in the HTML, `useWindowEvent`, and a resource whose `load` fetches a GET Route Handler, left to the browser under `<Suspense>`                          |
 
 `src/i18n.ts` defines the locale set and declares `Register` by hand, since
-only `@k8ordo/framework` generates it. Every page renders in the set's default,
-`ja`: nothing here makes a URL's locale current on the server.
+only `@k8ordo/framework` generates it.
 
 ## Running it
 

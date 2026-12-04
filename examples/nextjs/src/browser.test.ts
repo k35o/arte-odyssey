@@ -143,7 +143,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
     // 最初に開くページが払う。それがどれかのテストの持ち時間に入らないよう、ここで払う
     const context = await newContext();
     const page = await context.newPage();
-    await page.goto(origin);
+    await page.goto(`${origin}/ja`);
     await context.close();
   });
 
@@ -151,33 +151,169 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
     await browser.close();
   });
 
-  it.each(['/', '/preferences', '/products', '/contact', '/external'])(
-    'hydrates %s without an error',
-    async (pathname) => {
-      const context = await newContext();
+  it.each(
+    ['ja', 'en'].flatMap((locale) =>
+      ['', '/news', '/preferences', '/products', '/contact', '/external'].map(
+        (pathname) => `/${locale}${pathname}`,
+      ),
+    ),
+  )('hydrates %s without an error', async (pathname) => {
+    const context = await newContext();
+    const page = await context.newPage();
+    const errors = errorsOf(page);
+    await page.goto(`${origin}${pathname}`);
+    await hydrated(page);
+    expect(errors).toStrictEqual([]);
+    await context.close();
+  });
+
+  it.each([
+    {
+      locale: 'ja',
+      title: 'ホーム｜k8ordo × Next.js',
+      status: '成功',
+      nav: 'お問い合わせ',
+      other: 'English',
+    },
+    {
+      locale: 'en',
+      title: 'Home | k8ordo × Next.js',
+      status: 'Success',
+      nav: 'Contact',
+      other: '日本語',
+    },
+  ])(
+    'renders /$locale statically in its locale — Server Components, ui’s built-in text, a client component, the title — before JavaScript runs',
+    async ({ locale, title, status, nav, other }) => {
+      const context = await newContext({ javaScriptEnabled: false });
+      const response = await context.request.get(`${origin}/${locale}`);
+      expect(response.headers()['x-nextjs-prerender']).toBeDefined();
       const page = await context.newPage();
-      const errors = errorsOf(page);
-      await page.goto(`${origin}${pathname}`);
-      await hydrated(page);
-      expect(errors).toStrictEqual([]);
+      await page.goto(`${origin}/${locale}`);
+      expect(await page.locator('html').getAttribute('lang')).toBe(locale);
+      expect(await page.title()).toBe(title);
+      await page.getByRole('heading', { name: 'k8ordo × Next.js' }).waitFor();
+      expect(await page.getByRole('status').textContent()).toContain(status);
+      await page.getByRole('link', { name: nav }).waitFor();
+      await page.getByRole('link', { name: other }).waitFor();
       await context.close();
     },
   );
 
-  it('draws ui from a Server Component, its built-in text in the locale set’s default, before JavaScript runs', async () => {
-    const context = await newContext({ javaScriptEnabled: false });
+  it.each([
+    {
+      locale: 'ja',
+      title: 'お知らせ｜k8ordo × Next.js',
+      heading: 'お知らせ',
+      count: '2件のお知らせ',
+    },
+    {
+      locale: 'en',
+      title: 'News | k8ordo × Next.js',
+      heading: 'News',
+      count: '2 items',
+    },
+  ])(
+    'renders text after an await in an async Server Component, and its generateMetadata, in /$locale',
+    async ({ locale, title, heading, count }) => {
+      const context = await newContext({ javaScriptEnabled: false });
+      const page = await context.newPage();
+      await page.goto(`${origin}/${locale}/news`);
+      expect(await page.title()).toBe(title);
+      await page.getByRole('heading', { name: heading }).waitFor();
+      expect(await page.getByTestId('news-count').textContent()).toBe(count);
+      await context.close();
+    },
+  );
+
+  it('switches locale through next/link without loading the document again, with nothing left in the old locale', async () => {
+    const context = await newContext();
     const page = await context.newPage();
-    await page.goto(origin);
+    const errors = errorsOf(page);
+    await page.goto(`${origin}/en/contact`);
+    await hydrated(page);
+    await page.evaluate(() => {
+      Object.assign(window, { stayed: true });
+    });
+
+    await page.getByRole('link', { name: '日本語' }).click();
+
+    await page.waitForURL(`${origin}/ja/contact`);
+    await page.getByRole('heading', { name: 'お問い合わせ' }).waitFor();
+    expect(await page.evaluate(() => 'stayed' in window)).toBe(true);
     expect(await page.locator('html').getAttribute('lang')).toBe('ja');
-    await page.getByRole('heading', { name: 'k8ordo × Next.js' }).waitFor();
-    expect(await page.getByRole('status').textContent()).toContain('成功');
+    expect(await page.locator('label').allTextContents()).toStrictEqual([
+      '名前必須',
+      'メールアドレス必須',
+      '本文必須',
+    ]);
+    await page.getByRole('link', { name: 'English' }).waitFor();
+    await page.getByRole('button', { name: '送る' }).click();
+    await expect
+      .poll(() => page.getByText('名前を入力してください').count())
+      .toBe(1);
+    expect(
+      await page.getByText('入力してください', { exact: true }).count(),
+    ).toBe(1);
+    expect(await page.getByText(/Enter|Fill in|Required/u).count()).toBe(0);
+    expect(errors).toStrictEqual([]);
+    await context.close();
+  });
+
+  it('names the toast region in the locale switched to, after a soft navigation', async () => {
+    const context = await newContext();
+    const page = await context.newPage();
+    await page.goto(`${origin}/en`);
+    await hydrated(page);
+    await page.getByRole('link', { name: '日本語' }).click();
+    await page.waitForURL(`${origin}/ja`);
+    await page.getByRole('button', { name: '通知を出す' }).click();
+    expect(
+      await page.getByRole('region', { name: '通知' }).textContent(),
+    ).toContain('保存しました');
+    await context.close();
+  });
+
+  it.each([
+    { locale: 'ja', name: '名前を入力してください', body: '入力してください' },
+    { locale: 'en', name: 'Enter your name', body: 'Fill in this field.' },
+  ])(
+    'refuses a form in a Server Action in /$locale’s words, the locale bound to the action',
+    async ({ locale, name, body }) => {
+      const context = await newContext({ javaScriptEnabled: false });
+      const page = await context.newPage();
+      await page.goto(`${origin}/${locale}/contact`);
+      // ブラウザの制約の検査を外し、空のまま Server Action に送る
+      await page.locator('form').evaluate((form: HTMLFormElement) => {
+        form.noValidate = true;
+      });
+      await page.locator('button[type="submit"]').click();
+      await expect.poll(() => page.getByText(name).count()).toBe(1);
+      expect(await page.getByText(body, { exact: true }).count()).toBe(1);
+      expect(await page.locator('html').getAttribute('lang')).toBe(locale);
+      await context.close();
+    },
+  );
+
+  it('sends / to the locale Accept-Language asks for, and answers a locale outside the set with 404', async () => {
+    const context = await newContext();
+    const redirect = await context.request.get(`${origin}/`, {
+      headers: { 'accept-language': 'en-US,ja;q=0.5' },
+      maxRedirects: 0,
+    });
+    expect(redirect.status()).toBe(307);
+    expect(redirect.headers()).toMatchObject({
+      location: expect.stringMatching(/\/en$/u),
+    });
+    const unknown = await context.request.get(`${origin}/fr/contact`);
+    expect(unknown.status()).toBe(404);
     await context.close();
   });
 
   it('opens a toast under ToastProvider, its region named in the locale the browser defined', async () => {
     const context = await newContext();
     const page = await context.newPage();
-    await page.goto(origin);
+    await page.goto(`${origin}/ja`);
     await hydrated(page);
     await page.getByRole('button', { name: '通知を出す' }).click();
     expect(
@@ -196,7 +332,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
     );
     await context.route('**/_next/static/**/*.js', (route) => route.abort());
     const page = await context.newPage();
-    await page.goto(origin);
+    await page.goto(`${origin}/ja`);
     expect(await page.locator('html').getAttribute('class')).toContain('dark');
     await context.close();
   });
@@ -204,7 +340,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
   it('keeps the colour scheme a visitor chose across a reload', async () => {
     const context = await newContext();
     const page = await context.newPage();
-    await page.goto(origin);
+    await page.goto(`${origin}/ja`);
     await hydrated(page);
     await page.getByRole('button', { name: 'ダークにする' }).click();
     await page.getByRole('button', { name: 'ライトにする' }).waitFor();
@@ -217,7 +353,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
   it('keeps a local state across a reload', async () => {
     const context = await newContext();
     const page = await context.newPage();
-    await page.goto(`${origin}/preferences`);
+    await page.goto(`${origin}/ja/preferences`);
     await hydrated(page);
     const visits = page.getByTestId('visits');
     await page.getByRole('button', { name: '数える' }).click();
@@ -231,7 +367,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
   it('renders on the server the cookie state the browser wrote', async () => {
     const context = await newContext();
     const page = await context.newPage();
-    await page.goto(`${origin}/preferences`);
+    await page.goto(`${origin}/ja/preferences`);
     await hydrated(page);
     await page.getByRole('button', { name: '表示の密度を切り替える' }).click();
     await page.getByTestId('density').getByText('詰めて表示').waitFor();
@@ -240,7 +376,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
       .toContain(densityState.cookieName);
 
     const html = await (
-      await context.request.get(`${origin}/preferences`)
+      await context.request.get(`${origin}/ja/preferences`)
     ).text();
     expect(/<p data-testid="density">([^<]*)<\/p>/.exec(html)?.[1]).toBe(
       '詰めて表示',
@@ -251,7 +387,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
   it('writes the cookie state from a Server Action a form posts without JavaScript', async () => {
     const context = await newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto(`${origin}/preferences`);
+    await page.goto(`${origin}/ja/preferences`);
     const density = page.getByTestId('density');
     expect(await density.textContent()).toBe('ゆったり表示');
     await page
@@ -264,7 +400,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
   it('reads the page state from the search on the server, and a GET form writes it without JavaScript', async () => {
     const context = await newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto(`${origin}/products?q=lamp`);
+    await page.goto(`${origin}/ja/products?q=lamp`);
     expect(await page.getByTestId('searching').textContent()).toBe(
       '「lamp」で絞り込み中',
     );
@@ -291,7 +427,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
   it('follows a Link to the page state’s canonical href without loading the document again', async () => {
     const context = await newContext();
     const page = await context.newPage();
-    await page.goto(`${origin}/products`);
+    await page.goto(`${origin}/ja/products`);
     await hydrated(page);
     await page.evaluate(() => {
       Object.assign(window, { stayed: true });
@@ -299,7 +435,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
 
     await page.getByRole('link', { name: '在庫ありを見る' }).click();
 
-    await page.waitForURL(`${origin}/products?inStock=true`);
+    await page.waitForURL(`${origin}/ja/products?inStock=true`);
     await expect
       .poll(() =>
         page.getByTestId('products').getByRole('listitem').allTextContents(),
@@ -315,7 +451,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
   it('reads an address the browser lets through by the same rule on the server, when the form posts without JavaScript', async () => {
     const context = await newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto(`${origin}/contact`);
+    await page.goto(`${origin}/ja/contact`);
     await page.getByRole('textbox', { name: '名前' }).fill('k8o');
     // ブラウザの type="email" が通す形は、parseForm も同じ規則で受け付ける
     await page.getByRole('textbox', { name: 'メールアドレス' }).fill('k8o@k8o');
@@ -330,7 +466,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
   it('checks the form in the browser with the messages formFields derived, and accepts it through the Server Action', async () => {
     const context = await newContext();
     const page = await context.newPage();
-    await page.goto(`${origin}/contact`);
+    await page.goto(`${origin}/ja/contact`);
     await hydrated(page);
     const methods: string[] = [];
     page.on('request', (sent) => {
@@ -358,7 +494,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
   it('writes useOnline’s server value into the HTML before JavaScript runs', async () => {
     const context = await newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto(`${origin}/external`);
+    await page.goto(`${origin}/ja/external`);
     expect(await page.getByTestId('connection').textContent()).toBe(
       'オンライン',
     );
@@ -368,7 +504,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
   it('follows the browser going offline and back online', async () => {
     const context = await newContext();
     const page = await context.newPage();
-    await page.goto(`${origin}/external`);
+    await page.goto(`${origin}/ja/external`);
     await hydrated(page);
     const connection = page.getByTestId('connection');
 
@@ -382,7 +518,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
   it('calls the window’s keydown handler from a Client Component', async () => {
     const context = await newContext();
     const page = await context.newPage();
-    await page.goto(`${origin}/external`);
+    await page.goto(`${origin}/ja/external`);
     await hydrated(page);
 
     await page.keyboard.press('k');
@@ -395,14 +531,16 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
 
   it('leaves a resource to the browser: the server’s HTML holds the fallback, and the browser loads it', async () => {
     const context = await newContext();
-    const html = await (await context.request.get(`${origin}/external`)).text();
+    const html = await (
+      await context.request.get(`${origin}/ja/external`)
+    ).text();
     expect(/<p data-testid="greeting">([^<]*)<\/p>/.exec(html)?.[1]).toBe(
       '読み込み中',
     );
 
     const page = await context.newPage();
     const errors = errorsOf(page);
-    await page.goto(`${origin}/external`);
+    await page.goto(`${origin}/ja/external`);
     await hydrated(page);
 
     await expect

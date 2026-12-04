@@ -1,16 +1,20 @@
 import { formFields } from '@k8ordo/form/server';
+import { accept } from '@k8ordo/i18n/next';
 import { Heading, Stack } from '@k8ordo/ui';
 import Link from 'next/link';
 
-import { ProductFilter } from '../../components/product-filter';
-import { PRODUCTS } from '../../lib/products';
-import { showAll, showInStock, title } from '../../messages/products';
-import { productsForm, productsState } from '../../state';
+import { ProductFilter } from '../../../components/product-filter';
+import { PRODUCTS } from '../../../lib/products';
+import { showAll, showInStock, title } from '../../../messages/products';
+import { productsForm, productsState } from '../../../state';
 
 export default async function ProductsPage({
+  params,
   searchParams,
-}: PageProps<'/products'>) {
+}: PageProps<'/[locale]/products'>) {
   const url = productsState.parseUrl(await searchParams);
+  await accept();
+  const { locale } = await params;
   const products = PRODUCTS.filter(
     (product) =>
       product.name.includes(url.q) && (!url.inStock || product.inStock),
@@ -25,10 +29,14 @@ export default async function ProductsPage({
         ))}
       </ul>
       <nav className="flex gap-4">
-        <Link href={productsState.href('/products', { inStock: true })}>
+        <Link
+          href={productsState.href(`/${locale}/products`, { inStock: true })}
+        >
           {showInStock()}
         </Link>
-        <Link href={productsState.href('/products', {})}>{showAll()}</Link>
+        <Link href={productsState.href(`/${locale}/products`, {})}>
+          {showAll()}
+        </Link>
       </nav>
     </Stack>
   );
