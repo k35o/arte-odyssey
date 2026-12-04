@@ -5,7 +5,6 @@ The shared types `@k8ordo/ui` exports for typing component props.
 ```tsx
 import type {
   DialogSide,
-  Direction,
   DrawerSide,
   Option,
   Placement,
@@ -19,15 +18,7 @@ import type {
 type Status = 'success' | 'info' | 'warning' | 'error';
 ```
 
-Used for the status of `Alert`, `Callout`, `Toast`, and `AlertIcon`. `Badge` takes its own `tone`, which also allows `'neutral'`.
-
-## Direction
-
-```tsx
-type Direction = 'up' | 'down' | 'right' | 'left';
-```
-
-Used to point ChevronIcon and similar icons.
+Used for the status of `Alert`, `Callout`, and `Toast`. `Badge` takes its own `tone`, which also allows `'neutral'`.
 
 ## Placement
 

@@ -119,26 +119,6 @@
       "omitted": ["children", "role", "className", "style"]
     },
     {
-      "name": "AlertIcon",
-      "category": "icons",
-      "props": [
-        {
-          "name": "status",
-          "types": ["Status"],
-          "defaultValue": null,
-          "required": true
-        },
-        {
-          "name": "size",
-          "types": ["'xs'", "'sm'", "'md'", "'lg'", "'xl'", "'2xl'", "'3xl'"],
-          "defaultValue": "'md'",
-          "required": false
-        }
-      ],
-      "inherits": null,
-      "omitted": []
-    },
-    {
       "name": "Anchor",
       "category": "navigation",
       "props": [
@@ -1088,26 +1068,6 @@
       "name": "ChevronDownIcon",
       "category": "icons",
       "props": [
-        {
-          "name": "size",
-          "types": ["'xs'", "'sm'", "'md'", "'lg'", "'xl'", "'2xl'", "'3xl'"],
-          "defaultValue": "'md'",
-          "required": false
-        }
-      ],
-      "inherits": null,
-      "omitted": []
-    },
-    {
-      "name": "ChevronIcon",
-      "category": "icons",
-      "props": [
-        {
-          "name": "direction",
-          "types": ["Direction"],
-          "defaultValue": null,
-          "required": true
-        },
         {
           "name": "size",
           "types": ["'xs'", "'sm'", "'md'", "'lg'", "'xl'", "'2xl'", "'3xl'"],

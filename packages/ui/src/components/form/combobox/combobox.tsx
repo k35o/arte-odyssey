@@ -23,7 +23,8 @@ import { useControllableState, useWritingMode } from '../../../hooks';
 import { getLocale, getMessages } from '../../../i18n/current';
 import type { Option } from '../../../types/variables';
 import { FormValue } from '../../_internal/form-value';
-import { ChevronIcon } from '../../icons/chevron';
+import { ChevronDownIcon } from '../../icons/chevron-down';
+import { ChevronUpIcon } from '../../icons/chevron-up';
 
 import focusRing from '../../_internal/focus-ring.module.css';
 import srOnly from '../../_internal/sr-only.module.css';
@@ -394,7 +395,7 @@ export const Combobox: FC<Props> = ({
         tabIndex={-1}
         type="button"
       >
-        <ChevronIcon direction={expanded ? 'up' : 'down'} size="sm" />
+        {expanded ? <ChevronUpIcon size="sm" /> : <ChevronDownIcon size="sm" />}
       </button>
       <span className={srOnly.srOnly} role="status">
         {expanded ? status : null}

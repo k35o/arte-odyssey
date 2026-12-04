@@ -274,9 +274,11 @@ grammar every icon shares: a 16×16 grid, `stroke-width` 1.25, round caps and
 joins, no fill, `currentColor`. Keep 2px of padding, round corners by 1.25–2.75,
 and fill a shape only where a line would not read (a dot, a half).
 
-- **Name the shape, not a use**: `BookmarkIcon`, not `SubscribeIcon`. Only
-  `AlertIcon` (`status`) and `ChevronIcon` (`direction`) pick a shape from a
-  meaning. No logos: a brand mark belongs to the application.
+- **Name the shape, not a use**: `BookmarkIcon`, not `SubscribeIcon`. A shape
+  that points or signals is one icon per glyph (`ChevronUpIcon`,
+  `TriangleAlertIcon`); no icon picks its shape from a prop, so a component
+  that chooses by direction or status keeps its own map (`STATUS_GLYPH` in
+  `_internal/status-tone.ts`). No logos: a brand mark belongs to the application.
 - **Each icon declares `size = 'md'` itself** and passes it to `LineIcon`.
   `scripts/extract-props.ts` reads a default only from the component's own
   parameter.

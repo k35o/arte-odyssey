@@ -1,5 +1,5 @@
 import { Anchor, Button, Heading, Separator } from '@k8ordo/ui';
-import { ChevronIcon, MailIcon } from '@k8ordo/ui/icons';
+import { ChevronRightIcon, MailIcon } from '@k8ordo/ui/icons';
 
 import { CodeBlock } from '../../../../../components/code-block';
 import { ComponentPreview } from '../../../../../components/component-preview';
@@ -107,19 +107,17 @@ export default function ButtonPage() {
             <Rich>{m.components.button.iconsTitle()}</Rich>
           </Heading>
           <ComponentPreview
-            code={`import { MailIcon, ChevronIcon } from '@k8ordo/ui/icons';
+            code={`import { ChevronRightIcon, MailIcon } from '@k8ordo/ui/icons';
 
 <Button startIcon={<MailIcon size="sm" />}>
   Send Email
 </Button>
-<Button endIcon={<ChevronIcon direction="right" size="sm" />}>
+<Button endIcon={<ChevronRightIcon size="sm" />}>
   Next
 </Button>`}
           >
             <Button startIcon={<MailIcon size="sm" />}>Send Email</Button>
-            <Button endIcon={<ChevronIcon direction="right" size="sm" />}>
-              Next
-            </Button>
+            <Button endIcon={<ChevronRightIcon size="sm" />}>Next</Button>
           </ComponentPreview>
         </div>
 

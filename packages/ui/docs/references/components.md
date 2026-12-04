@@ -2918,50 +2918,48 @@ the accessible name belongs to the control around it — an `IconButton`'s
 takes the text color of where it sits.
 
 ```tsx
-import { AlertIcon, ChevronIcon, XIcon } from '@k8ordo/ui/icons';
+import { ChevronDownIcon, TriangleAlertIcon, XIcon } from '@k8ordo/ui/icons';
 
 <XIcon />
-<ChevronIcon direction="down" size="sm" />
-<AlertIcon status="warning" />
+<ChevronDownIcon size="sm" />
+<TriangleAlertIcon />
 ```
 
 An icon is named for what it draws, not for what it means in one application:
-`BookmarkIcon`, not "subscribe"; `EyeIcon`, not "show". Each one is a module of
-its own, so a bundler ships only the icons a page draws.
+`BookmarkIcon`, not "subscribe"; `EyeIcon`, not "show". A shape that points or
+signals is a module per glyph — `ChevronUpIcon` to `ChevronRightIcon`,
+`CircleCheckIcon` / `InfoIcon` / `TriangleAlertIcon` / `CircleAlertIcon` —
+and the application picks one for its direction or status. Each one is a
+module of its own, so a bundler ships only the icons a page draws.
 
 Every icon takes one optional prop and nothing else:
 
 - `size`: `'xs'` | `'sm'` | `'md'` | `'lg'` | `'xl'` | `'2xl'` | `'3xl'` (default: `'md'`)
 
-Two of them also require a prop that picks the glyph:
-
-- `ChevronIcon`: `direction`: `Direction` (`'up'` | `'down'` | `'left'` | `'right'`)
-- `AlertIcon`: `status`: `Status` (`'success'` | `'info'` | `'warning'` | `'error'`)
-
 <!-- generated:icons -->
 
-The icons: `AlertIcon`, `ArrowDownIcon`, `ArrowLeftIcon`, `ArrowRightIcon`,
-`ArrowUpIcon`, `BellIcon`, `BlendIcon`, `BookmarkIcon`, `BookTextIcon`,
-`BotIcon`, `BotMessageIcon`, `CalendarIcon`, `CheckIcon`, `ChevronDownIcon`,
-`ChevronIcon`, `ChevronLeftIcon`, `ChevronRightIcon`, `ChevronsUpDownIcon`,
-`ChevronUpIcon`, `CircleAlertIcon`, `CircleCheckIcon`, `CircleHelpIcon`,
-`CircleXIcon`, `ClipboardCheckIcon`, `ClockIcon`, `CodeIcon`, `ColorScaleIcon`,
-`ContrastIcon`, `CopyIcon`, `DownloadIcon`, `EllipsisIcon`,
-`EllipsisVerticalIcon`, `ExternalLinkIcon`, `EyeClosedIcon`, `EyeIcon`,
-`FileIcon`, `FileTextIcon`, `FilterIcon`, `FlaskIcon`, `FolderIcon`,
-`FolderOpenIcon`, `GitForkIcon`, `GitPullRequestIcon`, `GlobeIcon`, `GridIcon`,
-`GripVerticalIcon`, `HeartIcon`, `HistoryIcon`, `HomeIcon`, `ImageIcon`,
-`InfoIcon`, `LightbulbIcon`, `LinkIcon`, `ListIcon`, `LockIcon`, `LockOpenIcon`,
-`LogInIcon`, `LogOutIcon`, `MailIcon`, `MapPinIcon`, `MaximizeIcon`, `MenuIcon`,
-`MessageCircleIcon`, `MinimizeIcon`, `MinusIcon`, `MonitorIcon`, `MoonIcon`,
-`PackageIcon`, `PaintBucketIcon`, `PaletteIcon`, `PanelLeftIcon`,
-`PaperclipIcon`, `PauseIcon`, `PencilIcon`, `PinIcon`, `PlayIcon`, `PlusIcon`,
-`PresentationIcon`, `RedoIcon`, `RefreshIcon`, `RocketIcon`, `RssIcon`,
-`SearchIcon`, `SendIcon`, `SettingsIcon`, `ShareIcon`, `ShieldCheckIcon`,
-`SmileIcon`, `SparklesIcon`, `SquareIcon`, `SquircleIcon`, `StarIcon`,
-`SunIcon`, `TableIcon`, `TagIcon`, `TextHorizontalIcon`, `TextVerticalIcon`,
-`ThumbsDownIcon`, `ThumbsUpIcon`, `TrashIcon`, `TriangleAlertIcon`, `UndoIcon`,
-`UploadIcon`, `UserIcon`, `UsersIcon`, `XIcon`.
+The icons: `ArrowDownIcon`, `ArrowLeftIcon`, `ArrowRightIcon`, `ArrowUpIcon`,
+`BellIcon`, `BlendIcon`, `BookmarkIcon`, `BookTextIcon`, `BotIcon`,
+`BotMessageIcon`, `CalendarIcon`, `CheckIcon`, `ChevronDownIcon`,
+`ChevronLeftIcon`, `ChevronRightIcon`, `ChevronsUpDownIcon`, `ChevronUpIcon`,
+`CircleAlertIcon`, `CircleCheckIcon`, `CircleHelpIcon`, `CircleXIcon`,
+`ClipboardCheckIcon`, `ClockIcon`, `CodeIcon`, `ColorScaleIcon`, `ContrastIcon`,
+`CopyIcon`, `DownloadIcon`, `EllipsisIcon`, `EllipsisVerticalIcon`,
+`ExternalLinkIcon`, `EyeClosedIcon`, `EyeIcon`, `FileIcon`, `FileTextIcon`,
+`FilterIcon`, `FlaskIcon`, `FolderIcon`, `FolderOpenIcon`, `GitForkIcon`,
+`GitPullRequestIcon`, `GlobeIcon`, `GridIcon`, `GripVerticalIcon`, `HeartIcon`,
+`HistoryIcon`, `HomeIcon`, `ImageIcon`, `InfoIcon`, `LightbulbIcon`, `LinkIcon`,
+`ListIcon`, `LockIcon`, `LockOpenIcon`, `LogInIcon`, `LogOutIcon`, `MailIcon`,
+`MapPinIcon`, `MaximizeIcon`, `MenuIcon`, `MessageCircleIcon`, `MinimizeIcon`,
+`MinusIcon`, `MonitorIcon`, `MoonIcon`, `PackageIcon`, `PaintBucketIcon`,
+`PaletteIcon`, `PanelLeftIcon`, `PaperclipIcon`, `PauseIcon`, `PencilIcon`,
+`PinIcon`, `PlayIcon`, `PlusIcon`, `PresentationIcon`, `RedoIcon`,
+`RefreshIcon`, `RocketIcon`, `RssIcon`, `SearchIcon`, `SendIcon`,
+`SettingsIcon`, `ShareIcon`, `ShieldCheckIcon`, `SmileIcon`, `SparklesIcon`,
+`SquareIcon`, `SquircleIcon`, `StarIcon`, `SunIcon`, `TableIcon`, `TagIcon`,
+`TextHorizontalIcon`, `TextVerticalIcon`, `ThumbsDownIcon`, `ThumbsUpIcon`,
+`TrashIcon`, `TriangleAlertIcon`, `UndoIcon`, `UploadIcon`, `UserIcon`,
+`UsersIcon`, `XIcon`.
 
 <!-- /generated:icons -->
 

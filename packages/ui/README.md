@@ -266,7 +266,7 @@ entry in [docs/references/components.md](docs/references/components.md).
 
 ### Icons
 
-- [Icons](docs/references/components.md#icons) — decorative icons from `@k8ordo/ui/icons` (`XIcon`, `ChevronIcon`, …)
+- [Icons](docs/references/components.md#icons) — decorative icons from `@k8ordo/ui/icons` (`XIcon`, `ChevronDownIcon`, …)
 
 <!-- /generated:component-categories -->
 

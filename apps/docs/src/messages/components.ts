@@ -1505,7 +1505,7 @@ export const icons = {
     en: 'There are no logos here. Draw a logo, or any shape this set lacks, on `BaseIcon`. It gets the same `size` steps and the same `aria-hidden` as the other icons.',
   }),
   propsDescription: message({
-    ja: 'アイコンは共通で`size`を受け取ります。向きを持つ`ChevronIcon`と、ステータスを表す`AlertIcon`には追加のpropsがあります。`BaseIcon`は`renderItem`に渡した`<svg>`へ、大きさのクラスと`aria-hidden`を渡します。',
-    en: 'Icons share a `size` prop. `ChevronIcon` (direction) and `AlertIcon` (status) take additional props. `BaseIcon` hands the size class and `aria-hidden` to the `<svg>` you return from `renderItem`.',
+    ja: 'アイコンが受け取るのは`size`だけです。向きや状態で形を変えたいときは、`ChevronDownIcon`や`TriangleAlertIcon`のように、その形のアイコンを選びます。`BaseIcon`は`renderItem`に渡した`<svg>`へ、大きさのクラスと`aria-hidden`を渡します。',
+    en: 'Every icon takes `size` and nothing else. To change the shape with a direction or a status, pick the icon of that shape, such as `ChevronDownIcon` or `TriangleAlertIcon`. `BaseIcon` hands the size class and `aria-hidden` to the `<svg>` you return from `renderItem`.',
   }),
 };

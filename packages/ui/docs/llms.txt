@@ -52,7 +52,7 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
 - [Color](references/color.md): semantic token system and dark mode.
 - [Spacing & layout](references/spatial-design.md): spacing scale and layout patterns.
 - [Interaction](references/interaction-design.md): motion and interaction guidelines.
-- [Types](references/types.md): the shared types for typing component props (`Status` / `Direction` / `Placement` / `DialogSide` / `DrawerSide` / `Option`).
+- [Types](references/types.md): the shared types for typing component props (`Status` / `Placement` / `DialogSide` / `DrawerSide` / `Option`).
 
 ## Data exports
 

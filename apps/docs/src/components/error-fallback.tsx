@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Heading } from '@k8ordo/ui';
-import { AlertIcon } from '@k8ordo/ui/icons';
+import { CircleAlertIcon } from '@k8ordo/ui/icons';
 import type { FC } from 'react';
 
 import * as m from '../messages';
@@ -25,7 +25,7 @@ export const ErrorFallback: FC<ErrorFallbackProps> = ({
     className={`${styles.root} ${fullScreen ? styles.fullScreen : styles.fill}`}
   >
     <div className={styles.icon}>
-      <AlertIcon size="lg" status="error" />
+      <CircleAlertIcon size="lg" />
     </div>
     <div className={styles.message}>
       <Heading level="h2">{m.error.title()}</Heading>

@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronIcon } from '@k8ordo/ui/icons';
+import { ChevronRightIcon } from '@k8ordo/ui/icons';
 import type { FC, ReactNode } from 'react';
 
 import type { NavItem } from '../data/nav-types';
@@ -38,7 +38,7 @@ export const CatalogCard: FC<{
           {item.name}
         </LocaleAnchor>
         <span aria-hidden className={styles.chevron}>
-          <ChevronIcon direction="right" size="sm" />
+          <ChevronRightIcon size="sm" />
         </span>
       </div>
       <p className={styles.description}>

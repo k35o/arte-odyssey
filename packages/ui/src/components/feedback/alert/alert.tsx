@@ -3,12 +3,12 @@ import type { FC, HTMLAttributes, ReactNode } from 'react';
 
 import { getMessages } from '../../../i18n/current';
 import {
+  STATUS_GLYPH,
   STATUS_ICON,
   STATUS_MESSAGE_KEY,
   STATUS_SURFACE,
 } from '../../_internal/status-tone';
 import { IconButton } from '../../buttons/icon-button';
-import { AlertIcon } from '../../icons/alert';
 import { XIcon } from '../../icons/x';
 import type { Status } from './../../../types/variables';
 
@@ -37,6 +37,7 @@ export const Alert: FC<Props> = ({
   ...rest
 }) => {
   const messages = getMessages();
+  const Glyph = STATUS_GLYPH[tone];
   const hasAction =
     action !== undefined && action !== null && typeof action !== 'boolean';
   const inlineAction = hasAction ? (
@@ -80,7 +81,7 @@ export const Alert: FC<Props> = ({
       role={tone === 'error' || tone === 'warning' ? 'alert' : 'status'}
     >
       <span className={clsx(styles.icon, STATUS_ICON[tone])}>
-        <AlertIcon size="md" status={tone} />
+        <Glyph size="md" />
         <span className={srOnly.srOnly}>
           {messages[STATUS_MESSAGE_KEY[tone]]}
         </span>

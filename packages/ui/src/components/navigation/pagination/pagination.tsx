@@ -5,7 +5,8 @@ import type { FC, HTMLAttributes, Ref } from 'react';
 import { useControllableState } from '../../../hooks';
 import { getMessages } from '../../../i18n/current';
 import { Button } from '../../buttons/button';
-import { ChevronIcon } from '../../icons/chevron';
+import { ChevronLeftIcon } from '../../icons/chevron-left';
+import { ChevronRightIcon } from '../../icons/chevron-right';
 
 import styles from './pagination.module.css';
 
@@ -66,7 +67,7 @@ export const Pagination: FC<Props> = ({
           size="sm"
           startIcon={
             <span className={styles.chevron}>
-              <ChevronIcon direction="left" size="sm" />
+              <ChevronLeftIcon size="sm" />
             </span>
           }
           variant="skeleton"
@@ -83,7 +84,7 @@ export const Pagination: FC<Props> = ({
           disabled={disabled || isLast}
           endIcon={
             <span className={styles.chevron}>
-              <ChevronIcon direction="right" size="sm" />
+              <ChevronRightIcon size="sm" />
             </span>
           }
           onClick={() => {
