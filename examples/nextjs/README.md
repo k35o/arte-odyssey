@@ -2,7 +2,7 @@
 
 The packages an application adds one at a time — `@k8ordo/ui`,
 `@k8ordo/state`, `@k8ordo/i18n`, `@k8ordo/color-scheme`, `@k8ordo/form`, and
-`@k8ordo/external` —
+`@k8ordo/effects` —
 on Next.js's App Router, each set up the way its guide says for an application
 outside `@k8ordo/framework`. CI builds it and opens it in Chromium, Firefox, and
 WebKit (`src/browser.test.ts`), so a package that stops working under Next.js
@@ -10,14 +10,14 @@ fails there.
 
 ## What each page shows
 
-| Page           | Packages           | What it does                                                                                                                                                                                |
-| -------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`            | ui, i18n           | ui components drawn from a Server Component; a toast through `ToastProvider`; ui's built-in text in the locale set's default                                                                |
-| every page     | color-scheme, i18n | `ColorSchemeScript` in `<head>`, `ColorSchemeProvider` and `ToastProvider` in a client `Providers`, which also imports `src/i18n.ts` so the browser defines the locale set                  |
-| `/preferences` | state              | a local state; a cookie state read on the server with `parseCookies` over `cookies()`, handed to `useAppState` as `initialCookie`, and written from a Server Action with `cookie()`         |
-| `/products`    | state, form, ui    | a page state read from `searchParams` with `parseUrl`, a GET form whose fields come from `formFields(productsState.url)`, and `<Link>`s built with `productsState.href` under `typedRoutes` |
-| `/contact`     | form, ui, i18n     | `formFields` in a Server Component, `useForm` with `useActionState`, `parseForm` in a Server Action, and constraint messages that are `message()`s                                          |
-| `/external`    | external, i18n     | `useOnline` with the server’s value in the HTML, `useWindowEvent`, and a resource whose `load` fetches a GET Route Handler, left to the browser under `<Suspense>`                          |
+| Page           | Packages           | What it does                                                                                                                                                                                                                                            |
+| -------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`            | ui, i18n           | ui components drawn from a Server Component; a toast through `ToastProvider`; ui's built-in text in the locale set's default                                                                                                                            |
+| every page     | color-scheme, i18n | `ColorSchemeScript` in `<head>`, `ColorSchemeProvider` and `ToastProvider` in a client `Providers`, which also imports `src/i18n.ts` so the browser defines the locale set                                                                              |
+| `/preferences` | state              | a local state; a cookie state read on the server with `parseCookies` over `cookies()`, handed to `useAppState` as `initialCookie`, and written from a Server Action with `cookie()`                                                                     |
+| `/products`    | state, form, ui    | a page state read from `searchParams` with `parseUrl`, a GET form whose fields come from `formFields(productsState.url)`, and `<Link>`s built with `productsState.href` under `typedRoutes`                                                             |
+| `/contact`     | form, ui, i18n     | `formFields` in a Server Component, `useForm` with `useActionState`, `parseForm` in a Server Action, and constraint messages that are `message()`s                                                                                                      |
+| `/effects`     | effects, i18n      | `useOnline` with the server’s value in the HTML, `useWindowEvent`, and a resource whose `load` fetches a GET Route Handler, left to the browser under `<Suspense>`; the page, a Server Component, imports the resource’s module to `preload` that fetch |
 
 `src/i18n.ts` defines the locale set and declares `Register` by hand, since
 only `@k8ordo/framework` generates it. Every page renders in the set's default,
