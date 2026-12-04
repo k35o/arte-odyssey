@@ -7,20 +7,16 @@ import * as m from '../../../../messages';
 
 const t = m.colorSchemeStorage;
 
-const DEFINITION = `import { field } from '@k8ordo/field';
-import { defineLocalState } from '@k8ordo/state';
-
-export const colorSchemeState = defineLocalState('color-scheme', {
+const DEFINITION = `defineLocalState('color-scheme', {
   fields: { preference: field.enum(['light', 'dark']) },
 });`;
 
 const READ = `'use client';
 
-import { colorSchemeState } from '@k8ordo/color-scheme';
-import { useAppState } from '@k8ordo/state';
+import { useColorScheme } from '@k8ordo/color-scheme';
 
 export function StoredPreference() {
-  const [{ preference }] = useAppState(colorSchemeState);
+  const [{ preference }] = useColorScheme();
 
   return <output>{preference ?? 'nothing chosen'}</output>;
 }`;
@@ -31,13 +27,12 @@ export default function ColorSchemeStoragePage() {
       <DocSection id="definition" title={t.definitionTitle}>
         <CodeBlock
           callouts={{
-            3: t.definitionKeyCallout(),
-            4: t.definitionOptionalCallout(),
+            1: t.definitionKeyCallout(),
+            2: t.definitionOptionalCallout(),
           }}
           code={DEFINITION}
           lang="ts"
-          marks={{ 3: 'highlight', 4: 'highlight' }}
-          title="scheme.ts"
+          marks={{ 1: 'highlight', 2: 'highlight' }}
         />
         <p>
           <Rich>{t.definitionStateBefore()}</Rich>
@@ -84,7 +79,7 @@ export default function ColorSchemeStoragePage() {
         <CodeBlock
           code={READ}
           lang="tsx"
-          marks={{ 7: 'highlight' }}
+          marks={{ 6: 'highlight' }}
           title="stored-preference.tsx"
         />
         <p>
@@ -94,11 +89,7 @@ export default function ColorSchemeStoragePage() {
           <Rich>{t.readScheme()}</Rich>
         </p>
         <p>
-          <Rich>{t.readInlineBefore()}</Rich>
-          <LocaleAnchor path="/:locale/state/before-hydration">
-            {m.state.navBeforeHydration()}
-          </LocaleAnchor>
-          <Rich>{t.readInlineAfter()}</Rich>
+          <Rich>{t.readInline()}</Rich>
         </p>
       </DocSection>
 

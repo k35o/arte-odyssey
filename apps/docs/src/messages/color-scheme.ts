@@ -64,8 +64,8 @@ export const demoTitle = message({
 });
 
 export const demoDescription = message({
-  ja: 'ヘッダーの切り替えボタンと同じく、`useColorScheme()`と`useAppState(colorSchemeState)`を使っています。',
-  en: 'Like the switch in the header, it uses `useColorScheme()` and `useAppState(colorSchemeState)`.',
+  ja: 'ヘッダーの切り替えボタンと同じく、`useColorScheme()`を使っています。',
+  en: 'Like the switch in the header, it uses `useColorScheme()`.',
 });
 
 export const demoSteps = [

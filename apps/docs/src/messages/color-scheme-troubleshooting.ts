@@ -136,8 +136,8 @@ export const storageCause = message({
 });
 
 export const storageFix = message({
-  ja: '選択は`useAppState(colorSchemeState)`の`update`で変えます。同じオリジンのページを開いているほかのタブにも伝わります。',
-  en: 'Change the choice through the `update` of `useAppState(colorSchemeState)`. Other tabs on the same origin follow.',
+  ja: '選択は`useColorScheme()`の`update`で変えます。同じオリジンのページを開いているほかのタブにも伝わります。',
+  en: 'Change the choice through the `update` of `useColorScheme()`. Other tabs on the same origin follow.',
 });
 
 export const scriptTitle = message({
