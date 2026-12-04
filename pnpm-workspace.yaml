@@ -113,6 +113,9 @@ trustPolicyExclude:
   - '@vercel/cli-exec'
   - '@vercel/functions'
   - '@vercel/oidc'
+  # tsrs は承認つきで公開した 0.0.0-bootstrap.0 より後の CI 公開が格下げに見える。
+  # 承認つきの公開に戻った tsrs7 を固定する vite-plus 1.9.0 に上げたら消す
+  - 'tsrs@7.1.0-beta.tsrs4'
 
 verifyDepsBeforeRun: install
 
