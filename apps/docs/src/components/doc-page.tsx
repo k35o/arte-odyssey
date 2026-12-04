@@ -1,3 +1,4 @@
+import { href } from '@k8ordo/framework';
 import type { Message } from '@k8ordo/i18n';
 import { Breadcrumb, Heading, Prose, TableOfContents } from '@k8ordo/ui';
 import type { TableOfContentsItem } from '@k8ordo/ui';
@@ -6,7 +7,6 @@ import type { ReactElement, ReactNode } from 'react';
 
 import { locateSection } from '../data/packages';
 import type { PackageSection } from '../data/packages';
-import { href } from '../links';
 import type { SitePath } from '../links';
 import * as m from '../messages';
 import { ApiEntry } from './api-entry';

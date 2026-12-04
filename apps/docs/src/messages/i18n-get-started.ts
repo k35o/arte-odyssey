@@ -86,8 +86,8 @@ export const serverSet = message({
 });
 
 export const serverFramework = message({
-  ja: '`@k8ordo/framework`では、`[locale]`のレイアウトから`locales.params`を`params`としてexportすると、`/en/…`のページが英語で描画されます。詳しくは`@k8ordo/framework`の',
-  en: 'Under `@k8ordo/framework`, exporting `locales.params` as `params` from the `[locale]` layout renders the pages under `/en/…` in English. See `@k8ordo/framework`’s ',
+  ja: '`@k8ordo/framework`では、フレームワークが`[locale]`のディレクトリを`locales.params`で読むので、`/en/…`のページが英語で描画されます。詳しくは`@k8ordo/framework`の',
+  en: 'Under `@k8ordo/framework`, the framework reads a `[locale]` directory with `locales.params`, so the pages under `/en/…` render in English. See `@k8ordo/framework`’s ',
 });
 
 export const clientTitle = message({

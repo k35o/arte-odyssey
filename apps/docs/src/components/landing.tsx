@@ -1,9 +1,9 @@
+import { href } from '@k8ordo/framework';
 import type { Message } from '@k8ordo/i18n';
 import { Button, Heading } from '@k8ordo/ui';
 import type { ReactNode } from 'react';
 
 import { PACKAGES } from '../data/packages';
-import { href } from '../links';
 import * as m from '../messages';
 import { CodeBlock } from './code-block';
 import { GitHubIcon } from './github-icon';

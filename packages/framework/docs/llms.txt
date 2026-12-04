@@ -109,8 +109,10 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
 - [Parameters](references/params.md): `params`, a
   `field.object({ … })` declaration — what each kind reads from a segment,
   the declarations along a stack each reading the pathname's strings (the
-  later one's value standing), a `locale` the locale set has becoming the
-  render's locale, a refused value a pathname the pattern does not answer; a
+  later one's value standing), a `[locale]` directory read with the locale
+  set's `locales.params` with nothing written (`href` filling it in with the
+  current locale), a `locale` the set has becoming the render's locale, a
+  refused value a pathname the pattern does not answer; a
   `[...name]` directory's read with `field.list(…)`, one refused segment
   refusing it — and, under static mode, `paths.ts`:
   the values of its directory's parameter (`Paths<Pattern>`, typed as a
@@ -196,12 +198,13 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
 
 ## Entry points
 
-- `@k8ordo/framework` — what application code imports, re-exported from
-  `@k8ordo/router` (which stays a peer, one copy): `href`,
+- `@k8ordo/framework` — what application code imports: `href`, the
+  router's with `[locale]` filled in by the current locale, and,
+  re-exported from `@k8ordo/router` (which stays a peer, one copy),
   `bindParams`, `notFound`, `isNotFound`, `usePathname`,
   `usePendingPathname`, `useMatch`, `matchPath`, `usePageView`,
   `normalizePathname`, `withBase`, and the types `PageProps`,
-  `LayoutProps`, `RouteContext`, `ErrorProps`, `BoundParams`,
+  `LayoutProps`, `RouteContext`, `ErrorProps`, `BoundParams`, `BoundHref`,
   `MatchablePattern`, `PageView`,
   `MatchOptions` and the `Registered*` types; and two
   types of its own, `Paths<Pattern>`, what a `paths.ts` exports by default,

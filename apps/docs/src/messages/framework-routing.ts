@@ -204,8 +204,8 @@ export const localeTitle = message({
 });
 
 export const localeSchema = message({
-  ja: '`[locale]`のレイアウトから、`defineLocales`で作った`locales`の`params`をexportします。この宣言は、`locales`にあるロケールだけを受け付けます。受け付けたロケールがどこで読まれるかは',
-  en: 'From the `[locale]` layout, export the `params` of the `locales` you defined with `defineLocales`. The declaration accepts only the locales in the set. Where the accepted locale is read is covered in ',
+  ja: '`src/i18n.ts`が`defineLocales`で作った`locales`をexportすると、フレームワークは`[locale]`のディレクトリを`locales.params`で読みます。ルートファイルには何も書きません。この宣言は、`locales`にあるロケールだけを受け付けます。受け付けたロケールがどこで読まれるかは',
+  en: 'When `src/i18n.ts` exports the `locales` you defined with `defineLocales`, the framework reads a `[locale]` directory with `locales.params`, and no route file writes it. The declaration accepts only the locales in the set. Where the accepted locale is read is covered in ',
 });
 
 export const see = message({

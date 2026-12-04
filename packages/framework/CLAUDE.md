@@ -158,9 +158,11 @@ pnpm check         # check:write to auto-fix
   code imports and never `export *`: the router also exports what only a
   hand-written table or the framework's own runtime uses. `index.test.ts`
   keeps `WITHHELD` beside it, so a new router export fails the test until
-  it is put in one list or the other. The names that are not the router's
-  are `Paths` and `RedirectTarget`, the types a `paths.ts` and a
-  `redirect.ts` are written against — route files of either mode, so
+  it is put in one list or the other — or in `REPLACED`, a name the root
+  exports a version of its own of: `href`, the engine's `./links`, which
+  fills `[locale]` with the current locale. The other names that are not
+  the router's are `Paths` and `RedirectTarget`, the types a `paths.ts`
+  and a `redirect.ts` are written against — route files of either mode, so
   neither type is on `./server`, which static mode refuses — and the same
   test holds that these are the only names of its own. There is no `field`:
   a route's `params` and `src/env.ts`'s `server` and `client` are

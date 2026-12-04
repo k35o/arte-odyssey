@@ -156,9 +156,9 @@ Each thing an application does with a URL has one spelling, the same under
 The last row is the one URL built from a pathname rather than a pattern: the
 page showing may be any page. Nothing else compares or combines `pathname` and
 `href()` — `pathname` is in the table's terms and `href()` carries Vite's
-`base`. In a `[locale]` application, import `href` only from the module that
-binds the locale (`export const href = bindParams(…)`): the router's own
-`href` has the same name and type-checks too.
+`base`. `href` from `@k8ordo/framework` fills `[locale]` with the current
+locale, so an application binds no locale of its own
+([Parameters](params.md)).
 
 ## How a page is sent
 

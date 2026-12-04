@@ -1,9 +1,9 @@
 'use client';
 
+import { href } from '@k8ordo/framework';
 import { useEffect } from 'react';
 
 import { locales } from '../i18n';
-import { href } from '../links';
 
 /**
  * `/` はロケールを持たない唯一の URL で、訪問者の言語に振り分けるためだけに

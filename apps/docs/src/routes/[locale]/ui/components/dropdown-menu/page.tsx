@@ -1,3 +1,4 @@
+import { href } from '@k8ordo/framework';
 import { Anchor, DropdownMenu, Heading, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
@@ -13,7 +14,6 @@ import {
   DropdownMenuPlacementPreview,
   DropdownMenuSizesPreview,
 } from '../../../../../demos/ui/components/dropdown-menu-previews';
-import { href } from '../../../../../links';
 import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';

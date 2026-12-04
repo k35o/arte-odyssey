@@ -41,8 +41,8 @@ export const schemaKinds = message({
 });
 
 export const schemaParse = message({
-  ja: '`field`は`@k8ordo/field`からimportします。`@k8ordo/i18n`の`locales.params`も、同じ形の宣言です。exportはファイルの構文解析で見つけるので、`export const { params } = locales`のように、ほかで作った宣言を分割代入で渡せます。',
-  en: 'Import `field` from `@k8ordo/field`. `locales.params` from `@k8ordo/i18n` is a declaration of the same kind. The export is found by parsing the file, so a destructured `export const { params } = locales` hands over a declaration made elsewhere.',
+  ja: '`field`は`@k8ordo/field`からimportします。exportはファイルの構文解析で見つけるので、`export const { params } = shared`のように、ほかで作った宣言を分割代入で渡せます。',
+  en: 'Import `field` from `@k8ordo/field`. The export is found by parsing the file, so a destructured `export const { params } = shared` hands over a declaration made elsewhere.',
 });
 
 export const schemaLimits = message({
@@ -71,8 +71,23 @@ export const stackEach = message({
 });
 
 export const stackExample = message({
-  ja: 'この例では、`[locale]`のレイアウトがロケールを、ページが`id`を読みます。ページは両方の値を`params`で受け取ります。パスの区間は空にならないので、`required`を付けなくても宣言したパラメータは`undefined`になりません。',
-  en: 'Here the `[locale]` layout reads the locale and the page reads `id`, and the page receives both in `params`. A path segment is never empty, so a declared parameter is never `undefined`, `required` or not.',
+  ja: 'この例では、`[shop]`のレイアウトが`shop`を、ページが`id`を読みます。ページは両方の値を`params`で受け取ります。パスの区間は空にならないので、`required`を付けなくても宣言したパラメータは`undefined`になりません。',
+  en: 'Here the `[shop]` layout reads `shop` and the page reads `id`, and the page receives both in `params`. A path segment is never empty, so a declared parameter is never `undefined`, `required` or not.',
+});
+
+export const localeTitle = message({
+  ja: '`[locale]`',
+  en: '`[locale]`',
+});
+
+export const localeDeclared = message({
+  ja: '`src/i18n.ts`が`locales`をexportするアプリでは、フレームワークが`[locale]`のディレクトリを`locales.params`で読みます。ルートファイルには何も書きません。`/fr/…`のような集合に無いロケールは、下のどのパターンも答えず404になります。受け付けたロケールは、そのページの描画とguard、Server Actionのロケールになります。',
+  en: 'In an application whose `src/i18n.ts` exports `locales`, the framework reads a `[locale]` directory with `locales.params`, and no route file writes it. A locale outside the set, such as `/fr/…`, is answered by no pattern below and is a 404. The locale it accepts becomes the locale of the page’s render, its guards and its Server Actions.',
+});
+
+export const localeHref = message({
+  ja: '`PageProps`の`params.locale`は集合のロケールの型になります。`@k8ordo/framework`の`href`は`[locale]`に今のロケールを補うので、同じロケールへのリンクには渡しません。別のロケールへのリンクだけが`locale`を渡します。',
+  en: '`params.locale` in `PageProps` is typed as the set’s locales. `href` from `@k8ordo/framework` fills `[locale]` with the current locale, so a link within the locale passes none, and only a link to another locale passes `locale`.',
 });
 
 export const refusedTitle = message({

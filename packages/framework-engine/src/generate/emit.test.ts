@@ -173,6 +173,18 @@ describe('the emitted register', () => {
     );
   });
 
+  it('has href fill [locale] with a locale of the set the application declares, and nothing without one', () => {
+    expect(
+      emitRegisterModule({
+        routesModule: './routes.gen',
+        localesModule: '../src/i18n',
+      }),
+    ).toContain('    boundParams: { locale: LocaleOf<typeof locales> };');
+    expect(emitRegisterModule({ routesModule: './routes.gen' })).not.toContain(
+      'boundParams',
+    );
+  });
+
   it('holds every message to the locale set the application declares', () => {
     const source = emitRegisterModule({
       routesModule: './routes.gen',
@@ -345,6 +357,78 @@ describe('params declarations', () => {
       'export const catchAllDeclarations = {\n} as const;',
     );
     expect(plain).not.toContain('ParamsDeclarationFor');
+  });
+});
+
+describe('a [locale] directory under a locale set', () => {
+  const files = [
+    'layout.tsx',
+    'page.tsx',
+    '[locale]/layout.tsx',
+    '[locale]/page.tsx',
+    '[locale]/paths.ts',
+    '[locale]/not-found.tsx',
+    '[locale]/posts/[id]/page.tsx',
+    '[locale]/posts/[id]/paths.ts',
+    '[locale]/posts/[id]/fallback.tsx',
+  ];
+  const { tree } = parseRouteTree(files);
+  const source = emitRoutesModule(tree, {
+    importPrefix: './routes',
+    mode: 'static',
+    withParams: new Set(['[locale]/posts/[id]/page.tsx']),
+    localesModule: '../src/i18n',
+  });
+  const map = (name: string): string => {
+    const start = source.indexOf(`export const ${name} = {`);
+    return source.slice(start, source.indexOf('} as const;', start));
+  };
+
+  it('is read with the params the locale set declares, imported from where it is declared', () => {
+    expect(source).toContain(
+      "import { locales as i18n_locales } from '../src/i18n';",
+    );
+    expect(source).toContain('const i18n_locale_params = i18n_locales.params;');
+  });
+
+  it('declares [locale] for every page below it, before the declarations its route files export', () => {
+    expect(source).toContain(
+      "'/:locale': () => [i18n_locale_params] as const,",
+    );
+    expect(source).toContain(
+      "'/:locale/posts/:id': (page: Loaded<typeof locale_posts_id_page>) => [i18n_locale_params, page.params] as const,",
+    );
+    expect(map('paramDeclarations')).not.toContain("'/':");
+  });
+
+  it('declares it for the not-found below it, so a 404 renders in the locale its URL names', () => {
+    expect(map('catchAllDeclarations')).toContain(
+      "'/:locale/*': [i18n_locale_params],",
+    );
+  });
+
+  it('hands a paths.ts below it the locale read, and the [locale] directory’s own paths.ts nothing', () => {
+    expect(source).toContain("'/:locale': [];");
+    expect(source).toContain(
+      "'/:locale/posts/:id': [typeof i18n_locale_params];",
+    );
+  });
+
+  it('declares it for a shell below it, which runs the layouts’ declarations', () => {
+    expect(map('fallbacks')).toContain('declarations: [i18n_locale_params],');
+  });
+
+  it('leaves [locale] an ordinary parameter without a locale set', () => {
+    const plain = emitRoutesModule(tree, {
+      importPrefix: './routes',
+      mode: 'static',
+      withParams: new Set(['[locale]/posts/[id]/page.tsx']),
+    });
+    expect(plain).not.toContain('i18n_locale');
+    expect(plain).toContain(
+      "'/:locale/posts/:id': (page: Loaded<typeof locale_posts_id_page>) => [page.params] as const,",
+    );
+    expect(plain).not.toContain("'/:locale': () =>");
   });
 });
 

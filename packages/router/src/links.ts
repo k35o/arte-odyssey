@@ -40,6 +40,17 @@ type BoundHrefArgs<Params, Bound> =
     : [params: Readonly<Unbound<Params, Bound> & Record<never, never>>];
 
 /**
+ * What `bindParams` returns: `href` taking what `Bound` names as
+ * optional, for a module that exports a bound `href` under a type of its own.
+ */
+export type BoundHref<Bound extends BoundParams> = <
+  P extends RegisteredNavigablePattern,
+>(
+  pattern: P,
+  ...rest: BoundHrefArgs<RegisteredParams<P>, Bound>
+) => string;
+
+/**
  * `href` with some params supplied by a function instead of by every call —
  * a segment the whole application shares, such as a locale or a tenant. The
  * source is read at each call, so a value that differs per request or per
@@ -54,11 +65,6 @@ type BoundHrefArgs<Params, Bound> =
  * ```
  */
 export const bindParams =
-  <const Bound extends BoundParams>(
-    source: () => Bound,
-  ): (<P extends RegisteredNavigablePattern>(
-    pattern: P,
-    ...rest: BoundHrefArgs<RegisteredParams<P>, Bound>
-  ) => string) =>
+  <const Bound extends BoundParams>(source: () => Bound): BoundHref<Bound> =>
   (pattern, ...rest) =>
     withBase(buildHref(pattern, { ...source(), ...rest[0] }));

@@ -299,6 +299,10 @@ export const generate = async (
   const envModule = await envModuleOf(options.root);
   const declaresEnv =
     envModule !== null && (envModule.server || envModule.client);
+  const localesModule =
+    localeSet?.exportsLocales === true
+      ? importPath(options.outDir, localeSet.module.replace(/\.ts$/u, ''))
+      : null;
   const routesSource = emitRoutesModule(tree, {
     importPrefix: toRoutes,
     mode: options.mode,
@@ -308,13 +312,11 @@ export const generate = async (
         .map(([file]) => file),
     ),
     withSearch,
+    localesModule,
   });
   const registerSource = emitRegisterModule({
     routesModule: './routes.gen',
-    localesModule:
-      localeSet?.exportsLocales === true
-        ? importPath(options.outDir, localeSet.module.replace(/\.ts$/u, ''))
-        : null,
+    localesModule,
     envModule: declaresEnv
       ? {
           specifier: importPath(

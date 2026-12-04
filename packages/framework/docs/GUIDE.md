@@ -259,13 +259,16 @@ target, since a server reads it.
 
 The package is split by where the code runs.
 
-- `@k8ordo/framework` — what the application's own code imports: `href`,
-  `bindParams`, `notFound`, `usePathname`,
-  `usePendingPathname`, `useMatch`, `matchPath`, `usePageView`, `withBase`,
-  and the types
-  `PageProps`, `LayoutProps`, `RouteContext` and `ErrorProps`, re-exported
-  from `@k8ordo/router`, with the two types of its own a route file of
-  either mode is written against: `Paths` (a `paths.ts`) and
+- `@k8ordo/framework` — what the application's own code imports:
+  `bindParams`, `notFound`, `isNotFound`, `usePathname`,
+  `usePendingPathname`, `useMatch`, `matchPath`, `usePageView`,
+  `normalizePathname`, `withBase`, and the types `PageProps`,
+  `LayoutProps`, `RouteContext`, `ErrorProps`, `BoundParams`,
+  `BoundHref`, `MatchablePattern`, `MatchOptions`, `PageView` and the
+  `Registered*` types, re-exported from `@k8ordo/router`; `href`, the
+  router's with `[locale]` filled in by the current locale
+  ([Parameters](references/params.md)); and the two types of its own a route
+  file of either mode is written against: `Paths` (a `paths.ts`) and
   `RedirectTarget` (a `redirect.ts`). `useParams` is not among them: it
   reads a `<Router>` the framework never renders, and a page receives
   `params` as a prop instead. What an application declares to the framework
@@ -275,8 +278,10 @@ The package is split by where the code runs.
   from `@k8ordo/field`, a required peer; this package exports no `field`.
 - `@k8ordo/framework/vite` — `framework()`, and `scriptHash()`, the hash
   of an inline script of the application's for the `csp` option
-  ([Content Security Policy](references/csp.md#static-mode-hashes-in-a-meta)).
-  For `vite.config.ts` only: it loads Vite.
+  ([Content Security Policy](references/csp.md#static-mode-hashes-in-a-meta)),
+  with the types of the options: `FrameworkOptions`, `StaticOptions`,
+  `ServerOptions` and `ContentSecurityPolicy`. For `vite.config.ts` only:
+  it loads Vite.
 - `@k8ordo/framework/server` — server mode only. What code inside the
   request handler imports: `cookies()` and `requestHeaders()`, which every
   route file and Server Action reads the request through, `responseHeaders()`,
@@ -284,11 +289,13 @@ The package is split by where the code runs.
   `GuardContext`, `Cookies`, `CookieOptions`, `CookieScope` and
   `HandlerContext`.
 - `@k8ordo/framework/env` — `env`, the server's environment as the
-  `server` declaration in `src/env.ts` read it, in either mode. Code the
+  `server` declaration in `src/env.ts` read it, in either mode, its type
+  `Env`, and `Register`, which the generated `.k8ordo/` augments. Code the
   request handler runs reads it; a module the browser loads importing it is
   refused ([Environment variables](references/env.md)).
 - `@k8ordo/framework/serve` — `serve`, the Node.js server for a build: what
-  `dist/server.js` runs, for a server of your own to import. A static build
+  `dist/server.js` runs, for a server of your own to import, and the types
+  `ServeOptions` and `Server`. A static build
   it serves as a static host does, its `_redirects` applied.
 - `@k8ordo/framework/vercel` — `vercel()`, the plugin that writes a build
   of either mode for Vercel, and the types `VercelOptions` and

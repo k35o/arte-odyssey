@@ -16,7 +16,7 @@ layout's `<head>` and `<ColorSchemeProvider>` in its `<body>`,
 `/form`'s live demo is a GET filter form whose fields are a page state's url
 declaration (`defineForm({ fields: … .url })`, `src/demos/form/`), and every word on the
 site is a `message()` under `src/messages/` — the locale set in `src/i18n.ts`
-is what the `[locale]` layout's `params`, the root layout's `<html
+is what the framework reads `[locale]` with, the root layout's `<html
 lang>`, `vite.config.ts`'s path expansion, the `/` redirect, and every
 message's type all read.
 
@@ -104,9 +104,9 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   file cannot be both. Under the dev server (and `mode: 'server'`) a 404 is
   rendered at the visitor's URL, where the declaration accepts `en`, so it is
   English from the server's HTML on.
-- **An unknown locale is a 404.** `src/routes/[locale]/layout.tsx` exports
-  `const { params } = locales` — the generator parses the file for the
-  export, so any spelling of it counts — so `/fr/ui` is a
+- **An unknown locale is a 404.** The framework reads `[locale]` with
+  `locales.params`, since `src/i18n.ts` exports `locales` — nothing in
+  `src/routes/` writes it — so `/fr/ui` is a
   pathname the `/:locale/…` patterns do not answer: the walk falls through to
   `not-found.tsx` under a real 404, under `mode: 'server'` as much as on the
   static host (where `404.html` was already what got served). The layout
@@ -114,14 +114,11 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   typed by its declaration, because `not-found.tsx` renders under it whether
   or not the declaration accepted —
   and `[locale]/paths.ts` only ever returns the listed locales, so the build never asks
-  for a pathname the declaration would refuse. The declaration lives in a Server
-  Component on purpose: a value exported from a `'use client'` module reaches
-  the RSC side as a client reference, not a declaration, which is why the
-  layout is split into `layout.tsx` (declaration, Server Component) and
-  `src/components/locale-shell.tsx` (providers, header, hooks — the client
-  part).
-  Accepting the locale there is also what makes it the locale of that
-  render for every message, on the server side.
+  for a pathname the declaration would refuse. The layout is split into
+  `layout.tsx` (a Server Component) and `src/components/locale-shell.tsx`
+  (providers, header, hooks — the client part). Accepting the locale is also
+  what makes it the locale of that render for every message, on the server
+  side.
 - **Errors**: `src/routes/[locale]/error.tsx` renders `ErrorFallback` in the
   layout's hole when a page throws, and `src/routes/error.tsx` is the
   full-screen last resort when the locale shell itself does. Both are client
@@ -195,10 +192,10 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   bundler keeps only the messages a client module names — measure it with
   `grep -c "ja:" dist/client/assets/*.js` after a build; a Server Component's
   text never reaches the client. Every link is `href` from
-  `src/links.ts` — the router's `bindParams` with the locale supplied by
-  `locales.getLocale()` — so a path is a `/:locale/…` pattern of the
-  generated table (`SitePath` for the ones navigation data may name) and a
-  typo fails to compile. `locales.localize` remains only for the language
+  `@k8ordo/framework`, which fills `[locale]` with the current locale, so a
+  path is a `/:locale/…` pattern of the generated table (`SitePath` in
+  `src/links.ts` for the ones navigation data may name) and a typo fails to
+  compile. `locales.localize` remains only for the language
   switcher, which takes the pathname in hand to another locale;
   `delocalize` also reads the locale off the URL where no accepted param
   is in hand — the root layout's `<html lang>` and the 404 shell. The `/` page negotiates with
@@ -240,7 +237,7 @@ src/
     llms.txt/route.ts  # /llms.txt — every shipped docs/llms.txt, one file at build
     design.md/route.ts # /design.md — @k8ordo/ui's design spec, from the tokens
     [locale]/
-      layout.tsx       # params (locale) — a Server Component
+      layout.tsx       # the locale shell around every page — a Server Component
       error.tsx        # a page threw: ErrorFallback inside the shell
       page.tsx         # /:locale
       not-found.tsx    # /:locale/* — becomes 404.html
@@ -255,7 +252,7 @@ src/
     ui/components/     # the catalog's interactive previews, <name>-previews.tsx
   data/                # PACKAGES (packages.ts), which packages ship docs (shipped-docs), the sidebars (components-nav, ai-nav), generated props (component-props)
   i18n.ts              # defineLocales — the locale set (its Register is generated)
-  links.ts             # href with the locale bound; SitePath
+  links.ts             # SitePath, the patterns navigation data may name
   messages/            # message() per export, one file per area, index.ts re-exports namespaces
   styles/              # globals.css (the CSS entry), page.module.css, pages/<path>.module.css
   theme/               # state.ts (writing-mode defineLocalState) + its context, design-tokens.ts (/ui/theming and /design.md)

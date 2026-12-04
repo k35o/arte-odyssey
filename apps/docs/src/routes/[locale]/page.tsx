@@ -1,10 +1,10 @@
+import { href } from '@k8ordo/framework';
 import type { Message } from '@k8ordo/i18n';
 import { Button, Heading } from '@k8ordo/ui';
 
 import { GitHubIcon } from '../../components/github-icon';
 import { Rich } from '../../components/rich';
 import { PACKAGES } from '../../data/packages';
-import { href } from '../../links';
 import * as m from '../../messages';
 
 import styles from '../../styles/pages/home.module.css';

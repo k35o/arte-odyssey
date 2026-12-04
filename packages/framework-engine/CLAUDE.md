@@ -97,6 +97,21 @@ pnpm check         # check:write to auto-fix
   alone then, since only the type-only `register.gen.ts` can change. A
   hand-written augmentation left in an application still compiles:
   TypeScript accepts a property declared twice with one type.
+- **`[locale]` is declared by the locale set.** When `src/i18n.ts` exports
+  `locales` (the same `localeSetOf`), `beliefs` (`generate/emit.ts`) puts
+  `LOCALE_DECLARATION` among a `[locale]` directory's declarations, as if
+  its layout exported `locales.params`, ahead of the layout's own; the
+  table imports `locales` from the module (`i18n_locales`) and reads it as
+  `i18n_locale_params`. So every page, not-found, shell and `paths.ts`
+  below the directory reads it as a layout's declaration is read — the
+  directory's own `paths.ts` excepted, since it is asked for the value —
+  and `/fr/…` is a pathname the patterns below do not answer, with no
+  route file writing it. Without the set `[locale]` is an ordinary
+  parameter. `register.gen.ts` adds `boundParams: { locale }` to the
+  router's `Register` then, which `src/links.ts`' `href` (the framework's,
+  `./links`) reads: the router's `bindParams` over `currentLocale()` from
+  `@k8ordo/contracts`, so a link to a `/:locale/…` pattern takes no locale.
+  `generate/emit.test.ts` holds the stacks and the register.
 - **The environment is read against `src/env.ts`, once, where its values
   are known.** `src/env.ts` exports `server` and `client`,
   `field.object({ … })` declarations (`@k8ordo/field`) told apart
@@ -1151,6 +1166,7 @@ src/
   plugin/env.ts              publicEnv (the client declaration's defines), the environment handed to vite dev and a static build, virtual:k8ordo/env, the import refusal
   runtime/virtual.d.ts       types of virtual:k8ordo/routes, virtual:k8ordo/env and K8ORDO_MODE
   host.ts                    Mode, EngineOptions and FRAMEWORK, the package the engine is bundled into
+  links.ts                   ./links: href, the router's with [locale] filled in by the current locale
   index.ts
 fixtures/
   build.ts                   builds an application below as the mode does —

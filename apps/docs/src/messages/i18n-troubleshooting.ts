@@ -111,8 +111,8 @@ export const schemaCause = message({
 });
 
 export const schemaFix = message({
-  ja: '文言を呼ぶ処理を`locales.run`で囲みます。`@k8ordo/framework`では、`[locale]`のレイアウトから`locales.params`を`params`としてexportします。受け付けたロケールは、フレームワークが今のロケールにします。詳しくは`@k8ordo/framework`の',
-  en: 'Wrap the code that calls messages in `locales.run`. In `@k8ordo/framework`, export `locales.params` as `params` from the `[locale]` layout, and the framework makes the locale it accepted the current one. See `@k8ordo/framework`’s ',
+  ja: '文言を呼ぶ処理を`locales.run`で囲みます。`@k8ordo/framework`では、`src/i18n.ts`が`locales`をexportしていれば、フレームワークが`[locale]`のディレクトリを`locales.params`で読み、受け付けたロケールを今のロケールにします。詳しくは`@k8ordo/framework`の',
+  en: 'Wrap the code that calls messages in `locales.run`. In `@k8ordo/framework`, the framework reads a `[locale]` directory with `locales.params` when `src/i18n.ts` exports `locales`, and makes the locale it accepted the current one. See `@k8ordo/framework`’s ',
 });
 
 export const storageTitle = message({

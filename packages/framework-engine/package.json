@@ -24,6 +24,10 @@
       "types": "./dist/runtime/redirect.d.mts",
       "default": "./dist/runtime/redirect.mjs"
     },
+    "./links": {
+      "types": "./dist/links.d.mts",
+      "default": "./dist/links.mjs"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

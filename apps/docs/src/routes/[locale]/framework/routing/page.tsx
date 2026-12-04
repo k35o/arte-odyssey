@@ -69,17 +69,14 @@ export function ProductsLink() {
   );
 }`;
 
-const LOCALE_LAYOUT = `import type { LayoutProps } from '@k8ordo/framework';
+const LOCALE_SET = `import { defineLocales } from '@k8ordo/i18n';
 
-import { locales } from '../../i18n';
-
-export const { params } = locales;
-
-export default function LocaleLayout({
-  children,
-}: LayoutProps<'/:locale'>) {
-  return children;
-}`;
+export const locales = defineLocales({
+  locales: {
+    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+    en: { timeZone: 'UTC', dir: 'ltr' },
+  },
+});`;
 
 const HOME_TREE = `src/routes/
   layout.tsx
@@ -417,10 +414,10 @@ export default function FrameworkRoutingPage() {
 
       <DocSection id="locale" title={t.localeTitle}>
         <CodeBlock
-          code={LOCALE_LAYOUT}
-          lang="tsx"
-          marks={{ 5: 'highlight' }}
-          title="src/routes/[locale]/layout.tsx"
+          code={LOCALE_SET}
+          lang="ts"
+          marks={{ 3: 'highlight' }}
+          title="src/i18n.ts"
         />
         <p>
           <Rich>{t.localeSchema()}</Rich>
