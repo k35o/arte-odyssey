@@ -11,16 +11,14 @@ const LAYOUT = `import {
   ColorSchemeProvider,
   ColorSchemeScript,
 } from '@k8ordo/color-scheme';
+import type { LayoutProps } from '@k8ordo/framework';
 import { nonce } from '@k8ordo/framework/server';
-import type { ReactNode } from 'react';
 
 import { colorScheme } from '../color-scheme';
 
 export default function RootLayout({
   children,
-}: {
-  children: ReactNode;
-}) {
+}: LayoutProps<'/'>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -66,10 +64,10 @@ export default function ColorSchemeCspPage() {
 
       <DocSection id="nonce" title={t.nonceTitle}>
         <CodeBlock
-          callouts={{ 18: t.nonceCallout() }}
+          callouts={{ 16: t.nonceCallout() }}
           code={LAYOUT}
           lang="tsx"
-          marks={{ 18: 'highlight' }}
+          marks={{ 16: 'highlight' }}
           title="src/routes/layout.tsx"
         />
         <p>

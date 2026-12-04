@@ -134,9 +134,10 @@ service:
 
 ```ts
 // src/routes/api/chat/route.ts
+import type { RouteContext } from '@k8ordo/framework';
 import { waitUntil } from '@k8ordo/framework/server';
 
-export async function POST({ request }: { request: Request }) {
+export async function POST({ request }: RouteContext<'/api/chat'>) {
   const generation = await generate(await request.json());
   const [forVisitor, forStore] = generation.tee();
   // Reading forStore to its end does not depend on the visitor reading theirs.

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { LayoutProps } from '@k8ordo/framework';
 
 import { LocaleShell } from '../../components/locale-shell';
 import { componentGroups } from '../../data/component-groups';
@@ -21,10 +21,7 @@ export const params = locales.paramsSchema;
 export default function LocaleLayout({
   params,
   children,
-}: {
-  params: { locale: string };
-  children: ReactNode;
-}) {
+}: LayoutProps<'/:locale'>) {
   return (
     <LocaleShell componentGroups={componentGroups} locale={params.locale}>
       {children}

@@ -34,7 +34,7 @@ export default function ProductPage({
   return <h1>{params.id.toFixed(0)}</h1>;
 }`;
 
-const STACK_LAYOUT = `import type { ReactNode } from 'react';
+const STACK_LAYOUT = `import type { LayoutProps } from '@k8ordo/framework';
 
 import { locales } from '../../i18n';
 
@@ -42,9 +42,7 @@ export const params = locales.paramsSchema;
 
 export default function LocaleLayout({
   children,
-}: {
-  children: ReactNode;
-}) {
+}: LayoutProps<'/:locale'>) {
   return children;
 }`;
 

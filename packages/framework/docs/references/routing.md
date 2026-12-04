@@ -754,7 +754,9 @@ There is no metadata API, because React 19 already hoists `<title>`,
 renders its own title where it renders everything else:
 
 ```tsx
-export default function ProductPage({ params }: { params: { id: number } }) {
+import type { PageProps } from '@k8ordo/framework';
+
+export default function ProductPage({ params }: PageProps<'/products/:id'>) {
   return (
     <>
       <title>{`Product ${String(params.id)}`}</title>

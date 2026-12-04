@@ -154,10 +154,9 @@ type RegisteredSearch = Register extends { search: infer M } ? M : object;
  * The props a `page.tsx` receives under the framework, by the pattern its
  * directory puts it under: `params` typed by the declarations along its stack,
  * the `pathname` this render is for, in server mode the `request`,
- * and for a page that exports `search`, the `search` it reads. The generated
- * table checks the same thing at the import, so a page may equally declare
- * its props inline; this is the spelling that names the pattern once and
- * lets the declaration say the rest.
+ * and for a page that exports `search`, the `search` it reads. It is how a
+ * page writes its props: the pattern is named once and the declarations say
+ * the rest. The generated table checks the same thing at the import.
  */
 export type PageProps<P extends RegisteredPattern> = {
   readonly params: RegisteredPageParams<P>;
