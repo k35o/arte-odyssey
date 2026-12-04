@@ -486,9 +486,11 @@ describe('redirect.ts in the emitted table', () => {
     expect(source).toContain(
       "import old_redirect from './routes/old/redirect';",
     );
-    expect(source).toContain("'/old': old_redirect satisfies RedirectTarget,");
     expect(source).toContain(
-      "'/:locale/legacy': locale_legacy_redirect satisfies RedirectTarget,",
+      "'/old': old_redirect satisfies RedirectFrom<'/old', typeof old_redirect>,",
+    );
+    expect(source).toContain(
+      "'/:locale/legacy': locale_legacy_redirect satisfies RedirectFrom<'/:locale/legacy', typeof locale_legacy_redirect>,",
     );
   });
 

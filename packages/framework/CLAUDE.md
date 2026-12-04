@@ -229,8 +229,8 @@ pnpm check         # check:write to auto-fix
   reach no package.
   `./serve` (`src/serve.ts`) is the Node server, and
   `./vercel` the Vercel plugin. The root and `./generated` are the router's
-  names and the `Paths` and `RedirectTarget` types, plus `field` and its
-  types on the root, nothing else. `examples/server-basic`'s handler test runs
+  names and the `Paths` type, plus `RedirectTarget`, `field` and its
+  types on the root and `RedirectFrom` on `./generated`, nothing else. `examples/server-basic`'s handler test runs
   `./serve` with Vite unresolvable, as a server of your own would, to hold
   the split. The types are split too:
   every server-mode `register.gen.ts` imports `./server`, so its `.d.mts`

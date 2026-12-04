@@ -685,7 +685,7 @@ export const emitRoutesModule = (
     ...(paramsChecks.length > 0 ? ['ParamsDeclarationFor'] : []),
     'ParsedParams',
     ...(supplies.length > 0 ? ['Paths'] : []),
-    ...(redirects.length > 0 ? ['RedirectTarget'] : []),
+    ...(redirects.length > 0 ? ['RedirectFrom'] : []),
   ];
 
   return [
@@ -872,7 +872,7 @@ export const emitRoutesModule = (
     'export const redirects = {',
     ...redirects.map(
       ({ pattern, name }) =>
-        `${pad(1)}'${pattern}': ${name} satisfies RedirectTarget,`,
+        `${pad(1)}'${pattern}': ${name} satisfies RedirectFrom<'${pattern}', typeof ${name}>,`,
     ),
     '} as const;',
     '',

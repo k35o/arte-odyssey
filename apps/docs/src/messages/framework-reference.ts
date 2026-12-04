@@ -553,8 +553,8 @@ export const routeRequestCookies = message({
 });
 
 export const redirectTargetSummary = message({
-  ja: '`redirect.ts`がdefault exportする値の型です。`satisfies RedirectTarget`と書くと、書いたその場で形を検査できます。`redirect.ts`はどちらのモードでも使うファイルなので、型も`@k8ordo/framework`からimportします。',
-  en: 'The type of what a `redirect.ts` default-exports. Write `satisfies RedirectTarget` to check the shape where it is written. A `redirect.ts` works in either mode, so its type is imported from `@k8ordo/framework`.',
+  ja: '`redirect.ts`がdefault exportする値の型です。行き先はルート表のパスか、別のoriginのURLです。`satisfies RedirectTarget`と書くと、表に無いパスは書いたその場で型エラーになります。`redirect.ts`はどちらのモードでも使うファイルなので、型も`@k8ordo/framework`からimportします。',
+  en: 'The type of what a `redirect.ts` default-exports: a path of the route table, or a URL on another origin. Write `satisfies RedirectTarget`, and a path the table lacks is a type error where it is written. A `redirect.ts` works in either mode, so its type is imported from `@k8ordo/framework`.',
 });
 
 export const serveSummary = message({

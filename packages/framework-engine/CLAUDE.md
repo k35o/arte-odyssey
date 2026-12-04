@@ -13,8 +13,9 @@ The engine bundles `@k8ordo/contracts` and `@k8ordo/field` in turn
 (`dist/contracts/`, `dist/field/`, which the runtime imports relatively),
 and the framework copies those directories beside `dist/runtime/` too.
 `./redirect` (`runtime/redirect.ts`) is the third entry, for types only:
-the framework's root re-exports `RedirectTarget` from it, since a type
-taken from `.` brings the plugin's chunk, and with it Vite's and React's
+the framework's root re-exports `RedirectTarget` from it, and its
+`./generated` `RedirectFrom`, since a type taken from `.` brings the
+plugin's chunk, and with it Vite's and React's
 types, into the root's declarations.
 
 The framework's job is to make the application's structure a checkable form:
@@ -798,7 +799,12 @@ pnpm check         # check:write to auto-fix
   error becomes a branch of its own), and a redirect in the table the way it
   puts a `route.ts` — `answered` holds its place, so it matches in
   declaration order, literals before params — with its target in
-  `redirects`, keyed by pattern. The handler, having matched a redirect's
+  `redirects`, keyed by pattern, each `satisfies RedirectFrom<pattern,
+  typeof file>`: the target is a path of the registered table or a URL on
+  another origin (`RedirectTarget`, `PathFor` over the router's
+  `RegisteredNavigablePattern`), and every `:name` it names is a param of
+  the pattern it answers, spelled the same way, or the type is a string
+  naming the one with no value. The handler, having matched a redirect's
   pattern, answers a `GET` or `HEAD` with it, before the guards, and anything
   else with a `405`; it reads the params again from the pathname
   (`resolveRedirects`), because the router hands them decoded and a target
