@@ -31,6 +31,7 @@ const createStorageStore = (
   storage: Area,
 ): Store => {
   const { storageKey } = def;
+  const row = `the ${def.kind === 'local' ? 'localStorage' : 'sessionStorage'} row ${storageKey}`;
 
   const write = (values: Readonly<StateValues>): void => {
     storage.setItem(storageKey, JSON.stringify(codec.row(values)));
@@ -53,7 +54,12 @@ const createStorageStore = (
   const reportFailed = (text: string | null, error: unknown): void => {
     if (text === reported) return;
     reported = text;
-    reportError(error);
+    reportError(
+      new Error(
+        `useAppState: the migrate of "${def.key}" threw on ${row}, which reads as nothing stored and is left as it is`,
+        { cause: error },
+      ),
+    );
   };
 
   // 古い版の行は、移行した値を今の版で書き戻す。ストアは描画中に作られるので
@@ -119,14 +125,19 @@ const createStorageStore = (
     try {
       // Base the write on what storage holds now, not on the snapshot — a
       // foreign tab may have written between the echo and this flush.
-      const row = readRow();
+      const stored = readRow();
       // migrate が読めなかった行を既定値とパッチで書くと、直した migrate が
       // やり直す行が消える。読めない Web Storage と同じく echo だけを残す
-      if (row.failed) {
-        current.fail(row.error);
+      if (stored.failed) {
+        current.fail(
+          new Error(
+            `update: the migrate of "${def.key}" threw on ${row}, which is left as it is rather than written over`,
+            { cause: stored.error },
+          ),
+        );
         return;
       }
-      const target = codec.salvage({ ...row.values, ...patch });
+      const target = codec.salvage({ ...stored.values, ...patch });
       const values: StateValues = {};
       for (const key of codec.keys) values[key] = target[key];
       write(values);

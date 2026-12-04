@@ -377,8 +377,8 @@ export const versioningCaveats = [
     en: 'What it returns is read field by field. A field that does not fit falls back to its default.',
   }),
   message({
-    ja: '`migrate`の中で例外が起きると、何も保存されていないものとして読み、例外を知らせます（ブラウザでは`reportError`、`parseCookies`ではキーを添えた`console.error`）。保存した値には触らず、`update()`も上書きせずにハンドルをその例外でrejectします。サーバーの`cookie()`も上書きせずにエラーになります。',
-    en: 'A `migrate` that throws reads as nothing stored, and the error is reported (`reportError` in the browser, `console.error` with the key from `parseCookies`). The stored value is left as it is: an `update()` does not overwrite it and rejects its handle with that error, and a server’s `cookie()` throws instead of writing over it.',
+    ja: '`migrate`の中で例外が起きると、何も保存されていないものとして読み、例外を知らせます（ブラウザでは`useAppState:`で始まるエラーに包んで`reportError`、`parseCookies`ではキーを添えた`console.error`）。投げたものは`cause`に入ります。保存した値には触らず、`update()`も上書きせずに、ハンドルを`update:`で始まるエラーでrejectします。サーバーの`cookie()`も上書きせずにエラーになります。',
+    en: 'A `migrate` that throws reads as nothing stored, and the error is reported (`reportError` in the browser, inside an error starting `useAppState:` with what was thrown as its `cause`; `console.error` with the key from `parseCookies`). The stored value is left as it is: an `update()` does not overwrite it and rejects its handle with an error starting `update:`, and a server’s `cookie()` throws instead of writing over it.',
   }),
 ] as const;
 

@@ -61,7 +61,12 @@ const createCookieStore = (def: Cookie, codec: RowCodec): Store => {
   const reportFailed = (text: string | undefined, error: unknown): void => {
     if (text === reported) return;
     reported = text;
-    reportError(error);
+    reportError(
+      new Error(
+        `useAppState: the migrate of "${def.key}" threw on the cookie ${cookieName}, which reads as nothing stored and is left as it is`,
+        { cause: error },
+      ),
+    );
   };
 
   let pending: StateValues | null = null;
@@ -113,7 +118,12 @@ const createCookieStore = (def: Cookie, codec: RowCodec): Store => {
       if (row.failed) {
         writing -= 1;
         if (missed) sync();
-        current.fail(row.error);
+        current.fail(
+          new Error(
+            `update: the migrate of "${def.key}" threw on the cookie ${cookieName}, which is left as it is rather than written over`,
+            { cause: row.error },
+          ),
+        );
         return;
       }
       const target = codec.salvage({ ...row.values, ...patch });

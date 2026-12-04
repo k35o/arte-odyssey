@@ -1428,6 +1428,9 @@ it("another frame's sessionStorage write flows in through the storage event", as
 });
 
 // v1 は { layout: 'list' | 'cards' } を書いていた。v2 で view に改名した
+const failure = (message: string, cause: unknown): unknown =>
+  expect.objectContaining({ message, cause });
+
 const versionedFields = {
   view: field.enum(['grid', 'table'], { default: 'grid' }),
   pageSize: field.number({ default: 20 }),
@@ -1546,7 +1549,12 @@ it('a local row a failing migrate cannot turn stays as it was, and the error is 
     expect(localStorage.getItem('k8ordo-state:failing')).toBe(
       '[1,{"layout":"list"}]',
     );
-    expect(reported).toHaveBeenCalledExactlyOnceWith(thrown);
+    expect(reported).toHaveBeenCalledExactlyOnceWith(
+      failure(
+        'useAppState: the migrate of "failing" threw on the localStorage row k8ordo-state:failing, which reads as nothing stored and is left as it is',
+        thrown,
+      ),
+    );
   } finally {
     reported.mockRestore();
     localStorage.removeItem('k8ordo-state:failing');
@@ -1584,7 +1592,12 @@ it('a local row a failing migrate cannot turn survives an update, whose value st
     await screen.getByRole('button').click();
 
     await expect.element(screen.getByRole('button')).toHaveTextContent('table');
-    await expect((handle as UpdateHandle).committed).rejects.toBe(thrown);
+    await expect((handle as UpdateHandle).committed).rejects.toEqual(
+      failure(
+        'update: the migrate of "failing-update" threw on the localStorage row k8ordo-state:failing-update, which is left as it is rather than written over',
+        thrown,
+      ),
+    );
     expect(localStorage.getItem('k8ordo-state:failing-update')).toBe(
       '[1,{"layout":"list"}]',
     );
@@ -1598,7 +1611,12 @@ it('a local row a failing migrate cannot turn survives an update, whose value st
 
     await frame();
     expect(screen.getByRole('button').element().textContent).toBe('table');
-    expect(reported).toHaveBeenCalledExactlyOnceWith(thrown);
+    expect(reported).toHaveBeenCalledExactlyOnceWith(
+      failure(
+        'useAppState: the migrate of "failing-update" threw on the localStorage row k8ordo-state:failing-update, which reads as nothing stored and is left as it is',
+        thrown,
+      ),
+    );
   } finally {
     reported.mockRestore();
     localStorage.removeItem('k8ordo-state:failing-update');
@@ -1625,7 +1643,10 @@ it('a different row a failing migrate cannot turn is reported again after the fi
       .element(screen.getByTestId('failing-view'))
       .toHaveTextContent('grid');
     expect(reported).toHaveBeenCalledExactlyOnceWith(
-      new Error('unexpected layout list'),
+      failure(
+        'useAppState: the migrate of "failing-another" threw on the localStorage row k8ordo-state:failing-another, which reads as nothing stored and is left as it is',
+        new Error('unexpected layout list'),
+      ),
     );
 
     localStorage.setItem(
@@ -1641,7 +1662,10 @@ it('a different row a failing migrate cannot turn is reported again after the fi
 
     expect(reported).toHaveBeenCalledTimes(2);
     expect(reported).toHaveBeenLastCalledWith(
-      new Error('unexpected layout cards'),
+      failure(
+        'useAppState: the migrate of "failing-another" threw on the localStorage row k8ordo-state:failing-another, which reads as nothing stored and is left as it is',
+        new Error('unexpected layout cards'),
+      ),
     );
   } finally {
     reported.mockRestore();
@@ -1951,7 +1975,12 @@ it('a cookie a failing migrate cannot turn stays as it was, and the error is rep
     expect(decodeURIComponent(cookie.value as string)).toBe(
       '[1,{"layout":"list"}]',
     );
-    expect(reported).toHaveBeenCalledExactlyOnceWith(thrown);
+    expect(reported).toHaveBeenCalledExactlyOnceWith(
+      failure(
+        'useAppState: the migrate of "failing" threw on the cookie k8ordo-state.failing, which reads as nothing stored and is left as it is',
+        thrown,
+      ),
+    );
   } finally {
     reported.mockRestore();
     await cookieStore.delete(failing.cookieName);
@@ -1992,7 +2021,12 @@ it('a cookie a failing migrate cannot turn survives an update, whose value stays
     await screen.getByRole('button').click();
 
     await expect.element(screen.getByRole('button')).toHaveTextContent('table');
-    await expect((handle as UpdateHandle).committed).rejects.toBe(thrown);
+    await expect((handle as UpdateHandle).committed).rejects.toEqual(
+      failure(
+        'update: the migrate of "failing-update" threw on the cookie k8ordo-state.failing-update, which is left as it is rather than written over',
+        thrown,
+      ),
+    );
     const cookie = (await cookieStore.get(
       failing.cookieName,
     )) as CookieListItem;
@@ -2008,7 +2042,12 @@ it('a cookie a failing migrate cannot turn survives an update, whose value stays
 
     await frame();
     expect(screen.getByRole('button').element().textContent).toBe('table');
-    expect(reported).toHaveBeenCalledExactlyOnceWith(thrown);
+    expect(reported).toHaveBeenCalledExactlyOnceWith(
+      failure(
+        'useAppState: the migrate of "failing-update" threw on the cookie k8ordo-state.failing-update, which reads as nothing stored and is left as it is',
+        thrown,
+      ),
+    );
   } finally {
     reported.mockRestore();
     await cookieStore.delete(failing.cookieName);
