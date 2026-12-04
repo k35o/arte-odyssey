@@ -595,7 +595,7 @@ export const sideNavProps = z.object({
 type PaginationIntegrationProps = {
   name: string;
   totalPages: number;
-  defaultPage?: number;
+  defaultValue?: number;
   prevLabel?: string;
   nextLabel?: string;
   disabled?: boolean;
@@ -603,7 +603,7 @@ type PaginationIntegrationProps = {
 export const paginationProps = z.object({
   name: z.string(),
   totalPages: z.number(),
-  defaultPage: z.number().optional(),
+  defaultValue: z.number().optional(),
   prevLabel: z.string().optional(),
   nextLabel: z.string().optional(),
   disabled: z.boolean().optional(),

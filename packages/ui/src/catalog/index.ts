@@ -7,7 +7,7 @@ import * as s from './schemas';
  * value the field starts from, and what it starts from when nothing is bound.
  */
 export type CatalogValue<P, V> = {
-  /** The prop a format binds to its state (`defaultValue`, `defaultChecked`, `defaultPage`). */
+  /** The prop a format binds to its state (`defaultValue`, `defaultChecked`). */
   prop: keyof P & string;
   /** The value the field starts from when the format binds nothing to `prop`. */
   initial: (props: P) => V;
@@ -136,8 +136,8 @@ export const catalog = {
     description: 'Pagination.',
     props: s.paginationProps,
     value: {
-      prop: 'defaultPage',
-      initial: (props) => props.defaultPage ?? 1,
+      prop: 'defaultValue',
+      initial: (props) => props.defaultValue ?? 1,
       schema: z.number(),
     },
   }),

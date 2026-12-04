@@ -345,24 +345,26 @@ Props (Breadcrumb.Item):
 
 ### Pagination
 
-Pagination. It shows previous/next buttons and the current page only — there is no list of page numbers.
+Pagination. It shows previous/next buttons and the current page only — there is no list of page numbers. Pages count from 1. Pass `value` to own the page yourself, or `defaultValue` to let the component keep it; either way `onChange` receives the page a button moves to.
 
 ```tsx
 import { Pagination } from '@k8ordo/ui';
 
-<Pagination currentPage={page} onChange={setPage} totalPages={10} />;
+<Pagination onChange={setPage} totalPages={10} value={page} />;
+<Pagination defaultValue={1} onChange={load} totalPages={10} />;
 ```
 
 Props:
 
-- `currentPage`: `number` (required)
-- `onChange`: `(page: number) => void` (required)
 - `totalPages`: `number` (required)
+- `defaultValue`: `number`
 - `disabled`: `boolean` (default: `false`)
 - `label`: `string`
 - `nextLabel`: `string`
+- `onChange`: `(page: number) => void`
 - `prevLabel`: `string`
 - `ref`: `Ref<HTMLElement>`
+- `value`: `number`
 - Other props are forwarded to `HTMLAttributes<HTMLElement>`, except `className` / `style` / `children` / `aria-label`.
 
 ### Stepper

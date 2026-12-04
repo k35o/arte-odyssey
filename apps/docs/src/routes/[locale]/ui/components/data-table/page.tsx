@@ -73,9 +73,9 @@ const rows = sortMembers(members, current);
   sort={current}
 />
 <Pagination
-  currentPage={page}
   onChange={(next) => update({ page: next }, { history: 'push' })}
   totalPages={Math.ceil(rows.length / PAGE_SIZE)}
+  value={page}
 />`;
 
 export default function DataTablePage() {

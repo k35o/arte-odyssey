@@ -44,7 +44,7 @@ import { renderers } from '@k8ordo/ui/catalog/render';
 - `children: true`: the component lays out children of its own (`Stack`,
   `Card`, `Dialog`, …). Absent for every other component.
 - `value`: present on a field. `value.prop` is the prop that carries the value
-  the field starts from (`defaultValue`, `defaultChecked`, or `defaultPage`), and
+  the field starts from (`defaultValue` or `defaultChecked`), and
   `value.initial(props)` is what it starts from when nothing is bound to it.
   `value.schema` is a zod schema of what the format's state may hold for the
   field, the `value` its renderer takes: a string for a `TextField`, a number

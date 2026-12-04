@@ -132,11 +132,11 @@ export function DataTableUrlStatePreview() {
         sort={current}
       />
       <Pagination
-        currentPage={page}
         onChange={(next) => {
           update({ page: next }, { history: 'push' });
         }}
         totalPages={totalPages}
+        value={page}
       />
     </div>
   );

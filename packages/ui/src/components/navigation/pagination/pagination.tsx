@@ -2,6 +2,7 @@
 
 import type { FC, HTMLAttributes, Ref } from 'react';
 
+import { useControllableState } from '../../../hooks';
 import { getMessages } from '../../../i18n/current';
 import { Button } from '../../buttons/button';
 import { ChevronIcon } from '../../icons/chevron';
@@ -10,8 +11,11 @@ import styles from './pagination.module.css';
 
 type Props = {
   totalPages: number;
-  currentPage: number;
-  onChange: (page: number) => void;
+  /** The page shown, from 1 (controlled). */
+  value?: number;
+  /** The page shown first, from 1 (uncontrolled). */
+  defaultValue?: number;
+  onChange?: (page: number) => void;
   disabled?: boolean;
   prevLabel?: string;
   nextLabel?: string;
@@ -19,12 +23,18 @@ type Props = {
   ref?: Ref<HTMLElement>;
 } & Omit<
   HTMLAttributes<HTMLElement>,
-  'className' | 'style' | 'onChange' | 'children' | 'aria-label'
+  | 'className'
+  | 'style'
+  | 'onChange'
+  | 'children'
+  | 'aria-label'
+  | 'defaultValue'
 >;
 
 export const Pagination: FC<Props> = ({
   totalPages,
-  currentPage,
+  value,
+  defaultValue,
   onChange,
   disabled = false,
   prevLabel,
@@ -34,6 +44,11 @@ export const Pagination: FC<Props> = ({
   ...rest
 }) => {
   const messages = getMessages();
+  const [currentPage, setCurrentPage] = useControllableState({
+    value,
+    defaultValue: defaultValue ?? 1,
+    onChange,
+  });
   const safeTotal = Math.max(1, totalPages);
   const safeCurrent = Math.min(Math.max(1, currentPage), safeTotal);
   const isFirst = safeCurrent <= 1;
@@ -46,7 +61,7 @@ export const Pagination: FC<Props> = ({
           color="base"
           disabled={disabled || isFirst}
           onClick={() => {
-            onChange(safeCurrent - 1);
+            setCurrentPage(safeCurrent - 1);
           }}
           size="sm"
           startIcon={
@@ -72,7 +87,7 @@ export const Pagination: FC<Props> = ({
             </span>
           }
           onClick={() => {
-            onChange(safeCurrent + 1);
+            setCurrentPage(safeCurrent + 1);
           }}
           size="sm"
           variant="skeleton"

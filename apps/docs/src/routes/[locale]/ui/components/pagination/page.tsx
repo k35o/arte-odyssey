@@ -52,9 +52,9 @@ export default function PaginationPage() {
             code={`const [page, setPage] = useState(1);
 
 <Pagination
-  currentPage={page}
   onChange={setPage}
   totalPages={10}
+  value={page}
 />`}
           >
             <PaginationPreview />
@@ -67,9 +67,8 @@ export default function PaginationPage() {
           </Heading>
           <ComponentPreview
             code={`<Pagination
-  currentPage={3}
+  defaultValue={3}
   disabled
-  onChange={() => {}}
   totalPages={10}
 />`}
           >

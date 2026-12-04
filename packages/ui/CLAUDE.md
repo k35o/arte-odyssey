@@ -76,7 +76,7 @@ library. Reuse `useControllableState`.
 
 For example: `Dialog`, `Drawer`, and `CommandPalette` take `isOpen?` + `defaultOpen?` + `onChange?`;
 `Tabs.Root` takes `selectedId` + `onChange?`, or `defaultSelectedId` when uncontrolled;
-`Accordion.Item` takes `isOpen?` + `defaultOpen?` + `onChange?`.
+`Accordion.Item` takes `isOpen?` + `defaultOpen?` + `onChange?`; `Pagination` takes `value?` + `defaultValue?` + `onChange?`.
 
 ### Prop vocabulary
 

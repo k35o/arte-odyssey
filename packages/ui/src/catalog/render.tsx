@@ -445,7 +445,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
   ),
   Pagination: ({ props, value, setValue }) => (
     <Pagination
-      currentPage={value}
+      value={value}
       disabled={props.disabled}
       nextLabel={props.nextLabel}
       onChange={setValue}

@@ -604,11 +604,11 @@ function PaginationPreview(): ReactNode {
   return (
     <div className={styles.pagination}>
       <Pagination
-        currentPage={page}
         nextLabel="Next"
         onChange={setPage}
         prevLabel="Prev"
         totalPages={5}
+        value={page}
       />
     </div>
   );

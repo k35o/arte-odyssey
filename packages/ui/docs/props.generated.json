@@ -3370,22 +3370,16 @@
       "category": "navigation",
       "props": [
         {
-          "name": "currentPage",
-          "types": ["number"],
-          "defaultValue": null,
-          "required": true
-        },
-        {
-          "name": "onChange",
-          "types": ["(page: number) => void"],
-          "defaultValue": null,
-          "required": true
-        },
-        {
           "name": "totalPages",
           "types": ["number"],
           "defaultValue": null,
           "required": true
+        },
+        {
+          "name": "defaultValue",
+          "types": ["number"],
+          "defaultValue": null,
+          "required": false
         },
         {
           "name": "disabled",
@@ -3406,6 +3400,12 @@
           "required": false
         },
         {
+          "name": "onChange",
+          "types": ["(page: number) => void"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "prevLabel",
           "types": ["string"],
           "defaultValue": null,
@@ -3414,6 +3414,12 @@
         {
           "name": "ref",
           "types": ["Ref<HTMLElement>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
+          "name": "value",
+          "types": ["number"],
           "defaultValue": null,
           "required": false
         }
