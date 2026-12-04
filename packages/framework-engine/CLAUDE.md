@@ -9,9 +9,12 @@ rather than bundling, so an application's import and the handler are one
 module — beside it, then tells the engine where they landed
 (`EngineHost.runtimeDir`) and which mode the application chose
 (`EngineHost.mode`). Nothing outside this repository can resolve the name.
-The engine bundles `@k8ordo/contracts` and `@k8ordo/field` in turn
-(`dist/contracts/`, `dist/field/`, which the runtime imports relatively),
-and the framework copies those directories beside `dist/runtime/` too.
+The engine bundles `@k8ordo/contracts` in turn (`dist/contracts/`, which
+the runtime imports relatively), and the framework copies that directory
+beside `dist/runtime/` too. `@k8ordo/field` is a peer, never bundled: the
+runtime imports it by name, so the framework's `dist/runtime/` resolves it
+from the framework's own peer, the copy an application's declarations come
+from.
 `./redirect` (`runtime/redirect.ts`) is the third entry, for types only:
 the framework's root re-exports `RedirectTarget` from it, since a type
 taken from `.` brings the plugin's chunk, and with it Vite's and React's
@@ -95,12 +98,14 @@ pnpm check         # check:write to auto-fix
   TypeScript accepts a property declared twice with one type.
 - **The environment is read against `src/env.ts`, once, where its values
   are known.** `src/env.ts` exports `server` and `client`,
-  `field.object({ … })` declarations (`@k8ordo/field`, bundled) told apart
+  `field.object({ … })` declarations (`@k8ordo/field`) told apart
   by Vite's `envPrefix`. `runtime/env-schema.ts`'s `readEnv` refuses an
   export that is not one (`src/env.ts exports client, which is not a
   declaration — …`), then, before reading anything, every declared name of
-  the other side and every `list` or `object` field (a variable holds one
-  string), together under `the <side> declaration src/env.ts exports
+  the other side, every `list` or `object` field (a variable holds one
+  string), every `password` or `file` (a form's controls) and every field
+  with `messages` (a refusal is worded for the log, in English), together
+  under `the <side> declaration src/env.ts exports
   declares what it cannot read:`. Then it reads the declaration with
   `read` over a Proxy that hides the other side's names (Object's own
   members aside) and never lists the environment — Deno refuses a listing
@@ -149,7 +154,8 @@ pnpm check         # check:write to auto-fix
   exports by syntax): `register.gen.ts` augments `@k8ordo/framework/env`'s
   `Register` with `env: Produced<typeof server>` (`Produced` reads the
   declaration's `'~types'`, so an export that is not `field.object` is a
-  type error there), and Vite's global `ImportMetaEnv` with what `client`
+  type error there, as is a field that is not a `Variable`: a kind one
+  string spells, but `password`, and without the `messages` mark), and Vite's global `ImportMetaEnv` with what `client`
   reads and `ViteTypeOptions` with `strictImportMetaEnv`, whenever either
   is exported; a `src/env.ts` exporting neither is warned about (`… export
   the declarations as server and client`). `vite dev` restarts on any change to
@@ -733,8 +739,7 @@ pnpm check         # check:write to auto-fix
   than its shell paints, and a background tab hydrating when it is shown.
   It then waits for the client components the page renders (see above).
 - **A `paramsSchema` export is found by parsing, read before render.**
-  It is a `field.object({ … })` declaration (`@k8ordo/field`, bundled; the
-  application imports `field` from `@k8ordo/framework`).
+  It is a `field.object({ … })` declaration, built with `@k8ordo/field`.
   `generate/write.ts` reads each page/layout and asks Vite's parser
   (`parseSync`, oxc) for the module's exports — an import would evaluate
   the page before anything is compiled, and a regex over the text mistook a
@@ -754,8 +759,10 @@ pnpm check         # check:write to auto-fix
   `field.list(…)`, and one refused segment refuses it. A route file exporting
   anything but a `~kind: 'object'` declaration throws `paramsSchema: a route
   file exports <kind> as paramsSchema, which takes field.object({ … }) from
-  '@k8ordo/framework'` — the generated table's type check does not stop
-  `vite dev`. There is nothing asynchronous to wait on and no transform: a
+  '@k8ordo/field'`, and one whose param is a `password` or a `file` (a list's
+  item included) or carries `messages` throws `paramsSchema: param "<name>"
+  …` — the generated table's type check (`ParamsSchemaFor`, which refuses
+  the same) does not stop `vite dev`. There is nothing asynchronous to wait on and no transform: a
   declaration is data.
   A catch-all is never refused: the declarations of the layouts above its
   not-found (`catchAllSchemas`, apart from `paramSchemas` because the router
