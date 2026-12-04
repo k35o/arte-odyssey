@@ -408,7 +408,7 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 - **Pagination** — \`totalPages\`、\`value\`（制御）か \`defaultValue\`（非制御）、\`changeAction\`。ページは 1 から数える
 - **SideNav**（compound: \`Root\`(\`label\`) / \`Group\`(\`title\`) / \`Link\`(\`href\`, \`current?\`, \`renderAnchor?\`)）— 今のページを傍線で示す
 - **TableOfContents** — \`items\`（\`{ id, label, children? }\` の木）, \`label?\`。見出しの scroll-margin を読み取り位置にして今の見出しを示す
-- **Tabs**（compound: \`Root\`(\`defaultSelectedId\`、制御するなら \`selectedId\` と \`changeAction\`) / \`List\` / \`Tab\` / \`Panel\`）。パネルは選択の遅延値で入れ替わる
+- **Tabs**（compound: \`Root\`(\`defaultSelectedId\`、制御するなら \`selectedId\` と \`changeAction\`) / \`List\` / \`Tab\` / \`Panel\`）。パネルは選択の遅延値で入れ替わり、Tabs が付ける transition の種類（\`tabs\`、\`tabs-forward\` / \`tabs-backward\`）のときだけ少しずれて入る
 
 ### Overlays
 

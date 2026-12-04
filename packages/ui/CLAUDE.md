@@ -448,15 +448,26 @@ animation frames before `toHaveFocus()`.
 An element that gets swapped (`Tabs`' panels) is drawn from a deferred copy
 of the selection (`useDeferredValue`), while the selection's own marks — the
 selected tab, its indicator — follow the value at once. The swapped element
-is wrapped in `<ViewTransition default="none" enter="auto" exit="auto">`:
-React animates the deferred swap with the platform's own cross-fade, and a
-panel that suspends keeps the current one on screen until it is ready. Both
-hold when the controlled value arrives in a synchronous update (a store read
-through `useSyncExternalStore`, `@k8ordo/state` included), which a setter
-wrapped in `startTransition` could not promise. `default="none"` is what
-keeps an unrelated transition inside the panel — a `Button`'s action — from
-animating it. `base.css` turns every view transition off under
-`prefers-reduced-motion`, so a component never checks it itself.
+is wrapped in a `<ViewTransition>` whose `enter` / `exit` are keyed on the
+component's own transition types and `none` otherwise: `Tabs` tags a
+selection `tabs` plus `tabs-forward` / `tabs-backward` (by document order),
+and its panels slide a little from the side the new tab lies on
+(`tabs-motion.module.css`, one class per physical side, picked by the writing
+mode and direction `Tabs.Root` reads from itself). So a page change
+(`navigation-*`) or an application's own transition never moves them, and
+`default="none"` keeps an unrelated transition inside the panel — a
+`Button`'s action — from animating it. A panel that suspends keeps the current
+one on screen until it is ready, also when the controlled value arrives in a
+synchronous update (a store read through `useSyncExternalStore`,
+`@k8ordo/state` included). React keeps `addTransitionType`'s types only while
+a transition lane is pending on the root, so `useChangeAction` always sets its
+own state in the transition, controlled or not; without it a store's
+synchronous update would drop the types. The motion rules sit inside
+`@media (prefers-reduced-motion: no-preference)`: `base.css` turns every view
+transition off under `prefers-reduced-motion` from the `base` layer, which a
+rule in `components` would override. The tests run with `reducedMotion:
+'reduce'`, so a story checks the types React passes to `startViewTransition`
+and the `view-transition-class` it puts on the panels, not the animation.
 
 ## Design Token System
 

@@ -1,0 +1,111 @@
+/* better-css-modules-disable pure/selector -- every rule here styles a view-transition pseudo-element by its class, which the bundlers scope like a class selector, but the check counts no class inside ::view-transition-*() as local */
+
+/*
+ * パネルの入れ替わり。Panel の <ViewTransition> が、Tabs の付けた種類の
+ * transition でだけ、この class を入退場の擬似要素に付ける。進む向きへ
+ * 少しずらしながらフェードする。reduced motion では base.css の
+ * animation: none に任せる（components の層は base より強いので、ここで
+ * 付けると打ち消してしまう）
+ */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(.enterFromRight),
+  ::view-transition-new(.enterFromLeft),
+  ::view-transition-new(.enterFromBelow),
+  ::view-transition-new(.enterFromAbove),
+  ::view-transition-old(.exitToLeft),
+  ::view-transition-old(.exitToRight),
+  ::view-transition-old(.exitToAbove),
+  ::view-transition-old(.exitToBelow) {
+    animation-duration: var(--duration-moderate);
+    animation-timing-function: var(--easing-out);
+    animation-fill-mode: both;
+  }
+
+  ::view-transition-new(.enterFromRight) {
+    animation-name: enterFromRight;
+  }
+
+  ::view-transition-new(.enterFromLeft) {
+    animation-name: enterFromLeft;
+  }
+
+  ::view-transition-new(.enterFromBelow) {
+    animation-name: enterFromBelow;
+  }
+
+  ::view-transition-new(.enterFromAbove) {
+    animation-name: enterFromAbove;
+  }
+
+  ::view-transition-old(.exitToLeft) {
+    animation-name: exitToLeft;
+  }
+
+  ::view-transition-old(.exitToRight) {
+    animation-name: exitToRight;
+  }
+
+  ::view-transition-old(.exitToAbove) {
+    animation-name: exitToAbove;
+  }
+
+  ::view-transition-old(.exitToBelow) {
+    animation-name: exitToBelow;
+  }
+}
+
+@keyframes enterFromRight {
+  from {
+    opacity: 0;
+    translate: calc(var(--spacing) * 3) 0;
+  }
+}
+
+@keyframes enterFromLeft {
+  from {
+    opacity: 0;
+    translate: calc(var(--spacing) * -3) 0;
+  }
+}
+
+@keyframes enterFromBelow {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * 3);
+  }
+}
+
+@keyframes enterFromAbove {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * -3);
+  }
+}
+
+@keyframes exitToLeft {
+  to {
+    opacity: 0;
+    translate: calc(var(--spacing) * -3) 0;
+  }
+}
+
+@keyframes exitToRight {
+  to {
+    opacity: 0;
+    translate: calc(var(--spacing) * 3) 0;
+  }
+}
+
+@keyframes exitToAbove {
+  to {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * -3);
+  }
+}
+
+@keyframes exitToBelow {
+  to {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * 3);
+  }
+}

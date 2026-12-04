@@ -1410,16 +1410,16 @@ export const resizablePanels = {
 
 export const tabs = {
   description: message({
-    ja: 'タブで内容を切り替えます。パネルはクロスフェードで切り替わり、キーボード操作はWAI-ARIAのtabsに従います。',
-    en: 'Switches content with tabs. Panels cross-fade, and the keyboard follows the WAI-ARIA tabs pattern.',
+    ja: 'タブで内容を切り替えます。パネルはタブのある側から少しずれて入れ替わり、キーボード操作はWAI-ARIAのtabsに従います。',
+    en: 'Switches content with tabs. Panels slide in a little from the side of their tab, and the keyboard follows the WAI-ARIA tabs pattern.',
   }),
   controlledTitle: message({
     ja: '選択を制御する',
     en: 'Controlling the selection',
   }),
   controlledDescription: message({
-    ja: '`selectedId`と`changeAction`で選択を持ちます。制御しないときは`defaultSelectedId`が要ります。タブの印はすぐに切り替わり、パネルは選択の遅延値で入れ替わります。そのため、`useState`で持っても`@k8ordo/state`のような同期で更新するストアで持っても、クロスフェードし、suspendするパネルは用意できるまで前のパネルを残します。',
-    en: '`selectedId` and `changeAction` hold the selection; without them, `defaultSelectedId` is required. The selected tab is marked at once, and the panels follow a deferred copy of the selection, so they cross-fade and a suspending panel keeps the previous one on screen whether the selection lives in `useState` or in a store that updates synchronously, such as `@k8ordo/state`.',
+    ja: '`selectedId`と`changeAction`で選択を持ちます。制御しないときは`defaultSelectedId`が要ります。タブの印はすぐに切り替わり、パネルは選択の遅延値で入れ替わります。suspendするパネルは、用意できるまで前のパネルを残します。タブを選んだtransitionには`tabs`と、並びで後ろなら`tabs-forward`、前なら`tabs-backward`の種類が付きます。パネルが動くのはこのときだけで、タブのある側から少しずれて入ります。ページの移動では動かず、動きを減らす設定では止まります。',
+    en: '`selectedId` and `changeAction` hold the selection; without them, `defaultSelectedId` is required. The selected tab is marked at once, and the panels follow a deferred copy of the selection, so a suspending panel keeps the previous one on screen until it is ready. Selecting a tab tags its transition `tabs`, plus `tabs-forward` or `tabs-backward` by whether the new tab comes after or before the old one. Only then do the panels move, sliding in a little from the side the tab lies on; they stay still in a page change and under reduced motion.',
   }),
 };
 

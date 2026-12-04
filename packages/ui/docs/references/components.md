@@ -564,6 +564,14 @@ controlled one takes `selectedId` and `changeAction`. Each `Tabs.Tab` and its
 `Tabs.Panel` share an `id`, so map both from one list when the tabs come from
 data.
 
+Selecting a tab runs in a transition tagged with `addTransitionType`: `tabs`,
+and `tabs-forward` or `tabs-backward` by whether the new tab comes after or
+before the old one in document order. The panels move only in such a
+transition — the new one slides in a little from the side its tab lies on, in
+the writing mode and direction of the tabs — and never in a page change
+(`navigation-*`) or a transition of your own; under `prefers-reduced-motion`
+they do not move.
+
 ```tsx
 import { Tabs } from '@k8ordo/ui';
 
@@ -578,11 +586,10 @@ import { Tabs } from '@k8ordo/ui';
 ```
 
 The tab is marked selected at once, and the panels follow a deferred copy of
-the selection (`useDeferredValue`): they cross-fade through React's
-`<ViewTransition>` (off under `prefers-reduced-motion`), and a panel that
-suspends keeps the current one on screen until it is ready. Both hold however
-the selection is set, by `useState` or by a store such as `@k8ordo/state`
-whose updates are synchronous.
+the selection (`useDeferredValue`), so a panel that suspends keeps the
+current one on screen until it is ready. The motion and that hold however the
+selection is set, by `useState` or by a store such as `@k8ordo/state` whose
+updates are synchronous.
 
 The keys follow the WAI-ARIA tabs pattern, and focusing a tab selects it.
 `ArrowLeft` / `ArrowRight` move to the previous / next tab in the order the

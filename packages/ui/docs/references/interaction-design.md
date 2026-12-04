@@ -26,7 +26,8 @@ Restrained, natural motion.
 | Hover color change             | the colors over `--duration-fast` with `--easing-out`    |
 | Opacity change                 | `opacity` over `--duration-moderate` with `--easing-out` |
 | When size changes are involved | the changing properties over `--duration-fast`           |
-| A page or a panel replaced     | `<ViewTransition>` — the browser's cross-fade            |
+| A page replaced                | `<ViewTransition>` — the browser's cross-fade            |
+| A tab's panel replaced         | a short slide and fade, only for `tabs-*` transitions    |
 
 `--duration-fast` is 150ms, `--duration-moderate` 200ms and `--duration-slow`
 300ms. `--easing-out` and `--easing-in-out` are Tailwind's curves

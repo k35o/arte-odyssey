@@ -605,6 +605,14 @@ Three things follow from running in a transition:
   carries its value: leave the field uncontrolled with its `name` and let the
   form's action read it.
 
+`Tabs.Root` tags the transition of a tab the user selects with
+`addTransitionType`: `tabs`, and `tabs-forward` or `tabs-backward` by where
+the new tab sits against the old one in document order. Its panels move only
+in such a transition, sliding a little from the side the new tab lies on, and
+never in a page change (`navigation-*`) or any transition of your own; under
+`prefers-reduced-motion` they do not move at all. A `<ViewTransition>` of
+yours can key on the same names.
+
 ## Anti-patterns: avoiding "AI slop"
 
 Avoid the traits that make a UI recognizably AI-generated at a glance.
