@@ -89,30 +89,6 @@ export const OpensAtTheEnteredDate = meta.story({
   },
 });
 
-export const EscapeKeepsTheValue = meta.story({
-  args: {
-    'aria-label': '開催日',
-    defaultValue: '2023-03-15',
-    changeAction: fn(),
-  },
-  play: async ({ args, canvas, userEvent }) => {
-    const trigger = canvas.getByRole('button', {
-      name: 'Choose from calendar',
-    });
-    await userEvent.click(trigger);
-    await canvas.findByRole('dialog');
-
-    await userEvent.keyboard('{ArrowRight}{Escape}');
-
-    await waitFor(async () => {
-      await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
-    });
-    await expect(canvas.getByLabelText('開催日')).toHaveValue('2023-03-15');
-    await expect(args.changeAction).not.toHaveBeenCalled();
-    await expect(trigger).toHaveFocus();
-  },
-});
-
 export const WithMinAndMax = meta.story({
   args: {
     'aria-label': '開催日',

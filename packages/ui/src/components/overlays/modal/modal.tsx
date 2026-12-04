@@ -1,7 +1,14 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from 'react';
 import type { FC, PropsWithChildren, Ref } from 'react';
 
 import type { ModalSide } from '../../../types/variables';
@@ -51,64 +58,91 @@ export const Modal: FC<
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const mergedRef = useMemo(() => mergeRefs(dialogRef, ref), [ref]);
-  const [dialogOpen, setDialogOpen] = useState(defaultOpen ?? false);
-  const open = isOpen ?? dialogOpen;
-  const reportClose = useEffectEvent(() => {
-    setDialogOpen(false);
-    onChange?.(false);
+
+  // 開け閉めの途中（beforetoggle から toggle まで）は、ブラウザが向かっている
+  // 状態。beforetoggle で知らせた onChange で isOpen を変えると、その描画が
+  // beforetoggle の中で走り、開け閉めの途中の <dialog> をもう一度開け閉めしようと
+  // する。途中は手を出さず、toggle で isOpen に合わせ直す
+  const headingRef = useRef<'open' | 'closed' | null>(null);
+  // isOpen に合わせたときと <Activity> で隠れたときは、自分で開け閉めしたので
+  // onChange で知らせない。知らせるのはブラウザで起きた開閉だけ
+  const quietRef = useRef(false);
+  const drive = useCallback((dialog: HTMLDialogElement, open: boolean) => {
+    if (headingRef.current !== null || dialog.open === open) {
+      return;
+    }
+    quietRef.current = true;
+    try {
+      if (open) {
+        dialog.showModal();
+      } else {
+        dialog.close();
+      }
+    } finally {
+      quietRef.current = false;
+    }
+  }, []);
+
+  // 閉じたことは beforetoggle のその場で知らせる。close や toggle は後のタスクで
+  // 届くので、閉じた直後に <Activity> で隠れたときに知らせが届かない
+  const handleBeforeToggle = useEffectEvent((event: ToggleEvent) => {
+    headingRef.current = event.newState === 'open' ? 'open' : 'closed';
+    if (!quietRef.current) {
+      onChange?.(event.newState === 'open');
+    }
   });
-  const reportOpen = useEffectEvent(() => {
-    if (dialogOpen) return;
-    setDialogOpen(true);
-    onChange?.(true);
+  const handleToggle = useEffectEvent((dialog: HTMLDialogElement) => {
+    headingRef.current = null;
+    if (isOpen !== undefined) {
+      drive(dialog, isOpen);
+    }
   });
 
-  // 閉じるのは後始末に任せる。依存が変わったときも、Activity で隠れて effect が
-  // 外れたときも、showModal した <dialog> が文書を inert にしたまま残らない。
-  // close のイベントは後のタスクで届き、後始末で閉じたのか利用者が閉じたのかを
-  // 区別できないので、閉じるその場で届く beforetoggle を開いている間だけ聞く
-  useEffect(() => {
+  // 非制御の開閉はブラウザだけが持つ。<Activity> で隠れたときも、showModal した
+  // <dialog> が文書を inert にしたまま残らないよう後始末で閉じるので、表示し直した
+  // ときに開き直せるよう、閉じる直前の状態だけを覚えておく
+  const reopenRef = useRef(defaultOpen ?? false);
+  const reopen = useEffectEvent((dialog: HTMLDialogElement) => {
+    if (isOpen === undefined && reopenRef.current) {
+      drive(dialog, true);
+    }
+  });
+  // 描いた直後に ref の showModal() で開いても beforetoggle を聞き逃さないよう、
+  // commit と同時に付ける
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    if (!open || dialog === null) {
+    if (dialog === null) {
       return undefined;
     }
-    if (!dialog.open) {
-      dialog.showModal();
-    }
-    const handleBeforeToggle = (event: ToggleEvent) => {
-      if (event.newState === 'closed') {
-        reportClose();
-      }
+    const beforeToggle = (event: ToggleEvent) => {
+      handleBeforeToggle(event);
     };
-    dialog.addEventListener('beforetoggle', handleBeforeToggle);
+    const toggle = () => {
+      handleToggle(dialog);
+    };
+    dialog.addEventListener('beforetoggle', beforeToggle);
+    dialog.addEventListener('toggle', toggle);
+    reopen(dialog);
     return () => {
-      dialog.removeEventListener('beforetoggle', handleBeforeToggle);
+      dialog.removeEventListener('beforetoggle', beforeToggle);
+      dialog.removeEventListener('toggle', toggle);
+      headingRef.current = null;
+      reopenRef.current = dialog.open;
       if (dialog.open) {
         dialog.close();
       }
     };
-  }, [open]);
+  }, []);
 
-  // ref の showModal() や起動ボタンの command で開かれたときに、非制御の state を
-  // 開いた側へそろえる。自分の effect が開いたときは state がもう開いているので
-  // 知らせない。閉じた側は beforetoggle で受ける
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog || isOpen !== undefined) return undefined;
-
-    const observer = new MutationObserver(() => {
-      if (dialog.open) {
-        reportOpen();
-      }
-    });
-    observer.observe(dialog, { attributes: true, attributeFilter: ['open'] });
-    return () => {
-      observer.disconnect();
-    };
-  }, [isOpen]);
+    if (isOpen !== undefined && dialog !== null) {
+      drive(dialog, isOpen);
+    }
+  }, [isOpen, drive]);
 
   return (
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- onClick は枠外(backdrop)クリックで閉じるためのもの。キーボード等価操作はネイティブ modal dialog の Escape が担う
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- onClick は枠外(backdrop)クリックで閉じるためのもの（closedby="any" は Baseline に無い）。キーボード等価操作はネイティブ modal dialog の Escape が担う
     <dialog
       aria-describedby={ariaDescribedBy}
       aria-label={label}

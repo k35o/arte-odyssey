@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type {
   FC,
   MouseEventHandler,
@@ -9,10 +9,11 @@ import type {
 } from 'react';
 
 import { createSafeContext } from '../../../helpers/create-safe-context';
+import { useClickAway } from '../../../hooks/click-away';
 import { useListNavigation } from '../_internal';
 import { MenuContextProvider } from '../dropdown-menu/hooks';
-import { PopoverBase, useOpenContext } from '../popover';
-import { usePopoverContext } from '../popover/hooks';
+import { PopoverBase } from '../popover';
+import { usePopoverContext, usePopoverToggle } from '../popover/hooks';
 
 type Point = { x: number; y: number };
 
@@ -20,6 +21,9 @@ const [ContextMenuProvider, useContextMenu] = createSafeContext<{
   openAt: (point: Point, returnFocusTo: HTMLElement | null) => void;
 }>('ContextMenu: no <ContextMenu.Root> above it');
 
+// auto の popover にはしない。macOS と Linux では contextmenu が右ボタンを
+// 押したときに届き、Firefox と WebKit はそこで開いた auto の popover を、離した
+// pointerup の light dismiss で閉じる。外側のクリックと Escape は自分で受ける
 export const Root: FC<
   PropsWithChildren<{
     isOpen?: boolean;
@@ -32,6 +36,7 @@ export const Root: FC<
     isOpen={isOpen}
     onChange={onChange}
     placement="bottom-start"
+    popover="manual"
     role="menu"
   >
     <MenuRoot>{children}</MenuRoot>
@@ -39,29 +44,26 @@ export const Root: FC<
 );
 
 const MenuRoot: FC<PropsWithChildren> = ({ children }) => {
-  const { isOpen, onOpen, onClose } = useOpenContext();
-  const { setTriggerRef } = usePopoverContext();
+  const { show, hide, popoverRef, setTriggerRef } = usePopoverContext();
   const [point, setPoint] = useState<Point>({ x: 0, y: 0 });
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const nav = useListNavigation({
-    open: isOpen,
     activeId,
     setActiveId,
     loop: true,
   });
 
   // メニューの anchor は見えない点なので、Popover はそこへフォーカスを戻せない。
-  // 閉じたときフォーカスがまだメニューの中（隠れた項目。body へ落ちるのは次の
-  // 描画の後）か行き場を失っていたら、開く前にフォーカスがあった要素へ戻す。
-  // 外側をクリックして閉じたときは、クリックした先のフォーカスを奪わない
-  const wasOpenRef = useRef(false);
-  useEffect(() => {
-    const wasOpen = wasOpenRef.current;
-    wasOpenRef.current = isOpen;
-    if (!wasOpen || isOpen) {
+  // 閉じたときフォーカスがまだメニューの中（隠れた項目）か行き場を失っていたら、
+  // 開く前にフォーカスがあった要素へ戻す。外側をクリックして閉じたときは、
+  // クリックした先のフォーカスを奪わない
+  usePopoverToggle((open) => {
+    if (open) {
+      nav.activateInitial();
       return;
     }
+    nav.reset();
     const active = document.activeElement;
     if (
       active === null ||
@@ -70,21 +72,23 @@ const MenuRoot: FC<PropsWithChildren> = ({ children }) => {
     ) {
       returnFocusRef.current?.focus();
     }
-  }, [isOpen]);
+  });
+
+  useClickAway(popoverRef, hide);
 
   const openAt = useCallback(
     (next: Point, returnFocusTo: HTMLElement | null) => {
       returnFocusRef.current = returnFocusTo;
       setPoint(next);
-      onOpen();
+      show();
     },
-    [onOpen],
+    [show],
   );
   const contextValue = useMemo(() => ({ openAt }), [openAt]);
 
   return (
     <ContextMenuProvider value={contextValue}>
-      <MenuContextProvider value={{ ...nav, closeRoot: onClose }}>
+      <MenuContextProvider value={{ ...nav, closeRoot: hide }}>
         {/* メニューを出す点。Popover はここを anchor にし、画面からはみ出せば反転する */}
         <span
           aria-hidden

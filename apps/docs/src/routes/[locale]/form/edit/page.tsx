@@ -6,16 +6,19 @@ import { DocPage, DocSection } from '../../../../components/doc-page';
 import { Playground } from '../../../../components/playground';
 import { Rich } from '../../../../components/rich';
 import { EditDemo } from '../../../../demos/form/edit/edit-demo';
-import { talkForm } from '../../../../demos/form/edit/talk-definition';
+import { TALK, talkForm } from '../../../../demos/form/edit/talk-definition';
 import * as m from '../../../../messages';
 
 const t = m.formEdit;
 
-const DEFAULTS = `const title = form.field('title');
-const isPublic = form.field('public');
+const DEFAULTS = `const talk = await getTalk(id);
 
-<input defaultValue={talk.title} {...title.input} />
-<input defaultChecked={talk.public} {...isPublic.input} />`;
+return (
+  <EditTalkForm fields={formFields(talkForm, { values: talk })} />
+);`;
+
+const SPREAD = `<input {...form.field('title').input} />
+<input {...form.field('public').input} />`;
 
 const LEAVE = `useEffect(() => {
   if (!form.isDirty) return;
@@ -32,7 +35,7 @@ const RESET = `<button type="reset">Revert</button>`;
 
 export default function FormEditPage() {
   // 文言はロケールに従うので、描画のたびに導く
-  const talkFields = formFields(talkForm);
+  const talkFields = formFields(talkForm, { values: TALK });
 
   return (
     <DocPage introduction={t.introduction} path="/:locale/form/edit">
@@ -40,8 +43,13 @@ export default function FormEditPage() {
         <CodeBlock
           code={DEFAULTS}
           lang="tsx"
-          marks={{ 4: 'highlight', 5: 'highlight' }}
-          title="edit-talk-form.tsx"
+          marks={{ 4: 'highlight' }}
+          title="src/routes/talks/[id]/edit/page.tsx"
+        />
+        <CodeBlock
+          code={SPREAD}
+          lang="tsx"
+          title="src/components/edit-talk-form.tsx"
         />
         <p>
           <Rich>{t.defaultsHow()}</Rich>

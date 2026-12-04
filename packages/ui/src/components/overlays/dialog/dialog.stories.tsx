@@ -275,6 +275,30 @@ export const Controlled = meta.story({
   },
 });
 
+// ブラウザで閉じても、isOpen を変えない親のもとでは知らせたあと開き直す
+export const ControlledFollowsIsOpen = meta.story({
+  args: {
+    isOpen: true,
+    title: '閉じられないダイアログ',
+    onChange: fn(),
+    children: <p>親が isOpen を変えない</p>,
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const dialog = canvas.getByRole('dialog', {
+      name: '閉じられないダイアログ',
+    });
+    await waitForOpened(dialog);
+
+    await userEvent.click(canvas.getByRole('button', { name: '閉じる' }));
+
+    await expect(args.onChange).toHaveBeenCalledWith(false);
+    await waitFor(() => {
+      expect(dialog.matches(':modal')).toBe(true);
+    });
+    await expect(args.onChange).toHaveBeenCalledOnce();
+  },
+});
+
 export const KeepsChildrenWhileClosed = meta.story({
   args: {
     defaultOpen: false,

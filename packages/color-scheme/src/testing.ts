@@ -1,4 +1,4 @@
-import { resetStateRegistry } from '@k8ordo/state/testing';
+import { resetState } from '@k8ordo/state/testing';
 
 import { colorSchemeState, DARK_CLASS, THEME_COLOR_ATTRIBUTE } from './scheme';
 
@@ -18,5 +18,5 @@ export const resetColorScheme = (): void => {
   )) {
     meta.remove();
   }
-  resetStateRegistry();
+  resetState();
 };

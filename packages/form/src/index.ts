@@ -1,13 +1,13 @@
 export { useForm } from './use-form';
 export type {
   ArrayView,
+  CheckedInput,
+  FieldCheck,
   FieldView,
   FormErrorView,
   RowView,
   UseFormReturn,
 } from './use-form';
-export { useAsyncCheck } from './async-check';
-export type { AsyncCheck } from './async-check';
 export { HiddenValue } from './hidden-value';
 export { defineForm } from './rules/define-form';
 export type {
@@ -15,7 +15,7 @@ export type {
   FormFieldsDeclaration,
 } from './rules/define-form';
 export { requiredWhen, sameAs } from './rules/rules';
-export type { DerivedRule, Rule, RuleMessage } from './rules/rules';
+export type { DerivedRule, Rule } from './rules/rules';
 export type {
   CheckboxGroupInput,
   CheckboxInput,
@@ -26,5 +26,4 @@ export type {
   FormFields,
   FormState,
   NumberInput,
-  ValidityFlag,
 } from './types';

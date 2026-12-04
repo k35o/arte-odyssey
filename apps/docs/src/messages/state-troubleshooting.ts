@@ -196,8 +196,8 @@ export const testLeakCause = message({
 });
 
 export const testLeakFix = message({
-  ja: 'コンポーネントをアンマウントしてから`resetStateRegistry()`を呼びます。そのうえで、`storageKey`や`cookieName`で保存した値を消します。',
-  en: 'Unmount the components, then call `resetStateRegistry()`. After that, delete the stored values by `storageKey` or `cookieName`.',
+  ja: 'コンポーネントをアンマウントしてから`resetState()`を呼びます。そのうえで、`storageKey`や`cookieName`で保存した値を消します。',
+  en: 'Unmount the components, then call `resetState()`. After that, delete the stored values by `storageKey` or `cookieName`.',
 });
 
 export const testNavigatesTitle = message({

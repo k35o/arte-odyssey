@@ -294,7 +294,9 @@ export default defineConfig({
             'src/components/form/**/*.test.tsx',
             'src/components/_internal/**/*.test.tsx',
             'src/components/buttons/**/*.test.tsx',
+            'src/components/overlays/**/*.test.tsx',
           ],
+          exclude: ['src/components/**/*.no-js.test.tsx'],
           // ストーリーの play では確かめられないものだけを、Playwright の本物の
           // 入力で操作する。Firefox はファイルごとのページを並べると、押された
           // ページが前に出るたびにほかのページのフォーカスを奪い、欄に blur が

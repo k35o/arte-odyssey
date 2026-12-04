@@ -22,4 +22,7 @@ export { routerIntercepts } from './navigation';
 export type { NavigationFacts } from './navigation';
 export { NOT_FOUND_BRAND } from './not-found';
 export { normalizePathname } from './pathname';
+export { STATE_COOKIE_PREFIX, stateCookies } from './request-seed';
+export type { RequestSeed } from './request-seed';
+export { RequestSeedContext } from './request-seed-context';
 export { TreePathname } from './tree-pathname';

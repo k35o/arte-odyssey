@@ -8,7 +8,3 @@
   align-items: flex-start;
   gap: calc(var(--spacing) * 2);
 }
-
-.panel {
-  padding: calc(var(--spacing) * 4);
-}

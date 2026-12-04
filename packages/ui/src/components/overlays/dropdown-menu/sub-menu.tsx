@@ -1,14 +1,18 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { FC, KeyboardEvent, PropsWithChildren } from 'react';
 
 import { mergeRefs } from '../../../helpers';
 import { ChevronRightIcon } from '../../icons/chevron-right';
 import { useCanHover, useHoverIntent, useListNavigation } from '../_internal';
 import { PopoverBase } from '../popover';
-import { useOpenContext, usePopoverContext } from '../popover/hooks';
+import {
+  popoverIdOf,
+  usePopoverContext,
+  usePopoverToggle,
+} from '../popover/hooks';
 import { MenuContextProvider, useMenuContext } from './hooks';
 import { itemClass, panelClass } from './shared';
 import { useSafeTriangle } from './use-safe-triangle';
@@ -33,14 +37,11 @@ export const SubMenu: FC<SubMenuProps> = ({ label, children }) => {
   // メニューの外に置かれたとき、共有のポップオーバーの文ではなくメニューの文で
   // 拒むよう、親のメニューを先に読む
   const parentMenu = useMenuContext();
-  const { isOpen: isParentOpen } = useOpenContext();
+  // hover で開いたときにフォーカスを奪わない。キーボードで開いたときだけ
+  // 先頭の項目へ送る
   return (
-    <PopoverBase.Root placement="right-start" trapFocus={false} role="menu">
-      <SubMenuInner
-        isParentOpen={isParentOpen}
-        label={label}
-        parentMenu={parentMenu}
-      >
+    <PopoverBase.Root moveFocus={false} placement="right-start" role="menu">
+      <SubMenuInner label={label} parentMenu={parentMenu}>
         {children}
       </SubMenuInner>
     </PopoverBase.Root>
@@ -50,10 +51,9 @@ export const SubMenu: FC<SubMenuProps> = ({ label, children }) => {
 const SubMenuInner: FC<
   PropsWithChildren<{
     label: string;
-    isParentOpen: boolean;
     parentMenu: ReturnType<typeof useMenuContext>;
   }>
-> = ({ label, isParentOpen, parentMenu, children }) => {
+> = ({ label, parentMenu, children }) => {
   const id = useId();
   const popover = usePopoverContext();
   const canHover = useCanHover('(hover: hover) and (pointer: fine)');
@@ -61,45 +61,32 @@ const SubMenuInner: FC<
   const panelRef = useRef<HTMLDivElement | null>(null);
 
   const intent = useHoverIntent({
-    onOpen: popover.onOpen,
-    onClose: popover.onClose,
+    onOpen: popover.show,
+    onClose: popover.hide,
     closeDelay: SUBMENU_CLOSE_DELAY,
     enabled: canHover,
   });
 
   const [activeId, setActiveId] = useState<string | null>(null);
   const nav = useListNavigation({
-    open: popover.isOpen,
     activeId,
     setActiveId,
     loop: true,
-    // hover で開いたときにフォーカスを奪わない。キーボード開時のみ下で明示する。
-    autoActivateOnOpen: false,
   });
 
-  // popover は常時マウントなので、親メニューが閉じてもサブメニューは自動では
-  // 閉じない。親の開閉に追従して畳む。
-  useEffect(() => {
-    if (!isParentOpen) {
-      intent.cancel();
-      popover.onClose();
-    }
-  }, [isParentOpen, intent, popover]);
-
-  // trapFocus を使わない（hover 開時にフォーカスを奪わせないため）ので、
+  // moveFocus を使わない（hover 開時にフォーカスを奪わせないため）ので、
   // 閉じたときにフォーカスがサブメニュー内で行き場を失っていたらトリガーへ戻す。
-  // 復帰はキーボードで開いた（＝フォーカスを送り込んだ）場合に限る。閉じる際は
-  // display:none でフォーカスが body へ落ちた後にこの effect が走るため
-  // activeElement では判別できず、Safari はクリックでボタンにフォーカスを
-  // 当てないので body を「喪失」とみなすと hover だけの操作でも奪ってしまう。
+  // 復帰はキーボードで開いた（＝フォーカスを送り込んだ）場合に限る。閉じた後の
+  // フォーカスは Chromium では body へ落ちるが、Safari はクリックでボタンに
+  // フォーカスを当てないので body を「喪失」とみなすと hover だけの操作でも
+  // 奪ってしまう。
   const openedByKeyboardRef = useRef(false);
-  const wasOpenRef = useRef(false);
-  useEffect(() => {
-    const wasOpen = wasOpenRef.current;
-    wasOpenRef.current = popover.isOpen;
-    if (!wasOpen || popover.isOpen) {
+  usePopoverToggle((open) => {
+    if (open) {
       return;
     }
+    intent.cancel();
+    nav.reset();
     const byKeyboard = openedByKeyboardRef.current;
     openedByKeyboardRef.current = false;
     if (!byKeyboard) {
@@ -113,11 +100,11 @@ const SubMenuInner: FC<
     ) {
       triggerRef.current?.focus();
     }
-  }, [popover.isOpen]);
+  });
 
   const openByKeyboard = () => {
     openedByKeyboardRef.current = true;
-    popover.onOpen();
+    popover.show();
     nav.activateFirst();
   };
 
@@ -137,7 +124,7 @@ const SubMenuInner: FC<
     if (event.key === 'ArrowLeft') {
       event.preventDefault();
       event.stopPropagation();
-      popover.onClose();
+      popover.hide();
       return;
     }
     navContentProps.onKeyDown(event);
@@ -147,33 +134,28 @@ const SubMenuInner: FC<
     }
   };
 
-  const updateSafeTriangle = useSafeTriangle(
-    panelRef,
-    popover.isOpen && canHover,
-  );
+  const updateSafeTriangle = useSafeTriangle(panelRef, canHover);
 
   const parentItemProps = parentMenu.getItemProps(id);
 
   return (
     <>
       <button
-        aria-controls={popover.isOpen ? `${popover.rootId}_list` : undefined}
-        aria-expanded={popover.isOpen}
         aria-haspopup="menu"
         className={clsx(
           itemClass,
           styles.trigger,
-          popover.isOpen && styles.open,
-          popover.isOpen && canHover && styles.safeTriangle,
+          canHover && styles.safeTriangle,
         )}
         data-submenu-trigger=""
-        // hover で開いた直後のクリックで閉じてしまわないよう、クリックは開く専用。
-        // 閉じる操作は click-away / Escape / ArrowLeft が担う。
-        onClick={popover.onOpen}
         onKeyDown={handleTriggerKeyDown}
         onMouseEnter={intent.hoverStart}
         onMouseLeave={intent.hoverEnd}
         onPointerMove={updateSafeTriangle}
+        popoverTarget={popoverIdOf(popover.rootId)}
+        // hover で開いた直後のクリックで閉じてしまわないよう、クリックは開く専用。
+        // 閉じる操作は light dismiss / Escape / ArrowLeft が担う。
+        popoverTargetAction="show"
         role="menuitem"
         type="button"
         {...parentItemProps}
@@ -191,7 +173,7 @@ const SubMenuInner: FC<
               onKeyDown={handlePanelKeyDown}
               onMouseEnter={intent.hoverStart}
               onMouseLeave={intent.hoverEnd}
-              ref={mergeRefs(props.ref, panelRef)}
+              ref={panelRef}
               role="menu"
               tabIndex={-1}
             >

@@ -47,10 +47,11 @@ type Props = PropsWithChildren<
       description?: ReactNode;
       defaultOpen?: boolean;
       /**
-       * Called with `false` when the dialog closes while it is meant to be open
-       * (Escape, the close button, a press outside it), and with `true` when
-       * its trigger or `showModal()` opens it while uncontrolled. Never called
-       * when `isOpen` changes or an `<Activity>` hides it.
+       * Called with what the browser did: `false` when the dialog closes
+       * (Escape, the close button, a press outside it), `true` when its
+       * trigger or `showModal()` opens it. Never called when `isOpen` changes
+       * or an `<Activity>` hides it. With `isOpen`, a change it does not take
+       * up is undone.
        */
       onChange?: (isOpen: boolean) => void;
       ref?: Ref<HTMLDialogElement>;

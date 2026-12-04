@@ -4,15 +4,16 @@
   align-items: center;
   justify-content: space-between;
   gap: calc(var(--spacing) * 2);
-}
 
-.open {
-  background-color: var(--color-bg-subtle);
+  /* サブメニューのパネルはトリガーのすぐ後ろに描く */
+  &:has(+ :popover-open) {
+    background-color: var(--color-bg-subtle);
+  }
 }
 
 /* safe triangle の描画面。座標は useSafeTriangle が pointermove ごとに
    CSS 変数へ書き込む */
-.safeTriangle::after {
+.safeTriangle:has(+ :popover-open)::after {
   content: '';
   position: absolute;
   /* better-css-modules-disable-next-line tokens/spacing -- --safe-top is the submenu panel's offset from the trigger, which useSafeTriangle measures on each pointer move, not a step of the scale */

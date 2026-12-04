@@ -18,7 +18,7 @@ export type Rule<Field extends string = string> = RuleOf<Field, RuleMessage>;
  * breaks — so a message that follows the request (its locale, say) is
  * declared once and read in whichever request reports it.
  */
-export type RuleMessage = string | (() => string);
+type RuleMessage = string | (() => string);
 
 /**
  * A rule as it crosses to the client. A function cannot cross the RSC
