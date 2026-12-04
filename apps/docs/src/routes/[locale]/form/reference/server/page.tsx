@@ -114,7 +114,7 @@ export default function FormReferenceServerPage() {
           RULE_PARAMS.message,
         ]}
         returns={RULE_RETURNS}
-        signature="sameAs(field: FieldPath, other: FieldPath, message: RuleMessage): Rule"
+        signature="sameAs(field: FieldPath, other: FieldPath, message: string | (() => string)): Rule"
         summary={t.sameAsSummary}
       />
 
@@ -129,7 +129,7 @@ export default function FormReferenceServerPage() {
           RULE_PARAMS.message,
         ]}
         returns={RULE_RETURNS}
-        signature="requiredWhen(field: FieldPath, when: FieldPath, equals: string, message: RuleMessage): Rule"
+        signature="requiredWhen(field: FieldPath, when: FieldPath, equals: string, message: string | (() => string)): Rule"
         summary={t.requiredWhenSummary}
       />
 

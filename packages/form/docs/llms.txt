@@ -65,7 +65,7 @@ the server only.
   per-field checks and `HiddenValue` for components that render no input of
   their own. The types
   of the `formFields` result (`FormFields`, `DerivedField`, `DerivedArray`,
-  `ValidityFlag`, `Rule`, `DerivedRule`, `RuleMessage`, and
+  `Rule`, `DerivedRule`, and
   the input types `field()` gives per control: `NumberInput`, `CheckboxInput`
   (whose `value` is always `'true'`), `FileInput`, `CheckboxGroupInput`
   (whose `defaultValue` is the echoed array of checked options), and

@@ -1,5 +1,6 @@
 'use client';
 
+import type { Flag } from '@k8ordo/field';
 import {
   useCallback,
   useEffect,
@@ -25,12 +26,11 @@ import type {
   FieldsBy,
   FormState,
   ItemInputsOf,
-  ValidityFlag,
 } from './types';
 
 const INDEX = '{index}';
 
-const FLAGS: Array<Exclude<ValidityFlag, 'tooFew' | 'tooMany'>> = [
+const FLAGS: Array<Exclude<Flag, 'tooFew' | 'tooMany'>> = [
   'valueMissing',
   'typeMismatch',
   'patternMismatch',

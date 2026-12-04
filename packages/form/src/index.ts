@@ -15,7 +15,7 @@ export type {
   FormFieldsDeclaration,
 } from './rules/define-form';
 export { requiredWhen, sameAs } from './rules/rules';
-export type { DerivedRule, Rule, RuleMessage } from './rules/rules';
+export type { DerivedRule, Rule } from './rules/rules';
 export type {
   CheckboxGroupInput,
   CheckboxInput,
@@ -26,5 +26,4 @@ export type {
   FormFields,
   FormState,
   NumberInput,
-  ValidityFlag,
 } from './types';
