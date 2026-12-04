@@ -81,17 +81,17 @@ Nothing here is a React state helper either (`useToggle`, `useDebounce`,
 
 ## The shape of it
 
-| System              | API                                                                                                          | On the server and while hydrating |
-| ------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------- |
-| The network         | `useOnline(): boolean`                                                                                       | `true`                            |
-| Fullscreen          | `useFullscreen(): [boolean, (on: boolean) => Promise<void>]`                                                 | `false`                           |
-| Scrolling           | `useScrollDirection({ threshold? }): 'up' \| 'down' \| null`                                                 | `null`                            |
-| `window` events     | `useWindowEvent(type, handler)`                                                                              | nothing runs                      |
-| `document` events   | `useDocumentEvent(type, handler)`                                                                            | nothing runs                      |
-| Other tabs          | `useBroadcastChannel(name, { parse, onMessage? })` → `post`                                                  | nothing runs                      |
-| The clock           | `useInterval(callback, ms)`, `useTimeout(callback, ms)` → `restart`, `useAnimationFrame(callback, running?)` | nothing runs                      |
-| A server, again     | `usePolling(key, poll)`                                                                                      | nothing runs                      |
-| A browser-only read | `defineResource({ load })`, `useResource(resource, key)`                                                     | the nearest `<Suspense>` fallback |
+| System              | API                                                                                                         | On the server and while hydrating |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| The network         | `useOnline(): boolean`                                                                                      | `true`                            |
+| Fullscreen          | `useFullscreen(): [boolean, (on: boolean) => Promise<void>]`                                                | `false`                           |
+| Scrolling           | `useScrollDirection({ threshold? }): 'up' \| 'down' \| null`                                                | `null`                            |
+| `window` events     | `useWindowEvent(type, handler)`                                                                             | nothing runs                      |
+| `document` events   | `useDocumentEvent(type, handler)`                                                                           | nothing runs                      |
+| Other tabs          | `useBroadcastChannel(name, { parse, onMessage? })` → `post`                                                 | nothing runs                      |
+| The clock           | `useInterval(ms, callback)`, `useTimeout(ms, callback)` → `restart`, `useAnimationFrame(running, callback)` | nothing runs                      |
+| A server, again     | `usePolling(key, poll)`                                                                                     | nothing runs                      |
+| A browser-only read | `defineResource({ load })`, `useResource(resource, key)`                                                    | the nearest `<Suspense>` fallback |
 
 Every export is a client hook (each module is `'use client'`), so call them
 from Client Components. A hook that reads returns the value; one that also
@@ -227,20 +227,20 @@ posting then — or before the component has mounted — sends nothing.
 
 ```tsx
 // Tell the presenter's window this one is alive, every five seconds.
-useInterval(() => {
+useInterval(5000, () => {
   post({ type: 'alive' });
-}, 5000);
+});
 
 // Close the presenter's window when the viewer stops saying so.
-const restart = useTimeout(() => {
+const restart = useTimeout(15_000, () => {
   window.close();
-}, 15_000);
+});
 useBroadcastChannel(channelName, { parse: parseAlive, onMessage: restart });
 ```
 
-`useInterval(callback, ms)` calls the latest callback every `ms`
+`useInterval(ms, callback)` calls the latest callback every `ms`
 milliseconds while mounted; `null` stops it, and a different `ms` starts the
-count again. `useTimeout(callback, ms)` calls it once, `ms` after mounting;
+count again. `useTimeout(ms, callback)` calls it once, `ms` after mounting;
 `null` cancels it. It returns `restart`, which starts the wait again from
 now — a watchdog restarts it on every sign of life — and re-renders the
 component to do so. A negative, infinite or `NaN` `ms` is refused by name.
@@ -249,19 +249,20 @@ component to do so. A negative, infinite or `NaN` `ms` is refused by name.
 // Render a long list a batch per frame, so no single task renders it all.
 const [count, setCount] = useState(20);
 
-useAnimationFrame(() => {
+useAnimationFrame(count < items.length, () => {
   startTransition(() => {
     setCount(count + 50);
   });
-}, count < items.length);
+});
 
 return items.slice(0, count).map((item) => <Row item={item} key={item.id} />);
 ```
 
-`useAnimationFrame(callback, running)` calls the latest callback before every
+`useAnimationFrame(running, callback)` calls the latest callback before every
 frame the browser paints, with the frame's timestamp, while `running` is
-`true` (the default); `false` stops it, so work spread over frames stops once
-it is done. The callback is the latest committed render's, so frames that come
+`true`; `false` stops it, so work spread over frames stops once it is done.
+For a callback on every frame for as long as the component is mounted, pass
+`true`. The callback is the latest committed render's, so frames that come
 before a transition commits read the same `count` and add one batch, not one
 per frame.
 

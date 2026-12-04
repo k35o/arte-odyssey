@@ -140,14 +140,14 @@ export default function EffectsReferencePage() {
         id="use-interval"
         name="useInterval"
         params={[
+          { name: 'ms', type: 'number | null', description: t.intervalMs },
           {
             name: 'callback',
             type: '() => void',
             description: t.timerCallback,
           },
-          { name: 'ms', type: 'number | null', description: t.intervalMs },
         ]}
-        signature="useInterval(callback: () => void, ms: number | null): void"
+        signature="useInterval(ms: number | null, callback: () => void): void"
         summary={t.intervalSummary}
       />
 
@@ -157,17 +157,17 @@ export default function EffectsReferencePage() {
         id="use-timeout"
         name="useTimeout"
         params={[
+          { name: 'ms', type: 'number | null', description: t.timeoutMs },
           {
             name: 'callback',
             type: '() => void',
             description: t.timerCallback,
           },
-          { name: 'ms', type: 'number | null', description: t.timeoutMs },
         ]}
         returns={{ type: '() => void', description: t.timeoutReturns }}
         signature={`useTimeout(
-  callback: () => void,
   ms: number | null,
+  callback: () => void,
 ): () => void`}
         summary={t.timeoutSummary}
       />
@@ -177,16 +177,16 @@ export default function EffectsReferencePage() {
         id="use-animation-frame"
         name="useAnimationFrame"
         params={[
+          { name: 'running', type: 'boolean', description: t.frameRunning },
           {
             name: 'callback',
             type: '(time: DOMHighResTimeStamp) => void',
             description: t.frameCallback,
           },
-          { name: 'running', type: 'boolean', description: t.frameRunning },
         ]}
         signature={`useAnimationFrame(
+  running: boolean,
   callback: (time: DOMHighResTimeStamp) => void,
-  running?: boolean,
 ): void`}
         summary={t.frameSummary}
       />

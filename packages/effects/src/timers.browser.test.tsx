@@ -35,9 +35,9 @@ describe('useInterval', () => {
   it('calls the latest render’s callback every ms until ms is null', async () => {
     const calls: string[] = [];
     const Ticker = ({ label, ms }: Props) => {
-      useInterval(() => {
+      useInterval(ms, () => {
         calls.push(label);
-      }, ms);
+      });
       return null;
     };
     const screen = await render(<Ticker label="a" ms={100} />);
@@ -54,9 +54,9 @@ describe('useInterval', () => {
   it('stops when the component unmounts', async () => {
     let calls = 0;
     const { unmount } = await renderHook(() => {
-      useInterval(() => {
+      useInterval(100, () => {
         calls += 1;
-      }, 100);
+      });
     });
 
     await unmount();
@@ -67,7 +67,7 @@ describe('useInterval', () => {
 
   it('refuses a negative ms by name', async () => {
     const Probe = () => {
-      useInterval(() => undefined, -5);
+      useInterval(-5, () => undefined);
       return null;
     };
 
@@ -89,9 +89,9 @@ describe('useTimeout', () => {
   it('calls the latest render’s callback once, ms after mounting', async () => {
     const calls: string[] = [];
     const Alarm = ({ label, ms }: Props) => {
-      useTimeout(() => {
+      useTimeout(ms, () => {
         calls.push(label);
-      }, ms);
+      });
       return null;
     };
     const screen = await render(<Alarm label="a" ms={100} />);
@@ -106,9 +106,9 @@ describe('useTimeout', () => {
   it('waits ms again from a restart', async () => {
     let fired = 0;
     const { result, act } = await renderHook(() =>
-      useTimeout(() => {
+      useTimeout(100, () => {
         fired += 1;
-      }, 100),
+      }),
     );
 
     vi.advanceTimersByTime(80);
@@ -125,14 +125,14 @@ describe('useTimeout', () => {
   it('never fires when ms is null or the component unmounts first', async () => {
     let fired = 0;
     await renderHook(() =>
-      useTimeout(() => {
+      useTimeout(null, () => {
         fired += 1;
-      }, null),
+      }),
     );
     const { unmount } = await renderHook(() =>
-      useTimeout(() => {
+      useTimeout(100, () => {
         fired += 1;
-      }, 100),
+      }),
     );
 
     await unmount();
@@ -152,9 +152,9 @@ describe('useAnimationFrame', () => {
       readonly label: string;
       readonly running: boolean;
     }) => {
-      useAnimationFrame(() => {
+      useAnimationFrame(running, () => {
         calls.push(label);
-      }, running);
+      });
       return null;
     };
     const screen = await render(<Frames label="a" running />);
@@ -173,7 +173,7 @@ describe('useAnimationFrame', () => {
   it('hands the callback each frame’s timestamp', async () => {
     const times: number[] = [];
     await renderHook(() => {
-      useAnimationFrame((time) => {
+      useAnimationFrame(true, (time) => {
         times.push(time);
       });
     });
@@ -187,7 +187,7 @@ describe('useAnimationFrame', () => {
   it('stops when the component unmounts', async () => {
     let calls = 0;
     const { unmount } = await renderHook(() => {
-      useAnimationFrame(() => {
+      useAnimationFrame(true, () => {
         calls += 1;
       });
     });

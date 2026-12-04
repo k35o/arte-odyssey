@@ -180,8 +180,8 @@ export const frameCallback = message({
 });
 
 export const frameRunning = message({
-  ja: '呼ぶかどうかです。`false`で止まり、省略すると`true`です。',
-  en: 'Whether to call it. `false` stops it; `true` when left out.',
+  ja: '呼ぶかどうかです。`false`で止まります。',
+  en: 'Whether to call it. `false` stops it.',
 });
 
 export const pollingSummary = message({

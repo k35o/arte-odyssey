@@ -91,8 +91,8 @@ function Highlighted({ code, lang }) {
 }
 ```
 
-The clock and polling: `useInterval(callback, ms)`, `useTimeout(callback, ms)`
-(returns `restart`), `useAnimationFrame(callback, running)`, and
+The clock and polling: `useInterval(ms, callback)`, `useTimeout(ms, callback)`
+(returns `restart`), `useAnimationFrame(running, callback)`, and
 `usePolling(key, poll)`, where `poll` resolves to the milliseconds until the
 next call or `null` to stop.
 

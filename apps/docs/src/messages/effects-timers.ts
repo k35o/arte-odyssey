@@ -11,8 +11,8 @@ export const intervalTitle = message({
 });
 
 export const intervalRun = message({
-  ja: '`useInterval(callback, ms)`は、マウントされている間、`ms`ミリ秒ごとに最新の`callback`を呼びます。上の例は、5秒ごとにほかのウィンドウへ生きていることを知らせます。',
-  en: '`useInterval(callback, ms)` calls the latest `callback` every `ms` milliseconds while mounted. The example tells another window this one is alive, every five seconds.',
+  ja: '`useInterval(ms, callback)`は、マウントされている間、`ms`ミリ秒ごとに最新の`callback`を呼びます。上の例は、5秒ごとにほかのウィンドウへ生きていることを知らせます。',
+  en: '`useInterval(ms, callback)` calls the latest `callback` every `ms` milliseconds while mounted. The example tells another window this one is alive, every five seconds.',
 });
 
 export const intervalNull = message({
@@ -26,8 +26,8 @@ export const timeoutTitle = message({
 });
 
 export const timeoutRun = message({
-  ja: '`useTimeout(callback, ms)`は、マウントから`ms`ミリ秒後に`callback`を一度だけ呼びます。上の例は、3秒たったらヒントを表示します。',
-  en: '`useTimeout(callback, ms)` calls the callback once, `ms` after mounting. The example shows a hint after three seconds.',
+  ja: '`useTimeout(ms, callback)`は、マウントから`ms`ミリ秒後に`callback`を一度だけ呼びます。上の例は、3秒たったらヒントを表示します。',
+  en: '`useTimeout(ms, callback)` calls the callback once, `ms` after mounting. The example shows a hint after three seconds.',
 });
 
 export const timeoutCancel = message({
@@ -66,8 +66,8 @@ export const frameRunningCallout = message({
 });
 
 export const frameRun = message({
-  ja: '`useAnimationFrame(callback, running)`は、ブラウザが描画するフレームの前ごとに`callback`を呼び、フレームの時刻を渡します。`running`が`false`の間は呼びません。省略すると`true`です。',
-  en: '`useAnimationFrame(callback, running)` calls `callback` before every frame the browser paints, with the frame’s timestamp. While `running` is `false` it calls nothing; it is `true` when left out.',
+  ja: '`useAnimationFrame(running, callback)`は、ブラウザが描画するフレームの前ごとに`callback`を呼び、フレームの時刻を渡します。`running`が`false`の間は呼びません。マウントしている間ずっと呼ぶなら`true`を渡します。',
+  en: '`useAnimationFrame(running, callback)` calls `callback` before every frame the browser paints, with the frame’s timestamp. While `running` is `false` it calls nothing; pass `true` to call it for as long as the component is mounted.',
 });
 
 export const frameBatch = message({

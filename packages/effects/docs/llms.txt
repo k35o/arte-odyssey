@@ -37,9 +37,9 @@ When installed via npm, these docs live under `node_modules/@k8ordo/effects/docs
   `useScrollDirection({ threshold? })` returns `'up' | 'down' | null` and
   shares one record per threshold. `useWindowEvent(type, handler)` and
   `useDocumentEvent(type, handler)`. `useBroadcastChannel(name | null,
-  { parse, onMessage? })` returns `post`. `useInterval(callback, ms | null)`;
-  `useTimeout(callback, ms | null)` returns `restart`;
-  `useAnimationFrame(callback, running = true)` calls back every frame.
+  { parse, onMessage? })` returns `post`. `useInterval(ms | null, callback)`;
+  `useTimeout(ms | null, callback)` returns `restart`;
+  `useAnimationFrame(running, callback)` calls back every frame.
   `usePolling(key | null, (key, signal) => Promise<ms | null>)`, where `key`
   is a string, number or boolean. `defineResource({ load })` returns a resource with
   `refresh(key)`; `useResource(resource, key)` reads it with `use()` under a

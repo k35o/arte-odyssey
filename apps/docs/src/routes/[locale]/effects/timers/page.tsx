@@ -5,19 +5,19 @@ import * as m from '../../../../messages';
 
 const t = m.effectsTimers;
 
-const INTERVAL = `useInterval(() => {
+const INTERVAL = `useInterval(5000, () => {
   post({ type: 'alive' });
-}, 5000);`;
+});`;
 
 const TIMEOUT = `const [showHint, setShowHint] = useState(false);
 
-useTimeout(() => {
+useTimeout(3000, () => {
   setShowHint(true);
-}, 3000);`;
+});`;
 
-const WATCHDOG = `const restart = useTimeout(() => {
+const WATCHDOG = `const restart = useTimeout(15_000, () => {
   window.close();
-}, 15_000);
+});
 
 useBroadcastChannel(channelName, {
   parse: parseAlive,
@@ -26,11 +26,11 @@ useBroadcastChannel(channelName, {
 
 const FRAMES = `const [count, setCount] = useState(20);
 
-useAnimationFrame(() => {
+useAnimationFrame(count < items.length, () => {
   startTransition(() => {
     setCount(count + 50);
   });
-}, count < items.length);
+});
 
 return items
   .slice(0, count)
@@ -77,10 +77,10 @@ export default function EffectsTimersPage() {
 
       <DocSection id="frames" title={t.frameTitle}>
         <CodeBlock
-          callouts={{ 7: t.frameRunningCallout() }}
+          callouts={{ 3: t.frameRunningCallout() }}
           code={FRAMES}
           lang="tsx"
-          marks={{ 3: 'highlight', 7: 'highlight' }}
+          marks={{ 3: 'highlight' }}
           title="search-results.tsx"
         />
         <p>

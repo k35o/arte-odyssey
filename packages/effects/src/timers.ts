@@ -14,7 +14,7 @@ const assertDelay = (api: string, ms: number | null): void => {
  * the latest render's callback each time. `null` stops it; a new `ms` starts
  * the count again.
  */
-export const useInterval = (callback: () => void, ms: number | null): void => {
+export const useInterval = (ms: number | null, callback: () => void): void => {
   assertDelay('useInterval', ms);
   const tick = useEffectEvent(callback);
   useEffect(() => {
@@ -35,8 +35,8 @@ export const useInterval = (callback: () => void, ms: number | null): void => {
  * once it is done.
  */
 export const useAnimationFrame = (
+  running: boolean,
   callback: (time: DOMHighResTimeStamp) => void,
-  running = true,
 ): void => {
   const onFrame = useEffectEvent(callback);
   useEffect(() => {
@@ -58,8 +58,8 @@ export const useAnimationFrame = (
  * re-renders the component to do so.
  */
 export const useTimeout = (
-  callback: () => void,
   ms: number | null,
+  callback: () => void,
 ): (() => void) => {
   assertDelay('useTimeout', ms);
   const fire = useEffectEvent(callback);
