@@ -333,8 +333,8 @@ useAppState(def, keys, options?): [Pick<state, Key>, update]`}
         caveats={t.resetCaveats}
         from={`${FROM}/testing`}
         id="reset-state-registry"
-        name="resetStateRegistry"
-        signature="resetStateRegistry(): void"
+        name="resetState"
+        signature="resetState(): void"
         summary={t.resetSummary}
       />
 

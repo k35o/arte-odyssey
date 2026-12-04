@@ -31,7 +31,7 @@ pnpm check         # check:write to auto-fix
   declarations (a memory definition: its initial values) and pure
   functions. The live store is created lazily by the first `useAppState`, in a registry keyed
   by `kind + string key` — that is what survives HMR and what
-  `resetStateRegistry()` (the `./testing` entry, never the main one) clears
+  `resetState()` (the `./testing` entry, never the main one) clears
   for tests. Nothing in the package touches
   `navigation`/`location`/`localStorage`/`sessionStorage`/`document.cookie`/
   `cookieStore` at import time.
@@ -251,13 +251,13 @@ src/
   memory-state.ts      defineMemoryState() — no fields by design
   store/core.ts        snapshot core: key-diff notify, picks, update handles
   store/kind.ts        setKind / kindOf: the store and initial values each definition binds
-  store/registry.ts    kind+key-keyed store registry + resetStateRegistry()
+  store/registry.ts    kind+key-keyed store registry + resetState()
   store/page-store.ts  Navigation API wiring, batching, atomic two-face flush
   store/storage-store.ts Web Storage wiring (local, session), storage-event sync
   store/cookie-store.ts Cookie Store API wiring, change-event sync, in-flight guard; COOKIE_ATTRIBUTES
   store/memory-store.ts
   use-app-state.ts     the client hook ('use client'); the store its definition bound
-  testing.ts           the ./testing entry: mountPageUrl() (a router stand-in) + resetStateRegistry()
+  testing.ts           the ./testing entry: mountPageUrl() (a router stand-in) + resetState()
   traversal.test.ts    serves fixtures/traversal with Vite and opens it top-level
 fixtures/
   traversal/           a page on useAppState, for going back

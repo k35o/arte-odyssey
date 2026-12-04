@@ -888,14 +888,14 @@ Both helpers come from `@k8ordo/state/testing`, an entry of its own, so
 nothing of them reaches an application's bundle.
 
 ```ts
-import { resetStateRegistry } from '@k8ordo/state/testing';
+import { resetState } from '@k8ordo/state/testing';
 
 afterEach(() => {
-  resetStateRegistry();
+  resetState();
 });
 ```
 
-`resetStateRegistry()` clears the provider-less store registry between tests.
+`resetState()` clears the provider-less store registry between tests.
 Unmount components first — mounted hooks keep their store through closures.
 Clear stored rows by the definition's `storageKey` (in its own storage area)
 or `cookieName` (`await cookieStore.delete(def.cookieName)`); the Cookie
@@ -917,6 +917,6 @@ It intercepts what `@k8ordo/router` does — a reload, a form posted without
 JavaScript, a download and a move to a fragment within the document are left
 to the browser, and neither the viewport nor the focus is moved — and adds `search` to the params the page already has, in the spelling
 given (a test runner and Storybook keep params of their own there). The
-function it returns is the cleanup: it calls `resetStateRegistry()`, which
+function it returns is the cleanup: it calls `resetState()`, which
 also drops a thinned write still waiting, then puts back the URL and the
 entry state it found.

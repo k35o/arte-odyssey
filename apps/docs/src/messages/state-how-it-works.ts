@@ -36,8 +36,8 @@ export const providerSingleton = message({
 });
 
 export const providerTestsBefore = message({
-  ja: 'その代わり、ストアはテストをまたいで残ります。テストごとに`resetStateRegistry()`で消す手順は「',
-  en: 'The flip side is that a store outlives each test. Clearing it with `resetStateRegistry()` after every test is covered in “',
+  ja: 'その代わり、ストアはテストをまたいで残ります。テストごとに`resetState()`で消す手順は「',
+  en: 'The flip side is that a store outlives each test. Clearing it with `resetState()` after every test is covered in “',
 });
 
 export const providerTestsAfter = message({

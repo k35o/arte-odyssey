@@ -130,5 +130,5 @@ When installed via npm, these docs live under `node_modules/@k8ordo/state/docs/`
   `{ history: 'push' }` exists only on page state and takes effect only when
   a url value changes).
   `@k8ordo/state/testing` is the entry for tests, kept out of the main one:
-  `resetStateRegistry()` clears stores between tests, and `mountPageUrl()`
+  `resetState()` clears stores between tests, and `mountPageUrl()`
   stands in for a router there.
