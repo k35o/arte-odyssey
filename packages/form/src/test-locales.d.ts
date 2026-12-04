@@ -8,4 +8,5 @@ declare module '@k8ordo/i18n' {
   }
 }
 
+// oxlint-disable-next-line unicorn/require-module-specifiers -- モジュールでない .d.ts の declare module は拡張でなく置き換えになり、i18n の型が消える
 export {};
