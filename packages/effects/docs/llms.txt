@@ -21,7 +21,9 @@ When installed via npm, these docs live under `node_modules/@k8ordo/effects/docs
   queries, `popover` / `<dialog>` / `command`, `use(browser())` under a
   `<Suspense>` for a part only the browser can render, so there is no
   `useHydrated`, a Server Component's promise with `use()`, Actions, error
-  boundaries), the browser's state with its server and hydration values, events on `window`
+  boundaries), the argument order (what a hook attaches to first, `null` or
+  `false` there to stop it, the callback last), the browser's state with its
+  server and hydration values, events on `window`
   and `document`, other tabs with a required `parse`, the clock (an interval,
   a timeout with `restart` for a watchdog, and a callback every frame), polling whose interval is
   `poll`'s answer, reading in the browser with a resource (once per key,
@@ -35,8 +37,8 @@ When installed via npm, these docs live under `node_modules/@k8ordo/effects/docs
   hydrating), `useFullscreen()` returns `[fullscreen, setFullscreen]` where `setFullscreen(true)` puts
   `<html>` fullscreen and returns the browser's promise,
   `useScrollDirection({ threshold? })` returns `'up' | 'down' | null` and
-  shares one record per threshold. `useWindowEvent(type, handler)` and
-  `useDocumentEvent(type, handler)`. `useBroadcastChannel(name | null,
+  shares one record per threshold. `useWindowEvent(type | null, handler)` and
+  `useDocumentEvent(type | null, handler)`. `useBroadcastChannel(name | null,
   { parse, onMessage? })` returns `post`. `useInterval(ms | null, callback)`;
   `useTimeout(ms | null, callback)` returns `restart`;
   `useAnimationFrame(running, callback)` calls back every frame.

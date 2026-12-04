@@ -40,6 +40,16 @@ export const documentSame = message({
   en: '`useDocumentEvent` does the same on `document`, typed from `DocumentEventMap`. The example saves the current `draft` when the tab is hidden.',
 });
 
+export const stopTitle = message({
+  ja: '止め方',
+  en: 'Stopping',
+});
+
+export const stopNull = message({
+  ja: '1つ目の引数に`null`を渡すと、リスナーを外します。上の例は、発表している間だけ`Escape`を受け取ります。',
+  en: 'Passing `null` as the first argument removes the listener. The example listens for `Escape` only while presenting.',
+});
+
 export const elementsTitle = message({
   ja: '要素のイベント',
   en: 'An element’s events',

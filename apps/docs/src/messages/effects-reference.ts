@@ -73,8 +73,8 @@ export const documentEventSummary = message({
 });
 
 export const eventType = message({
-  ja: '受け取るイベントの種類です。変わると、リスナーを登録し直します。',
-  en: 'The kind of event. When it changes, the listener is added again.',
+  ja: '受け取るイベントの種類です。変わると、リスナーを登録し直します。`null`の間は何も受け取りません。',
+  en: 'The kind of event. When it changes, the listener is added again; `null` listens to nothing.',
 });
 
 export const eventHandler = message({

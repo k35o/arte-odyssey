@@ -61,7 +61,7 @@ export default function EffectsReferencePage() {
         params={[
           {
             name: 'type',
-            type: 'K extends keyof WindowEventMap',
+            type: '(K extends keyof WindowEventMap) | null',
             description: t.eventType,
           },
           {
@@ -71,7 +71,7 @@ export default function EffectsReferencePage() {
           },
         ]}
         signature={`useWindowEvent<K extends keyof WindowEventMap>(
-  type: K,
+  type: K | null,
   handler: (event: WindowEventMap[K]) => void,
 ): void`}
         summary={t.windowEventSummary}
@@ -85,7 +85,7 @@ export default function EffectsReferencePage() {
         params={[
           {
             name: 'type',
-            type: 'K extends keyof DocumentEventMap',
+            type: '(K extends keyof DocumentEventMap) | null',
             description: t.eventType,
           },
           {
@@ -95,7 +95,7 @@ export default function EffectsReferencePage() {
           },
         ]}
         signature={`useDocumentEvent<K extends keyof DocumentEventMap>(
-  type: K,
+  type: K | null,
   handler: (event: DocumentEventMap[K]) => void,
 ): void`}
         summary={t.documentEventSummary}

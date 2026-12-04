@@ -86,8 +86,8 @@ Nothing here is a React state helper either (`useToggle`, `useDebounce`,
 | The network         | `useOnline(): boolean`                                                                                      | `true`                            |
 | Fullscreen          | `useFullscreen(): [boolean, (on: boolean) => Promise<void>]`                                                | `false`                           |
 | Scrolling           | `useScrollDirection({ threshold? }): 'up' \| 'down' \| null`                                                | `null`                            |
-| `window` events     | `useWindowEvent(type, handler)`                                                                             | nothing runs                      |
-| `document` events   | `useDocumentEvent(type, handler)`                                                                           | nothing runs                      |
+| `window` events     | `useWindowEvent(type \| null, handler)`                                                                     | nothing runs                      |
+| `document` events   | `useDocumentEvent(type \| null, handler)`                                                                   | nothing runs                      |
 | Other tabs          | `useBroadcastChannel(name, { parse, onMessage? })` → `post`                                                 | nothing runs                      |
 | The clock           | `useInterval(ms, callback)`, `useTimeout(ms, callback)` → `restart`, `useAnimationFrame(running, callback)` | nothing runs                      |
 | A server, again     | `usePolling(key, poll)`                                                                                     | nothing runs                      |
@@ -99,6 +99,11 @@ writes returns `[value, update]`, as `useState` does. Every callback a hook
 takes — a handler, `onMessage`, a timer's callback, `poll` — is the latest
 render's when it runs, so it reads current props and state and never
 restarts what it is attached to.
+
+A hook that attaches to something takes what it attaches to first — the
+event `type`, the channel `name`, `ms`, `running`, the polling `key` — and
+the callback last. `null` there (`false` for `running`) stops it: the hook
+attaches to nothing until it is given one again.
 
 ## The browser's state
 
@@ -167,6 +172,15 @@ The listener is added once while the component is mounted and removed when it
 unmounts; the handler it calls is the latest render's, so `setPresenting` and
 any prop it reads are current without a dependency list. `type` is typed
 from `WindowEventMap` / `DocumentEventMap`, and so is the event.
+
+`type` may be `null` to listen to nothing — a key that matters only while
+something is open:
+
+```tsx
+useWindowEvent(presenting ? 'keydown' : null, (event) => {
+  if (event.key === 'Escape') setPresenting(false);
+});
+```
 
 These are for the two targets that no element stands for. For an element's
 own events, use its `on*` prop, or a ref callback:

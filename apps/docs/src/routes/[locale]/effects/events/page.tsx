@@ -22,6 +22,10 @@ const DOCUMENT = `useDocumentEvent('visibilitychange', () => {
   if (document.visibilityState === 'hidden') save(draft);
 });`;
 
+const STOP = `useWindowEvent(presenting ? 'keydown' : null, (event) => {
+  if (event.key === 'Escape') setPresenting(false);
+});`;
+
 const ELEMENT = `<ul
   ref={(list) => {
     const observer = new ResizeObserver(measure);
@@ -58,6 +62,18 @@ export default function EffectsEventsPage() {
         <CodeBlock code={DOCUMENT} lang="tsx" title="draft-editor.tsx" />
         <p>
           <Rich>{t.documentSame()}</Rich>
+        </p>
+      </DocSection>
+
+      <DocSection id="stop" title={t.stopTitle}>
+        <CodeBlock
+          code={STOP}
+          lang="tsx"
+          marks={{ 1: 'highlight' }}
+          title="presentation.tsx"
+        />
+        <p>
+          <Rich>{t.stopNull()}</Rich>
         </p>
       </DocSection>
 
