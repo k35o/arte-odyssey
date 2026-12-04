@@ -1,6 +1,7 @@
 export { definePageState, urlReader } from './page-state';
-export type { PageState } from './page-state';
+export type { HashOf, PageState, SlotOf } from './page-state';
 export type {
+  FieldValues,
   HashField,
   StoredField,
   StoredFields,
@@ -14,7 +15,7 @@ export type { CookieState } from './cookie-state';
 export { defineMemoryState } from './memory-state';
 export type { MemoryState } from './memory-state';
 export { useAppState } from './use-app-state';
-export type { AnyState } from './use-app-state';
+export type { AnyState, UpdateFn } from './use-app-state';
 export type { UpdateHandle } from './store/core';
 export type { UpdateOptions } from './store/page-store';
 export type { Versioning, VersionedOptions } from './row/codec';

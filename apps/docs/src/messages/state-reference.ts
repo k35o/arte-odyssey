@@ -425,6 +425,21 @@ export const urlInputSummary = message({
   en: 'The query `parseUrl` and the function from `urlReader` take: a `URLSearchParams`, or an object in the shape frameworks hand a page.',
 });
 
+export const updateFnSummary = message({
+  ja: '`useAppState`が返す2つ目の`update`の型です。`update`を受け取る関数やpropsを型付けするときに使います。`UpdateOptions`を受け取るのはページの状態だけです。',
+  en: 'The type of `update`, the second item `useAppState` returns. Use it to type a function or a prop that takes `update`. Only a page state’s takes `UpdateOptions`.',
+});
+
+export const slotOfSummary = message({
+  ja: 'ページの状態の`url`と`entry`の値の型が`SlotOf`、`hash`の値を`hash`というフィールドで持つ型が`HashOf`です。`useAppState`が返す状態は、この2つを合わせた型です。',
+  en: '`SlotOf` is the values a page state’s `url` or `entry` reads as, and `HashOf` the `hash` field the hash value takes. The state `useAppState` returns is the two merged.',
+});
+
+export const fieldValuesSummary = message({
+  ja: 'フィールドの宣言を読んだ値の型です。`parseCookies`が返す型で、Cookieの状態の値を受け取る関数を型付けするときに使います。',
+  en: 'The values a declaration of fields reads as: what `parseCookies` returns. Use it to type a function that takes a cookie state’s values.',
+});
+
 export const anyStateSummary = message({
   ja: 'すべての種類の定義のunionです。どの定義でも受け取る関数を型付けするときに使います。`PageState`などの各種類の型も、同じ入口からexportしています。',
   en: 'The union of every kind of definition. Use it to type a function that takes any of them. Each kind’s own type, `PageState` and the rest, is exported from the same entry point.',

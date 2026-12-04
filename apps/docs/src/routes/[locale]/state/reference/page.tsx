@@ -381,6 +381,36 @@ type HashField = Field<unknown, ScalarData>;`}
 
       <ApiEntry
         from={FROM}
+        id="update-fn"
+        name="UpdateFn"
+        signature={`type UpdateFn<Def extends AnyState> = (
+  patch:
+    | Partial<StateOf<Def>>
+    | ((current: StateOf<Def>) => Partial<StateOf<Def>>),
+  options?: UpdateOptions, // page state only
+) => UpdateHandle;`}
+        summary={t.updateFnSummary}
+      />
+
+      <ApiEntry
+        from={FROM}
+        id="slot-of"
+        name="SlotOf"
+        signature={`type SlotOf<Fields> = ValuesOf<Fields>;
+type HashOf<Hash> = { hash: ValueOf<Hash> };`}
+        summary={t.slotOfSummary}
+      />
+
+      <ApiEntry
+        from={FROM}
+        id="field-values"
+        name="FieldValues"
+        signature="type FieldValues<Fields> = ValuesOf<Fields>;"
+        summary={t.fieldValuesSummary}
+      />
+
+      <ApiEntry
+        from={FROM}
         id="any-state"
         name="AnyState"
         signature={`type AnyState =

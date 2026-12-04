@@ -130,7 +130,10 @@ When installed via npm, these docs live under `node_modules/@k8ordo/state/docs/`
   blocked Web Storage area, a cookie over 4 KB — rejects them with its
   error;
   `{ history: 'push' }` exists only on page state and takes effect only when
-  a url value changes).
+  a url value or the hash changes). Code that names these spells them with
+  the exported types: `UpdateFn<typeof def>` is the `update` it returns,
+  `SlotOf<typeof def.url>` and `HashOf<typeof def.hash>` a page slot's values,
+  and `FieldValues<typeof def.fields>` what `parseCookies` returns.
   `@k8ordo/state/testing` is the entry for tests, kept out of the main one:
   `resetState()` clears stores between tests, and `mountPageUrl()`
   stands in for a router there.

@@ -41,7 +41,12 @@ type Options = {
   initialCookie?: Readonly<StateValues> | undefined;
 };
 
-type UpdateFn<Def> = (
+/**
+ * The second item `useAppState` returns: lays a patch — values, or a
+ * function of the current state returning them — over the state, and
+ * returns the write's handle. Takes `UpdateOptions` on a page state only.
+ */
+export type UpdateFn<Def extends AnyState> = (
   patch:
     | Readonly<Partial<StateOf<Def>>>
     | ((current: StateOf<Def>) => Partial<StateOf<Def>>),
