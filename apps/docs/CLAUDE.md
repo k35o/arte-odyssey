@@ -217,8 +217,9 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   `src/components/code-block.module.css` does to frame every `CodeBlock`
   (import `CodeBlock` from `src/components/code-block`, not from
   `@k8ordo/ui/code-block`, to get the frame)
-- **Root provider**: `ToastProvider` wraps each locale subtree in
-  `src/components/locale-shell.tsx`, for toasts. Component
+- **Root provider**: the framework places `ToastProvider` around the
+  whole page, since the site depends on `@k8ordo/ui`; nothing here
+  renders one. Component
   built-in strings follow the site locale on their own: `@k8ordo/ui` reads
   `@k8ordo/i18n`'s current locale, and the framework loads `src/i18n.ts` in
   the browser before anything renders, which defines the set there
@@ -246,7 +247,7 @@ src/
       ui/components/<name>/page.tsx
   constants.ts         # Shared constants (e.g. STORYBOOK_URL)
   components/          # Shared doc components (ComponentPreview, PropsTable, etc.)
-    locale-shell.tsx   # the [locale] layout's client part: providers, header, sidebar, footer
+    locale-shell.tsx   # the [locale] layout's client part: the writing-mode provider, header, sidebar, footer
   demos/               # live demos and previews, at the URL path they appear on, minus [locale]
     form/              # the /form GET-form demo: state definition + form
     <package>/<section>/  # that page's live demo, if it has one

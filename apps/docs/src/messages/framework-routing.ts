@@ -318,9 +318,14 @@ export const placedSuppress = message({
   en: 'The script changes `<html>` before React hydrates it, so the `<html>` the root layout returns is hydrated with `suppressHydrationWarning`; a root layout that is a Client Component writes it itself. A `src/color-scheme.ts` that exports no `colorScheme` places nothing, and the build and `vite dev` say so.',
 });
 
+export const placedToast = message({
+  ja: '`@k8ordo/ui`に依存していると、`ToastProvider`がページ全体を包むので、どのページでも`useToast()`が使えます。',
+  en: 'When the application depends on `@k8ordo/ui`, `ToastProvider` wraps the whole page, so `useToast()` works on every page.',
+});
+
 export const placedOptional = message({
-  ja: '`@k8ordo/color-scheme`は`@k8ordo/framework`のoptional peerです。依存していないアプリには何も置きません。',
-  en: '`@k8ordo/color-scheme` is an optional peer of `@k8ordo/framework`. Nothing is placed for an application that does not depend on it.',
+  ja: 'どちらも`@k8ordo/framework`のoptional peerです。依存していないパッケージのものは置きません。',
+  en: 'Both are optional peers of `@k8ordo/framework`. Nothing is placed for a package the application does not depend on.',
 });
 
 export const orderTitle = message({

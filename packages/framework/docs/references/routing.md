@@ -293,8 +293,12 @@ layout writes neither.
   `src/color-scheme.ts` that exports no `colorScheme` places nothing, and
   the build and `vite dev` say so.
 
-An application that does not depend on `@k8ordo/color-scheme` gets none
-of it: it is an optional peer of `@k8ordo/framework`.
+- **`@k8ordo/ui`**, when the application depends on it: its
+  `ToastProvider` goes around everything, so `useToast()` works on every
+  page. A `Modal` opens a layer of its own inside it, as it does anywhere.
+
+An application that does not depend on a package gets none of it: each is
+an optional peer of `@k8ordo/framework`.
 
 ## What the build refuses
 

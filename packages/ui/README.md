@@ -86,6 +86,7 @@ app restyles more than the library components.
 
 ```tsx
 // In your app entry point, when the app opens toasts with useToast
+// (under @k8ordo/framework, the framework places it: write none)
 import { ToastProvider } from '@k8ordo/ui';
 
 function App() {

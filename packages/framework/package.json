@@ -98,6 +98,7 @@
     "@k8ordo/i18n": "workspace:^",
     "@k8ordo/router": "workspace:^",
     "@k8ordo/state": "workspace:^",
+    "@k8ordo/ui": "workspace:^",
     "@types/compressible": "2.0.3",
     "@types/fresh": "0.5.3",
     "@types/mime-types": "3.0.1",
@@ -118,6 +119,7 @@
     "@k8ordo/i18n": "workspace:^",
     "@k8ordo/router": "workspace:^",
     "@k8ordo/state": "workspace:^",
+    "@k8ordo/ui": "workspace:^",
     "@vercel/functions": "^3.0.0",
     "oxc-transform-react": ">=0.152.0 <0.157.0",
     "react": ">=19.3.0",
@@ -132,6 +134,9 @@
       "optional": true
     },
     "@k8ordo/state": {
+      "optional": true
+    },
+    "@k8ordo/ui": {
       "optional": true
     },
     "@vercel/functions": {

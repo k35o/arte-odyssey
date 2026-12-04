@@ -2238,7 +2238,8 @@ const syncingId = open('info', 'Syncing…', {
 close(syncingId);
 ```
 
-`useToast` needs a `ToastProvider` above it, once at the app root. Inside a
+`useToast` needs a `ToastProvider` above it, once at the app root — under
+`@k8ordo/framework`, the one the framework places around every page. Inside a
 `Dialog` or a `Drawer`, `useToast` opens the toast in that `<dialog>`, since
 the top layer would cover one opened outside; it goes away when the dialog
 closes.
@@ -2251,8 +2252,11 @@ What `useToast()` returns:
 
 ### ToastProvider
 
-Holds the toasts `useToast` opens. Wrap the app root in it once; an
-application that opens no toasts needs no provider at all. The components'
+Holds the toasts `useToast` opens. Under `@k8ordo/framework` the framework
+places it around every page of an application that depends on
+`@k8ordo/ui`, and the application writes none. Elsewhere, wrap the app
+root in it once; an application that opens no toasts needs no provider at
+all. The components'
 own wording needs none either: it follows `@k8ordo/i18n` (i18n, below).
 
 ```tsx

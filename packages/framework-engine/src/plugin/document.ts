@@ -8,6 +8,7 @@ import { dependsOn, exportsOf } from '../generate/write';
 export const COLOR_SCHEME_MODULE = 'src/color-scheme.ts';
 
 const COLOR_SCHEME = '@k8ordo/color-scheme';
+const UI = '@k8ordo/ui';
 
 /**
  * The concerns the framework places for an application, read off its
@@ -18,6 +19,7 @@ const COLOR_SCHEME = '@k8ordo/color-scheme';
  */
 export type DocumentConcerns = {
   readonly colorScheme: string | null;
+  readonly toasts: boolean;
   readonly warning: string | null;
 };
 
@@ -40,8 +42,9 @@ const COLOR_SCHEME_UNEXPORTED = `${COLOR_SCHEME_MODULE} does not export \`colorS
 export const documentConcernsOf = async (
   root: string,
 ): Promise<DocumentConcerns> => {
+  const toasts = await uses(root, UI);
   if (!(await uses(root, COLOR_SCHEME))) {
-    return { colorScheme: null, warning: null };
+    return { colorScheme: null, toasts, warning: null };
   }
   const module = path.join(root, COLOR_SCHEME_MODULE);
   let source: string;
@@ -49,26 +52,26 @@ export const documentConcernsOf = async (
     source = await readFile(module, 'utf8');
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      return { colorScheme: null, warning: null };
+      return { colorScheme: null, toasts, warning: null };
     }
     throw error;
   }
   return exportsOf(source, module).has('colorScheme')
-    ? { colorScheme: module, warning: null }
-    : { colorScheme: null, warning: COLOR_SCHEME_UNEXPORTED };
+    ? { colorScheme: module, toasts, warning: null }
+    : { colorScheme: null, toasts, warning: COLOR_SCHEME_UNEXPORTED };
 };
 
 /**
  * `virtual:k8ordo/document` for one environment. The RSC environment only
- * learns whether a script rewrites `<html>`: the provider and the script
+ * learns whether a script rewrites `<html>`: the providers and the script
  * are client components, rendered by the HTML render and the browser.
  */
 export const documentModuleSource = (
-  { colorScheme }: DocumentConcerns,
+  { colorScheme, toasts }: DocumentConcerns,
   environment: string,
 ): string => {
   const rewritesHtml = `export const rewritesHtml = ${String(colorScheme !== null)};`;
-  if (environment === 'rsc' || colorScheme === null) {
+  if (environment === 'rsc') {
     return [
       rewritesHtml,
       'export const headElements = () => [];',
@@ -76,14 +79,32 @@ export const documentModuleSource = (
       '',
     ].join('\n');
   }
+  const providers = [
+    ...(colorScheme === null ? [] : ['ColorSchemeProvider']),
+    ...(toasts ? ['ToastProvider'] : []),
+  ];
+  const nested = providers.reduceRight(
+    (inner, name) =>
+      `createElement(${name}, ${name === 'ColorSchemeProvider' ? '{ scheme: colorScheme }' : 'null'}, ${inner})`,
+    'children',
+  );
   return [
-    "import { createElement } from 'react';",
-    `import { ColorSchemeProvider, ColorSchemeScript } from '${COLOR_SCHEME}';`,
-    `import { colorScheme } from ${JSON.stringify(colorScheme)};`,
+    ...(providers.length > 0 ? ["import { createElement } from 'react';"] : []),
+    ...(colorScheme === null
+      ? []
+      : [
+          `import { ColorSchemeProvider, ColorSchemeScript } from '${COLOR_SCHEME}';`,
+          `import { colorScheme } from ${JSON.stringify(colorScheme)};`,
+        ]),
+    ...(toasts ? [`import { ToastProvider } from '${UI}';`] : []),
     '',
     rewritesHtml,
-    "export const headElements = (nonce) => [createElement(ColorSchemeScript, { key: 'color-scheme', scheme: colorScheme, nonce })];",
-    'export const DocumentProviders = ({ children }) => createElement(ColorSchemeProvider, { scheme: colorScheme }, children);',
+    colorScheme === null
+      ? 'export const headElements = () => [];'
+      : "export const headElements = (nonce) => [createElement(ColorSchemeScript, { key: 'color-scheme', scheme: colorScheme, nonce })];",
+    providers.length === 0
+      ? 'export const DocumentProviders = null;'
+      : `export const DocumentProviders = ({ children }) => ${nested};`,
     '',
   ].join('\n');
 };

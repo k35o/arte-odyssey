@@ -66,8 +66,8 @@ export const providerTitle = message({
 });
 
 export const providerRoot = message({
-  ja: '`useToast`でトーストを出すなら、アプリのルートを`ToastProvider`で1回だけ囲みます。トーストを出さないアプリには、プロバイダは要りません。',
-  en: 'If the application opens toasts with `useToast`, wrap its root in `ToastProvider`, once. An application that opens no toasts needs no provider.',
+  ja: '`useToast`でトーストを出すなら、アプリのルートを`ToastProvider`で1回だけ囲みます。トーストを出さないアプリには、プロバイダは要りません。`@k8ordo/framework`のアプリでは、フレームワークが置くので書きません。',
+  en: 'If the application opens toasts with `useToast`, wrap its root in `ToastProvider`, once. An application that opens no toasts needs no provider. An application on `@k8ordo/framework` writes none: the framework places it.',
 });
 
 export const providerWordingBefore = message({

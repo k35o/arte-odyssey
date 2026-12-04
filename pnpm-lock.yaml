@@ -913,6 +913,9 @@ importers:
       '@k8ordo/state':
         specifier: workspace:^
         version: link:../state
+      '@k8ordo/ui':
+        specifier: workspace:^
+        version: link:../ui
       '@types/compressible':
         specifier: 2.0.3
         version: 2.0.3

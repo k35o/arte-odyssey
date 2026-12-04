@@ -4,7 +4,7 @@ import { SERVER_STYLESHEETS, STYLESHEET_ORDER_HREF } from './stylesheets';
 
 /**
  * The providers of the concerns the framework places for an application —
- * its colour scheme's — nested, around everything.
+ * its colour scheme's, its toasts' — nested, around everything.
  */
 export type DocumentProviders = ComponentType<{ readonly children: ReactNode }>;
 

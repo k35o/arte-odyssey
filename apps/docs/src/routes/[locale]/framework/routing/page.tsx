@@ -536,6 +536,9 @@ export default function FrameworkRoutingPage() {
         <p>
           <Rich>{t.placedSuppress()}</Rich>
         </p>
+        <p>
+          <Rich>{t.placedToast()}</Rich>
+        </p>
         <Note>
           <p>
             <Rich>{t.placedOptional()}</Rich>

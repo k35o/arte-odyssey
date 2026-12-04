@@ -42,31 +42,33 @@ const app = async (
 };
 
 describe('documentConcernsOf', () => {
-  it('places nothing for an application that does not list @k8ordo/color-scheme', async () => {
+  it('places nothing for an application that lists neither package', async () => {
     const root = await app({}, 'export const colorScheme = {};');
     expect(await documentConcernsOf(root)).toStrictEqual({
       colorScheme: null,
+      toasts: false,
       warning: null,
     });
   });
 
-  it('places nothing when the application lists @k8ordo/color-scheme but cannot resolve it', async () => {
+  it('places nothing for a package the application lists but cannot resolve', async () => {
     const root = await app(
-      { '@k8ordo/color-scheme': '^5.0.0' },
+      { '@k8ordo/color-scheme': '^5.0.0', '@k8ordo/ui': '^5.0.0' },
       'export const colorScheme = {};',
     );
     expect(await documentConcernsOf(root)).toStrictEqual({
       colorScheme: null,
+      toasts: false,
       warning: null,
     });
   });
 });
 
-describe('documentConcernsOf, with @k8ordo/color-scheme installed', () => {
-  const listed = { '@k8ordo/color-scheme': '^5.0.0' };
-  const installed = ['@k8ordo/color-scheme'];
+describe('documentConcernsOf, with the packages installed', () => {
+  const listed = { '@k8ordo/color-scheme': '^5.0.0', '@k8ordo/ui': '^5.0.0' };
+  const installed = ['@k8ordo/color-scheme', '@k8ordo/ui'];
 
-  it('places the colour scheme src/color-scheme.ts exports', async () => {
+  it('places the colour scheme src/color-scheme.ts exports, and the toasts', async () => {
     const root = await app(
       listed,
       'export const colorScheme = defineColorScheme();',
@@ -74,6 +76,7 @@ describe('documentConcernsOf, with @k8ordo/color-scheme installed', () => {
     );
     expect(await documentConcernsOf(root)).toStrictEqual({
       colorScheme: path.join(root, 'src/color-scheme.ts'),
+      toasts: true,
       warning: null,
     });
   });
@@ -86,6 +89,7 @@ describe('documentConcernsOf, with @k8ordo/color-scheme installed', () => {
     );
     const concerns = await documentConcernsOf(root);
     expect(concerns.colorScheme).toBeNull();
+    expect(concerns.toasts).toBe(true);
     expect(concerns.warning).toMatch(
       /^src\/color-scheme\.ts does not export `colorScheme` by name/,
     );
@@ -95,25 +99,27 @@ describe('documentConcernsOf, with @k8ordo/color-scheme installed', () => {
     const root = await app(listed, undefined, installed);
     expect(await documentConcernsOf(root)).toStrictEqual({
       colorScheme: null,
+      toasts: true,
       warning: null,
     });
   });
 });
 
 describe('documentModuleSource', () => {
-  const colorScheme = {
+  const both = {
     colorScheme: '/app/src/color-scheme.ts',
+    toasts: true,
     warning: null,
   };
 
   it('tells the RSC environment only that <html> is rewritten, importing no client component', () => {
-    const source = documentModuleSource(colorScheme, 'rsc');
+    const source = documentModuleSource(both, 'rsc');
     expect(source).toContain('export const rewritesHtml = true;');
     expect(source).not.toContain('import');
   });
 
-  it('places the colour scheme’s script and provider, from the definition src/color-scheme.ts exports', () => {
-    const source = documentModuleSource(colorScheme, 'ssr');
+  it('places the colour scheme’s script and provider around the toasts’, from the definition src/color-scheme.ts exports', () => {
+    const source = documentModuleSource(both, 'ssr');
     expect(source).toContain(
       'import { colorScheme } from "/app/src/color-scheme.ts";',
     );
@@ -121,16 +127,28 @@ describe('documentModuleSource', () => {
       "export const headElements = (nonce) => [createElement(ColorSchemeScript, { key: 'color-scheme', scheme: colorScheme, nonce })];",
     );
     expect(source).toContain(
-      'export const DocumentProviders = ({ children }) => createElement(ColorSchemeProvider, { scheme: colorScheme }, children);',
+      'export const DocumentProviders = ({ children }) => createElement(ColorSchemeProvider, { scheme: colorScheme }, createElement(ToastProvider, null, children));',
     );
   });
 
-  it('places nothing for an application without a colour scheme', () => {
+  it('places the toasts alone, rewriting nothing, for an application without a colour scheme', () => {
     const source = documentModuleSource(
-      { colorScheme: null, warning: null },
+      { colorScheme: null, toasts: true, warning: null },
       'client',
     );
     expect(source).toContain('export const rewritesHtml = false;');
+    expect(source).toContain('export const headElements = () => [];');
+    expect(source).toContain(
+      'export const DocumentProviders = ({ children }) => createElement(ToastProvider, null, children);',
+    );
+    expect(source).not.toContain('@k8ordo/color-scheme');
+  });
+
+  it('places no provider for an application that uses neither package', () => {
+    const source = documentModuleSource(
+      { colorScheme: null, toasts: false, warning: null },
+      'client',
+    );
     expect(source).toContain('export const DocumentProviders = null;');
     expect(source).not.toContain('import');
   });

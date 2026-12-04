@@ -99,7 +99,8 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   framework places with nothing in the root layout (`@k8ordo/color-scheme`'s
   script first in `<head>`, signed, and provider around everything, from a
   `src/color-scheme.ts` exporting `colorScheme`, the root layout's `<html>`
-  hydrated with `suppressHydrationWarning`),
+  hydrated with `suppressHydrationWarning`; `@k8ordo/ui`'s `ToastProvider`
+  when the application depends on it),
   `loading.tsx`, `route.ts` (methods and `405` under server
   mode, a file under static mode), the generated `.k8ordo/` files (the
   route table, and the `Register`s: the table's, `@k8ordo/i18n`'s when

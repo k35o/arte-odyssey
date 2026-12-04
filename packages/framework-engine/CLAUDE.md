@@ -653,11 +653,12 @@ pnpm check         # check:write to auto-fix
   `virtual:k8ordo/document` (`plugin/document.ts`) is generated per
   environment from `documentConcernsOf`: `@k8ordo/color-scheme` when the
   application lists it, resolves it and `src/color-scheme.ts` exports
-  `colorScheme` (read by syntax; one that does not is warned about once).
-  It is the framework's optional peer: only this generated source names
-  it, never the engine's code. The HTML render and the browser get
-  `headElements` (`ColorSchemeScript`) and `DocumentProviders`
-  (`ColorSchemeProvider`), which `DocumentRoot` puts around the
+  `colorScheme` (read by syntax; one that does not is warned about once),
+  and `@k8ordo/ui` when it lists and resolves that. Both are the
+  framework's optional peers: only this generated source names them, never
+  the engine's code. The HTML render and the browser get `headElements`
+  (`ColorSchemeScript`) and `DocumentProviders` (`ColorSchemeProvider`
+  around `ToastProvider`), which `DocumentRoot` puts around the
   application in both, so ids stay the same; the RSC environment gets only
   `rewritesHtml`, importing no client component. A root layout writes its
   own `<head>`, which leaves no place in the tree for an element of the
@@ -1208,7 +1209,7 @@ src/
   runtime/env-store.ts       settleEnv, run as the handler loads, and what env reads
   runtime/env.ts             @k8ordo/framework/env: env, Register, Env
   runtime/testing.ts         @k8ordo/framework/testing: resetFramework, the hydrating pathname and the env sources forgotten
-  plugin/document.ts         virtual:k8ordo/document: the concerns placed (src/color-scheme.ts), per environment
+  plugin/document.ts         virtual:k8ordo/document: the concerns placed (src/color-scheme.ts, @k8ordo/ui), per environment
   runtime/document-head.ts   the head scripts placed, marked, and taken out before hydration
   plugin/env.ts              publicEnv (the client declaration's defines), the environment handed to vite dev and a static build, virtual:k8ordo/env, the import refusal
   runtime/virtual.d.ts       types of virtual:k8ordo/routes, virtual:k8ordo/env and K8ORDO_MODE
