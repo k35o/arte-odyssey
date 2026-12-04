@@ -63,7 +63,7 @@ describe('acceptLocale', () => {
       localeStorageSlot.set(undefined);
       Object.assign(process, { getBuiltinModule: undefined });
       expect(() => acceptLocale({ locale: 'en' })).toThrow(
-        /^acceptLocale: this runtime has no AsyncLocalStorage/u,
+        /^locales\.params: this runtime has no AsyncLocalStorage/u,
       );
       expect(() => acceptLocale({ locale: 'fr' })).not.toThrow();
     } finally {

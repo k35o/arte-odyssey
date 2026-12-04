@@ -225,7 +225,9 @@ describe('localize / delocalize', () => {
   });
 
   it('refuses to localize something that is not a pathname', () => {
-    expect(() => locales.localize('ui', 'en')).toThrow(/not a pathname/u);
+    expect(() => locales.localize('ui', 'en')).toThrow(
+      /^locales\.localize: "ui" is not a pathname/u,
+    );
   });
 });
 

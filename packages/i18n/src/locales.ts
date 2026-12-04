@@ -292,7 +292,7 @@ export const defineLocales = <
   const localize = (pathname: string, locale: L): string => {
     if (pathname !== '' && !pathname.startsWith('/')) {
       throw new TypeError(
-        `localize: ${JSON.stringify(pathname)} is not a pathname — it does not start with "/"`,
+        `locales.localize: ${JSON.stringify(pathname)} is not a pathname — it does not start with "/"`,
       );
     }
     const rest = delocalize(pathname === '' ? '/' : pathname).pathname;

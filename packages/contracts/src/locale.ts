@@ -154,7 +154,7 @@ export const acceptLocale = (
   const storage = localeStorage();
   if (storage === null) {
     throw new Error(
-      'acceptLocale: this runtime has no AsyncLocalStorage to scope a locale to',
+      'locales.params: this runtime has no AsyncLocalStorage to scope a locale to',
     );
   }
   // 描画を包めないので run ではなく enterWith で書く。どの描画に届くかは、
