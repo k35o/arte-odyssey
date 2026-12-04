@@ -155,6 +155,6 @@ export const orderTitle = message({
 });
 
 export const orderWhen = message({
-  ja: 'guardは、`paramsSchema`の宣言がパラメータを読んだあと、Server Actionと描画の前に実行されます。`redirect.ts`はどのguardよりも先に応答を返します。`[locale]`の下のguardでは、URLが示すロケールがすでに決まっています。guardが書いたCookieは、そのあとのServer Actionで読めます。',
-  en: 'A guard runs after the `paramsSchema` declarations have read the params, and before the Server Action and the render. A `redirect.ts` answers before any guard. A guard under `[locale]` already has the locale the URL names, and a Server Action after it can read the cookies the guard wrote.',
+  ja: 'guardは、`params`の宣言がパラメータを読んだあと、Server Actionと描画の前に実行されます。`redirect.ts`はどのguardよりも先に応答を返します。`[locale]`の下のguardでは、URLが示すロケールがすでに決まっています。guardが書いたCookieは、そのあとのServer Actionで読めます。',
+  en: 'A guard runs after the `params` declarations have read the params, and before the Server Action and the render. A `redirect.ts` answers before any guard. A guard under `[locale]` already has the locale the URL names, and a Server Action after it can read the cookies the guard wrote.',
 });

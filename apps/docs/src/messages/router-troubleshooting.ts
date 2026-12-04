@@ -61,23 +61,23 @@ export const paramsCause = message({
 });
 
 export const paramsFix = message({
-  ja: 'ページのコンポーネントの中で、そのページのパターンを渡して呼びます。複数のページで使うコンポーネントでは、`useRoute`で型の無い`params`を読むか、`useMatch`で開いているページを調べます。',
-  en: 'Call it in the page component, with that page’s pattern. In a component shared by several pages, read untyped `params` with `useRoute`, or check which page is open with `useMatch`.',
+  ja: 'ページのコンポーネントの中で、そのページのパターンを渡して呼びます。複数のページで使うコンポーネントでは、`useMatch`で開いているページとその`params`を調べます。',
+  en: 'Call it in the page component, with that page’s pattern. In a component shared by several pages, check which page is open, and its `params`, with `useMatch`.',
 });
 
 export const frameworkTitle = message({
-  ja: '`useRoute: no matched <Router> above it`',
-  en: '`useRoute: no matched <Router> above it`',
+  ja: '`useParams: no matched <Router> above it`',
+  en: '`useParams: no matched <Router> above it`',
 });
 
 export const frameworkCause = message({
-  ja: '`useRoute`と`useParams`は、`<Router>`の照合の結果を読みます。`<Router>`の外や、`<Router>`の無い`@k8ordo/framework`の下で呼ぶと、このエラーになります。`useParams`のエラーは`useParams:`で始まります。',
-  en: '`useRoute` and `useParams` read the match held by `<Router>`. Called outside `<Router>`, or under `@k8ordo/framework`, which has no `<Router>`, they throw this error. From `useParams` it starts with `useParams:`.',
+  ja: '`useParams`は、`<Router>`の照合の結果を読みます。`<Router>`の外や、`<Router>`の無い`@k8ordo/framework`の下で呼ぶと、このエラーになります。',
+  en: '`useParams` reads the match held by `<Router>`. Called outside `<Router>`, or under `@k8ordo/framework`, which has no `<Router>`, it throws this error.',
 });
 
 export const frameworkFix = message({
   ja: '自分で`<Router>`を置くアプリでは、その下で呼びます。フレームワークの下では、Client Componentで今の場所を知るのに`usePathname`か`useMatch`を使います。ページが`params`を受け取る方法は、',
-  en: 'In an app that mounts `<Router>` itself, call them under it. Under the framework, use `usePathname` or `useMatch` to know where you are in a Client Component. For how a page receives `params`, see ',
+  en: 'In an app that mounts `<Router>` itself, call it under it. Under the framework, use `usePathname` or `useMatch` to know where you are in a Client Component. For how a page receives `params`, see ',
 });
 
 export const frameworkFixAfter = message({
@@ -96,8 +96,8 @@ export const pathnameCause = message({
 });
 
 export const pathnameFix = message({
-  ja: '`<Router>`の下か、フレームワークが描画するページの中で使います。`useInterceptedNavigation`で自前のホストを作っているときは、`<PathnameProvider>`で描画中のパスを渡します。',
-  en: 'Use it under `<Router>` or in a page the framework renders. In a host of your own built on `useInterceptedNavigation`, provide the pathname being rendered through `<PathnameProvider>`.',
+  ja: '`<Router>`の下か、フレームワークが描画するページの中で使います。`@k8ordo/router/host`で自前のホストを作っているときは、同じ入口の`<PathnameProvider>`で描画中のパスを渡します。',
+  en: 'Use it under `<Router>` or in a page the framework renders. In a host of your own built on `@k8ordo/router/host`, provide the pathname being rendered through that entry’s `<PathnameProvider>`.',
 });
 
 export const earlyTitle = message({

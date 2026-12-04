@@ -2,8 +2,8 @@
 
 import { createContext, use, useEffect, useEffectEvent, useRef } from 'react';
 
-/** What `usePageShow` hands its callback about the page the visitor was shown. */
-export type PageShow = {
+/** What `usePageView` hands its callback about the page the visitor was shown. */
+export type PageView = {
   /**
    * The URL the page was shown at. For the document's own load it is the URL
    * the document was loaded at, so a search a script or a state update
@@ -43,7 +43,7 @@ export const DOCUMENT_LOAD: Shown = { id: -1, page: null };
  */
 export const ShownPage = createContext<Shown | null>(null);
 
-const pageShowOf = ({ page }: Shown): PageShow => {
+const pageViewOf = ({ page }: Shown): PageView => {
   if (page !== null) {
     return { url: new URL(page.url), navigationType: page.navigationType };
   }
@@ -58,7 +58,10 @@ const pageShowOf = ({ page }: Shown): PageShow => {
 
 /**
  * Calls `callback` when the visitor is shown a page with this component on it
- * — to count a view, or to tell an analytics tool. A page is shown by the
+ * — to count a view, or to tell an analytics tool. It is not the DOM's
+ * `pageshow`, which a document fires for its own load and for the
+ * back/forward cache only: a page change the router renders is a view too,
+ * and a navigation within a page is none. A page is shown by the
  * document's load (at hydration), by a page change (a link, a
  * `navigation.navigate()`, going back or forward to another page), and by the
  * back/forward cache bringing the document back. A navigation that keeps the
@@ -78,11 +81,11 @@ const pageShowOf = ({ page }: Shown): PageShow => {
  * It needs a `<Router>` above it, or a page rendered by `@k8ordo/framework`
  * around it, and throws without one.
  */
-export function usePageShow(callback: (page: PageShow) => void): void {
+export function usePageView(callback: (page: PageView) => void): void {
   const shown = use(ShownPage);
   if (shown === null) {
     throw new Error(
-      'usePageShow: no <Router> above it, and no page rendered by @k8ordo/framework around it',
+      'usePageView: no <Router> above it, and no page rendered by @k8ordo/framework around it',
     );
   }
   const show = useEffectEvent(callback);
@@ -92,6 +95,6 @@ export function usePageShow(callback: (page: PageShow) => void): void {
   useEffect(() => {
     if (told.current === shown.id) return;
     told.current = shown.id;
-    show(pageShowOf(shown));
+    show(pageViewOf(shown));
   }, [shown]);
 }

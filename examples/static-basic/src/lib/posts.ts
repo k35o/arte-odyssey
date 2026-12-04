@@ -1,4 +1,4 @@
-import { withBase } from '@k8ordo/framework';
+import { href } from '@k8ordo/framework';
 
 import type { Post } from '../components/post';
 
@@ -8,7 +8,7 @@ import type { Post } from '../components/post';
 let posts: Promise<readonly Post[]> | undefined;
 
 export const readPosts = (): Promise<readonly Post[]> =>
-  (posts ??= fetch(withBase('/posts.json')).then(async (response) => {
+  (posts ??= fetch(href('/posts.json')).then(async (response) => {
     if (!response.ok) {
       throw new Error(
         `the posts could not be read (${String(response.status)})`,

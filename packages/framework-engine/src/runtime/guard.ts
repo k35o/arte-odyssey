@@ -9,7 +9,7 @@ import { inPhase } from './request-scope';
  * navigation's payload request too, under the page's URL — and the params of
  * the pattern its directory puts it under, as the pathname carried them — a
  * string each, a rest param its segments — since a guard runs above the page
- * and every layout, where no schema has typed them.
+ * and every layout, where no declaration has typed them.
  */
 export type GuardContext<P extends string = string> = {
   readonly request: Request;

@@ -20,7 +20,7 @@ const ACCESSORS = `themeState.storageKey;
 themeState.inlineRead();
 // '(()=>{try{const v=JSON.parse(localStorage.getItem("k8ordo-state:theme"));…})()'`;
 
-const LAYOUT = `import type { ReactNode } from 'react';
+const LAYOUT = `import type { LayoutProps } from '@k8ordo/framework';
 
 import { themeState } from '../state';
 
@@ -33,9 +33,7 @@ const applyTheme = \`(() => {
 
 export default function RootLayout({
   children,
-}: {
-  children: ReactNode;
-}) {
+}: LayoutProps<'/'>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -79,7 +77,7 @@ export default function StateBeforeHydrationPage() {
         <CodeBlock
           code={LAYOUT}
           lang="tsx"
-          marks={{ 6: 'highlight', 18: 'highlight', 20: 'highlight' }}
+          marks={{ 6: 'highlight', 16: 'highlight', 18: 'highlight' }}
           title="src/routes/layout.tsx"
         />
         <p>

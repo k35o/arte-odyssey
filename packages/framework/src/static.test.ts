@@ -433,14 +433,14 @@ describe('the shells a build writes', () => {
     ]);
   });
 
-  it('refuses a shell a params schema refused', async () => {
+  it('refuses a shell a params declaration refused', async () => {
     await routeFiles(POSTS);
     const answers = site();
     delete answers['/posts/!fallback'];
     await handlerAnswering(answers);
 
     await expect(hooks().build()).rejects.toThrow(
-      'the shells stand where a params schema refuses the values above them: /posts/:id',
+      'the shells stand where a params declaration refuses the values above them: /posts/:id',
     );
   });
 

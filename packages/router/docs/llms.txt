@@ -22,12 +22,13 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   (`finished` after commit, scroll to top or fragment on a new page, and
   back to where an entry was left on back and forward), how
   a `<ViewTransition>` animates page changes by the router's transition
-  types, `usePageShow` for counting the pages a visitor is shown, and how
+  types, `usePageView` for counting the pages a visitor is shown, how
   the framework reuses the navigation half (an application on
   `@k8ordo/framework` imports that half from `@k8ordo/framework`, which
-  re-exports it, with this package installed as its peer).
+  re-exports it, with this package installed as its peer), what a host of
+  its own builds on, and testing (`resetRouter` from `@k8ordo/router/testing`).
 
-## Entry point
+## Entry points
 
 - `@k8ordo/router` — `defineRoutes(record)` throws a `TypeError` naming the
   pattern and the rule for any leaf pattern outside the grammar (a segment is
@@ -36,12 +37,12 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   `foo-:bar` are refused), and returns a table that answers
   `match(pathname)`, the first pattern that fits, and `matchAll(pathname)`,
   every one in declaration order — the framework walks the second and passes
-  over a fit whose param a `paramsSchema` declaration refused; `<Router routes>` mounts it on the Navigation API and
+  over a fit whose param a `params` declaration refused; `<Router routes>` mounts it on the Navigation API and
   `<Outlet />` renders the rest of the matched stack; a branch's `error`
   component (props `ErrorProps`, `{ error, reset }`; type `ErrorComponent`)
   renders in the layout's hole when what is below throws; the next
-  `NavigationGeneration` clears the failure without remounting what the
-  boundary wraps. `href(pattern, params?)` builds the URL from the pattern
+  page change clears the failure without remounting what the boundary
+  wraps. `href(pattern, params?)` builds the URL from the pattern
   **string** alone — no table import, so no cycle — with params inferred
   from the literal and the pattern itself checked against
   `interface Register { routes }`, which an application augments (without it,
@@ -59,11 +60,11 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   `useParams(pattern)` returns
   typed params and throws if rendered under a different pattern; under the
   framework `Register` also carries `params` — the type each pattern's
-  `paramsSchema` declaration (`field.object({ … })`) reads, a param the
+  `params` declaration (`field.object({ … })`) reads, a param the
   pattern names never `undefined` — so `href` takes a param as the page receives it
-  (`ParsedParams` / `ParsedParamsMap` / `ParamsSchemaFor` / `ParamsOf` /
-  `ErrorComponent` are the types the generated code imports); `useRoute()`
-  is the untyped form. `@k8ordo/state` builds on the URL `href` returns
+  (`ParsedParams` / `ParsedParamsMap` / `ParamsDeclarationFor` / `ParamsOf` /
+  `ErrorComponent` are the types the generated code imports); a component
+  several pages share asks `useMatch` instead. `@k8ordo/state` builds on the URL `href` returns
   (`listState.href(href('/products'), { page: 2 })`), with no `Register` of
   its own; a path is never checked on its own — a URL is built with `href`.
   `usePathname()` reads the platform's
@@ -82,7 +83,9 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   puts it in front of every link (so `href` returns a `string`
   URL, not a table path) and `usePathname` / `<Router>` take it off, a URL
   outside it being left to the browser — `withBase(pathname, base?)` /
-  `withoutBase(pathname, base?)` (`null` outside the base) are the two steps;
+  `withoutBase(pathname, base?)` (`null` outside the base) are the two steps,
+  for a path outside the table (a file in `public/`) — a URL of the table,
+  a `fetch()` of a framework `route.ts` included, is `href`'s;
   `usePendingPathname()` is where a page change in progress is going (`null`
   when none is), for a pending indicator; a branch's `loading` component
   shows while what is below it suspends (a `<Suspense>` inside its `error`
@@ -96,19 +99,14 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   says the mode has one), and `RouteContext<P>` types a framework `route.ts` method export's
   `{ request, params }`. `notFound()` says, from a framework page, that its pathname is not a
   page after all — the framework answers with the nearest `not-found.tsx`
-  under a 404 — and `isNotFound(value)` recognises what it throws.
-  `<PathnameProvider pathname>` seeds it for a server render and hydration,
-  and is mounted by `<Router>` and by the framework's runtime, never by an
-  application; `<BrowserPathname>` is the opposite seed — below it a server
-  render's `usePathname` (and `useMatch`) waits for the browser with
-  `use(browser())`, leaving the nearest `<Suspense>` to it — mounted by the
-  framework's runtime around a `fallback.tsx`, never by an application. Every page change renders in the background, outside any
+  under a 404 — and `isNotFound(value)` recognises what it throws. Every page change renders in the background, outside any
   pending async action (so awaiting `finished` inside one settles), tagged
   `navigation` and `navigation-push` / `navigation-replace` /
   `navigation-traverse` (`addTransitionType`), so a `<ViewTransition
   update={{ navigation: 'auto', default: 'none' }}>` around the pages'
   hole animates page changes and no other transition.
-  `usePageShow(callback)` calls `callback({ url, navigationType })` after
+  `usePageView(callback)` — not the DOM's `pageshow`, which a page change
+  never fires — calls `callback({ url, navigationType })` after
   paint each time the visitor is shown a page with the component on it — the
   document's load (`navigation.activation`'s kind and URL, `reload`
   included), a page change (`push` / `replace` / `traverse`), and the
@@ -117,16 +115,7 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   its page when it appears; Strict Mode and `<Activity>` do not tell it
   twice), never for a navigation that keeps the pathname, and throws without a
   `<Router>` or a framework page around it; in the root layout it hears every
-  page, in a page only that page. `useInterceptedNavigation({claim, load, apply})` returns
-  `{ generation, shown }` — the host provides them under
-  `<NavigationGeneration>` and `<ShownPage>` — and is the
-  navigation primitive `<Router>` is built on, and the seam the framework
-  uses to render server-produced trees instead; its host renders what
-  `apply` set through `useDeferredValue`; its optional `refresh(url)` says
-  whether a same-pathname navigation still has to load (the page showing reads
-  the search), which then loads in place — no focus reset or transition
-  types, and no scroll but going back or forward, which returns to where
-  that entry was left once the page loaded again is on screen.
+  page, in a page only that page.
   Exported types, by group — the table: `Routes` (`{ kind, record, match, matchAll }`),
   `RoutesRecord`, `RouteNode`, `RouteComponent`, `Match`, `ErrorComponent`,
   `ErrorProps`; patterns: `PatternOf`, `NavigablePatternOf`,
@@ -134,9 +123,35 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   `RegisteredNavigablePattern`, `RegisteredParams` (what a link takes),
   `RegisteredPageParams` (what a page receives), `PageProps`, `LayoutProps`;
   paths and params declarations: `ParamsOf`, `PathFor`, `ParamValue`,
-  `SchemaOutput` (what a declaration reads), `ParamsSchemaFor` (the
-  `field.object({ … })` a pattern's route file may declare), `ParsedParams`,
+  `ParamsDeclarationFor` (the `field.object({ … })` a pattern's route file
+  may export as `params`), `ParsedParams`,
   `ParsedParamsMap`; options and handlers: `MatchOptions`
   (`{ inclusive? }`), `BoundParams` (what `bindParams`'s source returns),
-  `NavigationHandler` (`{ claim, load, apply, refresh? }`), `PageShow`
-  (`{ url, navigationType }`, what `usePageShow`'s callback receives).
+  `PageView` (`{ url, navigationType }`, what `usePageView`'s callback
+  receives).
+- `@k8ordo/router/host` — what a host builds a router from; `<Router>` and
+  `@k8ordo/framework`'s client runtime are the two hosts, and an application
+  never imports it. `useInterceptedNavigation({ claim, load, apply,
+  refresh? })` (`NavigationHandler`) is the navigation primitive: it
+  intercepts, loads and applies, and returns `{ generation, shown }`; the
+  host renders what `apply` set through `useDeferredValue`, and the optional
+  `refresh(url)` says whether a same-pathname navigation still has to load
+  (the page showing reads the search), which then loads in place — no focus
+  reset or transition types, and no scroll but going back or forward, which
+  returns to where that entry was left once the page loaded again is on
+  screen. The host provides `generation` under `<NavigationGeneration>`
+  (what clears a branch's `error` boundary), `shown` (type `Shown`) under
+  `<ShownPage>` (what `usePageView` hears), the pathname the tree on screen
+  was applied for under `<TreePathname>` (what `@k8ordo/state`'s page
+  states read), and the pathname a render is for under
+  `<PathnameProvider pathname>` (what `usePathname` reads on the server and
+  while hydrating); `<BrowserPathname>` is the opposite — below it a server
+  render's `usePathname` (and `useMatch`) waits for the browser with
+  `use(browser())`, leaving the nearest `<Suspense>` to it, as the
+  framework's runtime does around a `fallback.tsx`.
+- `@k8ordo/router/testing` — the entry for tests, kept out of the main one:
+  `resetRouter()` forgets what the router keeps for the document between
+  navigations — the position each history entry was left at (with its copy
+  in `sessionStorage`) and the pathname a page change is loading, which a
+  `<Router>` unmounted before that page arrived leaves for the next test's
+  `usePendingPathname()`. Unmount what was rendered first.

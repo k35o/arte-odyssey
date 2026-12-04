@@ -88,7 +88,7 @@ export type Locales<
   readonly delocalize: (pathname: string) => Delocalized<L>;
   /**
    * The params declaration of a `[locale]` route segment, for
-   * `@k8ordo/framework`: `export const paramsSchema = locales.paramsSchema`
+   * `@k8ordo/framework`: `export const params = locales.paramsSchema`
    * makes `/fr/…` a pathname the pattern does not answer. On a server, the
    * framework makes the locale it accepted the current one for the render of
    * the page that accepted it, which is how `getLocale()` knows it there.
