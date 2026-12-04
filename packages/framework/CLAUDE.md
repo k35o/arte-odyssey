@@ -121,15 +121,15 @@ pnpm check         # check:write to auto-fix
   declarations read where they declare one — and is spelled as `href` does
   (`String(value)`), which `segmentOf` escapes. The params above are what
   the layouts above the file's directory read — the shells' rule: their
-  `paramsSchema` exports, outer first, never the page beside the file or a
+  `params` exports, outer first, never the page beside the file or a
   layout in its own directory, which may read the parameter being asked
   for — and `Paths` types them as exactly that, from the generated
-  `pathsParams` the router's `Register` carries (`PathsSchemas`), with the
+  `pathsParams` the router's `Register` carries (`PathsDeclarations`), with the
   string for a parameter none of them reads. Two `paths.ts` in sibling
   route groups share a pattern and so one type: the union of what each
   receives, never narrower than one of them. `suppliedFrom` hands
   `valuesOf` the spellings, and the engine's `pathValues` reads them with
-  those declarations (`paths[file].schemas`) through `parseParams`; when one
+  those declarations (`paths[file].declarations`) through `parseParams`; when one
   refuses it answers `null` instead of asking the file, and `suppliedFrom`
   names every such place in one problem, as the build names the shells
   standing under a refused value. `paths-above.test.ts` holds a `[year]`
@@ -165,14 +165,14 @@ pnpm check         # check:write to auto-fix
   `redirect.ts` are written against — route files of either mode, so
   neither type is on `./server`, which static mode refuses — and the same
   test holds that these are the only names of its own. There is no `field`:
-  a route's `paramsSchema` and `src/env.ts`'s `server` and `client` are
+  a route's `params` and `src/env.ts`'s `server` and `client` are
   built with `@k8ordo/field`'s, a required peer the engine's runtime imports
   by name (never bundled, so an application's declarations and the runtime
   read one copy). What a param or a variable cannot hold — a `password`, a
   `file`, `messages` — is refused by the engine (its `CLAUDE.md`).
-  `useParams` and `useRoute` are withheld because the framework never
-  renders a `<Router>`. The router stays a peer and is never bundled, so a
-  page and the framework share its one copy.
+  `useParams` is withheld because the framework never renders a `<Router>`.
+  The router stays a peer and is never bundled, so a page and the framework
+  share its one copy.
 - **The generated files name this package, never the router.** They import
   from `./generated` (`defineRoutes`, the shape types, `Register`), and
   `register.gen.ts` augments `Register` there; the re-export carries the
@@ -226,7 +226,8 @@ pnpm check         # check:write to auto-fix
   reach no package.
   `./serve` (`src/serve.ts`) is the Node server, and
   `./vercel` the Vercel plugin. The root and `./generated` are the router's
-  names and the `Paths` and `RedirectTarget` types, nothing else. `examples/server-basic`'s handler test runs
+  names and the `Paths` type, plus `RedirectTarget` on the root and
+  `RedirectFrom` on `./generated`, nothing else. `examples/server-basic`'s handler test runs
   `./serve` with Vite unresolvable, as a server of your own would, to hold
   the split. The types are split too:
   every server-mode `register.gen.ts` imports `./server`, so its `.d.mts`

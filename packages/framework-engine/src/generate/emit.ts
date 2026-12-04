@@ -32,7 +32,7 @@ const ownFile = (dir: RouteDir): string | null => dir.page ?? dir.route;
 
 /**
  * What holds a directory's own place in the table. A redirect.ts renders
- * nothing and is not what a guard or a schema answers for, but it matches in
+ * nothing and is not what a guard or a declaration answers for, but it matches in
  * declaration order with the pages, literals before params, as they do.
  */
 const placeOf = (dir: RouteDir): string | null => ownFile(dir) ?? dir.redirect;
@@ -198,9 +198,9 @@ export type EmitOptions = {
   readonly importPrefix: string;
   /** Whether a page receives the request: only a running server has one. */
   readonly mode?: Mode;
-  /** Route files (relative to the routes root) that export a `paramsSchema`. */
+  /** Route files (relative to the routes root) that export a `params` declaration. */
   readonly withParams?: ReadonlySet<string>;
-  /** Pages (relative to the routes root) that export a `search` url schema. */
+  /** Pages (relative to the routes root) that export a `search` url declaration. */
   readonly withSearch?: ReadonlySet<string>;
 };
 
@@ -307,7 +307,7 @@ type Belief = {
     | 'fallback'
     | 'paths';
   /** Schema-declaring files along the stack, outer-first, the file's own last. */
-  readonly schemas: readonly string[];
+  readonly declarations: readonly string[];
 };
 
 /**
@@ -318,7 +318,7 @@ type Belief = {
  * the alternative is asking every route file to restate a pattern its own
  * directory already states.
  *
- * A page's belief also carries the `paramsSchema` exports that run before it
+ * A page's belief also carries the `params` exports that run before it
  * renders: every layout's above it that declared one, then its own. A
  * not-found's carries the layouts' above it, which run for what they write to
  * the render's context and never refuse it — a catch-all answers what nothing
@@ -340,7 +340,7 @@ const beliefs = (
   ): void => {
     const here = dir.kind === 'root' ? '' : prefix;
     const own = here === '' ? '/' : here;
-    const layoutSchemas =
+    const layoutDeclarations =
       dir.layout !== null && withParams.has(dir.layout)
         ? [...inherited, dir.layout]
         : inherited;
@@ -348,7 +348,7 @@ const beliefs = (
       found.set(dir.layout, {
         pattern: own,
         kind: 'layout',
-        schemas: layoutSchemas,
+        declarations: layoutDeclarations,
       });
     }
     const answers = ownFile(dir);
@@ -356,39 +356,47 @@ const beliefs = (
       found.set(answers, {
         pattern: own,
         kind: dir.page === null ? 'route' : 'page',
-        schemas: withParams.has(answers)
-          ? [...layoutSchemas, answers]
-          : layoutSchemas,
+        declarations: withParams.has(answers)
+          ? [...layoutDeclarations, answers]
+          : layoutDeclarations,
       });
     }
     if (dir.notFound !== null) {
       found.set(dir.notFound, {
         pattern: `${here}/*`,
         kind: 'notFound',
-        schemas: layoutSchemas,
+        declarations: layoutDeclarations,
       });
     }
     if (dir.error !== null) {
-      found.set(dir.error, { pattern: own, kind: 'error', schemas: [] });
+      found.set(dir.error, { pattern: own, kind: 'error', declarations: [] });
     }
     if (dir.loading !== null) {
-      found.set(dir.loading, { pattern: own, kind: 'loading', schemas: [] });
+      found.set(dir.loading, {
+        pattern: own,
+        kind: 'loading',
+        declarations: [],
+      });
     }
     if (dir.fallback !== null) {
       found.set(dir.fallback, {
         pattern: own,
         kind: 'fallback',
-        schemas: layoutSchemas,
+        declarations: layoutDeclarations,
       });
     }
     if (dir.paths !== null) {
-      found.set(dir.paths, { pattern: own, kind: 'paths', schemas: inherited });
+      found.set(dir.paths, {
+        pattern: own,
+        kind: 'paths',
+        declarations: inherited,
+      });
     }
     for (const child of dir.children) {
       walk(
         child,
         child.kind === 'group' ? here : `${here}${child.key}`,
-        layoutSchemas,
+        layoutDeclarations,
       );
     }
   };
@@ -396,7 +404,8 @@ const beliefs = (
   return found;
 };
 
-const schemaName = (componentName: string): string => `${componentName}_params`;
+const declarationName = (componentName: string): string =>
+  `${componentName}_params`;
 
 type Guards = {
   /** Per pattern, the `guard.ts` files that run before it answers, outer first. */
@@ -514,7 +523,7 @@ export const emitRoutesModule = (
   const byFile = beliefs(tree, withParams);
   const asserted = new Map<string, string>();
   // Per page pattern (and route.ts), what the handler runs before it
-  // answers: the schemas of the layouts above it that declared one, then its
+  // answers: the declarations of the layouts above it that declared one, then its
   // own — an export of the file the walk reached, which is why each is a
   // function of that file's module.
   const stacks = new Map<string, string>();
@@ -528,9 +537,9 @@ export const emitRoutesModule = (
     const belief = byFile.get(file);
     if (belief === undefined) continue;
     const value = valueOf(file);
-    const layouts = belief.schemas
-      .filter((schema) => schema !== file)
-      .map((schema) => schemaName(namer.take(schema)));
+    const layouts = belief.declarations
+      .filter((declaration) => declaration !== file)
+      .map((declaration) => declarationName(namer.take(declaration)));
     if (belief.kind === 'layout') {
       asserted.set(value, `Layout<'${belief.pattern}'>`);
     } else if (belief.kind === 'error') {
@@ -546,7 +555,7 @@ export const emitRoutesModule = (
         const module = belief.kind === 'page' ? 'page' : 'route';
         stacks.set(
           pattern,
-          `(${module}: Loaded<typeof ${name}>) => [${[...layouts, `${module}.paramsSchema`].join(', ')}] as const`,
+          `(${module}: Loaded<typeof ${name}>) => [${[...layouts, `${module}.params`].join(', ')}] as const`,
         );
       } else if (layouts.length > 0) {
         stacks.set(pattern, `() => [${layouts.join(', ')}] as const`);
@@ -558,7 +567,9 @@ export const emitRoutesModule = (
           `(page: Loaded<typeof ${name}>) => urlReader(page.search)`,
         );
       }
-      const typedBy = stacks.has(pattern) ? `ParamSchemas['${pattern}']` : '[]';
+      const typedBy = stacks.has(pattern)
+        ? `ParamDeclarations['${pattern}']`
+        : '[]';
       asserted.set(
         value,
         withSearch.has(file)
@@ -578,21 +589,21 @@ export const emitRoutesModule = (
   const hasLazy = [...namer.names.keys()].some(
     (file) => slotOf(file) === 'page' || slotOf(file) === 'notFound',
   );
-  // Each schema is checked against the pattern its file sits under, loosely:
+  // Each declaration is checked against the pattern its file sits under, loosely:
   // on a pattern with params it must name at least one of them; a key the
   // pattern lacks is not refused.
-  const schemaChecks = [...namer.names]
+  const paramsChecks = [...namer.names]
     .filter(([file]) => withParams.has(file))
     .map(([file, name]) => {
       const belief = byFile.get(file) as Belief;
-      const schema = isLate(file)
-        ? `Loaded<typeof ${name}>['paramsSchema']`
-        : `typeof ${schemaName(name)}`;
-      return `${pad(1)}Checked<${schema}, ParamsSchemaFor<'${belief.pattern}'>>,`;
+      const declaration = isLate(file)
+        ? `Loaded<typeof ${name}>['params']`
+        : `typeof ${declarationName(name)}`;
+      return `${pad(1)}Checked<${declaration}, ParamsDeclarationFor<'${belief.pattern}'>>,`;
     });
   const routeChecks = routeFiles.map(({ pattern, name }) =>
     stacks.has(pattern)
-      ? `${pad(1)}Checked<Loaded<typeof ${name}>, RouteModule<'${pattern}', ParamSchemas['${pattern}']>>,`
+      ? `${pad(1)}Checked<Loaded<typeof ${name}>, RouteModule<'${pattern}', ParamDeclarations['${pattern}']>>,`
       : `${pad(1)}Checked<Loaded<typeof ${name}>, RouteModule<'${pattern}'>>,`,
   );
   // A fallback.tsx renders with no props at all: it stands in for every
@@ -606,28 +617,28 @@ export const emitRoutesModule = (
     ({ pattern, file }) =>
       `${pad(1)}Checked<Loaded<typeof ${namer.take(file)}>['default'], Paths<'${pattern}'>>,`,
   );
-  const layoutSchemasOf = (file: string): string[] =>
-    (byFile.get(file) as Belief).schemas.map((layout) =>
-      schemaName(namer.take(layout)),
+  const layoutDeclarationsOf = (file: string): string[] =>
+    (byFile.get(file) as Belief).declarations.map((layout) =>
+      declarationName(namer.take(layout)),
     );
   // 隣り合うルートグループの paths.ts は 1 つのパターンを分け合い、上のレイアウトが
   // 違えば受け取るものも違う。Paths<Pattern> はパターンでしか引けないので、並びごとの
   // タプルの合併にして、どの paths.ts が受け取るものより狭い型にもしない
-  const pathsSchemas = [
+  const pathsDeclarations = [
     ...Map.groupBy(typedSupplies, ({ pattern }) => pattern),
   ].map(([pattern, files]) => {
     const tuples = new Set(
       files.map(
         ({ file }) =>
-          `[${layoutSchemasOf(file)
-            .map((schema) => `typeof ${schema}`)
+          `[${layoutDeclarationsOf(file)
+            .map((declaration) => `typeof ${declaration}`)
             .join(', ')}]`,
       ),
     );
     return `${pad(1)}'${pattern}': ${[...tuples].join(' | ')};`;
   });
   const hasChecks =
-    schemaChecks.length +
+    paramsChecks.length +
       routeChecks.length +
       fallbackChecks.length +
       pathsChecks.length +
@@ -654,7 +665,7 @@ export const emitRoutesModule = (
     .filter(([file]) => !isLate(file))
     .map(([file, name]) =>
       withParams.has(file)
-        ? `import ${name}, { paramsSchema as ${schemaName(name)} } from ${specifier(file)};`
+        ? `import ${name}, { params as ${declarationName(name)} } from ${specifier(file)};`
         : `import ${name} from ${specifier(file)};`,
     );
   const loaderLines = [...namer.names]
@@ -662,7 +673,8 @@ export const emitRoutesModule = (
     .map(([file, name]) => `const ${name} = () => import(${specifier(file)});`);
   const toMap = (map: ReadonlyMap<string, readonly string[]>): string[] =>
     [...map].map(
-      ([pattern, schemas]) => `${pad(1)}'${pattern}': [${schemas.join(', ')}],`,
+      ([pattern, declarations]) =>
+        `${pad(1)}'${pattern}': [${declarations.join(', ')}],`,
     );
   const toFunctions = (map: ReadonlyMap<string, string>): string[] =>
     [...map].map(([pattern, made]) => `${pad(1)}'${pattern}': ${made},`);
@@ -670,10 +682,10 @@ export const emitRoutesModule = (
     ...(hasError ? ['ErrorComponent'] : []),
     ...(hasGuards ? ['Guard'] : []),
     ...(hasLayout ? ['ParamsOf'] : []),
-    ...(schemaChecks.length > 0 ? ['ParamsSchemaFor'] : []),
+    ...(paramsChecks.length > 0 ? ['ParamsDeclarationFor'] : []),
     'ParsedParams',
     ...(supplies.length > 0 ? ['Paths'] : []),
-    ...(redirects.length > 0 ? ['RedirectTarget'] : []),
+    ...(redirects.length > 0 ? ['RedirectFrom'] : []),
   ];
 
   return [
@@ -706,7 +718,7 @@ export const emitRoutesModule = (
       : []),
     "// What the renderer passes. `satisfies` below is where a route file's",
     '// own props are checked against the pattern its directory puts it under,',
-    '// and where its params take the types the `paramsSchema` exports along',
+    '// and where its params take the types the `params` exports along',
     '// its stack produce.',
     'type Page<',
     '  P extends string,',
@@ -745,12 +757,12 @@ export const emitRoutesModule = (
         ]
       : []),
     '',
-    ...(schemaChecks.length > 0
+    ...(paramsChecks.length > 0
       ? [
-          '// The `paramsSchema` exports the route files declared, each checked against',
+          '// The `params` exports the route files declared, each checked against',
           '// the pattern its file sits under.',
-          'export type SchemaChecks = [',
-          ...schemaChecks,
+          'export type ParamsChecks = [',
+          ...paramsChecks,
           '];',
           '',
         ]
@@ -765,23 +777,23 @@ export const emitRoutesModule = (
           '',
         ]
       : []),
-    '// Per page pattern, the schemas that run before it renders — every',
+    '// Per page pattern, the declarations that run before it renders — every',
     '// layout above it that declared one, then its own, read off the file the',
-    '// handler read for it. The handler runs them; a schema that refuses makes',
+    '// handler read for it. The handler runs them; a declaration that refuses makes',
     '// the pattern not answer the pathname.',
-    'export const paramSchemas = {',
+    'export const paramDeclarations = {',
     ...toFunctions(stacks),
     '} as const;',
     '',
     "// The same stacks, as the router types a page's params and links to it.",
-    'export type ParamSchemas = {',
-    '  readonly [P in keyof typeof paramSchemas]: (typeof paramSchemas)[P] extends (...args: never) => infer S ? S : never;',
+    'export type ParamDeclarations = {',
+    '  readonly [P in keyof typeof paramDeclarations]: (typeof paramDeclarations)[P] extends (...args: never) => infer S ? S : never;',
     '};',
     '',
-    '// Per catch-all pattern, the schemas of the layouts above its not-found.',
+    '// Per catch-all pattern, the declarations of the layouts above its not-found.',
     '// The handler runs them for what they write to the render (the locale a',
     '// 404 is in); a refusal does not stop a catch-all from answering.',
-    'export const catchAllSchemas = {',
+    'export const catchAllDeclarations = {',
     ...toMap(catchAllStacks),
     '} as const;',
     '',
@@ -818,7 +830,7 @@ export const emitRoutesModule = (
         ]
       : []),
     '// Per page pattern that exports `search`, what reads it out of the URL —',
-    "// @k8ordo/state's reading of a url schema, made from the page's module.",
+    "// @k8ordo/state's reading of a url declaration, made from the page's module.",
     '// The page receives what it read, and a client navigation that changes',
     '// the search loads it again.',
     'export const searchReaders = {',
@@ -860,7 +872,7 @@ export const emitRoutesModule = (
     'export const redirects = {',
     ...redirects.map(
       ({ pattern, name }) =>
-        `${pad(1)}'${pattern}': ${name} satisfies RedirectTarget,`,
+        `${pad(1)}'${pattern}': ${name} satisfies RedirectFrom<'${pattern}', typeof ${name}>,`,
     ),
     '} as const;',
     '',
@@ -868,13 +880,13 @@ export const emitRoutesModule = (
       ? [
           '// Per page pattern with a fallback.tsx: what reads its shell for a value',
           '// the build did not write, the params a shell may leave to the browser, and',
-          '// the schemas of the layouts above it, which run over the params it fills.',
+          '// the declarations of the layouts above it, which run over the params it fills.',
           'export const fallbacks = {',
           ...shells.flatMap(({ pattern, file, open }) => [
             `${pad(1)}'${pattern}': {`,
             `${pad(2)}load: ${namer.take(file)},`,
             `${pad(2)}open: [${open.map((param) => `'${param}'`).join(', ')}],`,
-            `${pad(2)}schemas: [${layoutSchemasOf(file).join(', ')}],`,
+            `${pad(2)}declarations: [${layoutDeclarationsOf(file).join(', ')}],`,
             `${pad(1)}},`,
           ]),
           '} as const;',
@@ -896,14 +908,14 @@ export const emitRoutesModule = (
     ...(options.mode === 'static'
       ? [
           "// Per paths.ts, by its file: what reads the values its directory's",
-          '// parameter takes, and the schemas of the layouts above its directory,',
+          '// parameter takes, and the declarations of the layouts above its directory,',
           '// which read the params above before it is asked. The build and',
           '// `vite dev` ask through `pathValues`.',
           'export const paths = {',
           ...supplies.flatMap(({ file }) => [
             `${pad(1)}'${file}': {`,
             `${pad(2)}load: ${namer.take(file)},`,
-            `${pad(2)}schemas: [${layoutSchemasOf(file).join(', ')}],`,
+            `${pad(2)}declarations: [${layoutDeclarationsOf(file).join(', ')}],`,
             `${pad(1)}},`,
           ]),
           '} as const;',
@@ -924,8 +936,8 @@ export const emitRoutesModule = (
     '',
     "// What a paths.ts receives, by its directory's pattern: the params above",
     '// it as the layouts above its directory read them.',
-    'export type PathsSchemas = {',
-    ...pathsSchemas,
+    'export type PathsDeclarations = {',
+    ...pathsDeclarations,
     '};',
     '',
     'export const routes = defineRoutes({',
@@ -946,7 +958,7 @@ export type RegisterOptions = {
   readonly localesModule?: string | null;
   /**
    * The module declaring the application's environment, e.g. `../src/env`,
-   * and which of its two schemas it exports. Present only when it exports
+   * and which of its two declarations it exports. Present only when it exports
    * one of them.
    */
   readonly envModule?: {
@@ -1038,15 +1050,15 @@ export const emitRegisterModule = (options: RegisterOptions): string => {
             ...(envModule.server ? ['server'] : []),
           ].join(', ')} } from '${envModule.specifier}';`,
         ]),
-    `import type { ParamSchemas, PathsSchemas, routes, SearchReads } from '${options.routesModule}';`,
+    `import type { ParamDeclarations, PathsDeclarations, routes, SearchReads } from '${options.routesModule}';`,
     '',
     `declare module '${GENERATED_FROM}' {`,
     '  interface Register {',
     '    routes: typeof routes;',
-    '    // A link takes a param as the page receives it — typed by its schema.',
-    '    params: ParsedParamsMap<ParamSchemas>;',
+    '    // A link takes a param as the page receives it — typed by its declaration.',
+    '    params: ParsedParamsMap<ParamDeclarations>;',
     '    // A paths.ts receives the params above it as the layouts above read them.',
-    '    pathsParams: ParsedParamsMap<PathsSchemas>;',
+    '    pathsParams: ParsedParamsMap<PathsDeclarations>;',
     '    // A page that exports `search` receives what it reads.',
     '    search: SearchReads;',
     ...(withRequest

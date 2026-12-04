@@ -55,7 +55,7 @@ describe('a route.ts', () => {
   it('has nothing for a method it does not export, and names the ones it does', () => {
     expect(routeAnswerFor({ GET: get, POST: post }, 'DELETE')).toBeNull();
     expect(
-      methodNotAllowed({ GET: get, POST: post, paramsSchema: {} }).headers.get(
+      methodNotAllowed({ GET: get, POST: post, params: {} }).headers.get(
         'allow',
       ),
     ).toBe('GET, HEAD, POST');

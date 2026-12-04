@@ -73,9 +73,16 @@ export default async function ProductPage({
   return <h1>{product.name}</h1>;
 }`;
 
-const REDIRECT = `export default '/products';`;
+const REDIRECT = `import type { RedirectTarget } from '@k8ordo/framework';
 
-const REDIRECT_PATTERN = `export default { to: '/:locale/new', permanent: true };`;
+export default '/products' satisfies RedirectTarget;`;
+
+const REDIRECT_PATTERN = `import type { RedirectTarget } from '@k8ordo/framework';
+
+export default {
+  to: '/:locale/new',
+  permanent: true,
+} satisfies RedirectTarget;`;
 
 export default function FrameworkErrorsPage() {
   return (
@@ -226,10 +233,10 @@ export default function FrameworkErrorsPage() {
           title="src/routes/old/redirect.ts"
         />
         <CodeBlock
-          callouts={{ 1: t.redirectPatternCallout() }}
+          callouts={{ 4: t.redirectPatternCallout() }}
           code={REDIRECT_PATTERN}
           lang="ts"
-          marks={{ 1: 'highlight' }}
+          marks={{ 4: 'highlight' }}
           title="src/routes/[locale]/legacy/redirect.ts"
         />
         <p>

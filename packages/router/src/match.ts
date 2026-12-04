@@ -62,7 +62,7 @@ export const matchPath = <P extends MatchablePattern>(
  * `matchPath` against where the browser is. It re-renders when the pathname
  * changes and never on the search, like `usePathname` it is built on — so a
  * sidebar can ask "is a page under `/docs/*` showing" without a table in the
- * browser, which is the question `useRoute` cannot answer under the framework.
+ * browser, which is the question `useParams` cannot answer under the framework.
  */
 export function useMatch<P extends MatchablePattern>(
   pattern: P,

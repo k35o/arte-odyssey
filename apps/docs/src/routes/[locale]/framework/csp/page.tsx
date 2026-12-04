@@ -101,14 +101,12 @@ const LAYOUT = `import {
   ColorSchemeProvider,
   ColorSchemeScript,
 } from '@k8ordo/color-scheme';
+import type { LayoutProps } from '@k8ordo/framework';
 import { nonce } from '@k8ordo/framework/server';
-import type { ReactNode } from 'react';
 
 export default function RootLayout({
   children,
-}: {
-  children: ReactNode;
-}) {
+}: LayoutProps<'/'>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -234,7 +232,7 @@ export default function FrameworkCspPage() {
           <CodeBlock
             code={LAYOUT}
             lang="tsx"
-            marks={{ 16: 'highlight' }}
+            marks={{ 14: 'highlight' }}
             title="src/routes/layout.tsx"
           />
           <p>

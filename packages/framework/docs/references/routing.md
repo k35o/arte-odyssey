@@ -333,7 +333,7 @@ export function GET({ params }: RouteContext<'/files/:path+'>) {
 - **The value is an array of segments**, each decoded on its own:
   `/files/a%2Fb/c` is `['a/b', 'c']`. A `page.tsx`, a `layout.tsx`, a
   `route.ts` and a `guard.ts` in the directory all receive it, and a
-  `paramsSchema` there reads the array with `field.list(…)` and may replace it
+  `params` there reads the array with `field.list(…)` and may replace it
   ([Parameters](params.md#rest-parameters)).
 - **A link takes the same array**: `href('/files/:path+', { path: ['a/b', 'c'] })`
   is `/files/a%2Fb/c`. An empty array, or an empty segment, throws.
@@ -350,7 +350,7 @@ export function GET({ params }: RouteContext<'/files/:path+'>) {
   directory answers first, then a `[name]`, then the `[...name]`, and the
   `not-found.tsx` of the directory above only after all of them. So
   `files/readme/page.tsx` keeps `/files/readme`, and `files/[id]/page.tsx`
-  keeps every single segment its `paramsSchema` accepts, leaving the rest —
+  keeps every single segment its `params` accepts, leaving the rest —
   and the ones it refused — to `files/[...path]/`.
 - **A `redirect.ts` moves it with the same spelling.**
   `old/[...path]/redirect.ts` exporting `'/files/:path+'` sends
@@ -485,7 +485,7 @@ export async function GET({ request }: RouteContext<'/feed.xml'>) {
 
 A directory named like a file is an ordinary segment, so `feed.xml/route.ts`
 answers `/feed.xml`. Each export receives `{ request, params }`: the
-`Request`, and the params its pattern names, typed by the `paramsSchema`
+`Request`, and the params its pattern names, typed by the `params`
 exports along its stack as a page's are — a `route.ts` may export one too.
 `RouteContext<P>` is that type, and the generated table checks each module
 against its pattern. A `route.ts` exporting none of `GET`, `HEAD`, `POST`,
@@ -601,7 +601,7 @@ type Layout<P extends string> = ComponentType<{
   children: ReactNode;
 }>;
 
-export const paramSchemas = {} as const;
+export const paramDeclarations = {} as const;
 
 export const searchReaders = {} as const;
 
@@ -646,7 +646,7 @@ what it imported in that place. Under `mode: 'server'` the `Page` and
 `Layout` types also carry `request`, typed by `RouteRequest` from
 `@k8ordo/framework/server`. `redirects` is where each `redirect.ts`
 sends the visitor once the walk of `routes` reaches its pattern,
-`paramSchemas` holds, per page pattern, the declarations it reads when the walk
+`paramDeclarations` holds, per page pattern, the declarations it reads when the walk
 reaches that pattern, before the page renders — a page's own read off the
 page once the walk has imported it — `routeModules` what imports the
 `route.ts` that answers a pattern (the place of each, and of each
@@ -741,7 +741,7 @@ database behind a `paths.ts`, say — has the types:
 ```
 
 Without the files, `tsc` checks against no table: `href` takes any string,
-params typed by a `paramsSchema` are strings, a message missing a locale
+params typed by a `params` are strings, a message missing a locale
 compiles, and under `mode: 'server'` the
 `request` and `search` props are not in `PageProps` or `LayoutProps`, so a
 page that reads them fails with `Property 'request' does not exist`. That is
@@ -754,7 +754,9 @@ There is no metadata API, because React 19 already hoists `<title>`,
 renders its own title where it renders everything else:
 
 ```tsx
-export default function ProductPage({ params }: { params: { id: number } }) {
+import type { PageProps } from '@k8ordo/framework';
+
+export default function ProductPage({ params }: PageProps<'/products/:id'>) {
   return (
     <>
       <title>{`Product ${String(params.id)}`}</title>
@@ -774,10 +776,10 @@ is not a fallback chain — React renders both.
 ```tsx
 'use client';
 
-import { usePageShow } from '@k8ordo/framework';
+import { usePageView } from '@k8ordo/framework';
 
 export function PageViews() {
-  usePageShow(({ url }) => {
+  usePageView(({ url }) => {
     gtag('event', 'page_view', {
       page_location: url.href,
       page_title: document.title,
@@ -792,7 +794,7 @@ the document's load, each page change — going back and forward included —
 and the back/forward cache bringing the document back. A page change here is
 not a document load, and it is not `pushState` either — the router commits
 it through the Navigation API — so an analytics script that counts only
-loads, or that watches the History API, misses it. `usePageShow` runs after
+loads, or that watches the History API, misses it. `usePageView` runs after
 the new page is painted, its `<title>` in place, and not for a navigation
 that keeps the pathname: a search or a fragment that moved, or a page that
 exports `search` rendered again for a new one.
@@ -803,15 +805,21 @@ hand:
 ```tsx
 'use client';
 
-import { usePageShow } from '@k8ordo/framework';
+import { href, usePageView } from '@k8ordo/framework';
 
 export function ViewCounter({ slug }: { slug: string }) {
-  usePageShow(() => {
-    void fetch(`/api/posts/${slug}/views`, { method: 'POST', keepalive: true });
+  usePageView(() => {
+    void fetch(href('/api/posts/:slug/views', { slug }), {
+      method: 'POST',
+      keepalive: true,
+    });
   });
   return null;
 }
 ```
+
+`/api/posts/:slug/views` is a `route.ts` of the application, so its URL is
+`href`'s, base included, as a link's is.
 
 `usePathname()` is not the moment to count from: it follows the URL, which
 the router commits before the next page arrives, so the title read then is

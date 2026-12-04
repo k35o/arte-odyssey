@@ -336,8 +336,8 @@ describe('matchAll', () => {
   });
 });
 
-describe('href with schema-typed params', () => {
-  it('spells a number or a boolean the one way a schema reads back', () => {
+describe('href with declaration-typed params', () => {
+  it('spells a number or a boolean the one way a declaration reads back', () => {
     expect(href('/:locale/products/:id', { locale: 'ja', id: 42 })).toBe(
       '/ja/products/42',
     );
@@ -444,7 +444,7 @@ describe('href with a rest param', () => {
     );
   });
 
-  it('spells a number the one way a schema reads back', () => {
+  it('spells a number the one way a declaration reads back', () => {
     expect(href('/files/:path+', { path: [2026, 'report'] })).toBe(
       '/files/2026/report',
     );

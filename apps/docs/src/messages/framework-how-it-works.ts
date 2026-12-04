@@ -131,12 +131,12 @@ export const guaranteesList = [
     en: 'Under server mode, a method other than `GET`, `HEAD` and `POST` gets a `405` whose `Allow` lists those three. A URL outside Vite’s `base` gets a `404`.',
   }),
   message({
-    ja: '`src/routes/[locale]/layout.tsx`が`@k8ordo/i18n`の`paramsSchema`をexportし、`not-found.tsx`も`[locale]`の下にあれば、同じURLのページはサーバーでもブラウザでも同じロケールで描画されます。',
-    en: 'With `@k8ordo/i18n`’s `paramsSchema` exported from `src/routes/[locale]/layout.tsx`, and `not-found.tsx` placed under `[locale]` too, a URL renders in the same locale on the server and in the browser.',
+    ja: '`src/routes/[locale]/layout.tsx`が`@k8ordo/i18n`の`params`をexportし、`not-found.tsx`も`[locale]`の下にあれば、同じURLのページはサーバーでもブラウザでも同じロケールで描画されます。',
+    en: 'With `@k8ordo/i18n`’s `params` exported from `src/routes/[locale]/layout.tsx`, and `not-found.tsx` placed under `[locale]` too, a URL renders in the same locale on the server and in the browser.',
   }),
   message({
-    ja: '描画に設定するロケールは、そのURLから`paramsSchema`が受け付けたものだけです。拒まれたパターンで受け付けたロケールも、同じビルドで先に描画したページのロケールも引き継ぎません。',
-    en: 'The only locale a render is given is the one `paramsSchema` accepted from its URL. A locale accepted for a pattern that was then refused does not carry over, and neither does the locale of a page the same build rendered earlier.',
+    ja: '描画に設定するロケールは、そのURLから`params`が受け付けたものだけです。拒まれたパターンで受け付けたロケールも、同じビルドで先に描画したページのロケールも引き継ぎません。',
+    en: 'The only locale a render is given is the one `params` accepted from its URL. A locale accepted for a pattern that was then refused does not carry over, and neither does the locale of a page the same build rendered earlier.',
   }),
   message({
     ja: '`<head>`では、Server ComponentのCSSがClient ComponentのCSSより前に並び、その先頭はルートレイアウトのCSSです。文書として開いたときも、クライアント側の遷移で移ったときも、serverモードでシェルのあとに流れる部分でも同じです。',

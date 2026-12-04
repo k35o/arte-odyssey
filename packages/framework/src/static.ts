@@ -1021,11 +1021,11 @@ const FAILURES = {
   route: (names: readonly string[]) =>
     `static build writes a route.ts from a GET that answers 200, and these did not: ${names.join(', ')}`,
   refused: (names: readonly string[]) =>
-    `a paths.ts returned values a params schema refused: ${names.join(', ')}`,
+    `a paths.ts returned values a params declaration refused: ${names.join(', ')}`,
   disowned: (names: readonly string[]) =>
     `a paths.ts returned values whose page called notFound(): ${names.join(', ')}`,
   shellRefused: (names: readonly string[]) =>
-    `the shells stand where a params schema refuses the values above them: ${names.join(', ')}`,
+    `the shells stand where a params declaration refuses the values above them: ${names.join(', ')}`,
   shellDisowned: (names: readonly string[]) =>
     names
       .map(
@@ -1229,7 +1229,7 @@ const summaryOf = (
 
 type Written = {
   readonly status: number;
-  /** The page itself said notFound(), rather than a schema refusing it. */
+  /** The page itself said notFound(), rather than a declaration refusing it. */
   readonly notFound: boolean;
   /** The pattern whose shell the handler said it rendered, if any. */
   readonly shell: string | null;

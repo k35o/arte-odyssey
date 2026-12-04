@@ -1,6 +1,6 @@
 'use client';
 
-import { BrowserPathname, NavigationGeneration } from '@k8ordo/router';
+import { BrowserPathname, NavigationGeneration } from '@k8ordo/router/host';
 import { Component, createContext, Suspense, use } from 'react';
 import type { ReactNode } from 'react';
 

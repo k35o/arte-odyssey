@@ -26,7 +26,7 @@
 > a segment and a name starting with `.` is not read, so `/.well-known` cannot
 > be a route; components live outside it in `src/components/` and every
 > other module in `src/lib/`); a page or layout may
-> `export const paramsSchema = field.object({ id: field.integer({ min: 1 }) })`
+> `export const params = field.object({ id: field.integer({ min: 1 }) })`
 > (`field` from `@k8ordo/field`; plain data, no transforms) to type its
 > parameters — a refused value makes the pattern not answer, so the walk goes
 > on to `not-found.tsx` — a page that says `notFound()` is answered by the
@@ -103,8 +103,8 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   going back and forward, and `client-files.json` linked with a payload),
   MDX (the application's own compiler plugin, `enforce: 'pre'`; the CSS
   an `.mdx` file imports reaches the pages rendering it, with no query),
-  and counting page views (`usePageShow`, not `usePathname()`).
-- [Parameters](references/params.md): `paramsSchema`, a
+  and counting page views (`usePageView`, not `usePathname()`).
+- [Parameters](references/params.md): `params`, a
   `field.object({ … })` declaration — what each kind reads from a segment,
   the declarations along a stack each reading the pathname's strings (the
   later one's value standing), a `locale` the locale set has becoming the
@@ -113,7 +113,7 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   refusing it — and, under static mode, `paths.ts`:
   the values of its directory's parameter (`Paths<Pattern>`, typed as a
   link takes them, spelled as `href` spells them), given the params above
-  it as the layouts above its directory read them (their `paramsSchema`
+  it as the layouts above its directory read them (their `params`
   declarations; values one of them refuses fail the build), for every page,
   `route.ts` and `redirect.ts` below it,
   and what fails the build; and `fallback.tsx` for the values it does not
@@ -197,15 +197,15 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
 - `@k8ordo/framework` — what application code imports, re-exported from
   `@k8ordo/router` (which stays a peer, one copy): `href`,
   `bindParams`, `notFound`, `isNotFound`, `usePathname`,
-  `usePendingPathname`, `useMatch`, `matchPath`, `usePageShow`,
+  `usePendingPathname`, `useMatch`, `matchPath`, `usePageView`,
   `normalizePathname`, `withBase`, and the types `PageProps`,
   `LayoutProps`, `RouteContext`, `ErrorProps`, `BoundParams`,
-  `MatchablePattern`, `PageShow`,
+  `MatchablePattern`, `PageView`,
   `MatchOptions` and the `Registered*` types; and two
   types of its own, `Paths<Pattern>`, what a `paths.ts` exports by default,
   and `RedirectTarget`, what a `redirect.ts` does.
-  Not `useParams` or `useRoute`: a page receives `params` as a prop. No
-  `field`: a route's `paramsSchema` and `src/env.ts`'s `server` and `client`
+  Not `useParams`: a page receives `params` as a prop. No
+  `field`: a route's `params` and `src/env.ts`'s `server` and `client`
   are built with `field` from `@k8ordo/field`, a required peer, of any kind
   a string spells (a rest param's `list` too), with `default`, `required`
   and each kind's constraints — never `password`, `file` or `messages`.
