@@ -12,9 +12,36 @@ once the stylesheet declares `@custom-variant dark (&:where(.dark, .dark *));`
 scheme once, with `defineColorScheme`, and hands that one definition to two
 pieces: `<ColorSchemeScript>`, an inline script in `<head>`, puts the class
 there before the first paint, and `<ColorSchemeProvider>` keeps it right
-after hydration and hands a hook the scheme on screen. Given the
-application's colours, the two keep the browser's own UI —
-`<meta name="theme-color">` — on the same scheme.
+after hydration and hands `useColorScheme()` the scheme on screen, the
+visitor's choice, and the way to change it. Given the application's
+colours, the two keep the browser's own UI — `<meta name="theme-color">` —
+on the same scheme.
+
+A toggle, from any client component under the provider (the setup is
+below):
+
+```tsx
+'use client';
+
+import { useColorScheme } from '@k8ordo/color-scheme';
+
+export function SchemeToggle() {
+  const [{ scheme }, update] = useColorScheme();
+  return (
+    <button
+      onClick={() => {
+        update({ preference: scheme === 'dark' ? 'light' : 'dark' });
+      }}
+      type="button"
+    >
+      {scheme === 'dark' ? 'light mode' : 'dark mode'}
+    </button>
+  );
+}
+```
+
+`scheme` is what is on screen, and `update` stores the visitor's choice;
+the provider moves the class on `<html>`, here and in every other tab.
 
 Like every k8ordo package it assumes React 19 and Server Components, uses
 only what has reached Baseline newly available, and ships no polyfills or
@@ -42,10 +69,10 @@ legacy fallbacks.
   for more contrast gets the dark high-contrast values. A stylesheet of your
   own does the same: `light-dark()` pairs under the media query, with
   `color-scheme` declared by the class.
-- **Where the preference lives.** That is `@k8ordo/state`'s
-  `defineLocalState`; this package declares one, `colorSchemeState`, and
-  the visitor's preference is read and changed through it like any other
-  state, so the localStorage key and the row's JSON are never spelled here.
+- **Where the preference lives.** That is `@k8ordo/state`'s: the
+  preference is a local state this package defines and keeps to itself,
+  and `useColorScheme()` hands out that state's own `update`, so the
+  localStorage key and the row's JSON are never spelled here.
 - **A guess on the server.** No cookie, no header: a server render shows
   the definition's default (`light`, when that default is `'system'`), and
   the inline script is what makes the first paint right.
@@ -59,8 +86,7 @@ routes/layout.tsx   <head><ColorSchemeScript scheme={colorScheme} /></head>
                         │ runs before the stylesheets → class on <html> (+ theme-color <meta>) before the first paint
                     <body><ColorSchemeProvider scheme={colorScheme}>{children}</ColorSchemeProvider></body>
                         │ reads the store + the system → keeps the class (+ the <meta>) in step
-components          useColorScheme() → 'light' | 'dark'
-                    useAppState(colorSchemeState) → [{ preference }, update]
+components          useColorScheme() → [{ scheme, preference }, update]
 ```
 
 ## Setup
@@ -218,50 +244,35 @@ update may change it.
 
 ## Reading and changing it
 
-Two things are read, from two places. `useColorScheme()` returns the scheme
-on screen, `'light' | 'dark'` — the visitor's choice, else the definition's
-default, else the system's answer — from the provider above it. The
-visitor's preference is `colorSchemeState`, an `@k8ordo/state` local state:
-`useAppState(colorSchemeState)` reads it and changes it, from any client
-component, through the same store the provider subscribes to
-(`@k8ordo/state` keeps one per key).
+`useColorScheme()` returns `[{ scheme, preference }, update]` from the
+provider above it, shaped like `useState`: what is read, then how to
+change it.
 
-A toggle reads the scheme on screen and stores the other one:
+- `scheme` is the scheme on screen, `'light' | 'dark'` — the visitor's
+  choice, else the definition's default, else the system's answer.
+- `preference` is what the visitor chose, `'light' | 'dark' | undefined`;
+  `undefined` is nothing chosen.
+- `update` is `@k8ordo/state`'s update of the stored preference, as
+  `useAppState` hands it out: `update({ preference: 'dark' })` stores a
+  choice, `update({ preference: undefined })` stores none, so the default
+  applies again, and `update((current) => …)` builds the patch from the
+  current choice. It returns the state's `{ committed, finished }` handle.
 
-```tsx
-'use client';
+There is no setter of this package's own beside it: the preference is a
+local state, and the provider subscribes to the store `update` writes, so a
+write from any switcher re-resolves there, and from there in every other
+tab.
 
-import { colorSchemeState, useColorScheme } from '@k8ordo/color-scheme';
-import { useAppState } from '@k8ordo/state';
-
-export function SchemeToggle() {
-  const scheme = useColorScheme();
-  const [, update] = useAppState(colorSchemeState);
-  return (
-    <button
-      onClick={() => {
-        update({ preference: scheme === 'dark' ? 'light' : 'dark' });
-      }}
-      type="button"
-    >
-      {scheme === 'dark' ? 'light mode' : 'dark mode'}
-    </button>
-  );
-}
-```
-
-A three-way switcher shows nothing chosen as "system", and stores
-`undefined` for it:
+The toggle at the top stores the scheme that is not on screen. A three-way
+switcher shows nothing chosen as "system", and stores `undefined` for it:
 
 ```tsx
 'use client';
 
-import { colorSchemeState, useColorScheme } from '@k8ordo/color-scheme';
-import { useAppState } from '@k8ordo/state';
+import { useColorScheme } from '@k8ordo/color-scheme';
 
 export function SchemeSwitcher() {
-  const scheme = useColorScheme();
-  const [{ preference }, update] = useAppState(colorSchemeState);
+  const [{ scheme, preference }, update] = useColorScheme();
   return (
     <select
       onChange={(event) => {
@@ -280,11 +291,11 @@ export function SchemeSwitcher() {
 }
 ```
 
-| What                                    | What it is                                                                                      |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `useColorScheme()`                      | `'light' \| 'dark'` — what is on screen.                                                        |
-| `preference`, from `useAppState`        | `'light' \| 'dark' \| undefined` — what the visitor chose; `undefined` is nothing chosen.       |
-| `update({ preference })`, from the same | Stores a choice; `update({ preference: undefined })` stores none, so the default applies again. |
+| What                     | What it is                                                                                      |
+| ------------------------ | ----------------------------------------------------------------------------------------------- |
+| `scheme`                 | `'light' \| 'dark'` — what is on screen.                                                        |
+| `preference`             | `'light' \| 'dark' \| undefined` — what the visitor chose; `undefined` is nothing chosen.       |
+| `update({ preference })` | Stores a choice; `update({ preference: undefined })` stores none, so the default applies again. |
 
 `useColorScheme` reads the provider and touches nothing else, and the
 provider is the one place that decides, so a switcher and a preview agree.
@@ -294,10 +305,10 @@ layout, inside <body>`.
 
 ## Where it is stored
 
-`colorSchemeState` is the `defineLocalState` definition itself — key
-`color-scheme`, so the localStorage key is `k8ordo-state:color-scheme`
-(`colorSchemeState.storageKey`) — with one field, which has no default, so
-an absent value reads as `undefined`:
+The preference is an `@k8ordo/state` local state under the key
+`color-scheme`, so the localStorage key is `k8ordo-state:color-scheme`.
+It has one field, which has no default, so an absent value reads as
+`undefined`:
 
 ```ts
 defineLocalState('color-scheme', {
@@ -313,19 +324,31 @@ defineLocalState('color-scheme', {
 | `update({ preference: undefined })` | `{}`                              |
 
 The default is never stored, so changing the definition's
-`defaultPreference` later moves every visitor who never chose.
+`defaultPreference` later moves every visitor who never chose. The
+definition is the package's own, not an export: `useColorScheme()` is the
+one way in.
 
-- **Before the first paint, in a script of your own.**
-  `colorSchemeState.inlineRead()` is a JavaScript expression that evaluates
-  to the stored object, or `null`. The fields do not run there, so check
-  each value.
+- **Before the first paint, in a script of your own.** Read the class, not
+  the row: by the time an inline script after `ColorSchemeScript` in
+  `<head>` runs, `document.documentElement.classList.contains('dark')` is
+  the scheme the page will paint — the stored choice, the default and the
+  system already resolved.
 - **Other preferences beside it.** A display preference of the
   application's own is a `defineLocalState` under another key, in a module
-  without `'use client'`. Never define another `'color-scheme'`: stores are
-  shared by key, and the two definitions would fight over one row. One the
-  server has to act on belongs in a cookie instead; `@k8ordo/framework`'s
-  guide (`node_modules/@k8ordo/framework/docs/GUIDE.md`, "Preferences") sets
-  out which preference goes where.
+  without `'use client'`. One the server has to act on belongs in a cookie
+  instead; `@k8ordo/framework`'s guide
+  (`node_modules/@k8ordo/framework/docs/GUIDE.md`, "Preferences") sets out
+  which preference goes where.
+- **The key `color-scheme` is taken.** `@k8ordo/state` keeps one store per
+  kind and key, so a `defineLocalState('color-scheme', …)` of the
+  application's own shares this package's store and its stored row — its
+  writes move the scheme on screen, and a choice reads back through its
+  fields. Nothing refuses it: a dev server that re-evaluates a module
+  defines the same key again, and `@k8ordo/state` cannot tell that from a
+  second definition. Treat the key as a global name, and give every local
+  state of the application's own another one. A session state, a cookie
+  state or a page state under `color-scheme` is a different kind, and a
+  place of its own.
 
 ## What it guarantees
 
@@ -369,12 +392,16 @@ The default is never stored, so changing the definition's
 
 ## Testing
 
-Under a browser, `localStorage.clear()`, remove the class from
-`document.documentElement`, and `resetStateRegistry()` from
-`@k8ordo/state/testing` between tests; render the hook under
+Under a browser, call `resetColorScheme()` from
+`@k8ordo/color-scheme/testing` between tests, once what the last test
+rendered is unmounted. It puts the document back as a first visit finds
+it: the stored row, the `dark` class on `<html>` and the theme-color
+`<meta>` the script wrote go, and `@k8ordo/state`'s registry is emptied —
+the preference's store lives there, so every other state's store goes with
+it, as `resetStateRegistry()` would. Render the hook under
 `<ColorSchemeProvider scheme={defineColorScheme()}>` (a `wrapper`) — with
 `{ defaultPreference: 'dark' }` to test a default — and change the
-preference through `useAppState(colorSchemeState)`, as a component does.
+preference through the hook's `update`, as a component does.
 Leave `ColorSchemeScript` out: React never executes an inline `<script>` it
 creates in the browser (in development it logs an error saying so), so the
 class a test sees is the one the provider's effect wrote. Without the

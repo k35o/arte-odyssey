@@ -7,7 +7,6 @@ import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 
-import { colorSchemeState } from '@k8ordo/color-scheme';
 import { getCertificate } from '@vitejs/plugin-basic-ssl';
 import { chromium, firefox, webkit } from 'playwright';
 import type {
@@ -324,15 +323,13 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
 
   it('puts dark on <html> from the inline script, before the application’s scripts load', async () => {
     const context = await newContext();
-    await context.addInitScript(
-      ([key, row]) => {
-        localStorage.setItem(key, row);
-      },
-      [colorSchemeState.storageKey, JSON.stringify({ preference: 'dark' })],
-    );
-    await context.route('**/_next/static/**/*.js', (route) => route.abort());
     const page = await context.newPage();
     await page.goto(`${origin}/ja`);
+    await hydrated(page);
+    await page.getByRole('button', { name: 'ダークにする' }).click();
+    await page.getByRole('button', { name: 'ライトにする' }).waitFor();
+    await context.route('**/_next/static/**/*.js', (route) => route.abort());
+    await page.reload();
     expect(await page.locator('html').getAttribute('class')).toContain('dark');
     await context.close();
   });

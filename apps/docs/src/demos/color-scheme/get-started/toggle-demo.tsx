@@ -1,14 +1,12 @@
 'use client';
 
-import { colorSchemeState, useColorScheme } from '@k8ordo/color-scheme';
-import { useAppState } from '@k8ordo/state';
+import { useColorScheme } from '@k8ordo/color-scheme';
 import { Button } from '@k8ordo/ui';
 
 import * as m from '../../../messages';
 
 export function ToggleDemo() {
-  const scheme = useColorScheme();
-  const [, update] = useAppState(colorSchemeState);
+  const [{ scheme }, update] = useColorScheme();
   const next = scheme === 'dark' ? 'light' : 'dark';
 
   return (

@@ -1,17 +1,17 @@
 'use client';
 
-import { colorSchemeState, useColorScheme } from '@k8ordo/color-scheme';
-import { useAppState } from '@k8ordo/state';
+import { useColorScheme } from '@k8ordo/color-scheme';
 import { Button, Code } from '@k8ordo/ui';
 import { Suspense, use, useSyncExternalStore } from 'react';
 import { browser } from 'react-dom';
 
-import { jsLiteral } from '../../../components/js-literal';
 import * as m from '../../../messages';
 
 import styles from './scheme-inspector.module.css';
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
+// 保存先の定義はパッケージの外に出ないので、GUIDE に書かれたキーで読む
+const STORAGE_KEY = 'k8ordo-state:color-scheme';
 
 const subscribeSystem = (onChange: () => void) => {
   const query = matchMedia(DARK_QUERY);
@@ -34,24 +34,23 @@ const subscribeRootClass = (onChange: () => void) => {
 const readRootDark = () => document.documentElement.classList.contains('dark');
 
 // storage イベントは書いたタブ自身には届かない。このタブの書き込みは
-// useAppState の再描画で読み直す（書き込みはその描画より先に済んでいる）。
+// useColorScheme の再描画で読み直す（書き込みはその描画より先に済んでいる）。
 const subscribeRow = (onChange: () => void) => {
   window.addEventListener('storage', onChange);
   return () => {
     window.removeEventListener('storage', onChange);
   };
 };
-const readRow = () => localStorage.getItem(colorSchemeState.storageKey);
+const readRow = () => localStorage.getItem(STORAGE_KEY);
 
 const INPUT_LABELS = [
   `matchMedia('${DARK_QUERY}').matches`,
-  `localStorage.getItem('${colorSchemeState.storageKey}')`,
-  'useAppState(colorSchemeState)',
+  `localStorage.getItem('${STORAGE_KEY}')`,
 ] as const;
 
 const RESULT_LABELS = [
-  'useAppState(colorSchemeState)[0].preference',
-  'useColorScheme()',
+  'useColorScheme()[0].preference',
+  'useColorScheme()[0].scheme',
   "document.documentElement.classList.contains('dark')",
 ] as const;
 
@@ -85,7 +84,7 @@ function Panel({
   inputs,
   result,
 }: {
-  inputs: readonly [string, string, string];
+  inputs: readonly [string, string];
   result: readonly [string, string, string];
 }) {
   return (
@@ -111,18 +110,13 @@ function LivePanel() {
   const systemDark = useSyncExternalStore(subscribeSystem, readSystemDark);
   const rootDark = useSyncExternalStore(subscribeRootClass, readRootDark);
   const row = useSyncExternalStore(subscribeRow, readRow);
-  const [stored, update] = useAppState(colorSchemeState);
-  const scheme = useColorScheme();
+  const [{ scheme, preference }, update] = useColorScheme();
 
   return (
     <>
       <Panel
-        inputs={[
-          String(systemDark),
-          row === null ? 'null' : `'${row}'`,
-          jsLiteral(stored),
-        ]}
-        result={[String(stored.preference), scheme, String(rootDark)]}
+        inputs={[String(systemDark), row === null ? 'null' : `'${row}'`]}
+        result={[String(preference), scheme, String(rootDark)]}
       />
       <div>
         <Button
@@ -148,7 +142,7 @@ export function SchemeInspector() {
       <Suspense
         fallback={
           <Panel
-            inputs={[unknown, unknown, unknown]}
+            inputs={[unknown, unknown]}
             result={[unknown, unknown, unknown]}
           />
         }

@@ -1,7 +1,13 @@
 'use client';
 
 import { useAppState } from '@k8ordo/state';
-import { createContext, use, useEffect, useSyncExternalStore } from 'react';
+import {
+  createContext,
+  use,
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+} from 'react';
 import type { ReactNode } from 'react';
 
 import {
@@ -15,7 +21,30 @@ import {
 } from './scheme';
 import type { ColorScheme, ColorSchemeDefinition } from './scheme';
 
-const ColorSchemeContext = createContext<ColorScheme | null>(null);
+/** What `useColorScheme` reads: the scheme on screen and the choice behind it. */
+export type ColorSchemeValues = {
+  /**
+   * The scheme on screen: the visitor's choice, else the definition's
+   * default, else the system's answer.
+   */
+  readonly scheme: ColorScheme;
+  /** What the visitor chose; `undefined` while nothing is chosen. */
+  readonly preference: ColorScheme | undefined;
+};
+
+/**
+ * The `update` `@k8ordo/state` hands out for the stored preference, as it
+ * is: `update({ preference: 'dark' })` stores a choice, and
+ * `update({ preference: undefined })` stores none, so the default applies
+ * again.
+ */
+export type ColorSchemeUpdate = ReturnType<
+  typeof useAppState<typeof colorSchemeState>
+>[1];
+
+const ColorSchemeContext = createContext<
+  readonly [ColorSchemeValues, ColorSchemeUpdate] | null
+>(null);
 
 const subscribeSystem = (onChange: () => void): (() => void) => {
   const query = matchMedia(DARK_QUERY);
@@ -54,14 +83,15 @@ export type ColorSchemeProviderProps = {
  * Goes in the root layout, inside `<body>`, around everything: it keeps the
  * class on `<html>` — and the theme-color `<meta>` `ColorSchemeScript`
  * wrote, when it was given the colours — in step with the stored preference
- * and the system, and hands `useColorScheme` what it reads. What the page
- * shows before the first paint is `ColorSchemeScript`'s, in `<head>`.
+ * and the system, and hands `useColorScheme` what it reads and the way to
+ * change it. What the page shows before the first paint is
+ * `ColorSchemeScript`'s, in `<head>`.
  */
 export function ColorSchemeProvider({
   scheme: { defaultPreference },
   children,
 }: ColorSchemeProviderProps): ReactNode {
-  const [{ preference }] = useAppState(colorSchemeState);
+  const [{ preference }, update] = useAppState(colorSchemeState);
   const systemDark = useSyncExternalStore(
     subscribeSystem,
     readSystemDark,
@@ -86,16 +116,24 @@ export function ColorSchemeProvider({
     }
   }, [readsStore, pinned]);
 
-  return <ColorSchemeContext value={scheme}>{children}</ColorSchemeContext>;
+  const value = useMemo(
+    () => [{ scheme, preference }, update] as const,
+    [scheme, preference, update],
+  );
+
+  return <ColorSchemeContext value={value}>{children}</ColorSchemeContext>;
 }
 
 /**
- * The scheme on screen — the visitor's preference, the definition's
- * default, or the system's answer — from the provider above. The
- * preference itself is `colorSchemeState`'s: read and change it with
- * `useAppState(colorSchemeState)`.
+ * `[{ scheme, preference }, update]` from the provider above: the scheme on
+ * screen, what the visitor chose, and `@k8ordo/state`'s `update` of that
+ * choice, which the provider subscribes to — so a write anywhere moves the
+ * class on `<html>`, here and in every other tab.
  */
-export function useColorScheme(): ColorScheme {
+export function useColorScheme(): readonly [
+  ColorSchemeValues,
+  ColorSchemeUpdate,
+] {
   const value = use(ColorSchemeContext);
   if (value === null) {
     throw new Error(

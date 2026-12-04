@@ -1,13 +1,13 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: '訪問者が選んだ配色は、`@k8ordo/state`のローカル状態としてlocalStorageに保存されます。保存される値の形と、プロバイダを通さずに読む方法が分かります。',
-  en: 'The visitor’s choice is stored in localStorage as an `@k8ordo/state` local state. You will learn the stored shape and how to read it without the provider.',
+  ja: '訪問者が選んだ配色は、`@k8ordo/state`のローカル状態としてlocalStorageに保存されます。保存される値の形と、選んだ値の読み方が分かります。',
+  en: 'The visitor’s choice is stored in localStorage as an `@k8ordo/state` local state. You will learn the stored shape and how to read the choice.',
 });
 
 export const definitionTitle = message({
-  ja: '`colorSchemeState`の定義',
-  en: 'The `colorSchemeState` definition',
+  ja: '保存先の定義',
+  en: 'The stored state',
 });
 
 export const definitionKeyCallout = message({
@@ -21,8 +21,8 @@ export const definitionOptionalCallout = message({
 });
 
 export const definitionStateBefore = message({
-  ja: '`@k8ordo/color-scheme`は保存先の定義を`colorSchemeState`としてexportしています。定義はこれですべてです。`defineLocalState`の仕組みは`@k8ordo/state`の',
-  en: '`@k8ordo/color-scheme` exports this definition as `colorSchemeState`; there is nothing more to it. How `defineLocalState` works is covered in ',
+  ja: '`@k8ordo/color-scheme`は、この定義をパッケージの中に持ち、exportしません。読み書きは`useColorScheme()`だけで行います。`defineLocalState`の仕組みは`@k8ordo/state`の',
+  en: '`@k8ordo/color-scheme` keeps this definition inside the package and does not export it; `useColorScheme()` is the one way to read and change it. How `defineLocalState` works is covered in ',
 });
 
 export const definitionStateAfter = message({
@@ -31,8 +31,8 @@ export const definitionStateAfter = message({
 });
 
 export const definitionKey = message({
-  ja: 'キーは`colorSchemeState.storageKey`で読めるので、文字列で書く必要はありません。',
-  en: 'Read the key as `colorSchemeState.storageKey` instead of spelling it out.',
+  ja: 'ブラウザの開発者ツールでは、このキーで保存した値を確かめられます。',
+  en: 'In a browser’s developer tools, the stored value is under this key.',
 });
 
 export const definitionOptional = message({
@@ -46,8 +46,8 @@ export const rowsTitle = message({
 });
 
 export const rowsWhen = message({
-  ja: 'localStorageに書き込むのは、`useAppState(colorSchemeState)`が返す`update`を呼んだときだけです。呼び方ごとに、保存される値は次のようになります。',
-  en: 'localStorage is written only when the `update` from `useAppState(colorSchemeState)` is called. Here is what each call stores.',
+  ja: 'localStorageに書き込むのは、`useColorScheme()`が返す`update`を呼んだときだけです。呼び方ごとに、保存される値は次のようになります。',
+  en: 'localStorage is written only when the `update` from `useColorScheme()` is called. Here is what each call stores.',
 });
 
 export const rowsNever = message({
@@ -91,28 +91,23 @@ export const rowsBlocked = message({
 });
 
 export const readTitle = message({
-  ja: 'プロバイダを通さない読み取り',
-  en: 'Reading without the provider',
+  ja: '選んだ値の読み取り',
+  en: 'Reading the choice',
 });
 
 export const readHook = message({
-  ja: "どのClient Componentでも、`useAppState(colorSchemeState)`でプロバイダと同じ値を読めます。返るのは保存した`preference`で、`'light'`か`'dark'`か`undefined`です。サーバーの描画とハイドレーションの描画では`undefined`です。",
-  en: "Any Client Component reads the same value as the provider with `useAppState(colorSchemeState)`. It returns the stored `preference`: `'light'`, `'dark'` or `undefined`. In the server render and the hydration render, it is `undefined`.",
+  ja: "どのClient Componentでも、`useColorScheme()`の`preference`で保存した値を読めます。値は`'light'`か`'dark'`か`undefined`です。サーバーの描画とハイドレーションの描画では`undefined`です。",
+  en: "Any Client Component reads the stored value as `preference` from `useColorScheme()`: `'light'`, `'dark'` or `undefined`. In the server render and the hydration render, it is `undefined`.",
 });
 
 export const readScheme = message({
-  ja: '画面に適用中の配色を読むときは、`useColorScheme()`の`scheme`を使います。',
-  en: 'For the scheme currently applied, use `scheme` from `useColorScheme()`.',
+  ja: '画面に適用中の配色は、同じ値の`scheme`です。',
+  en: 'The scheme currently applied is `scheme`, beside it.',
 });
 
-export const readInlineBefore = message({
-  ja: '最初の描画の前に動く自前のインラインスクリプトでは、`colorSchemeState.inlineRead()`を使います。返るのは、保存した値か`null`になるJavaScriptの式です。フィールドは通らないので、使う値は自分で確かめます。詳しくは`@k8ordo/state`の',
-  en: 'An inline script of your own that runs before the first paint uses `colorSchemeState.inlineRead()`. It returns a JavaScript expression that evaluates to the stored object or `null`. The fields do not run there, so check each value you use. See ',
-});
-
-export const readInlineAfter = message({
-  ja: 'を見てください。',
-  en: ' in `@k8ordo/state`.',
+export const readInline = message({
+  ja: '最初の描画の前に動く自前のインラインスクリプトでは、保存した値ではなく`<html>`の`dark`クラスを読みます。`ColorSchemeScript`の後ろに置いたスクリプトが動くときには、保存した選択と既定値、OSの設定から決めたクラスがもう付いています。',
+  en: 'An inline script of your own that runs before the first paint reads the `dark` class on `<html>`, not the stored value. By the time a script placed after `ColorSchemeScript` runs, the class is already set from the stored choice, the default and the OS setting.',
 });
 
 export const tabsTitle = message({
@@ -126,8 +121,8 @@ export const tabsSync = message({
 });
 
 export const tabsSameTab = message({
-  ja: '`storage`イベントは、書き込んだタブ自身では発火しません。同じタブで`localStorage.setItem`を直接呼んでも、再読み込みするまでプロバイダには反映されません。選択を変えるときは`useAppState(colorSchemeState)`の`update`を使います。',
-  en: 'The `storage` event does not fire in the tab that wrote. A direct `localStorage.setItem` in the same tab is not reflected in the provider until a reload. Change the choice through the `update` of `useAppState(colorSchemeState)`.',
+  ja: '`storage`イベントは、書き込んだタブ自身では発火しません。同じタブで`localStorage.setItem`を直接呼んでも、再読み込みするまでプロバイダには反映されません。選択を変えるときは`useColorScheme()`の`update`を使います。',
+  en: 'The `storage` event does not fire in the tab that wrote. A direct `localStorage.setItem` in the same tab is not reflected in the provider until a reload. Change the choice through the `update` of `useColorScheme()`.',
 });
 
 export const besideTitle = message({
@@ -156,6 +151,6 @@ export const besideServerAfter = message({
 });
 
 export const besideCollision = message({
-  ja: "アプリの中で`defineLocalState('color-scheme', …)`をもう1つ定義しないでください。ストアは名前で共有されるので、2つの定義が同じlocalStorageのキーを読み書きします。",
-  en: "Do not define another `defineLocalState('color-scheme', …)` in the application. Stores are shared by name, so both definitions read and write the same localStorage key.",
+  ja: "アプリの中で`defineLocalState('color-scheme', …)`を定義しないでください。`@k8ordo/state`は種類と名前ごとに1つのストアを作るので、`@k8ordo/color-scheme`と同じストアと保存した値を共有します。エラーにはなりません。開発サーバーがモジュールを評価し直したときも同じ名前で定義し直されるため、`@k8ordo/state`には2つ目の定義と見分けられないのです。`defineSessionState`や`defineCookieState`で同じ名前を使うのは構いません。種類が違えば別の置き場所です。",
+  en: "Do not define `defineLocalState('color-scheme', …)` in the application. `@k8ordo/state` keeps one store per kind and name, so it would share `@k8ordo/color-scheme`’s store and stored value, and no error says so: a dev server re-evaluating a module defines the same name again, which `@k8ordo/state` cannot tell from a second definition. `defineSessionState` or `defineCookieState` may use the name; a different kind is a different place.",
 });
