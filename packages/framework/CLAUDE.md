@@ -181,8 +181,8 @@ pnpm check         # check:write to auto-fix
   `@k8ordo/i18n`'s `Register` (the `locales` that `src/i18n.ts` exports) by
   that package's own name, when the application has it, since the
   application would otherwise write it by hand. `@k8ordo/i18n` and
-  `@k8ordo/state` (whose `urlReader` the table imports for a page that
-  exports `search`) are optional peers: the generated files name them only
+  `@k8ordo/state` (whose `urlReader` the table imports from
+  `@k8ordo/state/internal` for a page that exports `search`) are optional peers: the generated files name them only
   in an application that depends on them, and the peer range is what makes
   a package manager warn about a version that does not match. `@k8ordo/state` has no `Register`: a page
   state's link is built on the URL the router's `href()` returns.

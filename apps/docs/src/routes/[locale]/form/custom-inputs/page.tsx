@@ -15,7 +15,7 @@ const t = m.formCustomInputs;
 const USE = `const [body, setBody] = useState(post.body);
 
 <Editor onChange={setBody} value={body} />
-<HiddenValue name="body" value={body} />`;
+<HiddenValue {...form.field('body').hidden} value={body} />`;
 
 const RESET = `<form
   {...form.props}

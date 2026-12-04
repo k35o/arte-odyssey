@@ -37,14 +37,13 @@ const ARRAY_EXAMPLE = `const items = form.array('items');
   </button>
 )}`;
 
-const ASYNC_EXAMPLE = `const slug = form.field('slug');
-const taken = useAsyncCheck(checkSlugAvailable, form.revalidate);
+const ASYNC_EXAMPLE = `const slug = form.field('slug', { check: checkSlugAvailable });
 
-<input {...slug.input} {...taken.props} />
-<button disabled={taken.isChecking} type="submit">Save</button>`;
+<input {...slug.input} />
+<button disabled={slug.isChecking} type="submit">Save</button>`;
 
 const HIDDEN_EXAMPLE = `<Editor onChange={setBody} value={body} />
-<HiddenValue name="body" value={body} />`;
+<HiddenValue {...form.field('body').hidden} value={body} />`;
 
 export default function FormReferenceClientPage() {
   return (
@@ -62,7 +61,7 @@ export default function FormReferenceClientPage() {
           },
           {
             name: 'field',
-            type: '(path) => FieldView',
+            type: '(path, { check }?) => FieldView',
             description: t.formHookField,
           },
           {
@@ -119,6 +118,11 @@ export default function FormReferenceClientPage() {
         fields={[
           { name: 'input', type: 'Input', description: t.fieldViewInput },
           {
+            name: 'hidden',
+            type: '{ name: string }',
+            description: t.fieldViewHidden,
+          },
+          {
             name: 'error',
             type: 'string | undefined',
             description: t.fieldViewError,
@@ -129,15 +133,22 @@ export default function FormReferenceClientPage() {
             type: 'boolean',
             description: t.fieldViewRequired,
           },
+          {
+            name: 'isChecking',
+            type: 'boolean',
+            description: t.asyncCheckIsChecking,
+          },
         ]}
         from={FROM}
         id="field-view"
         name="FieldView"
         signature={`type FieldView<Input = FieldInput> = {
   input: Input;
+  hidden: { name: string };
   error: string | undefined;
   invalid: boolean;
   required: boolean;
+  isChecking: boolean;
 };`}
         summary={t.fieldViewSummary}
       />
@@ -240,38 +251,12 @@ export default function FormReferenceClientPage() {
 
       <ApiEntry
         caveats={t.asyncCheckCaveats}
-        fields={[
-          {
-            name: 'props',
-            type: '{ onBlur, ref }',
-            description: t.asyncCheckProps,
-          },
-          {
-            name: 'isChecking',
-            type: 'boolean',
-            description: t.asyncCheckIsChecking,
-          },
-        ]}
         from={FROM}
-        id="use-async-check"
-        name="useAsyncCheck"
-        params={[
-          {
-            name: 'check',
-            type: '(value: string) => Promise<string | undefined>',
-            description: t.asyncCheckCheck,
-          },
-          {
-            name: 'revalidate',
-            type: '(control) => void',
-            description: t.asyncCheckRevalidate,
-          },
-        ]}
-        returns={{ type: 'AsyncCheck', description: t.asyncCheckReturns }}
-        signature={`useAsyncCheck(
-  check: (value: string) => Promise<string | undefined>,
-  revalidate: (control) => void,
-): AsyncCheck`}
+        id="field-check"
+        name="FieldCheck"
+        signature={`type FieldCheck = (value: string) => Promise<string | undefined>;
+
+form.field(path, { check: FieldCheck }): FieldView<Input & CheckedInput>`}
         summary={t.asyncCheckSummary}
       >
         <CodeBlock code={ASYNC_EXAMPLE} lang="tsx" title="slug-field.tsx" />
@@ -283,10 +268,14 @@ export default function FormReferenceClientPage() {
         id="hidden-value"
         name="HiddenValue"
         params={[
-          { name: 'name', type: 'string', description: t.hiddenValueName },
+          {
+            name: '...field.hidden',
+            type: '{ name: string }',
+            description: t.hiddenValueName,
+          },
           { name: 'value', type: 'string', description: t.hiddenValueValue },
         ]}
-        signature="<HiddenValue name={string} value={string} />"
+        signature="<HiddenValue {...field.hidden} value={string} />"
         summary={t.hiddenValueSummary}
       >
         <CodeBlock code={HIDDEN_EXAMPLE} lang="tsx" title="post-form.tsx" />

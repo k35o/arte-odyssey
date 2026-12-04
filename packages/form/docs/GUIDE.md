@@ -9,6 +9,26 @@ Like every k8ordo package it assumes React 19 and Server Components, uses only
 what has reached Baseline newly available, and ships no polyfills or legacy
 fallbacks.
 
+## What it does not own
+
+- **The kinds of value.** `@k8ordo/field` declares them and reads them. This
+  package derives a control and words from a declaration, and lays a
+  FormData out for `read`.
+- **The values as the person types.** The DOM holds them: there is no store,
+  no `watch()` and no controlled input. A value another component has to
+  follow as it changes is that component's state, or a `@k8ordo/state`
+  definition's.
+- **The look of a field.** `formFields` derives attributes and words, and
+  something else draws them: `@k8ordo/ui`'s fields take them as they are
+  ([Working with @k8ordo/ui](#working-with-k8ordoui)), and so does plain
+  markup.
+- **Sending and what comes after.** A `<form action>` submits — a Server
+  Action, or a GET to the page. This package neither fetches nor
+  serializes, and saving, redirecting or telling the person it worked is the
+  action's ([Telling the person it worked](#telling-the-person-it-worked)).
+- **The locale.** Which locale is current is `@k8ordo/i18n`'s; a form only
+  owns its words in it ([Words](#words)).
+
 ## The shape of it
 
 ```
@@ -335,12 +355,14 @@ sides, and on a `boolean` — a consent box — it refuses a box left unchecked.
 
 **A shape no control can submit fails where it is defined.** `defineForm`
 throws with the field's name instead of deriving a form that would silently
-misparse what the person typed:
+misparse what the person typed — and a `boolean` that defaults to `true` is
+a type error before that, since `@k8ordo/field` marks it:
 
 ```
 defineForm: field "grid" is a list of lists, which no form can submit
 defineForm: field "tags" is a list inside a repeated row, which no form can submit
 defineForm: field "a.b" has a name with . [ or ], which a control name cannot carry
+defineForm: field "open" is a boolean that defaults to true — an unchecked box submits nothing, which reads as the default, so false could never be sent
 ```
 
 A checkbox group inside a row is not a list inside a row in this sense: its
@@ -355,7 +377,14 @@ parseForm: the submission has no entry for these fields: title. Render each one,
 ```
 
 Forgetting to spread `input` is a wiring mistake, not something the person
-filling in the form did. The exceptions are the controls that submit no entry
+filling in the form did. The page the server rendered carries every control
+the declaration has, so a name missing from what it submitted means the page
+never rendered that control, and the mistake is refused by name, as every
+mistake in the code is. Read as the field's default instead, a forgotten
+spread would save the default without a word. A page left open across a
+deploy that added a field submits without it too; the throw sends that
+person to the error page, and reloading brings the form with the new field,
+which no message on a control the old page does not have could do. The exceptions are the controls that submit no entry
 at all when left alone — a state the person can reach: an unchecked checkbox
 reads as `false`, a radio group with nothing selected as no choice (refused
 only by `required`), and a checkbox group with nothing checked as `[]`. A
@@ -446,13 +475,19 @@ registerMessages('en', { ...en, valueMissing: () => 'Required.' });
 Call it in a module both the server and the browser import — next to
 `@k8ordo/i18n`'s `defineLocales` when the application has one. A registered
 dictionary wins over a built-in one, and the last registration for a locale
-wins. A tag that is not BCP 47 is refused
+wins. The locale is one of the set `@k8ordo/i18n`'s `Register` declares
+(`RegisteredLocale`), so registering words for a locale the application
+does not serve is a type error. A tag that is not BCP 47 is refused
 (`registerMessages: "not a tag" is not a BCP 47 language tag`), and a locale
 with no words, registered or built in, fails the first time a word is needed:
 
 ```
 formFields: no words for "fr" — register them with registerMessages("fr", …) from '@k8ordo/form/i18n'
 ```
+
+A registration outlives the test that made it. `resetMessages()` from
+`@k8ordo/form/testing` forgets every dictionary registered, so the next test
+starts from the built-in words.
 
 ## Nested objects and repeated rows
 
@@ -538,10 +573,11 @@ and `defineForm` throws on it ([What it guarantees](#what-it-guarantees)).
 
 ## Radio groups
 
-Do not spread an enum's `input` onto a hand-written radio: once `state`
-carries `values`, `input` holds the echoed choice as `defaultValue`, which
-collides with each radio's own `value` and restores no selection. Take `name`
-and `required` from it and restore the choice per option (`@k8ordo/ui`'s
+Do not spread an enum's `input` onto a hand-written radio: once the form has
+a choice to show — the echo of a submission, or the `values` it started
+from — `input` holds it as `defaultValue`, which collides with each radio's
+own `value` and restores no selection. Take `name` and `required` from it
+and restore the choice per option (`@k8ordo/ui`'s
 `Radio` and `RadioCard` take the spread instead — see
 [Working with @k8ordo/ui](#working-with-k8ordoui)):
 
@@ -549,7 +585,7 @@ and `required` from it and restore the choice per option (`@k8ordo/ui`'s
 const plan = form.field('plan');
 
 <input
-  defaultChecked={state.values?.plan === option}
+  defaultChecked={plan.input.defaultValue === option}
   name={plan.input.name}
   required={plan.input.required}
   type="radio"
@@ -592,8 +628,29 @@ export const listState = definePageState('product-list', {
 export const listForm = defineForm({ fields: listState.url });
 ```
 
-`formFields(listForm)` derives the controls, and `useForm(fields)` wires them
-with no state. The form submits the names and spellings the state reads back:
+`formFields(listForm, { values })` derives the controls, starting from the
+values the page's request holds — `listState.parseUrl(search)` on the
+server — and `useForm(fields)` wires them with no state:
+
+```tsx
+// the page, a Server Component
+<Filters
+  fields={formFields(listForm, { values: listState.parseUrl(search) })}
+/>;
+
+// src/components/filters.tsx
+const form = useForm(fields);
+
+<form method="get" {...form.props}>
+  <input {...form.field('q').input} type="search" />
+  <input {...form.field('inStock').input} />
+</form>;
+```
+
+A link that moves the search renders the page again with new values, and
+`useForm` puts the form back to them — the text typed and not yet submitted
+included — so the controls never show a search the URL no longer holds. A
+render with the same values leaves the form alone. The form submits the names and spellings the state reads back:
 a text param as typed, a checked box as `true`, a checkbox group as a repeated
 param, and a blank number as an empty param, which reads as its `default`. A
 url field's `messages` are the words the form shows for it, and one without
@@ -770,8 +827,9 @@ built-in words follow the request on their own ([Words](#words)).
 
 ## Asking the server about one field
 
-Whether a name is already taken is something only the server knows. `useAsyncCheck`
-runs on blur, keeps the newest answer when replies arrive out of order, and
+Whether a name is already taken is something only the server knows. Hand the
+field a `check` — `form.field(path, { check })` — and its `input` asks on
+blur, keeps the newest answer when replies arrive out of order, and
 applies the result with `setCustomValidity` — so the answer shows up through the
 same path as every other message. Leaving the field while it still holds the
 value the last answer was about does not ask again — a blur while a check is
@@ -783,20 +841,23 @@ answer.
 either way; the server still checks the submission, and what it rejected with
 goes to `reportError`, which reports it the way an uncaught error is.
 
-The answer lands after the blur, so `useAsyncCheck` is handed
-`form.revalidate`, which reads a control's validity again and shows what it
-says, as leaving the control does. Anything else that changes a control's
-validity outside an event can call it the same way.
+`field.isChecking` is `true` while the answer is out, for a submit button
+that waits for it. The check is the field's, so the form shows its answer
+when it lands, with nothing else to wire.
 
 ```tsx
-const slug = form.field('slug');
-const taken = useAsyncCheck(checkSlugAvailable, form.revalidate); // a Server Action
+const slug = form.field('slug', { check: checkSlugAvailable }); // a Server Action
 
-<input {...slug.input} {...taken.props} />;
-<button disabled={taken.isChecking} type="submit">
+<input {...slug.input} />;
+<button disabled={slug.isChecking} type="submit">
   保存
 </button>;
 ```
+
+Anything else that changes a control's validity outside an event —
+`setCustomValidity` on a control of the application's own — calls
+`form.revalidate(control)`, which reads the validity again and shows what it
+says, as leaving the control does.
 
 ## Components that submit nothing
 
@@ -806,10 +867,12 @@ into React state and pushing it back out at submit:
 
 ```tsx
 <Editor onChange={setBody} value={body} />
-<HiddenValue name="body" value={body} />
+<HiddenValue {...form.field('body').hidden} value={body} />
 ```
 
-The value is an ordinary form entry, so it goes out with the rest of the
+The name is the field's: `field.hidden` carries the name the field submits
+under, so a path the definition lacks is a type error rather than an entry
+`parseForm` never reads. The value is an ordinary form entry, so it goes out with the rest of the
 FormData and needs no submit-time code. `HiddenValue` is a component rather
 than a props helper because React updates a controlled value without any DOM
 event — the component announces each change with one, so cross-field rules and

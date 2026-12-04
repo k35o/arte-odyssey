@@ -11,13 +11,13 @@ export const attachTitle = message({
 });
 
 export const attachFunction = message({
-  ja: '`useAsyncCheck`には、値を受け取って文言を返す関数を渡します。問題が無ければ`undefined`を返します。Server Actionをそのまま渡せます。',
-  en: 'Pass `useAsyncCheck` a function that takes the value and resolves to a message, or to `undefined` when the value is fine. A Server Action works as it is.',
+  ja: '`form.field()`の2つ目の引数の`check`に、値を受け取って文言を返す関数を渡します。問題が無ければ`undefined`を返します。Server Actionをそのまま渡せます。',
+  en: 'Pass `form.field()` a `check` in its second argument: a function that takes the value and resolves to a message, or to `undefined` when the value is fine. A Server Action works as it is.',
 });
 
 export const attachProps = message({
-  ja: '2つ目の引数には、`useForm`が返す`revalidate`を渡します。返ってきた`props`は、`input`と並べて入力欄に展開します。',
-  en: 'The second argument is the `revalidate` that `useForm` returns. Spread the returned `props` onto the field, next to `input`.',
+  ja: '`input`には、入力欄から離れたときに問い合わせる`onBlur`が入ります。いつもどおり`input`を入力欄に展開するだけです。',
+  en: '`input` then carries the `onBlur` that asks as the person leaves the field. Spread `input` onto the field as always.',
 });
 
 export const pathTitle = message({
@@ -26,13 +26,13 @@ export const pathTitle = message({
 });
 
 export const pathValidity = message({
-  ja: '`useAsyncCheck`は、サーバーの結果を`setCustomValidity`で入力欄に設定し、`revalidate`で文言を表示します。組み込みの検証と同じように扱われ、文言は`field()`の`error`から読めます。',
-  en: '`useAsyncCheck` applies the result to the field with `setCustomValidity` and shows it through `revalidate`. It is treated like a built-in check, and the message is read from `field()`’s `error`.',
+  ja: 'サーバーの結果は`setCustomValidity`で入力欄に設定し、入力欄から離れたときと同じように文言を表示します。組み込みの検証と同じように扱われ、文言は`field()`の`error`から読めます。',
+  en: 'The result is applied to the field with `setCustomValidity` and shown as leaving the field shows a message. It is treated like a built-in check, and the message is read from `field()`’s `error`.',
 });
 
 export const pathSubmit = message({
-  ja: '結果を待っている間は`isChecking`が`true`になります。送信ボタンの`disabled`に渡すと、結果が返るまで送信できません。',
-  en: '`isChecking` is `true` while the check is running. Pass it to the submit button’s `disabled` so the form cannot be sent until the check finishes.',
+  ja: '結果を待っている間は`field()`の`isChecking`が`true`になります。送信ボタンの`disabled`に渡すと、結果が返るまで送信できません。',
+  en: '`field()`’s `isChecking` is `true` while the check is running. Pass it to the submit button’s `disabled` so the form cannot be sent until the check finishes.',
 });
 
 export const timingTitle = message({

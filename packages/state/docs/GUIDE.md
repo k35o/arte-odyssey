@@ -236,11 +236,13 @@ export const prefs = defineLocalState('prefs', {
   written back, so it stays the newer tab's.
 - **A throwing `migrate` loses nothing, and says so.** It reads as nothing
   stored: the defaults show, and the error is reported — handed to
-  `reportError` in the browser, so `window`'s `error` event and error
-  monitoring see it, and logged with the key by `parseCookies` on the
-  server. The row stays as it was for a fixed `migrate` to try again: an
-  `update()` writes nothing over it and rejects its handle with the same
-  error, while the value it set stays in memory until the next load, and a
+  `reportError` in the browser inside an error that names the key and the
+  row (`useAppState: the migrate of "prefs" threw on the localStorage row
+  k8ordo-state:prefs, …`, what `migrate` threw as its `cause`), so
+  `window`'s `error` event and error monitoring see it, and logged with the
+  key by `parseCookies` on the server. The row stays as it was for a fixed
+  `migrate` to try again: an `update()` writes nothing over it and rejects
+  its handle with an error of the same kind (`update: the migrate of …`), while the value it set stays in memory until the next load, and a
   server's `cookie()` throws instead of returning a value to write.
 - **Adopting a version changes the row's shape.** A tab still running code
   from before reads `[version, values]` as nothing stored until it reloads.
@@ -272,31 +274,45 @@ of the definition module). There is no Provider: the stores mirror
 browser-wide singletons — the URL, the history entry, Web Storage, the
 cookie jar — so there is nothing to scope.
 
-## Server — read, and build links
+## Server — read, seed, and build links
 
-`parseUrl` reads the url slot wherever a router hands a page its search — for
-example Next.js:
+`parseUrl` reads the url slot wherever a router hands a page its search, and
+`StateSeed` hands the same search to the states rendered below it, so their
+first render — the server's, and the browser's hydration of the HTML it
+wrote — shows the request's values rather than the defaults. For example
+Next.js:
 
 ```tsx
+import { StateSeed } from '@k8ordo/state';
+
 export default async function Page({ searchParams }: PageProps<'/products'>) {
-  const url = listState.parseUrl(await searchParams);
+  const search = await searchParams;
+  const url = listState.parseUrl(search);
   //    ^ { q: string; page: number; inStock: boolean; tags: ('sale' | 'new')[] }
   //      typed, defaults applied
 
   const products = await fetchProducts(url);
   return (
-    <>
-      <Filters initialUrl={url} />
+    <StateSeed search={search}>
+      <Filters />
       <ProductList products={products} />
       <a href={listState.href('/products', { ...url, page: url.page + 1 })}>
         next
       </a>
-    </>
+    </StateSeed>
   );
 }
 ```
 
-**In `@k8ordo/framework`'s server mode a page says what of the search it
+`Filters` calls `useAppState(listState)` and is handed nothing: every page
+state below a `StateSeed` reads the search it was given. Render it in a
+Server Component — the search crosses to the browser as a string, and
+nothing else of the request does.
+
+**Under `@k8ordo/framework`'s server mode the framework seeds every page
+itself**: the request's search, and the cookies a cookie state wrote. The
+application renders no `StateSeed` there, and a page reads the search on the
+server only to fetch by it. **Such a page says what of the search it
 reads.** A page
 exports the url declaration it reads, and receives that slot, parsed, as
 `search`:
@@ -327,18 +343,13 @@ viewport returns to where that entry was left. The router's usual shortcut,
 a same-pathname navigation that loads nothing, still holds for every page
 that did not declare `search`, and for a search that did not move.
 
-A page that does not export `search` never sees the search, and neither does
-a layout: the pathname axis is the router's, and the search is read in the
-browser by `useAppState`, so such a server render shows the url slot's
-defaults and the live URL takes over one render after hydration.
-Static mode refuses the export: a file is the same whatever the search
-holds. Building links is unaffected — `href` is pure and runs anywhere,
+A page that does not export `search` is never handed the search, and neither
+is a layout: the pathname axis is the router's. Its states still render the
+request's values on the server, from the seed. Static mode refuses the
+export and seeds nothing: a file is the same whatever the search holds, so
+its url slot renders the defaults and the live URL takes over one render
+after hydration. Building links is unaffected — `href` is pure and runs anywhere,
 including in a Server Component.
-
-`urlReader(fields)` is that reading on its own — a url declaration in,
-`(input) => values` out, the codec built once — for code handed the
-declaration without its definition; the framework's generated table calls
-it.
 
 `href` is pure: unspecified fields mean their default, and default values are
 omitted from the query, so every link is canonical and as short as it can be.
@@ -349,27 +360,31 @@ What it is handed is the URL the router built, not a path of its own — see
 
 localStorage never reaches the server, so a preference kept there renders its
 default on the server and flips to the real value after hydration. A cookie
-goes with every request: where the page receives the request's cookies —
-`request.cookies` in `@k8ordo/framework`'s server mode — `parseCookies` reads
-the values
-and `initialCookie` seeds the server render and the hydration render with
-them, so the default never flashes. Which preference belongs in a cookie,
+goes with every request, so where the request's cookies seed the render, a
+cookie state renders its values from the first render and the default never
+flashes. `@k8ordo/framework`'s server mode seeds them by itself; elsewhere
+`StateSeed` does. Which preference belongs in a cookie,
 which in local state and which in neither (the language) is set out once,
 in `@k8ordo/framework`'s guide
 (`node_modules/@k8ordo/framework/docs/GUIDE.md`, "Preferences").
 
 ```tsx
-// src/routes/layout.tsx — server mode
-import type { LayoutProps } from '@k8ordo/framework';
+// app/layout.tsx — Next.js
+import { StateSeed } from '@k8ordo/state';
+import { cookies } from 'next/headers';
+import type { ReactNode } from 'react';
 
-import { Shell } from '../components/shell';
-import { density } from '../state';
-
-export default function Layout({ request, children }: LayoutProps<'/'>) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   return (
-    <Shell initialCookie={density.parseCookies(request.cookies)}>
-      {children}
-    </Shell>
+    <html lang="en">
+      <body>
+        <StateSeed cookies={await cookies()}>{children}</StateSeed>
+      </body>
+    </html>
   );
 }
 ```
@@ -377,19 +392,13 @@ export default function Layout({ request, children }: LayoutProps<'/'>) {
 ```tsx
 // src/components/shell.tsx
 'use client';
-import type { ValuesOf } from '@k8ordo/field';
 import { useAppState } from '@k8ordo/state';
 import type { ReactNode } from 'react';
 
 import { density } from '../state';
 
-type ShellProps = {
-  initialCookie: ValuesOf<typeof density.fields>;
-  children: ReactNode;
-};
-
-export function Shell({ initialCookie, children }: ShellProps) {
-  const [values, update] = useAppState(density, { initialCookie });
+export function Shell({ children }: { children: ReactNode }) {
+  const [values, update] = useAppState(density);
   // …
 }
 ```
@@ -404,10 +413,15 @@ export function Shell({ initialCookie, children }: ShellProps) {
   `{ name, value }` object, so hand it over as
   `density.parseCookies({ get: (name) => store.get(name)?.value })`, where
   `store` is `await cookies()`.
-- **Seed every renderer.** Like `initialUrl`, `initialCookie` seeds only the
-  `useAppState` call it is passed to: a component that renders on the server
-  without it shows the defaults there. Read the cookie once, high up — a
-  layout receives `request` too — and pass the result down.
+- **Seed once, high up.** A `StateSeed` seeds every state rendered below
+  it, so one around the root layout's children covers every page, and a
+  page's own `StateSeed search` adds the search to what the layout's seeded.
+  It takes anything that lists the request's cookies as `getAll()` —
+  Next.js's `await cookies()` as it is — and only the ones whose names start
+  with `k8ordo-state.` go into the page: a session cookie stays on the
+  server. In Next.js, `cookies()` renders the route per request, so a site
+  that keeps other routes static wraps only the part that renders a cookie
+  state.
 - **Without the request, it is local state.** In static mode there is no
   request: the server render shows the defaults and hydration takes the
   cookie over, exactly as localStorage does.
@@ -495,10 +509,8 @@ import { useAppState } from '@k8ordo/state';
 
 import { listState, prefs } from '../state';
 
-export function Filters({ initialUrl }: FiltersProps) {
-  const [{ q, page, expanded }, update] = useAppState(listState, {
-    initialUrl,
-  });
+export function Filters() {
+  const [{ q, page, expanded }, update] = useAppState(listState);
   const [{ view }, updatePrefs] = useAppState(prefs, ['view']);
 
   return (
@@ -833,22 +845,13 @@ was stored. A `getItem` that throws on its own also renders the defaults;
 after that, a `storage` event it cannot read leaves the values on screen, and
 an `update()` rejects without writing, so the fields it could not read survive.
 
-**SSR sees real url values when your router hands you the search.** Pass the
-RSC-parsed url as `initialUrl` and the server render and the hydration render
-show the actual URL state. In `@k8ordo/framework`'s server mode a page that
-exports
-`search = listState.url` receives it already parsed — pass that as
-`initialUrl`. Where a page receives no search — any other page, and every page
-in static mode — the url slot renders its defaults and the live URL
-takes over on hydration.
-
-**SSR sees real cookie values when the page receives the request.** Pass what
-`parseCookies(request.cookies)` returned as `initialCookie` — in
-`@k8ordo/framework`'s server mode, say — and neither render shows the
-defaults. Without a request (static mode), the cookie takes over on
-hydration. Either option may be `undefined`, which is the same as leaving
-it out, so a component shared by a page that has the value and one that
-does not passes its prop straight through.
+**SSR sees the request when something seeds it.** `@k8ordo/framework`'s
+server mode seeds every page with the request's search and the cookies a
+cookie state wrote; elsewhere a `StateSeed` in a Server Component does. The
+server render and the hydration render then show the URL's and the cookie's
+values, and nothing flashes. Without a seed — static mode, a page no
+`StateSeed` covers — the url slot and a cookie state render their defaults,
+and the live values take over on hydration.
 
 Everything else — entry, local, session, memory — renders its defaults on the
 server by construction: those places do not exist there.
@@ -888,14 +891,14 @@ Both helpers come from `@k8ordo/state/testing`, an entry of its own, so
 nothing of them reaches an application's bundle.
 
 ```ts
-import { resetStateRegistry } from '@k8ordo/state/testing';
+import { resetState } from '@k8ordo/state/testing';
 
 afterEach(() => {
-  resetStateRegistry();
+  resetState();
 });
 ```
 
-`resetStateRegistry()` clears the provider-less store registry between tests.
+`resetState()` clears the provider-less store registry between tests.
 Unmount components first — mounted hooks keep their store through closures.
 Clear stored rows by the definition's `storageKey` (in its own storage area)
 or `cookieName` (`await cookieStore.delete(def.cookieName)`); the Cookie
@@ -917,6 +920,6 @@ It intercepts what `@k8ordo/router` does — a reload, a form posted without
 JavaScript, a download and a move to a fragment within the document are left
 to the browser, and neither the viewport nor the focus is moved — and adds `search` to the params the page already has, in the spelling
 given (a test runner and Storybook keep params of their own there). The
-function it returns is the cleanup: it calls `resetStateRegistry()`, which
+function it returns is the cleanup: it calls `resetState()`, which
 also drops a thinned write still waiting, then puts back the URL and the
 entry state it found.

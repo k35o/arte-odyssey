@@ -25,13 +25,14 @@ pnpm add @k8ordo/form
 
 <!-- peers -->
 
-| Package         | Version | Required | Needed for                          |
-| --------------- | ------- | -------- | ----------------------------------- |
-| `@k8ordo/field` | ^5.0.0  | yes      | the declarations of a form's fields |
-| `react`         | ≥19.3.0 | yes      | `useForm` and Server Actions        |
-| `react-dom`     | ≥19.3.0 | yes      | rendering                           |
-| `typescript`    | ≥7.0.0  | optional | the shipped type declarations       |
-| `@types/react`  | ≥19.3.0 | optional | the shipped type declarations       |
+| Package         | Version | Required | Needed for                                                        |
+| --------------- | ------- | -------- | ----------------------------------------------------------------- |
+| `@k8ordo/field` | ^5.0.0  | yes      | the declarations of a form's fields                               |
+| `@k8ordo/i18n`  | ^5.0.0  | optional | the words a form shows in the current locale (English without it) |
+| `react`         | ≥19.3.0 | yes      | `useForm` and Server Actions                                      |
+| `react-dom`     | ≥19.3.0 | yes      | rendering                                                         |
+| `typescript`    | ≥7.0.0  | optional | the shipped type declarations                                     |
+| `@types/react`  | ≥19.3.0 | optional | the shipped type declarations                                     |
 
 <!-- /peers -->
 

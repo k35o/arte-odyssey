@@ -1,5 +1,6 @@
 'use client';
 
+import type { Flag } from '@k8ordo/field';
 import {
   useCallback,
   useEffect,
@@ -24,13 +25,13 @@ import type {
   FieldInput,
   FieldsBy,
   FormState,
+  InitialValues,
   ItemInputsOf,
-  ValidityFlag,
 } from './types';
 
 const INDEX = '{index}';
 
-const FLAGS: Array<Exclude<ValidityFlag, 'tooFew' | 'tooMany'>> = [
+const FLAGS: Array<Exclude<Flag, 'tooFew' | 'tooMany'>> = [
   'valueMissing',
   'typeMismatch',
   'patternMismatch',
@@ -48,6 +49,7 @@ type Fields = {
   fields: Record<string, DerivedField<AnyFieldInput>>;
   arrays: Record<string, AnyDerivedArray>;
   rules: DerivedRule[];
+  initial?: InitialValues;
 };
 
 const isControl = (target: unknown): target is Control =>
@@ -104,9 +106,39 @@ const messageFor = (
 
 export type FieldView<Input = FieldInput> = {
   input: Input;
+  /**
+   * The name the field submits under, to spread onto `HiddenValue` for a
+   * component that renders no input of its own:
+   * `<HiddenValue {...field.hidden} value={body} />`.
+   */
+  hidden: { name: string };
   error: string | undefined;
   invalid: boolean;
   required: boolean;
+  /** True while the `check` given to `field(path, { check })` waits for its answer. */
+  isChecking: boolean;
+};
+
+/**
+ * Asks the server about the value a field holds as the person leaves it —
+ * whether a name is taken, which only the server knows. Resolves to the
+ * words to show, or `undefined` when the value is fine.
+ */
+export type FieldCheck = (value: string) => Promise<string | undefined>;
+
+/** What `field(path, { check })` adds to the input: the blur that asks. */
+export type CheckedInput = {
+  onBlur: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+};
+
+// check を取る形を先に置く。ReturnType はオーバーロードの最後の形を読むので、
+// 素の field(path) の戻り値を指すのは最後の形になる
+type FieldOf<Inputs> = {
+  <Path extends keyof Inputs & string>(
+    path: Path,
+    options: { check: FieldCheck },
+  ): FieldView<Inputs[Path] & CheckedInput>;
+  <Path extends keyof Inputs & string>(path: Path): FieldView<Inputs[Path]>;
 };
 
 /**
@@ -189,9 +221,7 @@ type UseFormReturnBy<Inputs, Arrays> = {
     onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
     ref: Ref<HTMLFormElement>;
   };
-  field: <Path extends keyof Inputs & string>(
-    path: Path,
-  ) => FieldView<Inputs[Path]>;
+  field: FieldOf<Inputs>;
   array: <Path extends keyof Arrays & string>(
     path: Path,
   ) => ArrayViewBy<Arrays[Path]>;
@@ -200,8 +230,8 @@ type UseFormReturnBy<Inputs, Arrays> = {
   isDirty: boolean;
   /**
    * Reads a control's validity again and shows what it says, as leaving the
-   * control does — for a verdict that lands after the blur, such as
-   * `useAsyncCheck`'s answer.
+   * control does — for a verdict the application sets on a control itself,
+   * with `setCustomValidity`, after the blur.
    */
   revalidate: (control: Control) => void;
 };
@@ -212,7 +242,8 @@ const rowCountsFor = (
 ): Record<string, number> => {
   const counts: Record<string, number> = {};
   for (const [path, array] of Object.entries(fields.arrays)) {
-    counts[path] = state.rows?.[path] ?? array.minItems ?? 0;
+    counts[path] =
+      state.rows?.[path] ?? fields.initial?.rows[path] ?? array.minItems ?? 0;
   }
   return counts;
 };
@@ -247,6 +278,8 @@ const rowKeysFor = (
 type Notes = {
   /** The result these notes belong to — its content plus its token. */
   readonly result: string;
+  /** The values `formFields` started the form from, as their content. */
+  readonly initial: string;
   /** Whether that result arrived after the form was rendered. */
   readonly arrived: boolean;
   readonly clientErrors: Record<string, string>;
@@ -270,6 +303,7 @@ const blankNotes = (
   const baselineRows = rowCountsFor(fields, state);
   return {
     result,
+    initial: JSON.stringify(fields.initial ?? null),
     arrived,
     clientErrors: {},
     edited: new Set(),
@@ -344,8 +378,9 @@ const shiftSet = (
  * Values are never copied into React state — the DOM holds them. What lives
  * here is only what the DOM cannot express: which message to show for a field
  * the browser has judged invalid, which server errors are still current, the
- * identity of each repeated row, one dirty flag, and the row counts adding or
- * removing a row is measured against.
+ * identity of each repeated row, one dirty flag, the row counts adding or
+ * removing a row is measured against, and which fields wait for a check's
+ * answer.
  */
 export const useForm = <Inputs, Arrays>(
   fields: FieldsBy<Inputs, Arrays>,
@@ -367,17 +402,38 @@ export const useForm = <Inputs, Arrays>(
   // caller writing `useForm(fields, {})` hands over a new object on every
   // render, and the token keeps two identical failed submissions apart.
   const result = JSON.stringify(state);
+  const initial = JSON.stringify(lookup.initial ?? null);
   const [notes, setNotes] = useState(() =>
     blankNotes(result, false, lookup, state),
   );
   // A fresh result from the server supersedes everything the client worked out
   // before the submit, including which fields the person had already fixed and
   // how many rows there are — in the render that brings it, so no commit shows
-  // the old notes beside the new result.
-  if (notes.result !== result) {
-    setNotes(blankNotes(result, true, lookup, state, notes.rowKeys));
+  // the old notes beside the new result. New values to start from do the same,
+  // and the form goes back to them below.
+  if (notes.result !== result || notes.initial !== initial) {
+    setNotes(
+      blankNotes(
+        result,
+        notes.result === result ? notes.arrived : true,
+        lookup,
+        state,
+        notes.rowKeys,
+      ),
+    );
   }
+  // A submission's echo, else the values the form was started from.
+  const values = state.values ?? lookup.initial?.values;
   const { clientErrors, edited, domDirty, baselineRows, rowKeys } = notes;
+  // 問い合わせ中の欄は結果ごと・リセットごとに消す notes とは別に持つ。
+  // 答えは送信やリセットをまたいで届く
+  const [checking, setChecking] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  // 欄ごとの最新の問い合わせの番号と、最新の答えが扱った値
+  const checks = useRef(
+    new Map<string, { latest: number; answered: string | null }>(),
+  );
 
   // Moving focus to the first failure is the only way someone using a screen
   // reader learns the submit failed and where.
@@ -403,8 +459,23 @@ export const useForm = <Inputs, Arrays>(
   // 書いた既定値に追従する。layout effect なのは、描画と、reset の 1 タスク後に
   // isDirty を DOM から読み直すのより先に済ませるため
   useLayoutEffect(() => {
-    writeEchoToSelects(formRef.current, lookup, state.values);
-  }, [lookup, state.values]);
+    writeEchoToSelects(
+      formRef.current,
+      lookup,
+      values,
+      state.values !== undefined,
+    );
+  }, [lookup, values, state.values]);
+
+  // 始める値が変わったら、フォームをその値に戻す。React は描画で input と
+  // checkbox の既定値を書き換え、select の既定値は上で書いたので、reset が
+  // どの欄も新しい既定値に戻す。入力中の値も、それが無かったことになる
+  const startedFrom = useRef(initial);
+  useLayoutEffect(() => {
+    if (startedFrom.current === initial) return;
+    startedFrom.current = initial;
+    formRef.current?.reset();
+  }, [initial]);
 
   const evaluate = useCallback(
     (target: EventTarget | null, onlyIfShown: boolean) => {
@@ -474,6 +545,72 @@ export const useForm = <Inputs, Arrays>(
   const revalidate = useCallback(
     (control: Control) => {
       evaluate(control, false);
+    },
+    [evaluate],
+  );
+
+  const runCheck = useCallback(
+    (control: HTMLInputElement | HTMLTextAreaElement, check: FieldCheck) => {
+      const { name, value } = control;
+      let ticket = checks.current.get(name);
+      if (ticket === undefined) {
+        ticket = { latest: 0, answered: null };
+        checks.current.set(name, ticket);
+      }
+      if (value === ticket.answered) {
+        return;
+      }
+      // Whatever was in flight is about an older value now.
+      ticket.latest += 1;
+      if (value === '') {
+        // An emptied field no longer holds the value a previous answer was
+        // about; without this, "taken" would outlive the value it described.
+        // The blur is still bubbling, so the form's own pass reads the cleared
+        // validity.
+        ticket.answered = null;
+        control.setCustomValidity('');
+        return;
+      }
+      const issued = ticket.latest;
+      const current = ticket;
+      setChecking((previous) => new Set(previous).add(name));
+
+      void (async () => {
+        try {
+          const message = await check(value);
+          // Answers can arrive out of order; only the newest one counts — and
+          // only while the control is still on the page holding the value it
+          // was issued for.
+          if (
+            issued !== current.latest ||
+            !control.isConnected ||
+            control.value !== value
+          ) {
+            return;
+          }
+          current.answered = value;
+          control.setCustomValidity(message ?? '');
+          evaluate(control, false);
+        } catch (error) {
+          // 失敗した問い合わせはどちらの判定も付けない（送信はサーバーが確かめる）。
+          // 誰も待っていないので、投げられたものは捕まえられなかったエラーと同じく報告する。
+          // `.catch(reportError)` ではなく、この関数の中で呼ぶ。WebKit は報告の出どころを
+          // 呼び出し履歴とエラー自身の位置から決め、どちらも無いと中身を隠して
+          // "Script error." にする。反応ジョブから直に呼ぶと履歴にスクリプトが無く、
+          // 位置を持たないエラー（通信の失敗や、GC で位置を手放したエラー）が隠される。
+          // `(e) => reportError(e)` も、strict mode の末尾呼び出しで矢印関数のフレームが
+          // 消えるので同じことになる
+          reportError(error);
+        } finally {
+          if (issued === current.latest) {
+            setChecking((previous) => {
+              const next = new Set(previous);
+              next.delete(name);
+              return next;
+            });
+          }
+        }
+      })();
     },
     [evaluate],
   );
@@ -584,7 +721,7 @@ export const useForm = <Inputs, Arrays>(
     ): FieldView<AnyFieldInput> => {
       const serverError = edited.has(name) ? undefined : state.errors?.[name];
       const error = clientErrors[name] ?? serverError;
-      const value = state.values?.[name];
+      const value = values?.[name];
       const input: AnyFieldInput = { ...field.input, name };
 
       if (field.group !== undefined) {
@@ -594,7 +731,7 @@ export const useForm = <Inputs, Arrays>(
       } else if (field.input.type === 'checkbox') {
         // An unchecked box is simply absent from the echo, so presence is the
         // whole answer — defaultValue would only set the value attribute.
-        if (state.values !== undefined) {
+        if (values !== undefined) {
           input.defaultChecked = value !== undefined;
         }
       } else if (typeof value === 'string') {
@@ -603,28 +740,46 @@ export const useForm = <Inputs, Arrays>(
 
       return {
         input,
+        hidden: { name },
         error,
         invalid: error !== undefined,
         required:
           field.group === undefined
             ? (field.input.required ?? false)
             : (field.group.minItems ?? 0) >= 1,
+        isChecking: checking.has(name),
       };
     },
-    [clientErrors, edited, state],
+    [checking, clientErrors, edited, state, values],
   );
 
   const field = useCallback(
-    (path: string): FieldView<AnyFieldInput> => {
+    (
+      path: string,
+      options?: { check: FieldCheck },
+    ): FieldView<AnyFieldInput & Partial<CheckedInput>> => {
       const derived = lookup.fields[path];
       if (derived === undefined) {
         throw new Error(
           `useForm: the form has no field '${path}'; reach a field inside repeated rows through array()`,
         );
       }
-      return viewOf(derived, derived.input.name);
+      const view = viewOf(derived, derived.input.name);
+      if (options === undefined) {
+        return view;
+      }
+      const { check } = options;
+      return {
+        ...view,
+        input: {
+          ...view.input,
+          onBlur: (event) => {
+            runCheck(event.currentTarget, check);
+          },
+        },
+      };
     },
-    [lookup, viewOf],
+    [lookup, runCheck, viewOf],
   );
 
   const array = useCallback(
@@ -881,6 +1036,7 @@ const writeEchoToSelects = (
   form: HTMLFormElement | null,
   fields: Fields,
   values: FormState['values'],
+  echoed: boolean,
 ): void => {
   if (form === null || values === undefined) {
     return;
@@ -896,16 +1052,17 @@ const writeEchoToSelects = (
     }
     // disabled の select（fieldset ごと disabled なものも）は何も送っていないが、
     // チェックボックス群の欄は送らなくても [] で返り、エコーからは見分けられない。
-    // 未選択と読むと既定値を消してしまう
-    if (element.matches(':disabled')) {
+    // 未選択と読むと既定値を消してしまう。始める値は全部の欄の値なので見分けは要らない
+    if (echoed && element.matches(':disabled')) {
       continue;
     }
-    // エコーに無いのは送信時に無かった select で、これも何も送っていない
-    const echoed = values[element.name];
-    if (echoed === undefined) {
+    // エコーに無いのは送信時に無かった select で、これも何も送っていない。
+    // 始める値に無いのは、選んでいない select
+    const value = values[element.name];
+    if (echoed && value === undefined) {
       continue;
     }
-    const chosen = new Set([echoed].flat());
+    const chosen = new Set(value === undefined ? [] : [value].flat());
     for (const option of element.options) {
       option.defaultSelected = chosen.has(option.value);
     }

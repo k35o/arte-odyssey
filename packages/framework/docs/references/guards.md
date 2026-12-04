@@ -187,17 +187,13 @@ both read-only.
 import type { LayoutProps } from '@k8ordo/framework';
 
 import { Analytics } from '../components/analytics';
-import { Shell } from '../components/shell';
-import { density } from '../state';
 
 export default function RootLayout({ children, request }: LayoutProps<'/'>) {
   const optedOut = request.headers.get('sec-gpc') === '1';
   return (
     <html lang="en">
       <body>
-        <Shell initialCookie={density.parseCookies(request.cookies)}>
-          {children}
-        </Shell>
+        {children}
         {optedOut ? null : <Analytics />}
       </body>
     </html>
@@ -218,14 +214,14 @@ not the browser's to read: a cookie kept from scripts, a header a proxy
 added. The types cannot tell such a file apart, so `PageProps` and
 `LayoutProps` still carry the field there, and reading it finds `undefined`.
 Read the request in a Server Component and hand a client component the
-values it needs, as the layout above hands `Shell` its `initialCookie`:
-`request` handed over whole is written into the page whole.
+values it needs: `request` handed over whole is written into the page whole.
 
-A preference kept in a `@k8ordo/state` cookie state renders without a flash
-of the default this way: the layout above reads it with
-`density.parseCookies(request.cookies)` and hands the result to the client
-component as `initialCookie`. A guard, a `route.ts` or a Server Action reads
-it with `density.parseCookies(cookies())`. The header the layout reads is
+A preference kept in a `@k8ordo/state` cookie state needs no such handing:
+the framework seeds every page's states with the request's cookies that a
+cookie state wrote, and only those, so `useAppState(density)` renders the
+visitor's value from the first render, without a flash of the default. A
+guard, a `route.ts` or a Server Action reads it with
+`density.parseCookies(cookies())`. The header the layout reads is
 Global Privacy Control's `Sec-GPC`, which decides whether the page carries
 an analytics script at all.
 

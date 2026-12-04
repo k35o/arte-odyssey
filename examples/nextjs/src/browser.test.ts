@@ -407,6 +407,10 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
         .getByRole('listitem')
         .allTextContents(),
     ).toStrictEqual(['desk lamp', 'floor lamp']);
+    // 欄は formFields に渡した search の値から始まる
+    expect(
+      await page.getByRole('textbox', { name: 'キーワード' }).inputValue(),
+    ).toBe('lamp');
 
     await page.getByRole('textbox', { name: 'キーワード' }).fill('');
     await page.getByText('在庫ありだけ').click();
@@ -429,6 +433,8 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
     await page.evaluate(() => {
       Object.assign(window, { stayed: true });
     });
+    // 送っていない入力も、新しい search の値に戻る
+    await page.getByRole('textbox', { name: 'キーワード' }).fill('chair');
 
     await page.getByRole('link', { name: '在庫ありを見る' }).click();
 
@@ -441,6 +447,9 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
     expect(
       await page.getByRole('checkbox', { name: '在庫ありだけ' }).isChecked(),
     ).toBe(true);
+    expect(
+      await page.getByRole('textbox', { name: 'キーワード' }).inputValue(),
+    ).toBe('');
     expect(await page.evaluate(() => 'stayed' in window)).toBe(true);
     await context.close();
   });

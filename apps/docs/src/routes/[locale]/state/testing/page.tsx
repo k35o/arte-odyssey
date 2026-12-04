@@ -28,13 +28,13 @@ test('a compact cookie reads back as compact', () => {
   expect(density.parseCookies(cookies).density).toBe('compact');
 });`;
 
-const RESET = `import { resetStateRegistry } from '@k8ordo/state/testing';
+const RESET = `import { resetState } from '@k8ordo/state/testing';
 import { afterEach } from 'vitest';
 
 import { density, prefs } from './state';
 
 afterEach(async () => {
-  resetStateRegistry();
+  resetState();
   localStorage.removeItem(prefs.storageKey);
   await cookieStore.delete(density.cookieName);
 });`;

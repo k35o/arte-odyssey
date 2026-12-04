@@ -67,19 +67,22 @@ export const prefs = defineLocalState('prefs', {
 
 ```tsx
 // page.tsx — a Next.js Server Component
+import { StateSeed } from '@k8ordo/state';
+
 import { listState } from './state';
 
 export default async function Page({ searchParams }: PageProps<'/products'>) {
-  const url = listState.parseUrl(await searchParams); // typed, defaults applied
+  const search = await searchParams;
+  const url = listState.parseUrl(search); // typed, defaults applied
   const products = await fetchProducts(url);
   return (
-    <>
-      <Filters initialUrl={url} />
+    <StateSeed search={search}>
+      <Filters />
       <ProductList products={products} />
       <a href={listState.href('/products', { ...url, page: url.page + 1 })}>
         next
       </a>
-    </>
+    </StateSeed>
   );
 }
 ```
@@ -91,8 +94,8 @@ import { useAppState } from '@k8ordo/state';
 
 import { listState, prefs } from './state';
 
-export function Filters({ initialUrl }: FiltersProps) {
-  const [{ q, page }, update] = useAppState(listState, { initialUrl });
+export function Filters() {
+  const [{ q, page }, update] = useAppState(listState);
   const [{ view }, updatePrefs] = useAppState(prefs, ['view']);
 
   return (
@@ -109,17 +112,19 @@ export function Filters({ initialUrl }: FiltersProps) {
 }
 ```
 
-`parseUrl` needs a router that hands the page its search, as Next.js does.
-In `@k8ordo/framework`'s server mode a page asks for it by exporting the url
-declaration —
+`parseUrl` needs a router that hands the page its search, as Next.js does,
+and `StateSeed` hands the same search to the states below it, so the server's
+render and the hydration show the URL's values. In `@k8ordo/framework`'s
+server mode the framework seeds every page itself, and a page that reads the
+search on the server exports the url declaration —
 `export const search = listState.url` — and receives the slot already parsed
-as its `search` prop, ready to pass as `initialUrl`. Static mode refuses that
-export at build time, since a file is the same whatever the search
-holds; there, and on any page that does not export `search`, `useAppState`
-reads the url slot in the browser. A preference the server should render goes
-in `defineCookieState` instead of `defineLocalState`: in server mode,
-`parseCookies(request.cookies)` reads it and `initialCookie` seeds the first
-render, so the default never flashes.
+as its `search` prop. Static mode refuses that export at build time, since a
+file is the same whatever the search holds; there `useAppState` reads the url
+slot in the browser. A preference the server should render goes in
+`defineCookieState` instead of `defineLocalState`: seeded with the request's
+cookies — by the framework's server mode, or `<StateSeed cookies={await
+cookies()}>` in Next.js — it renders from the first render, so the default
+never flashes.
 
 `update()` applies synchronously, batches per handler into one write (memory
 applies per call), and returns `{ committed, finished }` handles.

@@ -50,29 +50,36 @@ the server only.
   `formFields` result (and the action's state, when there is one) and
   returns props for the `<form>` element — which also hear a reset, React's
   own after every form action included — a
-  `field(path)` accessor giving input attributes, the current error, and
+  `field(path)` accessor giving input attributes, the name it submits under
+  (`hidden`), the current error, and
   `invalid` / `required`, an `array(path)` accessor for repeated rows (its
   `error` is the list's own message, with `errorProps` to let focus land on
   it), `formError` (the message no field owns, with the props that let focus
   land on it), `isDirty`, and `revalidate(control)`, which reads a control's
-  validity again and shows what it says, as leaving it does. On submit it checks every field — untouched ones
+  validity again and shows what it says, as leaving it does.
+  `field(path, { check })` asks the server about the field on blur — `check`
+  takes the value and resolves to the words to show, or `undefined` — keeps
+  the newest answer when replies arrive out of order, applies it with
+  `setCustomValidity`, and adds the blur to `input`; `isChecking` is `true`
+  while the answer is out. On submit it checks every field — untouched ones
   and the rules included — and stops a failing submission, a GET form with no
   action as much as one with (a `formNoValidate` button skips the check);
   after a submission stopped here or failed on the server, focus moves to the
   first failure in document order, and a first failure the hook has no
   message for (a control outside the declaration) is reported by the browser
-  itself through `reportValidity()`. Also `useAsyncCheck(check, form.revalidate)` for server-answered
-  per-field checks and `HiddenValue` for components that render no input of
-  their own. The types
+  itself through `reportValidity()`. Also `HiddenValue` for components that
+  render no input of their own, named by the field it stands in for
+  (`<HiddenValue {...form.field('body').hidden} value={body} />`). The types
   of the `formFields` result (`FormFields`, `DerivedField`, `DerivedArray`,
-  `ValidityFlag`, `Rule`, `DerivedRule`, `RuleMessage`, and
+  `Rule`, `DerivedRule`, and
   the input types `field()` gives per control: `NumberInput`, `CheckboxInput`
   (whose `value` is always `'true'`), `FileInput`, `CheckboxGroupInput`
   (whose `defaultValue` is the echoed array of checked options), and
   `FieldInput` for the rest) are exported here, since the result crosses to
   the client as a prop, and so are `FormState`, `FormDefinition`,
   `FormFieldsDeclaration`, the return types (`UseFormReturn`, `FieldView`,
-  `ArrayView`, `RowView`, `FormErrorView`, `AsyncCheck`); the declaration
+  `ArrayView`, `RowView`, `FormErrorView`, and `FieldCheck` and
+  `CheckedInput` for a field's `check`); the declaration
   types (`Field`, `ValuesOf`, `Flag`, …) are `@k8ordo/field`'s. `FormFields` and
   `UseFormReturn` take one type argument, the definition
   (`fields: FormFields<typeof talkForm>`, with the definition imported as a
@@ -80,11 +87,17 @@ the server only.
   `RowView` and `DerivedArray` take the same plus the list's path
   (`row: RowView<typeof orderForm, 'items'>` in a component that draws a
   whole row).
-- `@k8ordo/form/server` — server. `formFields(definition)` derives
-  serializable fields: each control's attributes, the words for each way the
+- `@k8ordo/form/server` — server. `formFields(definition, { values? })`
+  derives serializable fields: each control's attributes, the words for each way the
   browser can refuse it in the current locale, the repeated rows, and the
   rules, with a checkbox group's `min` / `max` added as `minChecked` /
-  `maxChecked` rules worded as its `tooFew` / `tooMany`.
+  `maxChecked` rules worded as its `tooFew` / `tooMany`. `values` (typed by
+  the declaration: a GET filter's from `listState.parseUrl(search)`, an edit
+  form's record) are what every control starts from, spelled as the
+  submission would be, a value equal to a field's `default` included; a
+  later render handing different ones makes `useForm` reset the form to
+  them, edits and all, and the same ones leave it alone. A value for a
+  `password` or a `file` throws.
   `parseForm(definition, formData)` lays the submission out by the
   declaration and reads it with the same checks the browser's constraint
   validation runs, returning typed data or per-field errors with the
@@ -97,8 +110,11 @@ the server only.
   checkbox group). A broken rule's message wins over the field's own
   refusal. Types: `ParseResult`.
 - `@k8ordo/form/i18n` — words. `registerMessages(locale, dictionary)`
-  registers the words for a BCP 47 locale (a registered dictionary wins over
+  registers the words for a BCP 47 locale, typed as one of the set
+  `@k8ordo/i18n`'s `Register` declares (a registered dictionary wins over
   a built-in one), and `en` and `ja` are the built-in dictionaries, one
   function per flag, to start from. The locale is `@k8ordo/i18n`'s current
   one when the application has it, `en` otherwise; a regional tag with no
   words of its own reads its language's. Type: `Messages`.
+- `@k8ordo/form/testing` — `resetMessages()`, which forgets every dictionary
+  `registerMessages` registered, for tests.

@@ -3,8 +3,12 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { FC } from 'react';
 
+import type { FieldView } from './use-form';
+
 /**
- * A hidden input that carries a value the visible component never submits.
+ * A hidden input that carries a value the visible component never submits,
+ * named by the field it stands in for:
+ * `<HiddenValue {...form.field('body').hidden} value={body} />`.
  *
  * A component that renders no `<input name>` of its own — a rich text editor, a
  * canvas picker, a third-party combobox — is invisible to FormData. Rather than
@@ -17,7 +21,7 @@ import type { FC } from 'react';
  * and a controlled input's defaultValue tracks its value, so the value it
  * mounted with is burned into `data-initial` as the dirtiness baseline.
  */
-export const HiddenValue: FC<{ name: string; value: string }> = ({
+export const HiddenValue: FC<FieldView['hidden'] & { value: string }> = ({
   name,
   value,
 }) => {
