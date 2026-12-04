@@ -9,6 +9,26 @@ Like every k8ordo package it assumes React 19 and Server Components, uses only
 what has reached Baseline newly available, and ships no polyfills or legacy
 fallbacks.
 
+## What it does not own
+
+- **The kinds of value.** `@k8ordo/field` declares them and reads them. This
+  package derives a control and words from a declaration, and lays a
+  FormData out for `read`.
+- **The values as the person types.** The DOM holds them: there is no store,
+  no `watch()` and no controlled input. A value another component has to
+  follow as it changes is that component's state, or a `@k8ordo/state`
+  definition's.
+- **The look of a field.** `formFields` derives attributes and words, and
+  something else draws them: `@k8ordo/ui`'s fields take them as they are
+  ([Working with @k8ordo/ui](#working-with-k8ordoui)), and so does plain
+  markup.
+- **Sending and what comes after.** A `<form action>` submits — a Server
+  Action, or a GET to the page. This package neither fetches nor
+  serializes, and saving, redirecting or telling the person it worked is the
+  action's ([Telling the person it worked](#telling-the-person-it-worked)).
+- **The locale.** Which locale is current is `@k8ordo/i18n`'s; a form only
+  owns its words in it ([Words](#words)).
+
 ## The shape of it
 
 ```
@@ -335,12 +355,14 @@ sides, and on a `boolean` — a consent box — it refuses a box left unchecked.
 
 **A shape no control can submit fails where it is defined.** `defineForm`
 throws with the field's name instead of deriving a form that would silently
-misparse what the person typed:
+misparse what the person typed — and a `boolean` that defaults to `true` is
+a type error before that, since `@k8ordo/field` marks it:
 
 ```
 defineForm: field "grid" is a list of lists, which no form can submit
 defineForm: field "tags" is a list inside a repeated row, which no form can submit
 defineForm: field "a.b" has a name with . [ or ], which a control name cannot carry
+defineForm: field "open" is a boolean that defaults to true — an unchecked box submits nothing, which reads as the default, so false could never be sent
 ```
 
 A checkbox group inside a row is not a list inside a row in this sense: its
@@ -355,7 +377,14 @@ parseForm: the submission has no entry for these fields: title. Render each one,
 ```
 
 Forgetting to spread `input` is a wiring mistake, not something the person
-filling in the form did. The exceptions are the controls that submit no entry
+filling in the form did. The page the server rendered carries every control
+the declaration has, so a name missing from what it submitted means the page
+never rendered that control, and the mistake is refused by name, as every
+mistake in the code is. Read as the field's default instead, a forgotten
+spread would save the default without a word. A page left open across a
+deploy that added a field submits without it too; the throw sends that
+person to the error page, and reloading brings the form with the new field,
+which no message on a control the old page does not have could do. The exceptions are the controls that submit no entry
 at all when left alone — a state the person can reach: an unchecked checkbox
 reads as `false`, a radio group with nothing selected as no choice (refused
 only by `required`), and a checkbox group with nothing checked as `[]`. A
