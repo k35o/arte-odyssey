@@ -129,9 +129,9 @@ jobs:
           path: packages/ui/.vrt
           retention-days: 14
 
-      - name: Publish report to Cloudflare Pages
+      - name: Publish report to Workers Preview
         if: github.event_name == 'pull_request' && steps.baseline.outputs.found == 'true'
-        id: pages
+        id: preview
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 31074c2d041f3ceb8a5bb3fc51dd3bfa
@@ -139,21 +139,22 @@ jobs:
         run: |
           # トークン未登録の間はスキップし、artifactのみのフォールバックになる
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo 'CLOUDFLARE_API_TOKEN が未登録のためPagesへの公開をスキップ'
+            echo 'CLOUDFLARE_API_TOKEN が未登録のためWorkersへの公開をスキップ'
             exit 0
           fi
-          pnpm exec wrangler pages deploy packages/ui/.vrt --project-name=k8ordo-vrt --branch="pr-$PR_NUMBER" --commit-dirty=true
+          output=$(pnpm exec wrangler preview --config .github/vrt/wrangler.jsonc --name "pr-$PR_NUMBER" --json)
           # svrt comment は base URL に report.html と画像パスを自分で連結する
-          echo "url=https://pr-$PR_NUMBER.k8ordo-vrt.pages.dev" >> "$GITHUB_OUTPUT"
+          url=$(printf '%s' "$output" | node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(0, "utf8")).preview.urls[0])')
+          echo "url=$url" | tee -a "$GITHUB_OUTPUT"
 
       # sticky コメントの upsert は svrt comment 本体がやる（marker 検索 → PATCH/POST、
-      # 差分ゼロかつ既存コメント無しなら投稿しない）。Pages 未公開時は縮退サマリになる。
+      # 差分ゼロかつ既存コメント無しなら投稿しない）。Workers 未公開時は縮退サマリになる。
       - name: Comment summary on PR
         if: github.event_name == 'pull_request' && steps.baseline.outputs.found == 'true'
         working-directory: packages/ui
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          REPORT_URL: ${{ steps.pages.outputs.url }}
+          REPORT_URL: ${{ steps.preview.outputs.url }}
         shell: bash
         run: |
           args=()
