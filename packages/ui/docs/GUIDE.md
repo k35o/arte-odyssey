@@ -244,7 +244,9 @@ the set, and a regional tag without a dictionary of its own (`en-US`) reads
 its language's (`en`); a locale nothing has text for throws, naming how to
 register it. Without a set the components read `en`, so registering `en` is
 how such an app replaces a word. `registerMessages` takes the tag as the set
-spells it, and refuses one that is not BCP 47:
+spells it: its type is `@k8ordo/i18n`'s `RegisteredLocale`, so a locale the
+application does not serve is a type error (without `@k8ordo/i18n`, any tag
+type-checks). A tag that is not BCP 47 is refused:
 
 ```ts
 import { en, ja, registerMessages } from '@k8ordo/ui/i18n';

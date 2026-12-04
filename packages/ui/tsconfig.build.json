@@ -5,6 +5,7 @@
     "dist",
     "src/**/*.stories.tsx",
     "src/**/*.test.ts",
-    "src/**/*.test.tsx"
+    "src/**/*.test.tsx",
+    "src/test-locales.d.ts"
   ]
 }
