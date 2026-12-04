@@ -61,7 +61,7 @@ export const greeting = message({
 // src/routes/[locale]/layout.tsx — a Server Component
 import { locales } from '../../i18n';
 
-export const params = locales.params;
+export const { params } = locales;
 ```
 
 ```tsx

@@ -48,4 +48,4 @@ zodでできた次のことは、宣言ではできません。
 - `z.object({ id: z.coerce.number().int().positive() })`は`field.object({ id: field.integer({ min: 1 }) })`です。
 - 環境変数が無いときは`default`を、無ければ種類の空の値（文字は`''`、真偽は`false`、ほかは`undefined`）を読みます。止めたいときは`required: true`を付けます。
 - 文字の種類（`string`、`url`など）では、空の変数（`NAME=`）を空の文字として読みます。空を拒むのは`required: true`だけで、`minLength`は空の文字を拒みません（HTMLの`minlength`と同じです）。数や真偽の種類では、空の変数は無いものとして読みます。
-- `[locale]`のレイアウトの`export const { paramsSchema } = locales`は、`export const params = locales.params`と書きます。
+- `[locale]`のレイアウトの`export const { paramsSchema } = locales`は、`export const { params } = locales`と書きます。

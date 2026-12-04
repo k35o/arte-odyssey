@@ -63,7 +63,7 @@ describe('exportsOf on a page', () => {
     // an export.
     expect(
       exportsParams(
-        'export const EXAMPLE = `export const params = locales.params;`;',
+        'export const EXAMPLE = `export const { params } = locales;`;',
       ),
     ).toBe(false);
     expect(exportsParams('// export const params = 1;')).toBe(false);

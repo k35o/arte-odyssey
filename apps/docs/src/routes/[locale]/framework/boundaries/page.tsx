@@ -73,7 +73,7 @@ const LAYOUT = `import type { LayoutProps } from '@k8ordo/framework';
 import { LocaleShell } from '../../components/locale-shell';
 import { locales } from '../../i18n';
 
-export const params = locales.params;
+export const { params } = locales;
 
 export default function LocaleLayout({
   children,

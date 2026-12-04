@@ -41,8 +41,8 @@ export const schemaKinds = message({
 });
 
 export const schemaParse = message({
-  ja: '`field`は`@k8ordo/field`からimportします。`@k8ordo/i18n`の`locales.params`も、同じ形の宣言です。exportはファイルの構文解析で見つけるので、`export const params = locales.params`のように、ほかで作った宣言をそのまま渡せます。',
-  en: 'Import `field` from `@k8ordo/field`. `locales.params` from `@k8ordo/i18n` is a declaration of the same kind. The export is found by parsing the file, so `export const params = locales.params` hands over a declaration made elsewhere.',
+  ja: '`field`は`@k8ordo/field`からimportします。`@k8ordo/i18n`の`locales.params`も、同じ形の宣言です。exportはファイルの構文解析で見つけるので、`export const { params } = locales`のように、ほかで作った宣言を分割代入で渡せます。',
+  en: 'Import `field` from `@k8ordo/field`. `locales.params` from `@k8ordo/i18n` is a declaration of the same kind. The export is found by parsing the file, so a destructured `export const { params } = locales` hands over a declaration made elsewhere.',
 });
 
 export const schemaLimits = message({

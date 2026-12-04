@@ -5,7 +5,7 @@ import { locales } from '../../../i18n';
 
 // /en/greeting と /ja/greeting だけに答える。受理したロケールは、この
 // ページの描画にも、このページに送られた Server Action にも効く
-export const params = locales.params;
+export const { params } = locales;
 
 export default function GreetingPage({
   params: { locale },

@@ -75,9 +75,9 @@ walked:
 params: a route file exports an object as params, which takes field.object({ … }) from '@k8ordo/field'
 ```
 
-The export is found by parsing the file, so any spelling of it counts — one
-that hands over a declaration made elsewhere,
-`export const params = locales.params`, included — and the words inside a
+The export is found by parsing the file, so any spelling of it counts —
+`export const { params } = locales`, which takes a declaration made
+elsewhere, included — and the words inside a
 string or a comment do not. The generated table checks each declaration
 against its file's pattern, and only loosely: on a pattern that has params, a
 declaration that names none of them is a type error there, which
@@ -545,7 +545,7 @@ page's `params` to read, so it is never read for a shell; the
 declarations of the layouts above are, over the parameters the location
 fills. A declaration whose work has to reach the shell belongs on a layout —
 `@k8ordo/i18n`'s, whose accepted locale the shell's messages are rendered in,
-on `[locale]/layout.tsx` (`export const params = locales.params;`). A
+on `[locale]/layout.tsx` (`export const { params } = locales;`). A
 layout declaration that refuses a value a `paths.ts` above the shell returned
 stops the build:
 

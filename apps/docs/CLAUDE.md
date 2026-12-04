@@ -105,7 +105,7 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   rendered at the visitor's URL, where the declaration accepts `en`, so it is
   English from the server's HTML on.
 - **An unknown locale is a 404.** `src/routes/[locale]/layout.tsx` exports
-  `const params = locales.params` — the generator parses the file for the
+  `const { params } = locales` — the generator parses the file for the
   export, so any spelling of it counts — so `/fr/ui` is a
   pathname the `/:locale/…` patterns do not answer: the walk falls through to
   `not-found.tsx` under a real 404, under `mode: 'server'` as much as on the
