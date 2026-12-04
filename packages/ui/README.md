@@ -361,7 +361,7 @@ Optional features live behind dedicated subpath exports:
 | `@k8ordo/ui/tokens`         | Design tokens as a DTCG resolver document                                                         |
 | `@k8ordo/ui/props.json`     | Every component's props, and the components each wording key is drawn by, as JSON                 |
 | `@k8ordo/ui/i18n`           | `ja` / `en`, `registerMessages`, `getMessages`, and the `Messages` type                           |
-| `@k8ordo/ui/testing`        | `resetMessageRegistry`, for tests                                                                 |
+| `@k8ordo/ui/testing`        | `resetMessages`, for tests                                                                        |
 | `@k8ordo/ui/ai`             | AI chat components                                                                                |
 | `@k8ordo/ui/ai/response`    | `Response` Markdown renderer (needs optional peer `streamdown`)                                   |
 | `@k8ordo/ui/code-block`     | `CodeBlock`, highlighted on the server with shiki (Server Component; needs optional peer `shiki`) |

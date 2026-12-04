@@ -594,17 +594,17 @@ placement, or visibility there means very little — the thing you wanted to
 check is the thing it cannot model.
 
 A dictionary `registerMessages` registered lives on `globalThis` and outlasts
-a test. `resetMessageRegistry()` from `@k8ordo/ui/testing`, an entry of its
+a test. `resetMessages()` from `@k8ordo/ui/testing`, an entry of its
 own, forgets every one, so the components speak the built-in `ja` and `en`
 again. The locale they speak is `@k8ordo/i18n`'s, reset with its own
 `resetLocaleRegistry()`.
 
 ```ts
 import { resetLocaleRegistry } from '@k8ordo/i18n/testing';
-import { resetMessageRegistry } from '@k8ordo/ui/testing';
+import { resetMessages } from '@k8ordo/ui/testing';
 
 afterEach(() => {
-  resetMessageRegistry();
+  resetMessages();
   resetLocaleRegistry();
 });
 ```
