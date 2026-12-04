@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 export function PaginationPreview() {
   const [page, setPage] = useState(1);
-  return <Pagination onChange={setPage} totalPages={10} value={page} />;
+  return <Pagination changeAction={setPage} totalPages={10} value={page} />;
 }
 
 export function PaginationDisabledPreview() {

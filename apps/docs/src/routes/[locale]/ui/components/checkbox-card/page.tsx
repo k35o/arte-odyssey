@@ -96,7 +96,7 @@ const [value, setValue] = useState(['comments']);
   disabled={false}
   invalid={false}
   aria-labelledby="features-label"
-  onChange={setValue}
+  changeAction={setValue}
   options={options}
   value={value}
 />`}

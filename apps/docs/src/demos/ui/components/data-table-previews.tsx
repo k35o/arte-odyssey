@@ -68,8 +68,8 @@ export function DataTablePreview() {
         hiddenColumnIds={hiddenColumnIds}
         label="Members"
         onHiddenColumnIdsChange={setHiddenColumnIds}
-        onSelectedIdsChange={setSelectedIds}
-        onSortChange={setSort}
+        selectedIdsChangeAction={setSelectedIds}
+        sortChangeAction={setSort}
         rows={sortMembers(MEMBERS.slice(0, 3), sort)}
         selectedIds={selectedIds}
         sort={sort}
@@ -117,7 +117,7 @@ export function DataTableUrlStatePreview() {
         columns={COLUMNS}
         getRowId={(member) => member.id}
         label="Members"
-        onSortChange={(next) => {
+        sortChangeAction={(next) => {
           update(
             next === null
               ? { sort: '', dir: 'ascending', page: 1 }
@@ -133,7 +133,7 @@ export function DataTableUrlStatePreview() {
         sort={current}
       />
       <Pagination
-        onChange={(next) => {
+        changeAction={(next) => {
           update({ page: next }, { history: 'push' });
         }}
         totalPages={totalPages}

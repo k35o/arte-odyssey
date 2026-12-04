@@ -1,16 +1,11 @@
 'use client';
 
 import { clsx } from 'clsx';
-import type {
-  ChangeEvent,
-  FC,
-  FieldsetHTMLAttributes,
-  ReactNode,
-  Ref,
-} from 'react';
+import type { FC, FieldsetHTMLAttributes, ReactNode, Ref } from 'react';
 import { useId } from 'react';
 import { useFormStatus } from 'react-dom';
 
+import { useChangeAction } from '../../_internal/change-action';
 import { checkedValuesAround } from '../../_internal/checked-values';
 import { ignoreClick } from '../../_internal/ignore-changes';
 import { useRequiredName } from '../../_internal/required-name';
@@ -48,14 +43,23 @@ type BaseProps = {
 
 type ControlledProps = {
   value: readonly string[];
-  onChange: (value: string[]) => void;
+  /**
+   * Called in a transition with the options checked after the user's change. The cards show it at once and,
+   * until a returned promise settles, the group sets `aria-busy` and ignores
+   * further changes.
+   */
+  changeAction: (value: string[]) => void | Promise<void>;
   defaultValue?: never;
 };
 
 type UncontrolledProps = {
   defaultValue?: readonly string[];
   value?: never;
-  onChange?: (value: string[]) => void;
+  /**
+   * Called in a transition with the options checked after the user's change. Until a returned promise settles,
+   * the group sets `aria-busy` and ignores further changes.
+   */
+  changeAction?: (value: string[]) => void | Promise<void>;
 };
 
 type Props = BaseProps & (ControlledProps | UncontrolledProps);
@@ -68,7 +72,7 @@ export const CheckboxCard: FC<Props> = ({
   options,
   value,
   defaultValue,
-  onChange,
+  changeAction,
   ref,
   required = false,
   ...rest
@@ -76,16 +80,19 @@ export const CheckboxCard: FC<Props> = ({
   const groupId = useId();
   const named = useRequiredName(labelledbyId, required);
   const isControlled = value !== undefined;
-  const { pending } = useFormStatus();
+  const { pending: formPending } = useFormStatus();
+  const shown = useChangeAction<readonly string[], string[]>({
+    value,
+    defaultValue: defaultValue ?? [],
+    changeAction,
+  });
+  const pending = formPending || shown.busy;
   const disabledResolved = disabled || pending;
-
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    onChange?.(checkedValuesAround(event.currentTarget));
-  };
 
   return (
     <fieldset
       {...rest}
+      aria-busy={shown.busy || undefined}
       aria-labelledby={named.labelledby}
       className={clsx(styles.root, disabledResolved && styles.rootDisabled)}
       ref={ref}
@@ -118,12 +125,14 @@ export const CheckboxCard: FC<Props> = ({
               aria-invalid={invalid}
               aria-labelledby={`${optionId}-label`}
               {...(isControlled
-                ? { checked: value.includes(option.value) }
+                ? { checked: shown.value.includes(option.value) }
                 : { defaultChecked: defaultValue?.includes(option.value) })}
               className={clsx(srOnly.srOnly, styles.input)}
               disabled={optionDisabled}
               name={name}
-              onChange={handleChange}
+              onChange={(event) => {
+                shown.change(checkedValuesAround(event.currentTarget));
+              }}
               type="checkbox"
               value={option.value}
             />

@@ -32,7 +32,7 @@ export function TabsControlledPreview() {
   const [selectedId, setSelectedId] = useState('settings');
   return (
     <div className={styles.frame}>
-      <Tabs.Root onChange={setSelectedId} selectedId={selectedId}>
+      <Tabs.Root changeAction={setSelectedId} selectedId={selectedId}>
         <Tabs.List label="Navigation">
           <Tabs.Tab id="overview">Overview</Tabs.Tab>
           <Tabs.Tab id="settings">Settings</Tabs.Tab>

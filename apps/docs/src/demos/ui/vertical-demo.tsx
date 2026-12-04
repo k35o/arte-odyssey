@@ -16,7 +16,7 @@ export function VerticalDemo() {
       <Switch
         checked={vertical}
         label={m.ui.demoVertical()}
-        onChange={setVertical}
+        changeAction={setVertical}
       />
       <div className={vertical ? `writing-v ${styles.vertical}` : 'writing-h'}>
         <Card width="fit">

@@ -46,8 +46,8 @@ export const typesNavigation = message({
 });
 
 export const typesOther = message({
-  ja: 'ページの切り替えのほかに、トランジションも`<ViewTransition>`を動かします。`startTransition`で包んだ更新や、`@k8ordo/ui`の`Button`が実行するアクションも対象です。種類で絞らないと、ボタンを押すたびにページ全体がクロスフェードします。',
-  en: 'Transitions run a `<ViewTransition>` too, not just page changes. That includes any update wrapped in `startTransition`, such as the action `@k8ordo/ui`’s `Button` runs. Without the filter, every press cross-fades the whole page.',
+  ja: 'ページの切り替えのほかに、トランジションも`<ViewTransition>`を動かします。`startTransition`で包んだ更新や、`@k8ordo/ui`の`Button`が実行するアクションと部品の`changeAction`も対象です。種類で絞らないと、ボタンを押すたびにページ全体がクロスフェードします。',
+  en: 'Transitions run a `<ViewTransition>` too, not just page changes. That includes any update wrapped in `startTransition`, such as the action `@k8ordo/ui`’s `Button` runs and a component’s `changeAction`. Without the filter, every press cross-fades the whole page.',
 });
 
 export const typesState = message({

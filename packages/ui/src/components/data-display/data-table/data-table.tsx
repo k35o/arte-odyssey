@@ -5,9 +5,10 @@ import { useId } from 'react';
 import type { ReactNode } from 'react';
 
 import { getMessages } from '../../../i18n/current';
+import { useChangeAction } from '../../_internal/change-action';
 import { Button } from '../../buttons/button';
-import { Checkbox } from '../../form/checkbox';
 import { CheckboxGroup } from '../../form/checkbox-group';
+import { CheckboxField } from '../../form/checkbox/checkbox';
 import { ChevronDownIcon } from '../../icons/chevron-down';
 import { ChevronUpIcon } from '../../icons/chevron-up';
 import { Popover } from '../../overlays/popover';
@@ -37,9 +38,19 @@ type Props<Row> = {
   rows: readonly Row[];
   getRowId: (row: Row) => string;
   sort?: DataTableSort | null;
-  onSortChange?: (sort: DataTableSort | null) => void;
+  /**
+   * Called in a transition with the sort the user chose from a header. The
+   * header shows it at once and, until a returned promise settles, the table
+   * sets `aria-busy` and the headers ignore presses.
+   */
+  sortChangeAction?: (sort: DataTableSort | null) => void | Promise<void>;
   selectedIds?: readonly string[];
-  onSelectedIdsChange?: (ids: string[]) => void;
+  /**
+   * Called in a transition with the rows selected after the user's change.
+   * The boxes show it at once and, until a returned promise settles, the
+   * table sets `aria-busy` and the boxes ignore further checking.
+   */
+  selectedIdsChangeAction?: (ids: string[]) => void | Promise<void>;
   hiddenColumnIds?: readonly string[];
   onHiddenColumnIdsChange?: (ids: string[]) => void;
   emptyState?: ReactNode;
@@ -64,22 +75,25 @@ const nextSort = (
 const SortButton = <Row,>({
   column,
   sort,
-  onSortChange,
+  busy,
+  onSort,
 }: {
   column: DataTableColumn<Row>;
   sort: DataTableSort | null;
-  onSortChange: (sort: DataTableSort | null) => void;
+  busy: boolean;
+  onSort: (sort: DataTableSort | null) => void;
 }) => {
   const direction = sort?.columnId === column.id ? sort.direction : null;
   return (
     <button
+      aria-disabled={busy || undefined}
       className={clsx(
         styles.sortButton,
         column.align === 'end' && styles.alignEnd,
         focusRing.ringNoBorder,
       )}
       onClick={() => {
-        onSortChange(nextSort(column.id, sort));
+        onSort(nextSort(column.id, sort));
       }}
       type="button"
     >
@@ -138,7 +152,7 @@ const ColumnMenu = <Row,>({
           </p>
           <CheckboxGroup
             aria-labelledby={titleId}
-            onChange={(next) => {
+            changeAction={(next) => {
               onHiddenColumnIdsChange(
                 hideable
                   .map((column) => column.id)
@@ -163,9 +177,9 @@ export const DataTable = <Row,>({
   rows,
   getRowId,
   sort = null,
-  onSortChange,
+  sortChangeAction,
   selectedIds = NONE,
-  onSelectedIdsChange,
+  selectedIdsChangeAction,
   hiddenColumnIds = NONE,
   onHiddenColumnIdsChange,
   emptyState,
@@ -176,8 +190,20 @@ export const DataTable = <Row,>({
     (column) => !hiddenColumnIds.includes(column.id),
   );
   const rowIds = rows.map((row) => getRowId(row));
-  const selectedCount = rowIds.filter((id) => selectedIds.includes(id)).length;
-  const isSelectable = onSelectedIdsChange !== undefined;
+  const sorting = useChangeAction({
+    value: sort,
+    defaultValue: null,
+    changeAction: sortChangeAction,
+  });
+  const selection = useChangeAction({
+    value: selectedIds,
+    defaultValue: NONE,
+    changeAction: selectedIdsChangeAction,
+  });
+  const selectedCount = rowIds.filter((id) =>
+    selection.value.includes(id),
+  ).length;
+  const isSelectable = selectedIdsChangeAction !== undefined;
   const columnCount = visibleColumns.length + (isSelectable ? 1 : 0);
 
   return (
@@ -191,12 +217,16 @@ export const DataTable = <Row,>({
           />
         </div>
       )}
-      <Table.Root aria-label={label}>
+      <Table.Root
+        aria-busy={sorting.busy || selection.busy || undefined}
+        aria-label={label}
+      >
         <Table.Head>
           <Table.Row>
             {isSelectable ? (
               <Table.HeaderCell>
-                <Checkbox
+                <CheckboxField
+                  busy={selection.busy}
                   checked={rows.length > 0 && selectedCount === rows.length}
                   disabled={rows.length === 0}
                   indeterminate={
@@ -204,11 +234,11 @@ export const DataTable = <Row,>({
                   }
                   label={messages.dataTableSelectAll}
                   labelHidden
-                  onChange={(checked) => {
-                    onSelectedIdsChange(
-                      checked
-                        ? [...new Set([...selectedIds, ...rowIds])]
-                        : selectedIds.filter((id) => !rowIds.includes(id)),
+                  onChange={(event) => {
+                    selection.change(
+                      event.target.checked
+                        ? [...new Set([...selection.value, ...rowIds])]
+                        : selection.value.filter((id) => !rowIds.includes(id)),
                     );
                   }}
                 />
@@ -216,14 +246,14 @@ export const DataTable = <Row,>({
             ) : null}
             {visibleColumns.map((column) => {
               const isSortable =
-                column.sortable === true && onSortChange !== undefined;
+                column.sortable === true && sortChangeAction !== undefined;
               return (
                 <Table.HeaderCell
                   align={column.align}
                   aria-sort={
                     isSortable
-                      ? sort?.columnId === column.id
-                        ? sort.direction
+                      ? sorting.value?.columnId === column.id
+                        ? sorting.value.direction
                         : 'none'
                       : undefined
                   }
@@ -231,9 +261,10 @@ export const DataTable = <Row,>({
                 >
                   {isSortable ? (
                     <SortButton
+                      busy={sorting.busy}
                       column={column}
-                      onSortChange={onSortChange}
-                      sort={sort}
+                      onSort={sorting.change}
+                      sort={sorting.value}
                     />
                   ) : (
                     column.header
@@ -251,25 +282,26 @@ export const DataTable = <Row,>({
           ) : (
             rows.map((row, rowIndex) => {
               const id = rowIds[rowIndex] ?? '';
-              const isSelected = selectedIds.includes(id);
+              const isSelected = selection.value.includes(id);
               const headerId = `${rowHeaderId}-${String(rowIndex)}`;
               return (
                 <Table.Row key={id} selected={isSelected}>
                   {isSelectable ? (
                     <Table.Cell>
-                      <Checkbox
+                      <CheckboxField
                         // 「行を選択」に行の見出しを続けて、どの行かを名前にする
                         aria-label={messages.dataTableSelectRow}
                         aria-labelledby={`${headerId}-select ${headerId}`}
+                        busy={selection.busy}
                         checked={isSelected}
                         id={`${headerId}-select`}
                         label={messages.dataTableSelectRow}
                         labelHidden
-                        onChange={(checked) => {
-                          onSelectedIdsChange(
-                            checked
-                              ? [...selectedIds, id]
-                              : selectedIds.filter((value) => value !== id),
+                        onChange={(event) => {
+                          selection.change(
+                            event.target.checked
+                              ? [...selection.value, id]
+                              : selection.value.filter((value) => value !== id),
                           );
                         }}
                       />

@@ -298,8 +298,8 @@ export const select = {
 
 export const checkbox = {
   description: message({
-    ja: 'チェックボックスです。ラベルは`label`で渡し、`onChange`は`checked`を受け取ります。',
-    en: 'A checkbox. The label goes in `label`, and `onChange` receives `checked`.',
+    ja: 'チェックボックスです。ラベルは`label`で渡し、`changeAction`は`checked`を受け取ります。',
+    en: 'A checkbox. The label goes in `label`, and `changeAction` receives `checked`.',
   }),
   defaultCheckedTitle: message({
     ja: '既定でチェック',
@@ -402,8 +402,8 @@ export const passwordInput = {
 
 export const radio = {
   description: message({
-    ja: 'ラジオボタンのグループです。選択肢は`options`に渡し、`onChange`は選んだ`value`を受け取ります。',
-    en: 'A group of radio buttons. Pass the options to `options`; `onChange` receives the chosen `value`.',
+    ja: 'ラジオボタンのグループです。選択肢は`options`に渡し、`changeAction`は選んだ`value`を受け取ります。',
+    en: 'A group of radio buttons. Pass the options to `options`; `changeAction` receives the chosen `value`.',
   }),
   disabledTitle: message({
     ja: '無効',
@@ -590,8 +590,8 @@ export const datePicker = {
     en: 'Controlled',
   }),
   controlledDescription: message({
-    ja: "`onChange`は値を受け取ります。`YYYY-MM-DD`で、空なら`''`です。カレンダーで選んだときも、入力したときも同じです。",
-    en: "`onChange` receives the value: `YYYY-MM-DD`, or `''` when empty. It is the same whether the date was picked from the calendar or typed.",
+    ja: "`changeAction`は値を受け取ります。`YYYY-MM-DD`で、空なら`''`です。カレンダーで選んだときも、入力したときも同じです。返したPromiseを待つ間、欄は読み取り専用になります。",
+    en: "`changeAction` receives the value: `YYYY-MM-DD`, or `''` when empty. It is the same whether the date was picked from the calendar or typed. While a returned promise is pending, the field is read-only.",
   }),
   minMaxTitle: message({
     ja: '最小値と最大値',
@@ -656,8 +656,8 @@ export const stepper = {
     en: 'Going back to a completed step',
   }),
   interactiveDescription: message({
-    ja: '`interactive`を付けると、完了したステップがボタンになります。押すと`onChange`がその位置を受け取ります。先のステップへは飛べません。',
-    en: 'With `interactive`, completed steps become buttons. Pressing one hands its index to `onChange`. Steps ahead cannot be jumped to.',
+    ja: '`interactive`を付けると、完了したステップがボタンになります。押すと`changeAction`がその位置を受け取ります。先のステップへは飛べません。',
+    en: 'With `interactive`, completed steps become buttons. Pressing one hands its index to `changeAction`. Steps ahead cannot be jumped to.',
   }),
   verticalTitle: message({
     ja: '縦並び',
@@ -999,8 +999,8 @@ export const tree = {
     en: 'Controlled expansion and selection',
   }),
   controlledDescription: message({
-    ja: '開いている枝（`expandedIds`）と選択（`selectedId`）は、外から渡せます。`onChange`は選んだ項目の`id`を受け取ります。',
-    en: 'The open branches (`expandedIds`) and the selection (`selectedId`) can be passed in. `onChange` receives the `id` of the node picked.',
+    ja: '開いている枝（`expandedIds`）と選択（`selectedId`）は、外から渡せます。`changeAction`は選んだ項目の`id`を受け取ります。',
+    en: 'The open branches (`expandedIds`) and the selection (`selectedId`) can be passed in. `changeAction` receives the `id` of the node picked.',
   }),
 };
 
@@ -1418,8 +1418,8 @@ export const tabs = {
     en: 'Controlling the selection',
   }),
   controlledDescription: message({
-    ja: '`selectedId`と`onChange`で選択を持ちます。制御しないときは`defaultSelectedId`が要ります。タブの印はすぐに切り替わり、パネルは選択の遅延値で入れ替わります。そのため、`useState`で持っても`@k8ordo/state`のような同期で更新するストアで持っても、クロスフェードし、suspendするパネルは用意できるまで前のパネルを残します。',
-    en: '`selectedId` and `onChange` hold the selection; without them, `defaultSelectedId` is required. The selected tab is marked at once, and the panels follow a deferred copy of the selection, so they cross-fade and a suspending panel keeps the previous one on screen whether the selection lives in `useState` or in a store that updates synchronously, such as `@k8ordo/state`.',
+    ja: '`selectedId`と`changeAction`で選択を持ちます。制御しないときは`defaultSelectedId`が要ります。タブの印はすぐに切り替わり、パネルは選択の遅延値で入れ替わります。そのため、`useState`で持っても`@k8ordo/state`のような同期で更新するストアで持っても、クロスフェードし、suspendするパネルは用意できるまで前のパネルを残します。',
+    en: '`selectedId` and `changeAction` hold the selection; without them, `defaultSelectedId` is required. The selected tab is marked at once, and the panels follow a deferred copy of the selection, so they cross-fade and a suspending panel keeps the previous one on screen whether the selection lives in `useState` or in a store that updates synchronously, such as `@k8ordo/state`.',
   }),
 };
 

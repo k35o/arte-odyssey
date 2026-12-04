@@ -1,9 +1,13 @@
 import { clsx } from 'clsx';
 import { Suspense, use, useState } from 'react';
 import type { FC } from 'react';
-import { expect, waitFor } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 
 import { Tabs } from '.';
+import {
+  changeUntilFinished,
+  finishChange,
+} from '../../../../.storybook/pending-change';
 import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 
@@ -229,7 +233,7 @@ const NeverLoaded: FC = () => <p>{use(neverLoaded)}</p>;
 const DeferredPanelsRender: FC = () => {
   const [selectedId, setSelectedId] = useState('first');
   return (
-    <Tabs.Root onChange={setSelectedId} selectedId={selectedId}>
+    <Tabs.Root changeAction={setSelectedId} selectedId={selectedId}>
       <Tabs.List label="遅れて描くタブ">
         <Tabs.Tab id="first">一</Tabs.Tab>
         <Tabs.Tab id="second">二</Tabs.Tab>
@@ -246,7 +250,7 @@ const DeferredPanelsRender: FC = () => {
   );
 };
 
-// 選択を同期の setState で制御しても、パネルは遅延値で入れ替わる。suspend する
+// 選択を changeAction の setState で制御しても、パネルは遅延値で入れ替わる。suspend する
 // パネルは前のパネルを残し、フォールバックを出さない。Storybook のテストの中では
 // suspend した描画がやり直されないので、読み込みが終わった後は確かめない
 export const DeferredPanels = meta.story({
@@ -259,6 +263,61 @@ export const DeferredPanels = meta.story({
     await expect(second).toHaveAttribute('aria-selected', 'true');
     await expect(canvas.getByRole('tabpanel')).toHaveTextContent('一の内容');
     await expect(canvas.queryByText('読み込み中')).not.toBeInTheDocument();
+  },
+});
+
+const pendingTab = fn(changeUntilFinished);
+
+/**
+ * `changeAction` が返した Promise を待つ間、選んだタブとそのパネルを見せ、
+ * `aria-busy` を立てて、ほかのタブを押されても選び直さない。
+ */
+export const ChangeActionPending = meta.story({
+  render: () => (
+    <Tabs.Root changeAction={pendingTab} defaultSelectedId="first">
+      <Tabs.List label="保存するタブ">
+        <Tabs.Tab id="first">一</Tabs.Tab>
+        <Tabs.Tab id="second">二</Tabs.Tab>
+        <Tabs.Tab id="third">三</Tabs.Tab>
+      </Tabs.List>
+      <Tabs.Panel id="first">
+        <p>一の内容</p>
+      </Tabs.Panel>
+      <Tabs.Panel id="second">
+        <p>二の内容</p>
+      </Tabs.Panel>
+      <Tabs.Panel id="third">
+        <p>三の内容</p>
+      </Tabs.Panel>
+    </Tabs.Root>
+  ),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    pendingTab.mockClear();
+    const second = canvas.getByRole('tab', { name: '二' });
+
+    try {
+      await userEvent.click(second);
+      await waitFor(() => {
+        expect(
+          canvasElement.querySelector('[aria-busy="true"]'),
+        ).not.toBeNull();
+      });
+      await expect(second).toHaveAttribute('aria-selected', 'true');
+      await waitFor(() => {
+        expect(canvas.getByRole('tabpanel')).toHaveTextContent('二の内容');
+      });
+
+      await userEvent.click(canvas.getByRole('tab', { name: '三' }));
+      await expect(second).toHaveAttribute('aria-selected', 'true');
+      await expect(pendingTab).toHaveBeenCalledOnce();
+      await expect(pendingTab).toHaveBeenCalledWith('second');
+    } finally {
+      finishChange();
+    }
+    await waitFor(() => {
+      expect(canvasElement.querySelector('[aria-busy]')).toBeNull();
+    });
+    await expect(second).toHaveAttribute('aria-selected', 'true');
   },
 });
 

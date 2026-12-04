@@ -1,8 +1,12 @@
 import type { Decorator } from '@storybook/react-vite';
 import { clsx } from 'clsx';
-import { expect, fn, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 
 import { Stepper } from '.';
+import {
+  changeUntilFinished,
+  finishChange,
+} from '../../../../.storybook/pending-change';
 import preview from '../../../../.storybook/preview';
 
 import styles from './stepper.stories.module.css';
@@ -49,7 +53,7 @@ export const Interactive = meta.story({
   args: {
     defaultValue: 2,
     interactive: true,
-    onChange: fn(),
+    changeAction: fn(),
   },
   play: async ({ args, canvas, userEvent }) => {
     // 済んだ段だけがボタンになる。先の段へは飛べない
@@ -57,10 +61,46 @@ export const Interactive = meta.story({
 
     await userEvent.click(canvas.getByRole('button', { name: /プラン/u }));
 
-    await expect(args.onChange).toHaveBeenCalledWith(0);
+    await expect(args.changeAction).toHaveBeenCalledWith(0);
     const [plan] = canvas.getAllByRole('listitem');
     await expect(plan).toHaveAttribute('aria-current', 'step');
     await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
+  },
+});
+
+/**
+ * `changeAction` が返した Promise を待つ間、戻った段を見せ、一覧は
+ * `aria-busy` を立てて、ほかの済んだ段を押されても戻らない。
+ */
+export const ChangeActionPending = meta.story({
+  args: {
+    defaultValue: 2,
+    interactive: true,
+    changeAction: fn(changeUntilFinished),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const list = canvas.getByRole('list', { name: '申し込みの手順' });
+
+    try {
+      await userEvent.click(canvas.getByRole('button', { name: /支払い/u }));
+      await waitFor(async () => {
+        await expect(list).toHaveAttribute('aria-busy', 'true');
+      });
+      const [plan, payment] = canvas.getAllByRole('listitem');
+      await expect(payment).toHaveAttribute('aria-current', 'step');
+
+      const back = canvas.getByRole('button', { name: /プラン/u });
+      await expect(back).toHaveAttribute('aria-disabled', 'true');
+      await userEvent.click(back);
+      await expect(plan).not.toHaveAttribute('aria-current');
+      await expect(args.changeAction).toHaveBeenCalledOnce();
+      await expect(args.changeAction).toHaveBeenCalledWith(1);
+    } finally {
+      finishChange();
+    }
+    await waitFor(async () => {
+      await expect(list).not.toHaveAttribute('aria-busy');
+    });
   },
 });
 

@@ -9,7 +9,7 @@ export function CheckboxControlledPreview() {
     <Checkbox
       checked={checked}
       label="Controlled checkbox"
-      onChange={(nextChecked) => {
+      changeAction={(nextChecked) => {
         setChecked(nextChecked);
       }}
     />

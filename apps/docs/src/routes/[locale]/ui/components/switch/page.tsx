@@ -98,7 +98,7 @@ export default function SwitchPage() {
   invalid={false}
   required={false}
   label="Controlled switch"
-  onChange={(next) => setChecked(next)}
+  changeAction={(next) => setChecked(next)}
 />`}
           >
             <SwitchControlledPreview />

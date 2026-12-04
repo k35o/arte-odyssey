@@ -17,8 +17,8 @@ import type {
   RefObject,
 } from 'react';
 
+import { useChangeAction } from '../../_internal/change-action';
 import { createSafeContext } from './../../../helpers/create-safe-context';
-import { useControllableState } from './../../../hooks/controllable-state';
 import { useWritingMode } from './../../../hooks/writing-mode';
 import type { WritingMode } from './../../../hooks/writing-mode';
 
@@ -29,7 +29,7 @@ type TabsContext = {
   rootId: string;
   selectedId: string;
   shownId: string;
-  setSelectedId: (id: string) => void;
+  select: (id: string) => void;
 };
 
 // useId() の戻り値は CSS の dashed-ident として無効な文字を含むので無害化する
@@ -42,7 +42,12 @@ const [TabsProvider, useTabsState] = createSafeContext<TabsContext>(
 
 type RootProps = PropsWithChildren<
   {
-    onChange?: (id: string) => void;
+    /**
+     * Called in a transition with the tab the user selected. The tab shows it
+     * at once and, until a returned promise settles, the tab list sets
+     * `aria-busy` and ignores further selecting.
+     */
+    changeAction?: (id: string) => void | Promise<void>;
   } & (
     | { selectedId: string; defaultSelectedId?: never }
     | { defaultSelectedId: string; selectedId?: never }
@@ -52,32 +57,37 @@ type RootProps = PropsWithChildren<
 export const Root: FC<RootProps> = ({
   defaultSelectedId,
   selectedId,
-  onChange,
+  changeAction,
   children,
 }) => {
-  const [currentId, setCurrentId] = useControllableState<string>({
+  const selection = useChangeAction({
     value: selectedId,
     defaultValue: defaultSelectedId ?? '',
-    onChange,
+    changeAction,
   });
   // パネルは選択の遅延値で描く。選択が同期の更新（外部ストアの値）で来ても、
   // パネルの入れ替わりは後回しの描画になり、<ViewTransition> のクロスフェードと
   // suspend 中の前のパネルの保持が効く
-  const shownId = useDeferredValue(currentId);
+  const shownId = useDeferredValue(selection.value);
   const rootId = useId();
+  const { change } = selection;
   const contextValue = useMemo<TabsContext>(
     () => ({
       rootId,
-      selectedId: currentId,
+      selectedId: selection.value,
       shownId,
-      setSelectedId: setCurrentId,
+      select: (id) => {
+        change(id);
+      },
     }),
-    [rootId, currentId, shownId, setCurrentId],
+    [rootId, selection.value, shownId, change],
   );
 
   return (
     <TabsProvider value={contextValue}>
-      <div className={styles.root}>{children}</div>
+      <div aria-busy={selection.busy || undefined} className={styles.root}>
+        {children}
+      </div>
     </TabsProvider>
   );
 };
@@ -138,8 +148,15 @@ export const Tab: FC<PropsWithChildren<{ id: string }>> = ({
   id,
   children,
 }) => {
-  const { rootId, selectedId, shownId, setSelectedId } = useTabsState();
+  const { rootId, selectedId, shownId, select } = useTabsState();
   const { tabsRef, writingMode } = useTabsListState();
+
+  const selectTab = (targetId: string) => {
+    if (targetId === selectedId) {
+      return;
+    }
+    select(targetId);
+  };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const tabs = [...tabsRef.current].toSorted(inDocumentOrder);
@@ -171,7 +188,7 @@ export const Tab: FC<PropsWithChildren<{ id: string }>> = ({
     // <ViewTransition> で animate し、React はそれが終わるまで effect を走らせず、
     // その間に押したキーが元のタブに届いて取りこぼす
     targetElement.focus();
-    setSelectedId(targetId);
+    selectTab(targetId);
   };
 
   return (
@@ -185,7 +202,7 @@ export const Tab: FC<PropsWithChildren<{ id: string }>> = ({
       )}
       id={`${rootId}-tab-${id}`}
       onClick={() => {
-        setSelectedId(id);
+        selectTab(id);
       }}
       onKeyDown={handleKeyDown}
       ref={(element) => {

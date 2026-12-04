@@ -7,6 +7,7 @@ import { useFormStatus } from 'react-dom';
 
 import { mergeRefs } from '../../../helpers/merge-refs';
 import { getMessages } from '../../../i18n/current';
+import { useChangeAction } from '../../_internal/change-action';
 import {
   describedByWith,
   FieldMessage,
@@ -44,19 +45,61 @@ type BaseProps = {
 
 type ControlledProps = {
   checked: boolean;
-  onChange: (checked: boolean, event: ChangeEvent<HTMLInputElement>) => void;
+  /**
+   * Called in a transition with the state the user checked. The box shows it
+   * at once and, until a returned promise settles, sets `aria-busy` and
+   * ignores further checking.
+   */
+  changeAction: (checked: boolean) => void | Promise<void>;
   defaultChecked?: never;
 };
 
 type UncontrolledProps = {
   defaultChecked?: boolean;
   checked?: never;
-  onChange?: (checked: boolean, event: ChangeEvent<HTMLInputElement>) => void;
+  /**
+   * Called in a transition with the state the user checked. Until a returned
+   * promise settles, the box sets `aria-busy` and ignores further checking.
+   */
+  changeAction?: (checked: boolean) => void | Promise<void>;
 };
 
 type Props = BaseProps & (ControlledProps | UncontrolledProps);
 
 export const Checkbox: FC<Props> = ({
+  checked,
+  defaultChecked,
+  changeAction,
+  ...rest
+}) => {
+  const { value, busy, change } = useChangeAction({
+    value: checked,
+    defaultValue: defaultChecked ?? false,
+    changeAction,
+  });
+  return (
+    <CheckboxField
+      {...rest}
+      {...(checked === undefined ? { defaultChecked } : { checked: value })}
+      aria-busy={busy || undefined}
+      busy={busy}
+      onChange={(event) => {
+        change(event.target.checked);
+      }}
+    />
+  );
+};
+
+type FieldProps = BaseProps & {
+  checked?: boolean;
+  defaultChecked?: boolean;
+  busy: boolean;
+  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+};
+
+// 箱の集まり（CheckboxGroup、DataTable の行の選択）が、集まりの changeAction を
+// 待つ間の印を各箱に渡すための中身
+export const CheckboxField: FC<FieldProps> = ({
   'aria-describedby': describedby,
   disabled = false,
   errorText,
@@ -68,12 +111,14 @@ export const Checkbox: FC<Props> = ({
   required = false,
   checked,
   defaultChecked,
+  busy,
   onChange,
   ref,
   ...rest
 }) => {
   const messages = getMessages();
-  const { pending } = useFormStatus();
+  const { pending: formPending } = useFormStatus();
+  const pending = formPending || busy;
   const messageId = useId();
   const message = { id: messageId, errorText, helpText };
 
@@ -110,9 +155,7 @@ export const Checkbox: FC<Props> = ({
           aria-invalid={invalidResolved}
           className={clsx(srOnly.srOnly, styles.input)}
           disabled={disabled}
-          onChange={(event) => {
-            onChange?.(event.target.checked, event);
-          }}
+          onChange={onChange}
           ref={mergedRef}
           required={required}
           type="checkbox"

@@ -1,12 +1,13 @@
 'use client';
 
 import { clsx } from 'clsx';
-import type { ChangeEvent, FC, FieldsetHTMLAttributes, Ref } from 'react';
+import type { FC, FieldsetHTMLAttributes, Ref } from 'react';
 
 import type { Option } from '../../../types/variables';
+import { useChangeAction } from '../../_internal/change-action';
 import { checkedValuesAround } from '../../_internal/checked-values';
 import { useRequiredName } from '../../_internal/required-name';
-import { Checkbox } from '../checkbox';
+import { CheckboxField } from '../checkbox/checkbox';
 
 import styles from './checkbox-group.module.css';
 
@@ -35,14 +36,24 @@ type BaseProps = {
 
 type ControlledProps = {
   value: readonly string[];
-  onChange: (value: string[]) => void;
+  /**
+   * Called in a transition with the options checked after the user's change.
+   * The boxes show them at once and, until a returned promise settles, the
+   * group sets `aria-busy` and ignores further checking.
+   */
+  changeAction: (value: string[]) => void | Promise<void>;
   defaultValue?: never;
 };
 
 type UncontrolledProps = {
   defaultValue?: readonly string[];
   value?: never;
-  onChange?: (value: string[]) => void;
+  /**
+   * Called in a transition with the options checked after the user's change.
+   * Until a returned promise settles, the group sets `aria-busy` and ignores
+   * further checking.
+   */
+  changeAction?: (value: string[]) => void | Promise<void>;
 };
 
 type Props = BaseProps & (ControlledProps | UncontrolledProps);
@@ -53,7 +64,7 @@ export const CheckboxGroup: FC<Props> = ({
   disabled = false,
   invalid = false,
   name,
-  onChange,
+  changeAction,
   options,
   ref,
   required = false,
@@ -61,32 +72,35 @@ export const CheckboxGroup: FC<Props> = ({
   ...rest
 }) => {
   const named = useRequiredName(labelledbyId, required);
-  const handleChange = (
-    _checked: boolean,
-    event: ChangeEvent<HTMLInputElement>,
-  ) => {
-    onChange?.(checkedValuesAround(event.currentTarget));
-  };
+  const shown = useChangeAction<readonly string[], string[]>({
+    value,
+    defaultValue: defaultValue ?? [],
+    changeAction,
+  });
 
   return (
     <fieldset
       {...rest}
+      aria-busy={shown.busy || undefined}
       aria-labelledby={named.labelledby}
       className={clsx(styles.root, disabled && styles.disabled)}
       ref={ref}
     >
       {options.map((option) => (
-        <Checkbox
+        <CheckboxField
           {...(value === undefined
             ? { defaultChecked: defaultValue?.includes(option.value) }
-            : { checked: value.includes(option.value) })}
+            : { checked: shown.value.includes(option.value) })}
+          busy={shown.busy}
           disabled={disabled}
           // role="group" は aria-invalid を持てないので、ボックスごとに付ける
           invalid={invalid}
           key={option.value}
           label={option.label}
           name={name}
-          onChange={handleChange}
+          onChange={(event) => {
+            shown.change(checkedValuesAround(event.currentTarget));
+          }}
           value={option.value}
         />
       ))}

@@ -590,7 +590,8 @@ A route change renders in the background, and React's `<ViewTransition>`
 animates what such a render changes, as it does a transition. Put one around
 the hole the pages render into and key it on the router's transition types,
 so it animates page changes and stays out of every transition — a `Button`'s
-pending action is one, and must not cross-fade the page:
+pending action or a `@k8ordo/ui` component's `changeAction` is one, and must
+not cross-fade the page:
 
 ```tsx
 import { Outlet } from '@k8ordo/router';

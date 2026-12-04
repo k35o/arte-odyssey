@@ -91,7 +91,7 @@ const [selectedId, setSelectedId] = useState<string | null>(null);
   expandedIds={expandedIds}
   items={files}
   label="Files"
-  onChange={setSelectedId}
+  changeAction={setSelectedId}
   onExpandedIdsChange={setExpandedIds}
   selectedId={selectedId}
 />`}

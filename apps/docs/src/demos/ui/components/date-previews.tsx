@@ -9,7 +9,7 @@ export function DatePickerControlledPreview() {
   const [value, setValue] = useState('2026-09-25');
   return (
     <div className={styles.root}>
-      <DatePicker aria-label="Check-in" onChange={setValue} value={value} />
+      <DatePicker aria-label="Check-in" changeAction={setValue} value={value} />
       <p className={styles.value}>{value === '' ? '—' : value}</p>
     </div>
   );

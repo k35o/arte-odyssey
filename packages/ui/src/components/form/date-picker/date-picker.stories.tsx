@@ -6,6 +6,10 @@ import { expect, fn, waitFor } from 'storybook/test';
 
 import { ActionForm } from '../../../../.storybook/action-form';
 import { inEnglish } from '../../../../.storybook/locales';
+import {
+  changeUntilFinished,
+  finishChange,
+} from '../../../../.storybook/pending-change';
 import preview from '../../../../.storybook/preview';
 import { FormControl } from '../form-control';
 import { DatePicker } from './date-picker';
@@ -31,7 +35,7 @@ export const Default = meta.story({
   args: {
     'aria-label': '開催日',
     name: 'eventDate',
-    onChange: fn(),
+    changeAction: fn(),
   },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByLabelText<HTMLInputElement>('開催日');
@@ -53,7 +57,7 @@ export const Default = meta.story({
     await userEvent.keyboard('{ArrowRight}{Enter}');
 
     await expect(input).toHaveValue('2023-01-03');
-    await expect(args.onChange).toHaveBeenCalledWith('2023-01-03');
+    await expect(args.changeAction).toHaveBeenCalledWith('2023-01-03');
     await waitFor(async () => {
       await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
     });
@@ -89,7 +93,7 @@ export const EscapeKeepsTheValue = meta.story({
   args: {
     'aria-label': '開催日',
     defaultValue: '2023-03-15',
-    onChange: fn(),
+    changeAction: fn(),
   },
   play: async ({ args, canvas, userEvent }) => {
     const trigger = canvas.getByRole('button', {
@@ -104,7 +108,7 @@ export const EscapeKeepsTheValue = meta.story({
       await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
     });
     await expect(canvas.getByLabelText('開催日')).toHaveValue('2023-03-15');
-    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(args.changeAction).not.toHaveBeenCalled();
     await expect(trigger).toHaveFocus();
   },
 });
@@ -169,11 +173,51 @@ export const Invalid = meta.story({
   },
 });
 
+/**
+ * カレンダーで選ぶと、`changeAction` が返した Promise を待つ間もカレンダーは
+ * 閉じ、欄は選んだ日を見せて `aria-busy` を立て、読み取り専用になる。
+ */
+export const ChangeActionPending = meta.story({
+  args: {
+    'aria-label': '開催日',
+    changeAction: fn(changeUntilFinished),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByLabelText<HTMLInputElement>('開催日');
+    const trigger = canvas.getByRole('button', {
+      name: 'Choose from calendar',
+    });
+
+    try {
+      await userEvent.click(trigger);
+      await userEvent.click(
+        await canvas.findByRole('button', { name: 'Friday, January 6, 2023' }),
+      );
+      await waitFor(async () => {
+        await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+      await expect(input).toHaveValue('2023-01-06');
+      await expect(input).toHaveAttribute('aria-busy', 'true');
+      await expect(input).toHaveAttribute('readonly');
+      await expect(trigger).toBeDisabled();
+      await expect(args.changeAction).toHaveBeenCalledOnce();
+      await expect(args.changeAction).toHaveBeenCalledWith('2023-01-06');
+    } finally {
+      finishChange();
+    }
+    await waitFor(async () => {
+      await expect(input).not.toHaveAttribute('aria-busy');
+    });
+    await expect(input).not.toHaveAttribute('readonly');
+    await expect(input).toHaveValue('2023-01-06');
+  },
+});
+
 const ControlledRender = () => {
   const [value, setValue] = useState('');
   return (
     <div className={styles.column}>
-      <DatePicker aria-label="開催日" onChange={setValue} value={value} />
+      <DatePicker aria-label="開催日" changeAction={setValue} value={value} />
       <p data-testid="value">{value === '' ? '未入力' : value}</p>
     </div>
   );

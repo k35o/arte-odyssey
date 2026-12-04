@@ -6,6 +6,7 @@ import type { FC, HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 
 import { useControllableState } from '../../../hooks/controllable-state';
 import { readWritingMode } from '../../../hooks/writing-mode';
+import { useChangeAction } from '../../_internal/change-action';
 import { ChevronRightIcon } from '../../icons/chevron-right';
 
 import focusRing from '../../_internal/focus-ring.module.css';
@@ -78,7 +79,12 @@ type Props = {
   onExpandedIdsChange?: (ids: string[]) => void;
   selectedId?: string | null;
   defaultSelectedId?: string | null;
-  onChange?: (id: string) => void;
+  /**
+   * Called in a transition with the item the user selected. The tree shows it
+   * at once and, until a returned promise settles, sets `aria-busy` and
+   * ignores further selecting.
+   */
+  changeAction?: (id: string) => void | Promise<void>;
 } & Omit<
   HTMLAttributes<HTMLUListElement>,
   'children' | 'className' | 'style' | 'onChange' | 'role' | 'aria-label'
@@ -92,20 +98,22 @@ export const Tree: FC<Props> = ({
   onExpandedIdsChange,
   selectedId,
   defaultSelectedId = null,
-  onChange,
+  changeAction,
   ...rest
 }) => {
   const [expanded, setExpanded] = useControllableState<readonly string[]>({
     value: expandedIds,
     defaultValue: defaultExpandedIds ?? NONE,
   });
-  const [selected, setSelected] = useControllableState<string | null>({
+  const selection = useChangeAction<string | null>({
     value: selectedId,
     defaultValue: defaultSelectedId,
-    onChange: (id) => {
-      if (id !== null) onChange?.(id);
-    },
+    changeAction:
+      changeAction === undefined
+        ? undefined
+        : (id) => (id === null ? undefined : changeAction(id)),
   });
+  const selected = selection.value;
   const visible = visibleItemsOf(items, expanded);
   const entryById = new Map(visible.map((entry) => [entry.item.id, entry]));
   // Tab で入ったときにフォーカスを受ける 1 つ（roving tabindex）
@@ -169,7 +177,7 @@ export const Tree: FC<Props> = ({
     } else if (event.key === 'End') {
       focus(visible.at(-1)?.item.id);
     } else if (event.key === 'Enter' || event.key === ' ') {
-      setSelected(item.id);
+      selection.change(item.id);
     } else if (
       event.key.length === 1 &&
       !event.altKey &&
@@ -187,7 +195,13 @@ export const Tree: FC<Props> = ({
   return (
     // 項目は入れ子にせず、階層は aria-level で伝える。li が子の枝まで含むと、
     // 子の項目の文字も親の見えているラベルに数えられ、名前と食い違う
-    <ul {...rest} aria-label={label} className={styles.root} role="tree">
+    <ul
+      {...rest}
+      aria-busy={selection.busy || undefined}
+      aria-label={label}
+      className={styles.root}
+      role="tree"
+    >
       {visible.map((entry) => {
         const { item, level, setSize, posInSet } = entry;
         const isParent = hasChildren(item);
@@ -207,7 +221,7 @@ export const Tree: FC<Props> = ({
             )}
             key={item.id}
             onClick={() => {
-              setSelected(item.id);
+              selection.change(item.id);
               focus(item.id);
               if (isParent) toggle(item.id);
             }}

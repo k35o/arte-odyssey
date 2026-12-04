@@ -35,7 +35,7 @@ export function RadioCardControlledPreview() {
         disabled={false}
         invalid={false}
         aria-labelledby="radio-card-preview-label"
-        onChange={(nextValue) => {
+        changeAction={(nextValue) => {
           setValue(nextValue);
         }}
         options={options}

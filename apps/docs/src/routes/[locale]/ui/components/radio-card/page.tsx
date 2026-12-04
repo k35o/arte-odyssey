@@ -84,7 +84,7 @@ const [value, setValue] = useState('pro');
   disabled={false}
   invalid={false}
   aria-labelledby="plan-label"
-  onChange={(value) => setValue(value)}
+  changeAction={(value) => setValue(value)}
   options={options}
   value={value}
 />`}

@@ -5,8 +5,8 @@ import { useRef } from 'react';
 import type { FC, OlHTMLAttributes, Ref } from 'react';
 import { flushSync } from 'react-dom';
 
-import { useControllableState } from '../../../hooks/controllable-state';
 import { getMessages } from '../../../i18n/current';
+import { useChangeAction } from '../../_internal/change-action';
 import { CheckIcon } from '../../icons/check';
 
 import focusRing from '../../_internal/focus-ring.module.css';
@@ -31,7 +31,12 @@ type Props = {
   /** いまの段（0 始まり）。 */
   value?: number;
   defaultValue?: number;
-  onChange?: (value: number) => void;
+  /**
+   * Called in a transition with the step the user went back to. The steps show
+   * it at once and, until a returned promise settles, the list sets
+   * `aria-busy` and ignores further presses.
+   */
+  changeAction?: (value: number) => void | Promise<void>;
   /** 済んだ段を押して戻れるようにする。 */
   interactive?: boolean;
   orientation?: 'horizontal' | 'vertical';
@@ -45,24 +50,26 @@ export const Stepper: FC<Props> = ({
   steps,
   value,
   defaultValue,
-  onChange,
+  changeAction,
   interactive = false,
   orientation = 'horizontal',
   ref,
   ...rest
 }) => {
   const messages = getMessages();
-  const [current, setCurrent] = useControllableState({
+  const progress = useChangeAction({
     value,
     defaultValue: defaultValue ?? 0,
-    onChange,
+    changeAction,
   });
+  const current = progress.value;
   const vertical = orientation === 'vertical';
   const currentRef = useRef<HTMLSpanElement>(null);
 
   return (
     <ol
       {...rest}
+      aria-busy={progress.busy || undefined}
       className={clsx(
         styles.root,
         vertical ? styles.rootVertical : styles.rootHorizontal,
@@ -144,11 +151,12 @@ export const Stepper: FC<Props> = ({
           >
             {interactive && status === 'complete' ? (
               <button
+                aria-disabled={progress.busy || undefined}
                 className={clsx(bodyLayout, styles.button, focusRing.ring)}
                 onClick={(event) => {
                   const button = event.currentTarget;
                   flushSync(() => {
-                    setCurrent(index);
+                    progress.change(index);
                   });
                   // 押した段はいまの段になり、ボタンから外される。フォーカスが
                   // body へ落ちないよう、同じ段へ移す
