@@ -11,8 +11,8 @@ export const declareTitle = message({
 });
 
 export const declareSchemas = message({
-  ja: '`server`と`client`の2つを、`@k8ordo/framework`の`field`で作った`field.object({ … })`としてexportします。両モードで同じように書けます。',
-  en: 'Export two declarations, `server` and `client`, each a `field.object({ … })` built with `field` from `@k8ordo/framework`. Both modes read them the same way.',
+  ja: '`server`と`client`の2つを、`@k8ordo/field`の`field`で作った`field.object({ … })`としてexportします。両モードで同じように書けます。',
+  en: 'Export two declarations, `server` and `client`, each a `field.object({ … })` built with `field` from `@k8ordo/field`. Both modes read them the same way.',
 });
 
 export const declareNames = message({

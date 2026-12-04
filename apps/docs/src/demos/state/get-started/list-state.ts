@@ -1,4 +1,5 @@
-import { definePageState, field } from '@k8ordo/state';
+import { field } from '@k8ordo/field';
+import { definePageState } from '@k8ordo/state';
 
 // ページに載せる定義と同じ形
 export const listState = definePageState('state-get-started-demo', {

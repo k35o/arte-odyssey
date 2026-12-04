@@ -57,7 +57,7 @@ export default function FrameworkGetStartedPage() {
     >
       <DocSection id="install" title={t.installTitle}>
         <InstallCommand packages="react react-dom server-only" />
-        <InstallCommand packages="-D @k8ordo/framework @k8ordo/router vite typescript @types/node @types/react @types/react-dom" />
+        <InstallCommand packages="-D @k8ordo/framework @k8ordo/router @k8ordo/field vite typescript @types/node @types/react @types/react-dom" />
         <Requirements name="@k8ordo/framework" />
         <p>
           <Rich>{m.install.agentDocs('@k8ordo/framework')}</Rich>

@@ -32,9 +32,10 @@ pnpm add @k8ordo/i18n
 
 <!-- peers -->
 
-| Package      | Version | Required | Needed for                    |
-| ------------ | ------- | -------- | ----------------------------- |
-| `typescript` | ≥7.0.0  | optional | the shipped type declarations |
+| Package         | Version | Required | Needed for                                                |
+| --------------- | ------- | -------- | --------------------------------------------------------- |
+| `@k8ordo/field` | ^5.0.0  | yes      | the `[locale]` params declaration, `locales.paramsSchema` |
+| `typescript`    | ≥7.0.0  | optional | the shipped type declarations                             |
 
 <!-- /peers -->
 

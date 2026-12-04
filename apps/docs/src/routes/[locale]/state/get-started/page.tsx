@@ -9,7 +9,8 @@ import * as m from '../../../../messages';
 
 const t = m.stateGetStarted;
 
-const STATE = `import { definePageState, field } from '@k8ordo/state';
+const STATE = `import { field } from '@k8ordo/field';
+import { definePageState } from '@k8ordo/state';
 
 export const listState = definePageState('product-list', {
   url: {

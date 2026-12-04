@@ -1,33 +1,46 @@
-import { field as builders } from '@k8ordo/field';
 import type {
   Field,
   FieldData,
   ListData,
+  ObjectData,
   ScalarData,
-  StateBuilders,
+  TextData,
+  TextKind,
   ValuesOf,
 } from '@k8ordo/field';
 
-/**
- * The builders of the values a state declares: `field.integer({ min: 1,
- * default: 1 })`, `field.list(field.enum(['sale', 'new']))`. Nothing is
- * required — an absent value reads as its default — and a declaration is
- * plain data, so a form reads a url declaration as its fields.
- */
-export const field: StateBuilders = builders;
+// 型で拒むもの：password と file（フォームの入力欄の種類）と required の印。
+// url のほかでは messages の印も拒む。訪問者に文言を見せるのは、url の宣言を
+// 欄にした GET フォームだけ
+type Unrequired = { readonly required?: never };
+type Unworded = { readonly messages?: never };
 
-/** A value a URL param holds: one string, or a list of them. */
+type HeldScalar =
+  | Exclude<ScalarData, TextData>
+  | (TextData & { readonly '~kind': Exclude<TextKind, 'password'> });
+
+type UrlScalar = Field<unknown, HeldScalar & Unrequired>;
+
+/**
+ * A value a URL param holds: one string, or a list of them. It may carry
+ * `messages`, for a GET form whose fields are the url declaration.
+ */
 export type UrlField =
-  | Field<unknown, ScalarData>
-  | Field<unknown, ListData & { readonly item: ScalarData }>;
+  | UrlScalar
+  | Field<unknown, ListData & { readonly item: UrlScalar }>;
 
 export type UrlFields = Readonly<Record<string, UrlField>>;
 
 /** The one value a URL's fragment holds. */
-export type HashField = Field<unknown, ScalarData>;
+export type HashField = Field<unknown, HeldScalar & Unrequired & Unworded>;
 
-/** The values a history entry, Web Storage or a cookie holds: anything JSON keeps. */
-export type StoredFields = Readonly<Record<string, Field>>;
+/** A value a history entry, Web Storage or a cookie holds: anything JSON keeps. */
+export type StoredField =
+  | HashField
+  | Field<unknown, ListData & { readonly item: StoredField } & Unworded>
+  | Field<unknown, ObjectData & { readonly fields: StoredFields }>;
+
+export type StoredFields = Readonly<Record<string, StoredField>>;
 
 const isScalar = (declared: FieldData): boolean =>
   declared['~kind'] !== 'list' &&
@@ -50,6 +63,15 @@ export const refuseUnheld = (
   }
   if ('required' in declared && declared.required === true) {
     refuse('is required — a state reads an absent value as its default');
+  }
+  if (
+    place !== 'url' &&
+    'messages' in declared &&
+    declared.messages !== undefined
+  ) {
+    refuse(
+      'has messages — a state shows a visitor no refusal; only a GET form whose fields are a url declaration does',
+    );
   }
   if (place === 'url' || place === 'hash') {
     if (kind === 'list' && place === 'url') {

@@ -61,7 +61,7 @@ export default function ColorSchemePage() {
           </>
         }
         directory="color-scheme"
-        install="@k8ordo/color-scheme @k8ordo/state"
+        install="@k8ordo/color-scheme @k8ordo/state @k8ordo/field"
         name="@k8ordo/color-scheme"
         tagline={m.colorScheme.tagline}
       />

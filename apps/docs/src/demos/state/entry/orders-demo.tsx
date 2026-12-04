@@ -1,7 +1,8 @@
 'use client';
 
+import { field } from '@k8ordo/field';
 import type { Message } from '@k8ordo/i18n';
-import { definePageState, field, useAppState } from '@k8ordo/state';
+import { definePageState, useAppState } from '@k8ordo/state';
 import { Badge, Button, Code } from '@k8ordo/ui';
 import { ChevronDownIcon, ChevronRightIcon } from '@k8ordo/ui/icons';
 import { useId } from 'react';
