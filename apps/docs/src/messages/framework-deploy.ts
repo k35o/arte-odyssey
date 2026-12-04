@@ -626,8 +626,8 @@ export const headersWhat = message({
 });
 
 export const headersOwn = message({
-  ja: 'serverモードでは、`guard.ts`や`route.ts`が同じ名前で書いたヘッダーが残ります。ファイル向けの`Content-Security-Policy`をここに書いても、ページは`guard.ts`が`nonce()`で書いたものを保ちます。Vercelだけは、ルートのヘッダーと関数のヘッダーのどちらを送るかをVercelが決めるので、`guard.ts`が書く名前はここに書きません。',
-  en: 'Under server mode a header a `guard.ts` or a `route.ts` set under the same name stays. Declare a `Content-Security-Policy` for the files here, and the pages keep the one their `guard.ts` writes with `nonce()`. On Vercel alone, which of a route’s header and a function’s is sent is Vercel’s to decide, so do not declare a name there that a `guard.ts` also writes.',
+  ja: 'serverモードでは、`guard.ts`や`route.ts`が同じ名前で書いたヘッダーが残ります。ファイル向けの`Content-Security-Policy`をここに書いても、ページはフレームワークがnonceで書いたものを保ちます。Vercelだけは、ルートのヘッダーと関数のヘッダーのどちらを送るかをVercelが決めるので、関数が書く名前はここに書きません。',
+  en: 'Under server mode a header a `guard.ts` or a `route.ts` set under the same name stays. Declare a `Content-Security-Policy` for the files here, and the pages keep the one the framework writes with the nonce. On Vercel alone, which of a route’s header and a function’s is sent is Vercel’s to decide, so do not declare a name there that the function also writes.',
 });
 
 export const headersNot = message({

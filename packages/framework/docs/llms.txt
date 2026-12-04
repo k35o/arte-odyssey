@@ -5,8 +5,8 @@
 > `framework({ mode: 'static', site })` renders every route at build time into
 > files a static host serves, with no server, and
 > `framework({ mode: 'server' })` renders per request on a server. Switching
-> takes more than `mode`: towards server, drop `site` and `csp` (refused
-> there; the policy becomes a header a `guard.ts` writes) and run
+> takes more than `mode`: towards server, drop `site` (refused there; the
+> policy becomes a header signed with the answer's nonce) and run
 > `dist/server.js` or hand the handler to a host; towards static, add
 > `site`, give every parameter's directory a `paths.ts` (or its page a
 > `fallback.tsx`), and remove what static mode refuses — every import of
@@ -46,8 +46,10 @@
 > beside a `fallback.tsx`, the values it does not return get a shell: the
 > layouts written as HTML, the page drawn in the browser from the URL, and a
 > `_redirects` (or `vercel()`'s routes) through which a host reaches it —
-> writes `404.html` and `sitemap.xml`, and puts a Content-Security-Policy in
-> a `<meta>` by hash (`csp`). Application code imports from `@k8ordo/framework`
+> writes `404.html` and `sitemap.xml`, and puts its Content-Security-Policy
+> in a `<meta>` by hash. Under either mode the framework writes a
+> Content-Security-Policy on every page that allows its own scripts and
+> nothing more, and `csp` adds to it. Application code imports from `@k8ordo/framework`
 > (the router's `href`, `notFound`, `PageProps`, …); `@k8ordo/router` is a
 > required peer but never named. Boundaries are React's own `'use client'`
 > with `server-only` modules barred from the client bundle, and the route
@@ -68,8 +70,8 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   browsers a build is aimed at (Baseline newly available, unless the config
   sets its own targets), the entries, the plugin's options —
   `reactCompiler` (React Compiler on the client components, which needs
-  `oxc-transform-react` installed), `headers` on every answer, and
-  static mode's `site` and `csp` — where a visitor's preference is kept
+  `oxc-transform-react` installed), `headers` on every answer, `csp`, and
+  static mode's `site` — where a visitor's preference is kept
   (look-only: `defineLocalState` and `inlineRead()`; one the server answers
   by: `defineCookieState` under server mode; the language: a plain cookie
   passed to `negotiateRequest` as `chosen`) — and testing: what answers a request
@@ -154,10 +156,14 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   called, a rejection logged once), and a page reading the request with
   `cookies()` and `requestHeaders()` — refused by name when it writes a
   cookie.
-- [Content Security Policy](references/csp.md): `nonce()` in a header a
-  guard writes under server mode, in `style-src` too for the framework's
-  one `<style>`; the `csp` option, `scriptHash()` and
-  `colorSchemeScriptHash()` under static mode, and `connect-src` for the
+- [Content Security Policy](references/csp.md): the policy the framework
+  writes on every page (`script-src` by the answer's nonce and
+  `'strict-dynamic'` under server mode, `'self'` and hashes in a `<meta>`
+  under static mode, `object-src` and `base-uri` `'none'`, `'unsafe-eval'`
+  under `vite dev`, styles left alone and the framework's one `<style>`
+  let in by nonce or hash where `csp` restricts them), what `csp` adds in either mode (laid over it
+  directive by directive; `responseHeaders()` refuses the header),
+  `scriptHash()` under static mode, and `connect-src` for the
   data a `fallback.tsx`'s shell fetches; an application's own pre-paint
   script (`inlineRead()`) as a `'use client'` component taking the nonce,
   its text hashed with `scriptHash()` for static mode.
@@ -217,16 +223,17 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
 - `@k8ordo/framework/vite` — `framework(options)` returns the Vite plugins;
   `options.mode` (`'static' | 'server'`) is required; the route files
   always live in `src/routes/`, and a key the mode does not take throws
-  as the config loads. Only with
-  `mode: 'static'`: `options.site`, required, the origin the site is
-  served from (no path) — the origin of every request the build makes, a
-  `route.ts`'s included, and of `sitemap.xml` — and
-  `options.csp` (directives → sources, `ContentSecurityPolicy`) is the
-  Content-Security-Policy written into each page's `<meta>`, first in
-  `<head>` after the `<meta charSet>`, with the hashes of the framework's own inline scripts on that
-  page added to `script-src` (or `default-src` made into it) and
-  `script-src-elem`; a policy with `'strict-dynamic'`, `frame-ancestors`,
-  `report-uri`, `report-to` or `sandbox` is refused. `FrameworkOptions` is
+  as the config loads. In either mode `options.csp` (directives → sources,
+  `ContentSecurityPolicy`) is laid over the Content-Security-Policy the
+  framework writes on every page — a header under server mode and `vite
+  dev`, a `<meta>` first in `<head>` after the `<meta charSet>` under
+  static mode, with the hashes of the framework's own inline scripts on that
+  page added to `script-src` and `script-src-elem`; under static mode a
+  `csp` with `'strict-dynamic'`, `frame-ancestors`, `report-uri`,
+  `report-to` or `sandbox` is refused. Only with `mode: 'static'`:
+  `options.site`, required, the origin the site is served from (no path)
+  — the origin of every request the build makes, a `route.ts`'s included,
+  and of `sitemap.xml`. `FrameworkOptions` is
   `StaticOptions | ServerOptions`. `scriptHash(text)` resolves to the CSP
   source, `'sha256-…'`, of an inline script of the application's — the
   text its `<script>` is given, a CR LF hashed as the LF the browser

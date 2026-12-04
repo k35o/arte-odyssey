@@ -48,6 +48,29 @@ const storage = new AsyncLocalStorage<Scope>();
 const freshNonce = (): string =>
   btoa(String.fromCodePoint(...crypto.getRandomValues(new Uint8Array(16))));
 
+const POLICY = 'content-security-policy';
+
+// ページのポリシーはフレームワークが書き、アプリは framework({ csp }) で足す。
+// guard が別に書くと、どちらのポリシーが送られるかが答えごとに変わる
+class ResponseHeaders extends Headers {
+  override append(name: string, value: string): void {
+    refusePolicy(name);
+    super.append(name, value);
+  }
+
+  override set(name: string, value: string): void {
+    refusePolicy(name);
+    super.set(name, value);
+  }
+}
+
+const refusePolicy = (name: string): void => {
+  if (name.toLowerCase() !== POLICY) return;
+  throw new Error(
+    "responseHeaders(): the Content-Security-Policy is the framework's — add sources to it with framework({ csp }) in vite.config.ts",
+  );
+};
+
 // 描画は応答を書かない。読むことはできるので、書いたときだけ名前つきで断る
 const refuseInRender =
   (method: 'set' | 'delete') =>
@@ -82,7 +105,7 @@ export const withRequest = <T>(
         set: refuseInRender('set'),
         delete: refuseInRender('delete'),
       },
-      outgoing: { headers: new Headers(), cookies: jar.lines },
+      outgoing: { headers: new ResponseHeaders(), cookies: jar.lines },
       nonce: freshNonce(),
     },
     fn,
@@ -176,10 +199,10 @@ const answering = (caller: string): Scope => {
 
 /**
  * The headers the final response will carry, whatever answers the request.
- * Set from a `guard.ts` that lets the request through — a
- * `Content-Security-Policy`, say — or from one that ends it, or from a
- * Server Action: they are added to the answer. A header the answer already
- * carries is replaced.
+ * Set from a `guard.ts` that lets the request through or from one that ends
+ * it, or from a Server Action: they are added to the answer. A header the
+ * answer already carries is replaced. The `Content-Security-Policy` is the
+ * framework's, and setting it throws: `framework({ csp })` adds to it.
  */
 export const responseHeaders = (): Headers =>
   answering('responseHeaders()').outgoing.headers;
@@ -208,11 +231,10 @@ export const requestHeaders = (): Headers =>
 /**
  * The nonce this answer's inline scripts carry: the framework's own — the
  * payload written into the HTML, React's — and any the application signs
- * with it. A new one per
- * request. Readable wherever the request is in progress, the render
- * included: signing a script is not writing the response. A guard names it
- * in the `Content-Security-Policy` it writes; a build into files turns what
- * carries it into hashes.
+ * with it, which the `Content-Security-Policy` the framework writes then
+ * allows. A new one per request. Readable wherever the request is in
+ * progress, the render included: signing a script is not writing the
+ * response.
  */
 export const nonce = (): string => {
   const scope = storage.getStore();

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import {
   asFile,
   clientFiles,
+  metaProblems,
   policyProblems,
   redirectPage,
   sitemap,
@@ -325,17 +326,31 @@ describe('asFile', () => {
     );
   });
 
-  it('refuses a page with no <head> to put the policy in', () => {
-    expect(() =>
-      asFile('<p>no document</p>', NONCE, { 'script-src': [] }),
-    ).toThrow('the "csp" option needs a <head> to put its <meta> in');
+  it('opens a <head> right after <html> for the policy of a page that has none', () => {
+    expect(
+      asFile(
+        '<!DOCTYPE html><html lang="en"><body><p>page</p></body></html>',
+        NONCE,
+        { 'script-src': ["'self'"] },
+      ),
+    ).toBe(
+      '<!DOCTYPE html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="script-src &apos;self&apos;"></head><body><p>page</p></body></html>',
+    );
+  });
+
+  it('opens a <head> ahead of the first element of a page with no <html> either', () => {
+    expect(
+      asFile('<!DOCTYPE html><p>page</p>', NONCE, { 'script-src': ["'self'"] }),
+    ).toBe(
+      '<!DOCTYPE html><head><meta http-equiv="Content-Security-Policy" content="script-src &apos;self&apos;"></head><p>page</p>',
+    );
   });
 });
 
-describe('policyProblems', () => {
+describe('policyProblems and metaProblems', () => {
   it('accepts a policy a <meta> can carry', () => {
     expect(
-      policyProblems({
+      metaProblems({
         'default-src': ["'self'"],
         'script-src': ["'self'", 'https://cdn.example.test'],
         'object-src': ["'none'"],
@@ -345,7 +360,7 @@ describe('policyProblems', () => {
 
   it('names every directive a <meta> ignores', () => {
     expect(
-      policyProblems({
+      metaProblems({
         'frame-ancestors': ["'none'"],
         'report-uri': ['/csp'],
         sandbox: [],
@@ -358,7 +373,7 @@ describe('policyProblems', () => {
   });
 
   it('refuses report-to, whose endpoint only a response header can define', () => {
-    expect(policyProblems({ 'report-to': ['csp-endpoint'] })).toStrictEqual([
+    expect(metaProblems({ 'report-to': ['csp-endpoint'] })).toStrictEqual([
       'report-to names an endpoint only a Reporting-Endpoints response header defines — set the policy as a header at the host',
     ]);
   });
@@ -375,7 +390,7 @@ describe('policyProblems', () => {
 
   it('refuses strict-dynamic, under which the module script a file cannot sign never loads', () => {
     expect(
-      policyProblems({ 'default-src': ["'self'", "'strict-dynamic'"] }),
+      metaProblems({ 'default-src': ["'self'", "'strict-dynamic'"] }),
     ).toStrictEqual([
       `'strict-dynamic' in default-src would block the framework's module script, which a file allows by where it comes from ('self'), not by a hash`,
     ]);
@@ -383,7 +398,7 @@ describe('policyProblems', () => {
 
   it('refuses strict-dynamic in script-src-elem, which decides the module script too', () => {
     expect(
-      policyProblems({
+      metaProblems({
         'script-src': ["'self'"],
         'script-src-elem': ["'self'", "'strict-dynamic'"],
       }),

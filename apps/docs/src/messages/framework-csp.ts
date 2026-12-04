@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: 'Content-Security-Policyで、ページが実行するスクリプトを制限できるようになります。',
-  en: 'Restrict the scripts a page runs with a Content-Security-Policy.',
+  ja: 'フレームワークが書くContent-Security-Policyに、アプリが必要なソースを足せるようになります。',
+  en: 'Add the sources the application needs to the Content-Security-Policy the framework writes.',
 });
 
 export const signedTitle = message({
@@ -11,13 +11,38 @@ export const signedTitle = message({
 });
 
 export const signedScripts = message({
-  ja: 'フレームワークはポリシーを決めません。フレームワークがHTMLに書くインラインスクリプトを、ハッシュかnonceで許可できるようにするだけです。対象は、ハイドレーションのためにHTMLへ埋め込むペイロードと、Reactのスクリプトです。',
-  en: 'The framework sets no policy; the application writes it. The framework only makes the inline scripts it writes into the HTML allowable by hash or nonce: the payload embedded for hydration, and React’s own script.',
+  ja: 'フレームワークは、どちらのモードでもすべてのページにContent-Security-Policyを書きます。許すのは、フレームワークがHTMLに書くスクリプトだけです。ハイドレーションのためにHTMLへ埋め込むペイロードと、Reactのスクリプト、モジュールのスクリプトです。',
+  en: 'The framework writes a Content-Security-Policy on every page, in either mode. It allows the scripts the framework writes into the HTML and nothing more: the payload embedded for hydration, React’s own script, and the module script.',
 });
 
 export const signedStyle = message({
-  ja: 'フレームワークは`<head>`に中身の無い`<style>`も1つ書きます。Server ComponentのCSSを、Client ComponentのCSSより前に並べるためのものです。この`<style>`も、ハッシュかnonceで許可できます。',
-  en: 'The framework also writes one empty `<style>` into `<head>`, which keeps the Server Components’ CSS before the Client Components’. It is allowable by hash or nonce as well.',
+  ja: 'スタイルは絞らないので、部品の`style`属性はそのまま効きます。フレームワークは`<head>`に中身の無い`<style>`も1つ書きます。Server ComponentのCSSを、Client ComponentのCSSより前に並べるためのものです。アプリが`csp`でスタイルを絞ったときは、この`<style>`をnonceかハッシュで許します。',
+  en: 'Styles are left alone, so a component’s `style` attribute applies. The framework also writes one empty `<style>` into `<head>`, which keeps the Server Components’ CSS before the Client Components’; where `csp` restricts styles, the framework allows it by nonce or hash.',
+});
+
+export const signedNothingElse = message({
+  ja: "プラグインは`object-src 'none'`で、`<base>`は`base-uri 'none'`で止めます。serverモードでは応答ごとのnonceで、staticモードではハッシュで許します。",
+  en: "Plugins are stopped with `object-src 'none'` and `<base>` with `base-uri 'none'`. Server mode allows the framework’s own by each response’s nonce, static mode by hash.",
+});
+
+export const addTitle = message({
+  ja: 'アプリが足すもの',
+  en: 'What the application adds',
+});
+
+export const addShape = message({
+  ja: '`framework()`の`csp`に、ディレクティブごとにソースの配列を渡します。どちらのモードでも使えます。フレームワークのポリシーにディレクティブごとに重ね、同じソースは1つにまとめます。フレームワークが書かないディレクティブは、渡したまま書きます。',
+  en: 'Give `csp` in `framework()` an array of sources per directive, in either mode. Each directive is laid over the framework’s policy, each source once, and a directive the framework does not write is written as given.',
+});
+
+export const addOnly = message({
+  ja: "ポリシーは足すことだけができ、フレームワークのソースは外せません。`'none'`は、ほかのソースを足さなかったディレクティブにだけ残ります。`guard.ts`で`responseHeaders().set('content-security-policy', …)`を呼ぶと、`framework({ csp })`を案内するエラーになります。",
+  en: "The policy can only be added to: a source of the framework’s is never taken out, and `'none'` stays only where nothing is added. Calling `responseHeaders().set('content-security-policy', …)` in a `guard.ts` errors, pointing at `framework({ csp })`.",
+});
+
+export const addRefused = message({
+  ja: 'ソースでない値（空白で区切った2つのソースや空文字列）と、ディレクティブ名でない名前は、設定を読んだ時点でエラーになります。エラー文は`framework() cannot add the "csp" it was given to the page\'s Content-Security-Policy:`で始まり、問題を1行ずつ挙げます。',
+  en: 'A value that is not one source, such as two separated by a space or an empty string, and a name that is not a directive fail as the config loads, with an error that starts `framework() cannot add the "csp" it was given to the page\'s Content-Security-Policy:` and lists one problem per line.',
 });
 
 export const staticTitle = message({
@@ -26,63 +51,48 @@ export const staticTitle = message({
 });
 
 export const staticLead = message({
-  ja: 'staticモードでは、ポリシーを`framework()`の`csp`オプションに渡し、各ページの`<meta>`に書きます。静的なファイルはリクエストごとに変わらないので、nonceは使えません。`nonce()`はserverモードでだけ使えます。',
-  en: 'In static mode, the policy goes to the `csp` option of `framework()` and into each page’s `<meta>`. A static file is the same for every request, so a nonce cannot be used. `nonce()` exists in server mode only.',
+  ja: 'staticモードでは、ポリシーを各ページの`<meta>`に書きます。静的なファイルはリクエストごとに変わらないので、nonceは使えません。',
+  en: 'In static mode, the policy goes into each page’s `<meta>`. A static file is the same for every request, so a nonce cannot be used.',
 });
 
-export const optionTitle = message({
-  ja: '`csp`オプション',
-  en: 'The `csp` option',
+export const metaTitle = message({
+  ja: '`<meta>`のポリシー',
+  en: 'The policy in `<meta>`',
 });
 
-export const optionShape = message({
-  ja: '`csp`には、ディレクティブごとにソースの配列を渡します。各ページの`<head>`には、先頭の`<meta charSet>`のすぐ後ろに`<meta http-equiv="Content-Security-Policy">`が書かれます。`csp`を渡さなければ`<meta>`は書かれません。',
-  en: 'Give `csp` an array of sources per directive. Each page gets a `<meta http-equiv="Content-Security-Policy">` in its `<head>`, right after the `<meta charSet>` that opens it. Without `csp`, no `<meta>` is written.',
+export const metaWhere = message({
+  ja: '各ページの`<head>`には、先頭の`<meta charSet>`のすぐ後ろに`<meta http-equiv="Content-Security-Policy">`が書かれます。モジュールのスクリプトは`\'self\'`で許します。',
+  en: 'Each page gets a `<meta http-equiv="Content-Security-Policy">` in its `<head>`, right after the `<meta charSet>` that opens it. The module script is allowed by `\'self\'`.',
 });
 
 export const optionHash = message({
-  ja: 'ビルドは、フレームワークのインラインスクリプトのハッシュをページごとに`script-src`へ足します。',
-  en: 'The build adds the hashes of the framework’s inline scripts to `script-src`, page by page.',
-});
-
-export const optionNone = message({
-  ja: '`default-src`だけを書いたときは、そこから`script-src`を作って足します。`script-src-elem`を書いたときは、そちらにも足します。どれも書いていなければスクリプトは制限されないので、ハッシュは足しません。',
-  en: 'When only `default-src` is given, `script-src` is made from it first. When `script-src-elem` is given, the hashes go there too. With none of them, scripts are not restricted, and no hash is added.',
+  ja: 'ビルドは、フレームワークのインラインスクリプトのハッシュをページごとに`script-src`へ足します。`csp`で`script-src-elem`を足したときは、そちらにも足します。',
+  en: 'The build adds the hashes of the framework’s inline scripts to `script-src`, page by page, and to `script-src-elem` when `csp` adds one.',
 });
 
 export const optionStyle = message({
-  ja: "ビルドは`<style>`のハッシュも足します。足す先は`style-src-elem`か`style-src`で、どちらも無ければ`default-src`から`style-src`を作ります。ポリシーが`'unsafe-inline'`で許しているときは足しません。ハッシュと並べると`'unsafe-inline'`が無視され、`style`属性も止まるからです。",
-  en: "The build adds the `<style>`’s hash too, to `style-src-elem` or `style-src`, making `style-src` from `default-src` when neither is given. Where the policy lets it in with `'unsafe-inline'`, no hash is added: beside a hash, `'unsafe-inline'` is ignored, and `style` attributes stop working too.",
-});
-
-export const ownTitle = message({
-  ja: 'アプリのスクリプト',
-  en: 'Your own scripts',
-});
-
-export const ownHash = message({
-  ja: 'アプリ自身のインラインスクリプトは、ハッシュをポリシーに書いて許可します。10行目の`colorSchemeScriptHash()`が、`@k8ordo/color-scheme`のスクリプトのハッシュを返します。アプリが書いたスクリプトのハッシュは、`scriptHash()`で作ります。',
-  en: 'The application’s own inline scripts are allowed by writing their hashes into the policy. On line 10, `colorSchemeScriptHash()` returns the hash of the `@k8ordo/color-scheme` script. A script the application writes itself is hashed with `scriptHash()`.',
-});
-
-export const ownPreference = message({
-  ja: '`ColorSchemeScript`に`defaultPreference`や`themeColor`を渡しているときは、`colorSchemeScriptHash()`にも同じ値を渡します。その値でスクリプトの中身とハッシュが変わります。',
-  en: 'If `ColorSchemeScript` is given a `defaultPreference` or a `themeColor`, pass the same values to `colorSchemeScriptHash()`. They change the script and its hash.',
+  ja: "`csp`でスタイルを絞ったときは、ビルドが`<style>`のハッシュも足します。足す先は`style-src-elem`か`style-src`で、どちらも無ければ`default-src`から`style-src`を作ります。`'unsafe-inline'`も足したときは、ハッシュを足しません。ハッシュと並べると`'unsafe-inline'`が無視され、`style`属性も止まるからです。",
+  en: "Where `csp` restricts styles, the build adds the `<style>`’s hash too, to `style-src-elem` or `style-src`, making `style-src` from `default-src` when neither is given. Where `csp` also adds `'unsafe-inline'`, no hash is added: beside a hash, `'unsafe-inline'` is ignored, and `style` attributes stop working too.",
 });
 
 export const ownRefused = message({
-  ja: 'ハッシュを書いていないインラインスクリプトは、すべてブロックされます。コンテンツに注入されたスクリプトも実行されません。',
-  en: 'Every inline script whose hash is not in the policy is blocked. A script injected through the content does not run either.',
+  ja: 'アプリ自身のインラインスクリプトは、ハッシュを`csp`に足して許します。ハッシュの無いインラインスクリプトは、すべてブロックされます。コンテンツに注入されたスクリプトも実行されません。',
+  en: 'The application’s own inline scripts are allowed by adding their hashes in `csp`. Every inline script without its hash is blocked, so a script injected through the content does not run either.',
+});
+
+export const staticDev = message({
+  ja: "`vite dev`はファイルを書かないので、serverモードと同じくnonceのポリシーをヘッダーで送ります。`'unsafe-eval'`も許します。",
+  en: "`vite dev` writes no file, so it sends the policy as a header with a nonce, as server mode does, allowing `'unsafe-eval'` too.",
 });
 
 export const refusedTitle = message({
-  ja: 'エラーになるポリシー',
-  en: 'Policy errors',
+  ja: 'エラーになる`csp`',
+  en: 'A `csp` that errors',
 });
 
 export const refusedDynamic = message({
-  ja: "フレームワークのモジュールのスクリプトは`'self'`で許可します。`'strict-dynamic'`があるとブラウザは`'self'`を無視します。そのため`script-src`（無ければ`default-src`）か`script-src-elem`に`'strict-dynamic'`があるとエラーになります。",
-  en: "The framework’s module script is allowed by `'self'`. `'strict-dynamic'` makes browsers ignore `'self'`, so `'strict-dynamic'` in `script-src` (`default-src` without it) or `script-src-elem` is an error.",
+  ja: "フレームワークのモジュールのスクリプトは`'self'`で許します。`'strict-dynamic'`があるとブラウザは`'self'`を無視します。そのため`script-src`（無ければ`default-src`）か`script-src-elem`に`'strict-dynamic'`を足すとエラーになります。",
+  en: "The framework’s module script is allowed by `'self'`. `'strict-dynamic'` makes browsers ignore `'self'`, so adding `'strict-dynamic'` to `script-src` (`default-src` without it) or `script-src-elem` is an error.",
 });
 
 export const refusedMeta = message({
@@ -96,18 +106,13 @@ export const refusedReportTo = message({
 });
 
 export const refusedHeaderScripts = message({
-  ja: "ヘッダーのポリシーには、ビルドがページごとに足すハッシュが入りません。スクリプトが実行されるのは、ヘッダーと`<meta>`のどちらのポリシーも許したときだけです。ヘッダーの`script-src`（無ければ`default-src`）と`script-src-elem`には、`'self'`と`'unsafe-inline'`を書きます。ハッシュかnonceと並べると、`'unsafe-inline'`は無視されます。`csp`からは`report-to`だけを外し、インラインスクリプトは`<meta>`のハッシュで制限します。",
-  en: "A header cannot carry the hashes the build adds page by page, and a script runs only when both the header’s policy and the `<meta>`’s allow it. Let the header’s `script-src` (`default-src` without it) and `script-src-elem` allow `'self'` and `'unsafe-inline'`. Beside a hash or a nonce, `'unsafe-inline'` is ignored. Keep `csp` without `report-to`, so the `<meta>` still restricts inline scripts by hash.",
+  ja: "ヘッダーのポリシーには、ビルドがページごとに足すハッシュが入りません。スクリプトが実行されるのは、ヘッダーと`<meta>`のどちらのポリシーも許したときだけです。ヘッダーの`script-src`（無ければ`default-src`）と`script-src-elem`には、`'self'`と`'unsafe-inline'`を書きます。ハッシュかnonceと並べると、`'unsafe-inline'`は無視されます。",
+  en: "A header cannot carry the hashes the build adds page by page, and a script runs only when both the header’s policy and the `<meta>`’s allow it. Let the header’s `script-src` (`default-src` without it) and `script-src-elem` allow `'self'` and `'unsafe-inline'`. Beside a hash or a nonce, `'unsafe-inline'` is ignored.",
 });
 
 export const refusedHeaderStyle = message({
   ja: "`<style>`のハッシュは、どのページでも`'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='`です。スタイルを制限するヘッダーのポリシーにも書けます。",
   en: "The `<style>`’s hash is `'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='` on every page, so a header that restricts styles can name it.",
-});
-
-export const refusedWhen = message({
-  ja: 'エラーになるのは`framework()`を呼んだ時点です。エラー文は`the "csp" option cannot go into a page\'s <meta> as it is:`で始まり、問題を1行ずつ挙げます。',
-  en: '`framework()` throws as soon as it is called, with an error that starts `the "csp" option cannot go into a page\'s <meta> as it is:` and lists one problem per line.',
 });
 
 export const serverTitle = message({
@@ -116,33 +121,28 @@ export const serverTitle = message({
 });
 
 export const serverLead = message({
-  ja: 'serverモードでは、応答ごとに新しいnonceを作り、ルートの`guard.ts`でポリシーをヘッダーに書きます。',
-  en: 'In server mode, every response gets a new nonce, and the root `guard.ts` writes the policy as a header.',
+  ja: 'serverモードでは、応答ごとに新しいnonceを作り、ページの応答にポリシーをヘッダーで付けます。',
+  en: 'In server mode, every response gets a new nonce, and a page’s response carries the policy as a header.',
 });
 
-export const guardTitle = message({
-  ja: '`guard.ts`のポリシー',
-  en: 'The policy in `guard.ts`',
+export const headerTitle = message({
+  ja: 'ヘッダーのポリシー',
+  en: 'The policy in the header',
 });
 
-export const guardNonce = message({
-  ja: '`@k8ordo/framework/server`の`nonce()`が、その応答のnonceを返します。4行目でポリシーに書き、11行目でヘッダーに設定します。',
-  en: '`nonce()` from `@k8ordo/framework/server` returns the nonce of the response. Line 4 writes it into the policy, and line 11 sets the header.',
+export const headerNonce = message({
+  ja: "nonceはモジュールのスクリプトにも付きます。`'strict-dynamic'`があるので、そのスクリプトが残りのクライアントのコードを読み込めます。",
+  en: "The nonce is on the module script too, and with `'strict-dynamic'` that script loads the rest of the client code.",
 });
 
-export const guardDev = message({
-  ja: "5行目は、`vite dev`のときだけ`'unsafe-eval'`を足します。Reactの開発ビルドは`eval()`を使います。無いと、ページを開くたびにコンソールにエラーが出ます。本番のビルドは`eval()`を使わず、この行もビルドで消えます。",
-  en: "Line 5 adds `'unsafe-eval'` under `vite dev` only. React’s development build calls `eval()`, and without it every page load logs an error to the console. A production build never calls it, and the line is dropped from it.",
+export const headerDev = message({
+  ja: "`vite dev`のときは、`script-src`に`'unsafe-eval'`を足します。Reactの開発ビルドが`eval()`を使うからです。`csp`でスタイルを絞ったときは、Viteが署名の無い`<style>`でCSSを足すので、nonceの代わりに`'unsafe-inline'`を足します。本番のビルドはどちらも許しません。",
+  en: "Under `vite dev`, `script-src` also allows `'unsafe-eval'`, since React’s development build calls `eval()`. Where `csp` restricts styles, `'unsafe-inline'` is added in place of the nonce, since Vite adds CSS as `<style>` elements nothing signs. A production build allows neither.",
 });
 
-export const guardRoot = message({
-  ja: 'ルートの`guard.ts`は、ページとペイロード、Server Actionと`route.ts`の応答の前に実行されます。どのルートにも一致しないURLの404にも、同じポリシーが付きます。',
-  en: 'The root `guard.ts` runs before the response of a page, its payload, a Server Action and a `route.ts`. The 404 for a URL no route matched carries the same policy.',
-});
-
-export const guardDynamic = message({
-  ja: "nonceはモジュールのスクリプトにも付きます。`'strict-dynamic'`を書くと、そのスクリプトが残りのクライアントのコードを読み込めます。",
-  en: "The nonce is on the module script too. With `'strict-dynamic'`, that script can load the rest of the client code.",
+export const headerWhere = message({
+  ja: 'ポリシーが付くのはページのHTMLです。`route.ts`の応答とビルドのファイルには、`framework()`の`headers`で宣言したヘッダーが付きます。',
+  en: 'The policy is on a page’s HTML. A `route.ts`’s response and the files of the build carry the headers `headers` in `framework()` declares.',
 });
 
 export const signTitle = message({
@@ -150,14 +150,9 @@ export const signTitle = message({
   en: 'Scripts that carry the nonce',
 });
 
-export const signProvider = message({
-  ja: 'アプリ自身のインラインスクリプトには、同じnonceを付けます。`@k8ordo/color-scheme`なら、ルートレイアウトの`<head>`で`ColorSchemeScript`に`nonce={nonce()}`を渡します。',
-  en: 'The application’s own inline scripts carry the same nonce. For `@k8ordo/color-scheme`, pass `nonce={nonce()}` to `ColorSchemeScript` in the root layout’s `<head>`.',
-});
-
-export const signStyle = message({
-  ja: "フレームワークの`<style>`にも同じnonceが付きます。スタイルを制限するポリシーでは、`style-src`にもnonceを書きます。`vite dev`はCSSを署名の無い`<style>`で足すので、`vite dev`のときは`'unsafe-inline'`を書きます。",
-  en: "The framework’s `<style>` carries the same nonce. A policy that restricts styles names the nonce in `style-src` too. `vite dev` adds CSS as `<style>` elements nothing signs, so under `vite dev` allow `'unsafe-inline'` instead.",
+export const signOwn = message({
+  ja: '`@k8ordo/framework/server`の`nonce()`が、その応答のnonceを返します。アプリ自身のインラインスクリプトにこのnonceを付ければ、何も足さずにポリシーが許します。',
+  en: '`nonce()` from `@k8ordo/framework/server` returns the nonce of the response. Give the application’s own inline scripts that nonce, and the policy allows them with nothing added.',
 });
 
 export const signStylePrecedence = message({
@@ -206,8 +201,8 @@ export const prepaintNonce = message({
 });
 
 export const prepaintHash = message({
-  ja: 'staticモードでは、同じ本文のハッシュを`csp`に書きます。本文はディレクティブの無いモジュールからexportし、コンポーネントと`vite.config.ts`の両方で読みます。16行目で、その本文を`@k8ordo/framework/vite`の`scriptHash()`に渡します。',
-  en: 'Under static mode, the `csp` option names the hash of the same text. Export the text from a module without a directive, and read it from both the component and `vite.config.ts`. Line 16 passes that text to `scriptHash()` from `@k8ordo/framework/vite`.',
+  ja: 'staticモードでは、同じ本文のハッシュを`csp`に足します。本文はディレクティブの無いモジュールからexportし、コンポーネントと`vite.config.ts`の両方で読みます。12行目で、その本文を`@k8ordo/framework/vite`の`scriptHash()`に渡します。',
+  en: 'Under static mode, `csp` adds the hash of the same text. Export the text from a module without a directive, and read it from both the component and `vite.config.ts`. Line 12 passes that text to `scriptHash()` from `@k8ordo/framework/vite`.',
 });
 
 export const prepaintExact = message({

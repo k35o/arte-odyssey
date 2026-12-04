@@ -37,7 +37,7 @@ export default defineConfig({
       mode: 'static',
       site: 'https://example.com',
       csp: {
-        'script-src': ["'self'", await scriptHash(densityScript)],
+        'script-src': [await scriptHash(densityScript)],
       },
     }),
   ],

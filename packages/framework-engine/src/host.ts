@@ -1,3 +1,5 @@
+import type { ContentSecurityPolicy } from './runtime/csp';
+
 /** Which of the two an application is: built into files, or run per request. */
 export type Mode = 'static' | 'server';
 
@@ -21,6 +23,16 @@ export type EngineOptions = {
    * `guard.ts` or a `route.ts` set — is left as it is.
    */
   readonly headers?: Readonly<Record<string, string>>;
+  /**
+   * What the application adds to the `Content-Security-Policy` the framework
+   * writes on every page: directives and their sources, each laid over the
+   * framework's own. The framework's allows its scripts — by the answer's
+   * nonce under a server, by hash in a file — and no plugin or `<base>`,
+   * leaving styles alone; an inline script of the application's is allowed
+   * here by its hash (`scriptHash()`), or signed with `nonce()` under a
+   * server.
+   */
+  readonly csp?: ContentSecurityPolicy;
 };
 
 /**

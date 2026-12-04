@@ -239,5 +239,6 @@ to build when the application is built into files. The search is not here
 either — it is `@k8ordo/state`'s, read in the browser, or handed to a page
 that exports `search` ([The search](boundaries.md#the-search)).
 
-A Content-Security-Policy with a nonce is written from a guard too:
-[Content Security Policy](csp.md#server-mode-a-nonce-per-answer).
+A guard writes no Content-Security-Policy: the framework writes it on every
+page, and `responseHeaders()` refuses one
+([Content Security Policy](csp.md#what-the-application-adds)).

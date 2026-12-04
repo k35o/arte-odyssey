@@ -83,13 +83,12 @@ pnpm check         # check:write to auto-fix
   its data once per build and its two files are one render —
   and `serve` loads the same handler compiled for `mode: 'server'`. If a page
   renders differently under the two modes, something has leaked.
-- **`site` and `csp` are static mode's options, in the type and when the
-  config loads, and `site` is required there.** `FrameworkOptions` is
+- **`site` is static mode's option, in the type and when the config
+  loads, and required there.** `FrameworkOptions` is
   `StaticOptions | ServerOptions`, discriminated by `mode`, which has no
   default. `framework()` checks the same at run time, because a
   `vite.config.js` is never type-checked and none of the mistakes fails on
-  its own: a mode other than `'static'` would build no files, a `csp` under
-  `mode: 'server'` would be a policy nobody serves, and a static build
+  its own: a mode other than `'static'` would build no files, and a static build
   with no `site`, or one with a path or no scheme, would ask for its pages
   under an origin nobody serves them from. `site` has to be an origin, read
   as a URL rather than compared as text (`notAnOrigin`: `http:` or
@@ -376,14 +375,19 @@ pnpm check         # check:write to auto-fix
   type; `serve`, `vite preview` and every other host go by the extension.
 - **A file never carries a nonce; the policy names hashes.** The handler
   signs the framework's inline scripts with a nonce per render and says it in
-  `NONCE_HEADER`; `writeHtml` takes it off every page (`asFile`) whether or
-  not a `csp` was given — a nonce in a file everyone reads is worth nothing,
-  and a random one would make every build differ. With `csp`, what that nonce
+  `NONCE_HEADER`; `writeHtml` takes it off every page (`asFile`) — a nonce
+  in a file everyone reads is worth nothing, and a random one would make
+  every build differ. Every page gets the engine's `defaultPolicy({ by:
+  'hash' })` with `csp` laid over it (`withAdded`, once, in
+  `staticMode`), and what that nonce
   signed is hashed into `script-src` of a `<meta>` placed first in `<head>`
   after the `<meta charSet>` React writes there (a browser looks for the
   encoding only in the first 1024 bytes, which a policy naming many hashes
   outgrows; only a charset that opens `<head>` is passed over, since a
-  policy does not govern what comes before it), and so is the engine's one
+  policy does not govern what comes before it) — in a `<head>` of its own,
+  right after `<html>` or ahead of the first element, on a page whose
+  layout wrote none, since every page carries a policy — and so is the
+  engine's one
   `<style>` (`STYLESHEET_ORDER_HREF`, empty, which keeps the Server
   Components' stylesheets first; the engine leaves it unsigned under static
   mode) wherever a style element is decided —
@@ -393,13 +397,14 @@ pnpm check         # check:write to auto-fix
   too. Nothing else is hashed, so an inline script that reached a page from
   content stays refused, and the application allows its own by hash in the
   policy (`scriptHash` on `./vite`, which hashes line breaks as `asFile`
-  does, and `colorSchemeScriptHash`). `nonce()` lives on `./server`, which
-  static mode refuses, for the same reason. A policy the `<meta>` cannot
+  does). `nonce()` lives on `./server`, which
+  static mode refuses, for the same reason. A `csp` the `<meta>` cannot
   carry (`frame-ancestors`, `report-uri`, `sandbox`, which it ignores, and
   `report-to`, whose endpoint only a `Reporting-Endpoints` response header
   defines) or one with `'strict-dynamic'` — under which the module script,
-  allowed only by `'self'`, never loads — is refused when the plugin is
-  created (`policyProblems`).
+  allowed only by `'self'`, never loads — is refused when the config loads
+  (`metaProblems`), and in either mode a source or a directive name that is
+  not one (`policyProblems`), both in `framework()`.
 - **A static build lists each page's client files beside the pages.**
   `client-files.json` (the engine's `CLIENT_FILES_PATH` and `ClientFiles`)
   is what a client navigation links ahead of a payload

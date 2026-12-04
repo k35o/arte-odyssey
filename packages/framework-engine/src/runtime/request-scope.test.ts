@@ -60,15 +60,31 @@ describe('responseHeaders()', () => {
   it('is what a guard writes to, for the answer to carry', () => {
     const answered = withRequest(request, () => {
       inPhase('guard', () => {
-        responseHeaders().set('content-security-policy', "script-src 'self'");
+        responseHeaders().set('x-content-type-options', 'nosniff');
       });
       return answer(new Response('page', { headers: { 'x-page': '1' } }));
     });
-    expect(answered.headers.get('content-security-policy')).toBe(
-      "script-src 'self'",
-    );
+    expect(answered.headers.get('x-content-type-options')).toBe('nosniff');
     expect(answered.headers.get('x-page')).toBe('1');
   });
+
+  it.each(['set', 'append'] as const)(
+    'refuses to %s the Content-Security-Policy, which the framework writes',
+    (method) => {
+      withRequest(request, () => {
+        inPhase('guard', () => {
+          expect(() =>
+            responseHeaders()[method](
+              'Content-Security-Policy',
+              "script-src 'self'",
+            ),
+          ).toThrow(
+            "responseHeaders(): the Content-Security-Policy is the framework's — add sources to it with framework({ csp }) in vite.config.ts",
+          );
+        });
+      });
+    },
+  );
 });
 
 describe('cookies()', () => {

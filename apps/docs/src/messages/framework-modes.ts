@@ -84,8 +84,8 @@ export const differencesList = [
     en: '`route.ts`: in static mode the response of its `GET` is written as a file, in server mode it responds to every method it exports.',
   }),
   message({
-    ja: 'Content-Security-Policy：staticモードでは`csp`オプションで`<meta>`に書きます。serverモードでは`guard.ts`でヘッダーに書きます。',
-    en: 'Content-Security-Policy: in static mode the `csp` option writes it into a `<meta>`, in server mode a `guard.ts` writes it as a header.',
+    ja: 'Content-Security-Policy：フレームワークが書きます。staticモードではハッシュで許す`<meta>`に、serverモードではnonceで許すヘッダーに書きます。',
+    en: 'Content-Security-Policy: the framework writes it, into a `<meta>` that allows by hash in static mode, and as a header that allows by nonce in server mode.',
   }),
   message({
     ja: 'リクエストの読み取り：staticモードでは、`cookies()`と`requestHeaders()`を持つ`@k8ordo/framework/server`のimportをビルドがエラーにします。serverモードでは、ページでもヘッダーとCookieを読めます。',
@@ -104,8 +104,8 @@ export const switchMode = message({
 });
 
 export const switchOptions = message({
-  ja: "`site`と`csp`は、staticモードだけのオプションです。`mode: 'server'`と一緒に書くと型エラーになり、設定を読み込んだ時点でもエラーになります。serverモードへ移るときは外します。",
-  en: "`site` and `csp` are options of static mode only. Written beside `mode: 'server'` they are a type error, and `framework()` fails when the config loads, so drop them when moving to server mode.",
+  ja: "`site`は、staticモードだけのオプションです。`mode: 'server'`と一緒に書くと型エラーになり、設定を読み込んだ時点でもエラーになります。serverモードへ移るときは外します。",
+  en: "`site` is an option of static mode only. Written beside `mode: 'server'` it is a type error, and `framework()` fails when the config loads, so drop it when moving to server mode.",
 });
 
 export const switchToStatic = message({

@@ -239,6 +239,7 @@ export const engine = (
           'import.meta.env.K8ORDO_HEADERS': JSON.stringify(
             options.headers ?? {},
           ),
+          'import.meta.env.K8ORDO_CSP': JSON.stringify(options.csp ?? {}),
           ...publicVariables.define,
         },
         // The engine's runtime lives in node_modules while the application's

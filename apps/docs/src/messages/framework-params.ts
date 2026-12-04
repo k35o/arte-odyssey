@@ -461,8 +461,8 @@ export const shellCostsList = [
     en: 'A value your data does not have is still answered with a `200`. Render `<meta name="robots" content="noindex">` in `not-found.tsx` to keep it out of search results.',
   }),
   message({
-    ja: 'データは、ブラウザから読めるAPIに置きます。`csp`を書いているなら、`connect-src`にAPIのoriginを足します。',
-    en: 'The data has to be on an API the browser can reach. If you set `csp`, add the API’s origin to `connect-src`.',
+    ja: 'データは、ブラウザから読めるAPIに置きます。`csp`で`connect-src`を足しているなら、そこにAPIのoriginも足します。',
+    en: 'The data has to be on an API the browser can reach. If `csp` adds `connect-src`, add the API’s origin there too.',
   }),
   message({
     ja: 'レイアウトは、`pathname`としてシェルのURL（`/posts/!fallback`）を受け取ります。canonicalや`hreflang`のようにURLから作るものは、Client Componentで描きます。HTMLに`!fallback`が残ると、ビルドが警告します。',

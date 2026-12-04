@@ -91,8 +91,8 @@ export const headersWhere = message({
 });
 
 export const headersCspBefore = message({
-  ja: '`Content-Security-Policy`のヘッダーも、ルートの`guard.ts`で書きます。書き方は',
-  en: 'The `Content-Security-Policy` header is written in the root `guard.ts` too. See ',
+  ja: '`Content-Security-Policy`はフレームワークが書くので、`guard.ts`では書きません。`responseHeaders()`で書くとエラーになります。ソースを足す方法は',
+  en: 'The framework writes the `Content-Security-Policy`, so a `guard.ts` does not: `responseHeaders()` refuses it. Adding sources to it is covered in ',
 });
 
 export const headersCspAfter = message({

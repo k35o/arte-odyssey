@@ -14,18 +14,16 @@ export default defineConfig({
       // どの応答にも付く。vite dev・vite preview・serve が送り、ビルドは
       // Netlify と Cloudflare が読む _headers に書く
       headers: { 'X-Content-Type-Options': 'nosniff' },
-      // ポリシーはアプリが決める。フレームワークは自分のインラインスクリプトと
-      // head に書く空の style のハッシュを足して、ページごとの <meta> に書く。
-      // アプリのインラインスクリプト（color-scheme と密度）は、そのハッシュをここで許す
+      // ポリシーはフレームワークがページごとの <meta> に書き、自分のインライン
+      // スクリプトをハッシュで許す。アプリのインラインスクリプト（color-scheme と
+      // 密度）は、そのハッシュをここで足す。スタイルの要素も絞ると、
+      // フレームワークが head に書く空の style はビルドがハッシュで許す
       csp: {
         'script-src': [
-          "'self'",
           await colorSchemeScriptHash(colorScheme),
           await scriptHash(densityScript),
         ],
         'style-src': ["'self'"],
-        'object-src': ["'none'"],
-        'base-uri': ["'none'"],
       },
     }),
   ],

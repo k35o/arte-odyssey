@@ -425,7 +425,9 @@ describe('the shells a build writes', () => {
 
     await build();
 
-    expect(await clientFile('posts/!fallback/index.html')).toBe('<p>shell</p>');
+    expect(await clientFile('posts/!fallback/index.html')).toBe(
+      '<head><meta http-equiv="Content-Security-Policy" content="script-src &apos;self&apos;; object-src &apos;none&apos;; base-uri &apos;none&apos;"></head><p>shell</p>',
+    );
     expect(await clientFile('posts/!fallback/index.rsc')).toBe('shell payload');
     expect(await clientFile('sitemap.xml')).not.toContain('fallback');
     expect(said.info).toStrictEqual([

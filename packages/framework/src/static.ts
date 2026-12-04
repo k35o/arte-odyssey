@@ -30,6 +30,8 @@ import {
   SHELL_HEADER,
   restDirOf,
   slotOf,
+  defaultPolicy,
+  withAdded,
 } from '@k8ordo/framework-engine';
 import type {
   EngineOptions,
@@ -50,7 +52,6 @@ import type {
 import {
   asFile,
   clientFiles,
-  policyProblems,
   redirectPage,
   sitemap,
   writtenOutsideScripts,
@@ -104,17 +105,6 @@ export type StaticOptions = EngineOptions & {
    * own list, and the build leaves the file to it.
    */
   readonly site: string;
-  /**
-   * The `Content-Security-Policy` every page carries, as directives and
-   * their sources. The framework decides no policy: it writes this one into
-   * each page's `<meta>`, adding to `script-src` the hashes of its own inline
-   * scripts on that page — the payload and React's. An inline script of the
-   * application's is allowed by its hash here: `scriptHash()` from
-   * `@k8ordo/framework/vite` gives the hash of one the application writes,
-   * as `colorSchemeScriptHash()` gives `@k8ordo/color-scheme`'s. Without it,
-   * no policy is written.
-   */
-  readonly csp?: ContentSecurityPolicy;
 };
 
 type Handler = (request: Request) => Promise<Response>;
@@ -276,16 +266,9 @@ export const staticMode = (
   options: StaticOptions,
   host: { readonly runtimeDir: string },
 ): Plugin[] => {
-  const { csp } = options;
+  // ページのポリシーは、フレームワークの既定にアプリが足したもの
+  const policy = withAdded(defaultPolicy({ by: 'hash' }), options.csp ?? {});
   const { origin } = new URL(options.site);
-  const unwritablePolicy = csp === undefined ? [] : policyProblems(csp);
-  if (unwritablePolicy.length > 0) {
-    throw new Error(
-      `the "csp" option cannot go into a page's <meta> as it is:\n${unwritablePolicy
-        .map((problem) => `  ${problem}`)
-        .join('\n')}`,
-    );
-  }
   let root = '';
   let routesDir = '';
   let base = '/';
@@ -762,7 +745,7 @@ export const staticMode = (
           payloadOf: built.payloadOf,
           clientDir,
           urlFor: (pathname) => `${origin}${withBase(pathname, base)}`,
-          csp,
+          policy,
         };
         const notFoundAt = catchAllPath(tree);
         const fallbacks = new Map(
@@ -986,7 +969,8 @@ type Render = {
   readonly clientDir: string;
   /** A pathname in the table's terms as the URL the handler is asked for. */
   readonly urlFor: (pathname: string) => string;
-  readonly csp: ContentSecurityPolicy | undefined;
+  /** The policy every page's `<meta>` says, its hashes aside. */
+  readonly policy: ContentSecurityPolicy;
 };
 
 /** What stops the build, by kind; `FAILURES` words each. */
@@ -1246,11 +1230,12 @@ type Written = {
 /**
  * Writes the HTML the handler answered, and says with which status. A page's
  * HTML says the nonce the framework signed its scripts with, which the file
- * says as hashes in the application's policy, if it gave one.
+ * says as hashes in its policy: the framework's, with what the application
+ * added.
  */
 const writeHtml = async (
   file: string,
-  { handler, payloadOf, csp }: Render,
+  { handler, payloadOf, policy }: Render,
   url: string,
   {
     notFoundIsPage,
@@ -1297,7 +1282,7 @@ const writeHtml = async (
       `${url} answered HTML without saying the nonce it signed its scripts with`,
     );
   }
-  await writeFile(file, asFile(await response.text(), nonce, csp));
+  await writeFile(file, asFile(await response.text(), nonce, policy));
   const named = response.headers.get(CLIENT_DEPS_HEADER);
   const linked = response.headers.get(SERVER_STYLESHEETS_HEADER);
   return {

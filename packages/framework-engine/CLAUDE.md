@@ -960,14 +960,25 @@ pnpm check         # check:write to auto-fix
   The table's own `import()` of a route file that something else imports
   statically warns the same way, and that one is kept: the file is back in
   every page.
-- **The framework signs its own inline scripts, and decides no policy.**
-  Every request's scope holds a fresh nonce (`withRequest`, 128 random bits);
-  `renderHtml` hands it to React's SSR (`nonce`: the bootstrap module and
-  React's inline scripts), to the SSR Flight client (its preloads), and to
-  `rsc-html-stream` (the payload written into the HTML). `nonce()` reads it
-  in every phase, the render included — signing a script is not writing the
-  response — so a guard names it in the header it writes and a layout signs
-  a script of its own (`<ColorSchemeScript nonce>`). Under
+- **The framework signs its own inline scripts, and writes the policy that
+  allows them.** Every request's scope holds a fresh nonce (`withRequest`,
+  128 random bits); `renderHtml` hands it to React's SSR (`nonce`: the
+  bootstrap module and React's inline scripts), to the SSR Flight client (its
+  preloads), and to `rsc-html-stream` (the payload written into the HTML).
+  `answerHtml` puts `Content-Security-Policy` on every document it answers
+  per request — under a server, and under `vite dev` in either mode —
+  `defaultPolicy` (`runtime/csp.ts`: `script-src` by that nonce and
+  `'strict-dynamic'`, `'unsafe-eval'` under `vite dev`, `object-src` and
+  `base-uri` `'none'`, styles left alone so a component's `style`
+  attribute applies), with `framework({ csp })` laid over it (`withAdded`;
+  `K8ORDO_CSP`), and the nonce — `'unsafe-inline'` under `vite dev`, whose
+  stylesheets are unsigned `<style>` elements — added wherever that restricts
+  style elements, for the engine's own `<style>` (`withFrameworkStyle`). A static
+  build's file gets the same policy by hash from `@k8ordo/framework`
+  instead. `responseHeaders()` refuses `Content-Security-Policy` by name
+  (`ResponseHeaders`), so no guard writes a second one. `nonce()` reads
+  the nonce in every phase, the render included — signing a script is not
+  writing the response — so a layout signs a script of its own. Under
   static mode the HTML also says it in `NONCE_HEADER`, and the build
   takes it off the file and names what it signed by hash; static mode refuses
   `@k8ordo/framework/server` and with it `nonce()`, since what an application signed with it would land
@@ -1129,6 +1140,7 @@ src/
   runtime/app-router.tsx     the client half: navigation + payloads, and whether this document can render one
   runtime/browser-payloads.ts  the browser's Flight client, wired into app-router: payloads read, Server Actions called
   runtime/payload.ts         what a page is on the wire (tree, pathname, client, action result), and the headers a static build reads
+  runtime/csp.ts             the policy the framework writes (defaultPolicy), what framework({ csp }) adds laid over it
   runtime/stylesheets.ts     the RSC plugin's two precedences, and the <style> that keeps the Server Components' first
   runtime/payload-path.ts    where a payload lives: /x → /x/index.rsc
   runtime/is-payload.ts      whether an answer is a payload or a document load

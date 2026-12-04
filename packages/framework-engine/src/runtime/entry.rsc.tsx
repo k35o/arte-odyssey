@@ -36,6 +36,12 @@ import type { Leaf } from 'virtual:k8ordo/routes';
 
 import type { Mode } from '../host';
 import { noticeCancel } from './cancel';
+import {
+  defaultPolicy,
+  serializePolicy,
+  withAdded,
+  withFrameworkStyle,
+} from './csp';
 import { SAID_NOT_FOUND } from './ended';
 import type { SaidNotFound } from './ended';
 import type * as SsrEntry from './entry.ssr';
@@ -791,6 +797,25 @@ const pageAnswer = async (
   };
 };
 
+/**
+ * The `Content-Security-Policy` of a document answered per request: the
+ * framework's, by this answer's nonce, with what `framework({ csp })` adds.
+ */
+const policyHeader = (): string => {
+  const signed = { nonce: signingNonce(), dev: import.meta.env.DEV };
+  return serializePolicy(
+    withFrameworkStyle(
+      withAdded(
+        defaultPolicy({ by: 'nonce', ...signed }),
+        import.meta.env.K8ORDO_CSP as Readonly<
+          Record<string, readonly string[]>
+        >,
+      ),
+      signed,
+    ),
+  );
+};
+
 /** A document's HTML, rendered from its payload. */
 const answerHtml = async (
   ssr: typeof SsrEntry,
@@ -818,7 +843,11 @@ const answerHtml = async (
     );
     return new Response(html, {
       status,
-      headers: { 'content-type': HTML_TYPE, ...headers },
+      headers: {
+        'content-type': HTML_TYPE,
+        'content-security-policy': policyHeader(),
+        ...headers,
+      },
     });
   }
   // A build into files can afford to wait for the whole page, and has to: a
@@ -860,6 +889,11 @@ const answerHtml = async (
     status,
     headers: {
       'content-type': HTML_TYPE,
+      // ファイルのポリシーはビルドがハッシュで <meta> に書く。vite dev はファイルを
+      // 書かず、この答えをそのまま返すので、nonce のポリシーをヘッダーで付ける
+      ...(import.meta.env.DEV
+        ? { 'content-security-policy': policyHeader() }
+        : {}),
       [NONCE_HEADER]: signingNonce(),
       [CLIENT_DEPS_HEADER]: clientDepsHeader(rendered.named.values()),
       [SERVER_STYLESHEETS_HEADER]: serverStylesheetsHeader(linked),

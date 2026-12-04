@@ -92,8 +92,8 @@ export const frameworkSite = message({
 });
 
 export const frameworkCsp = message({
-  ja: 'staticモードだけ。各ページに書くContent-Security-Policyです。ディレクティブごとにソースの配列を渡します。ビルドがフレームワークのスクリプトのハッシュを足して、`<meta>`に書きます。アプリ自身のインラインスクリプトは、ハッシュをここに書いて許可します。アプリが書いたスクリプトのハッシュは`@k8ordo/framework/vite`の`scriptHash()`が、`@k8ordo/color-scheme`のスクリプトのハッシュは`colorSchemeScriptHash()`が返します。',
-  en: 'Static mode only. The Content-Security-Policy every page carries, as an array of sources per directive. The build adds the hashes of the framework’s scripts and writes it into a `<meta>`. The application’s own inline scripts are allowed by writing their hashes here: `scriptHash()` from `@k8ordo/framework/vite` returns the hash of a script the application writes, and `colorSchemeScriptHash()` that of the `@k8ordo/color-scheme` script.',
+  ja: 'フレームワークが各ページに書くContent-Security-Policyに足すものです。ディレクティブごとにソースの配列を渡し、フレームワークのポリシーにディレクティブごとに重ねます。staticモードでは、アプリ自身のインラインスクリプトは、そのハッシュをここに足して許します。アプリが書いたスクリプトのハッシュは、`@k8ordo/framework/vite`の`scriptHash()`が返します。',
+  en: 'What the application adds to the Content-Security-Policy the framework writes on every page, as an array of sources per directive, laid over the framework’s policy directive by directive. In static mode the application’s own inline scripts are allowed by adding their hashes here: `scriptHash()` from `@k8ordo/framework/vite` returns the hash of a script the application writes.',
 });
 
 export const frameworkReturns = message({
@@ -103,8 +103,8 @@ export const frameworkReturns = message({
 
 export const frameworkCaveats = [
   message({
-    ja: "`site`と`csp`は、どちらか1つでも`mode: 'server'`と一緒に書くと型エラーになります。",
-    en: "`site` or `csp` written beside `mode: 'server'` is a type error.",
+    ja: "`site`は、`mode: 'server'`と一緒に書くと型エラーになります。",
+    en: "`site` written beside `mode: 'server'` is a type error.",
   }),
   message({
     ja: 'ルートのファイルは常に`src/routes/`に置きます。置き場を変えるオプションはありません。',

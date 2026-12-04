@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto';
 
 import { STYLESHEET_ORDER_HREF } from '@k8ordo/framework-engine';
-import type { ClientFiles } from '@k8ordo/framework-engine';
+import type {
+  ClientFiles,
+  ContentSecurityPolicy,
+} from '@k8ordo/framework-engine';
 
 const escapeMarkup = (value: string): string =>
   value
@@ -79,12 +82,7 @@ export const clientFiles = (
   };
 };
 
-/**
- * The `Content-Security-Policy` an application wants on every page, as
- * directives and their sources. The build writes it into each page's
- * `<meta>`, with the hashes of that page's signed inline scripts added.
- */
-export type ContentSecurityPolicy = Readonly<Record<string, readonly string[]>>;
+export type { ContentSecurityPolicy } from '@k8ordo/framework-engine';
 
 // <meta> で書いたポリシーでは効かない。ホストのヘッダーで書くもの。report-to は
 // <meta> から取り除かれないので ignored とは言えないが、送り先を決める
@@ -147,19 +145,15 @@ const allowsInline = (sources: readonly string[]): boolean =>
   !sources.some((source) => /^'(?:nonce|sha256|sha384|sha512)-/u.test(source));
 
 /**
- * What would make a policy wrong to write into every page, named at once:
- * a directive that works only from a header, a source that is not one, and
- * `'strict-dynamic'`, under which the framework's module script — allowed by
- * where it comes from, since a file cannot sign it — would never load.
+ * What would make what an application adds to the policy wrong in either
+ * mode, named at once: a directive name that is not one, and a source that
+ * is not one.
  */
 export const policyProblems = (policy: ContentSecurityPolicy): string[] => {
   const problems: string[] = [];
   for (const [name, sources] of Object.entries(policy)) {
-    const headerOnly = HEADER_ONLY.get(name);
     if (!/^[a-z][a-z-]*$/u.test(name)) {
       problems.push(`"${name}" is not a directive name`);
-    } else if (headerOnly !== undefined) {
-      problems.push(`${name} ${headerOnly}`);
     }
     for (const source of sources) {
       if (source === '' || /[\s;,]/u.test(source)) {
@@ -168,6 +162,22 @@ export const policyProblems = (policy: ContentSecurityPolicy): string[] => {
         );
       }
     }
+  }
+  return problems;
+};
+
+/**
+ * What would make a policy wrong to write into every page's `<meta>`, under
+ * static mode, named at once: a directive that works only from a header,
+ * and `'strict-dynamic'`, under which the framework's module script —
+ * allowed by where it comes from, since a file cannot sign it — would never
+ * load.
+ */
+export const metaProblems = (policy: ContentSecurityPolicy): string[] => {
+  const problems: string[] = [];
+  for (const name of Object.keys(policy)) {
+    const headerOnly = HEADER_ONLY.get(name);
+    if (headerOnly !== undefined) problems.push(`${name} ${headerOnly}`);
   }
   for (const [name, sources] of elementDirectivesOf(policy)) {
     if (sources.includes("'strict-dynamic'")) {
@@ -269,17 +279,21 @@ export const asFile = (
       hashes.add(hashOf(source));
     }
   }
-  const head = /<head(?:\s[^>]*)?>/u.exec(unsigned);
-  if (head === null) {
-    throw new Error(
-      'the "csp" option needs a <head> to put its <meta> in, and this page has none',
-    );
-  }
   const order = ORDER_STYLE.exec(unsigned);
   const styleHash = order === null ? null : hashOf(order[1] ?? '');
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${escapeMarkup(serialize(policy, [...hashes], styleHash))}">`;
+  const head = /<head(?:\s[^>]*)?>/u.exec(unsigned);
+  if (head === null) {
+    // head の無い文書でも、本文より前の <head> はパーサーが文書の head として読む
+    const root = /<html(?:\s[^>]*)?>/u.exec(unsigned);
+    const at =
+      root === null
+        ? (/^<!DOCTYPE[^>]*>/iu.exec(unsigned)?.[0].length ?? 0)
+        : root.index + root[0].length;
+    return `${unsigned.slice(0, at)}<head>${meta}</head>${unsigned.slice(at)}`;
+  }
   const opened = head.index + head[0].length;
   const at = opened + (CHARSET.exec(unsigned.slice(opened))?.[0].length ?? 0);
-  const meta = `<meta http-equiv="Content-Security-Policy" content="${escapeMarkup(serialize(policy, [...hashes], styleHash))}">`;
   return `${unsigned.slice(0, at)}${meta}${unsigned.slice(at)}`;
 };
 
