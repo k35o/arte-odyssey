@@ -1,6 +1,7 @@
 'use client';
 
-import { definePageState, field, useAppState } from '@k8ordo/state';
+import { field } from '@k8ordo/field';
+import { definePageState, useAppState } from '@k8ordo/state';
 import { Badge, DataTable, EmptyState, Pagination } from '@k8ordo/ui';
 import type { DataTableColumn, DataTableSort } from '@k8ordo/ui';
 import { useState } from 'react';

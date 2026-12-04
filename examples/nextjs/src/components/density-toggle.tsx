@@ -1,7 +1,7 @@
 'use client';
 
+import type { ValuesOf } from '@k8ordo/field';
 import { useAppState } from '@k8ordo/state';
-import type { ValuesOf } from '@k8ordo/state';
 import { Button } from '@k8ordo/ui';
 
 import {

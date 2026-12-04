@@ -81,7 +81,7 @@ export const readEnv = (
 ): EnvRead => {
   if (!isDeclaration(declaration)) {
     return {
-      problem: `${ENV_MODULE} exports ${side}, which is not a declaration — it takes field.object({ … }) from '@k8ordo/framework'`,
+      problem: `${ENV_MODULE} exports ${side}, which is not a declaration — it takes field.object({ … }) from '@k8ordo/field'`,
     };
   }
   const refused = Object.entries(declaration.fields).flatMap(
@@ -92,7 +92,11 @@ export const readEnv = (
           ? 'is a list, and a variable holds one string'
           : field['~kind'] === 'object'
             ? 'is an object, and a variable holds one string'
-            : null);
+            : field['~kind'] === 'file' || field['~kind'] === 'password'
+              ? `is a ${field['~kind']}, which only a form's control is`
+              : field.messages === undefined
+                ? null
+                : 'has messages — a refusal is worded for the log, in English');
       return reason === null ? [] : [`  ${name}: ${reason}`];
     },
   );

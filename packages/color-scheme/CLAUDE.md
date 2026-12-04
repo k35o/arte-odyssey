@@ -114,8 +114,10 @@ pnpm check         # check:write to auto-fix
   (`color-scheme`); the localStorage key it derives
   (`k8ordo-state:color-scheme`, `storageKey`) and `inlineRead()` are read
   from it, so nothing here spells the localStorage key or the row's JSON by
-  hand. The key is a global name: `@k8ordo/state` keeps one store per kind
-  and key and does not detect a second definition (an HMR re-evaluation is
+  hand. Its one field is declared with `field` from `@k8ordo/field`, a
+  required peer beside `@k8ordo/state`, since state exports no builder.
+  The key is a global name: `@k8ordo/state` keeps one store per kind and
+  key and does not detect a second definition (an HMR re-evaluation is
   one), so an application's own `defineLocalState('color-scheme', …)`
   would share the store unrefused — the GUIDE says so instead.
 

@@ -9,9 +9,10 @@
 > from the request, so preferences render without a flash of the default —
 > never a secret, it cannot be `HttpOnly`), `defineMemoryState` (a typed
 > shared box with no fields, resets on reload). Each boundary place (url,
-> entry, local, session, cookie) declares its fields once with the `field`
-> builders, and that declaration derives the server read, canonical links,
-> salvage of stale data, and a client subscription with exact per-key change
+> entry, local, session, cookie) declares its fields once with
+> `@k8ordo/field`'s `field`, and that declaration derives the server read,
+> canonical links, salvage of stale data, and a client subscription with
+> exact per-key change
 > detection. Links and GET forms write the URL before JavaScript loads under
 > any router (the server renders what they wrote
 > wherever it reads the search); imperative url updates ride a
@@ -26,7 +27,7 @@ When installed via npm, these docs live under `node_modules/@k8ordo/state/docs/`
 ## Guide
 
 - [Design Guide](GUIDE.md): the places and when each fits, the shared
-  definition module, the `field` builders and what each place can hold,
+  definition module, the `@k8ordo/field` declarations each place takes,
   versions and migrations of stored rows, reading on the server, cookie state the server renders (and how it relates to cookies the
   server writes), updating on the client,
   batching and update handles, subscription granularity, router
@@ -37,22 +38,17 @@ When installed via npm, these docs live under `node_modules/@k8ordo/state/docs/`
 
 ## Entry point
 
-- `@k8ordo/state` — `field` builds the declarations every boundary place
-  takes: `field.string()`, `email()`, `url()`, `tel()`, `number()`,
-  `integer()`, `boolean()`, `enum(values)`, `date()`, `time()`,
-  `datetime()`, `list(item)` and `object(fields)`, with `default`,
-  `min`/`max` (numbers, dates and times; on a list, its item count), `step`
-  (numbers) and `minLength`/`maxLength`/`pattern` (text; the pattern
-  matched whole with the `v` flag). An absent value reads as its `default`,
-  else `''` for text, `false` for a boolean, `[]` for a list, and
-  `undefined` for a number, an enum, a date or a time, which its type then
-  includes; a refused value reads the same way, field by field, and a list
-  keeps the items it accepts. A number is read only in HTML's valid
-  floating-point spelling, a boolean only as `true` or `false`, a date as
-  the string `YYYY-MM-DD` (`time` `HH:MM`, `datetime` `YYYY-MM-DDTHH:MM`),
-  never a `Date`; there is no transform, union, `null` or cross-field
-  check. `ValuesOf<typeof listState.url>` is the values' type (`ValueOf`
-  for one field).
+- `@k8ordo/state` — every boundary place takes `@k8ordo/field` declarations
+  (`field` is imported from `@k8ordo/field`; this package exports none), of
+  every kind but `password` and `file`, and without `required` — each a
+  type error where written literally and a throw naming the place and the
+  field when the definition is made; `messages` is taken in `url` only, for a
+  GET form whose fields are the url declaration. An absent value reads as its
+  `default`, else `''` for text, `false` for a boolean, `[]` for a list,
+  and `undefined` for a number, an enum, a date or a time, which its type
+  then includes; a refused value reads the same way, field by field, and a
+  list keeps the items it accepts. `ValuesOf<typeof listState.url>` (from
+  `@k8ordo/field`) is the values' type.
   `definePageState(key, { url?, entry?, hash? })` returns a pure
   definition usable from server and client, exposing `url`, `entry` and
   `hash` as declared: a url field is a scalar kind or a list of one (an

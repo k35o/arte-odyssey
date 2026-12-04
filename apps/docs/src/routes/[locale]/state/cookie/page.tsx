@@ -7,7 +7,8 @@ import * as m from '../../../../messages';
 
 const t = m.stateCookie;
 
-const DEFINE = `import { defineCookieState, field } from '@k8ordo/state';
+const DEFINE = `import { field } from '@k8ordo/field';
+import { defineCookieState } from '@k8ordo/state';
 
 export const density = defineCookieState('density', {
   fields: {

@@ -11,7 +11,7 @@ import * as m from '../../../../messages';
 
 const t = m.frameworkEnv;
 
-const DECLARATIONS = `import { field } from '@k8ordo/framework';
+const DECLARATIONS = `import { field } from '@k8ordo/field';
 
 export const server = field.object({
   DATABASE_URL: field.url({ required: true }),

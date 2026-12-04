@@ -1,4 +1,5 @@
 import { normalizePathname, TreePathname } from '@k8ordo/contracts';
+import { field } from '@k8ordo/field';
 import type { FC, ReactElement, ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { hydrateRoot } from 'react-dom/client';
@@ -7,7 +8,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-react';
 
 import { defineCookieState } from './cookie-state';
-import { field } from './fields';
 import { defineMemoryState } from './memory-state';
 import { definePageState } from './page-state';
 import { defineLocalState, defineSessionState } from './storage-state';

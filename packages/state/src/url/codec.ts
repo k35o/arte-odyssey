@@ -1,4 +1,4 @@
-import { fallbackOf, read, write } from '@k8ordo/field';
+import { read, write } from '@k8ordo/field';
 
 import { refuseUnheld } from '../fields';
 import type { UrlFields } from '../fields';
@@ -32,7 +32,9 @@ export const createUrlCodec = (api: string, fields: UrlFields): UrlCodec => {
   }
   const keys = entries.map(([key]) => key);
   const defaults: StateValues = {};
-  for (const [key, declared] of entries) defaults[key] = fallbackOf(declared);
+  for (const [key, declared] of entries) {
+    defaults[key] = read(declared, undefined).value;
+  }
 
   const parse = (input: UrlInput): StateValues => {
     const values: StateValues = {};

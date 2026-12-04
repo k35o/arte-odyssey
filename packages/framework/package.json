@@ -108,6 +108,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "@k8ordo/field": "workspace:^",
     "@k8ordo/i18n": "workspace:^",
     "@k8ordo/router": "workspace:^",
     "@k8ordo/state": "workspace:^",

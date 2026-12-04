@@ -2,11 +2,11 @@
 
 `src/env.ts` declares what the application reads from its environment, in
 either mode. It exports up to two declarations, each
-`field.object({ … })` with `field` from `@k8ordo/framework`:
+`field.object({ … })` with `field` from `@k8ordo/field`:
 
 ```ts
 // src/env.ts
-import { field } from '@k8ordo/framework';
+import { field } from '@k8ordo/field';
 
 // Read only by code the request handler runs.
 export const server = field.object({
@@ -31,6 +31,10 @@ is absent, and so is an empty one of any kind but text: it reads as its
 `default`, is refused when `required`, and is otherwise the kind's empty
 value — `''` for text, `false` for a boolean, `undefined` for the rest. A
 text kind reads an empty variable as `''`, which only `required` refuses.
+A `list` or an `object` (a variable holds one string), `field.password()` and
+`field.file()` (a form's controls) and `messages` (a refusal is worded for
+the log, in English) are refused: a type error in the generated file, and
+named before anything is read.
 
 The two are told apart by name, as Vite tells them apart: a variable whose
 name starts with Vite's `envPrefix` (`VITE_` unless the config says
@@ -150,7 +154,7 @@ does not declare a type error, which holds when it declares only `server`
 too. A number, an enum, a date or a time with neither `default` nor
 `required` is typed with `undefined`. An export that is not `field.object({ … })` is a type error in
 the generated file, and throws as the environment is read:
-`src/env.ts exports client, which is not a declaration — it takes field.object({ … }) from '@k8ordo/framework'`.
+`src/env.ts exports client, which is not a declaration — it takes field.object({ … }) from '@k8ordo/field'`.
 Without the generated `Register` — no `server` export, or `.k8ordo/` not
 written or not in `include` — every name read from `env` is a type error that
 says `no server declaration is registered`. `k8ordo generate` writes it

@@ -2,8 +2,8 @@
 
 Declare state by where it lives — URL search params, hidden history-entry
 state, localStorage, sessionStorage, a cookie, or memory. Each boundary
-place (URL, entry, Web Storage, cookie) declares its fields once, with the
-`field` builders, and that declaration derives the server-side read,
+place (URL, entry, Web Storage, cookie) declares its fields once, with
+`@k8ordo/field`'s `field`, and that declaration derives the server-side read,
 canonical links, salvage of stale data, and a client subscription with exact
 per-key change detection; memory never crosses a boundary, so it is a typed
 shared box with no fields. Links and GET forms write the URL before
@@ -32,6 +32,7 @@ pnpm add @k8ordo/state
 
 | Package          | Version | Required | Needed for                                                             |
 | ---------------- | ------- | -------- | ---------------------------------------------------------------------- |
+| `@k8ordo/field`  | ^5.0.0  | yes      | the declarations of every place's fields                               |
 | `react`          | ≥19.3.0 | yes      | `useAppState`                                                          |
 | `@k8ordo/router` | ^5.0.0  | optional | page state that stays with the page on screen while the next one loads |
 | `typescript`     | ≥7.0.0  | optional | the shipped type declarations                                          |
@@ -49,7 +50,8 @@ One definition per place, in a shared module with no `'use client'`:
 
 ```ts
 // state.ts
-import { defineLocalState, definePageState, field } from '@k8ordo/state';
+import { field } from '@k8ordo/field';
+import { defineLocalState, definePageState } from '@k8ordo/state';
 
 export const listState = definePageState('list', {
   url: {
@@ -129,7 +131,7 @@ user edited, a row older code wrote — falls back to that field's default,
 field by field, and a list keeps the items it accepts.
 
 The [design guide](docs/GUIDE.md) covers the rest: the places and when each
-fits, the `field` builders and what each place can hold, history-entry
+fits, the `@k8ordo/field` declarations each place takes, history-entry
 state, cookie state the server renders (and why it is never a secret), migrating stored rows with `version` and `migrate`,
 batching and update handles, subscription granularity,
 router requirements, building a link on the router's URL, reading local state before
@@ -152,8 +154,8 @@ lives (`definePageState` / `defineLocalState` / `defineSessionState` /
 where the router hands the page its search and a cookie state with
 `parseCookies` where it hands the page the request's cookies, build links
 with `href`, and subscribe on the client with `useAppState`. Declare fields
-with the `field` builders `@k8ordo/state` exports (an absent value reads as
-its default); never put a secret in a cookie state
+with `field` from `@k8ordo/field` (an absent value reads as its default;
+a state takes no `password`, `file` or `required`); never put a secret in a cookie state
 (the browser writes it, so it cannot be `HttpOnly`); never mirror a
 definition's values into React state.
 ```

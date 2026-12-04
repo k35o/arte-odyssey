@@ -18,25 +18,6 @@ const RULE_PARAMS = {
 
 const RULE_RETURNS = { type: 'Rule', description: t.ruleReturns } as const;
 
-const FIELD_OPTIONS = [
-  { name: 'required', type: 'boolean', description: t.fieldRequired },
-  { name: 'default', type: 'value', description: t.fieldDefault },
-  {
-    name: 'minLength / maxLength',
-    type: 'number',
-    description: t.fieldLength,
-  },
-  { name: 'pattern', type: 'string', description: t.fieldPattern },
-  { name: 'min / max', type: 'number | string', description: t.fieldRange },
-  { name: 'step', type: 'number', description: t.fieldStep },
-  { name: 'accept', type: 'string', description: t.fieldAccept },
-  {
-    name: 'messages',
-    type: 'Partial<Record<Flag, string | (() => string)>>',
-    description: t.fieldMessages,
-  },
-] as const;
-
 const FORM_STATE = [
   {
     name: 'errors',
@@ -121,24 +102,6 @@ export default function FormReferenceServerPage() {
         returns={{ type: 'FormDefinition', description: t.defineFormReturns }}
         signature="defineForm({ fields, rules }: { fields: Record<string, Field>; rules?: Rule[] }): FormDefinition"
         summary={t.defineFormSummary}
-      />
-
-      <ApiEntry
-        caveats={t.fieldCaveats}
-        fields={FIELD_OPTIONS}
-        from={FROM}
-        id="field"
-        name="field"
-        signature={`field.string(options?)    field.email(options?)
-field.url(options?)       field.tel(options?)
-field.password(options?)
-field.number(options?)    field.integer(options?)
-field.boolean(options?)   field.enum(values, options?)
-field.date(options?)      field.time(options?)
-field.datetime(options?)  field.file(options?)
-field.list(item, options?)
-field.object(fields)`}
-        summary={t.fieldSummary}
       />
 
       <ApiEntry

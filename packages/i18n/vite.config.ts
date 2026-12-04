@@ -24,7 +24,7 @@ export default defineConfig({
     dts: true,
     outDir: 'dist',
     unbundle: true,
-    deps: { alwaysBundle: ['@k8ordo/contracts', '@k8ordo/field'] },
+    deps: { alwaysBundle: ['@k8ordo/contracts'] },
   },
   test: {
     coverage: { all: false, provider: 'v8' },

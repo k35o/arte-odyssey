@@ -1,4 +1,5 @@
-import { defineLocalState, field } from '@k8ordo/state';
+import { field } from '@k8ordo/field';
+import { defineLocalState } from '@k8ordo/state';
 
 // 定義はディレクティブ無しのモジュールに置く。`'use client'` のファイルから
 // export すると Server Component 側には client reference の代理しか届かない。

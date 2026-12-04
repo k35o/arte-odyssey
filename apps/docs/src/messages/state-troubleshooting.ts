@@ -11,13 +11,13 @@ export const absenceTitle = message({
 });
 
 export const absenceCause = message({
-  ja: '`@k8ordo/form`の`field`で`required: true`を付けた宣言を、状態の定義に渡しています。状態は無い値を既定値として読むので、必須のフィールドを持てません。定義は作った時点でエラーになり、エラー文はフィールドの名前を挙げます。',
-  en: 'A declaration made with `@k8ordo/form`’s `field` and `required: true` is handed to a state definition. A state reads an absent value as its default, so it holds no required field. The definition throws as it is made, and the error names the field.',
+  ja: '`required: true`を付けた宣言を、状態の定義に渡しています。状態は無い値を既定値として読むので、必須のフィールドを持てません。そう書いた宣言は型エラーになり、型を通らずに渡すと定義を作った時点でエラーになります。エラー文はフィールドの名前を挙げます。',
+  en: 'A declaration with `required: true` is handed to a state definition. A state reads an absent value as its default, so it holds no required field. Written so, it is a type error, and one that reaches the definition past the types throws as it is made, naming the field.',
 });
 
 export const absenceFix = message({
-  ja: '状態に渡す宣言から`required`を外します。`@k8ordo/state`の`field`には、`required`がありません。',
-  en: 'Drop `required` from the declaration the state is given. `@k8ordo/state`’s `field` has no `required` at all.',
+  ja: '状態に渡す宣言から`required`を外します。フォームと同じ宣言を使い回しているなら、状態には`required`の無い宣言を渡します。',
+  en: 'Drop `required` from the declaration the state is given. Where a form shares the declaration, give the state one without `required`.',
 });
 
 export const urlBooleanTitle = message({
