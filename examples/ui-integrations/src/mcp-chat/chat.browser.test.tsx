@@ -34,7 +34,9 @@ const APP = {
   mimeType: 'text/html;profile=mcp-app',
 };
 
-const showScreen = (send: unknown[]): UIMessageChunk[] => [
+type AppMessage = { id?: number; method: string; params: unknown };
+
+const showScreen = (send: AppMessage[]): UIMessageChunk[] => [
   { type: 'start' },
   { type: 'start-step' },
   {
@@ -103,13 +105,26 @@ const mount = async () => {
   return screen;
 };
 
-// expect.poll は 1 秒で切れ、CI の Firefox では iframe が出るまでにそれを
-// 使い切ることがある。iframe は、見つかるまで探す expect.element で先に待つ
-const showApp = async (send: unknown[]): Promise<HTMLIFrameElement> => {
+const received = (method: string): Promise<void> =>
+  new Promise((resolve) => {
+    const listener = ({ data }: MessageEvent<{ method?: unknown } | null>) => {
+      if (data?.method === method) {
+        window.removeEventListener('message', listener);
+        resolve();
+      }
+    };
+    window.addEventListener('message', listener);
+  });
+
+// サンドボックスの読み込みと App の初期化の往復は、CI の Firefox では
+// expect.poll の 1 秒に収まらないことがある。App が送ったものはホストに届いたことで待つ
+const showApp = async (send: AppMessage[]): Promise<HTMLIFrameElement> => {
   serve([showScreen(send)]);
+  const delivered = Promise.all(send.map(({ method }) => received(method)));
   const screen = await mount();
   const frame = screen.getByTitle('MCP App');
   await expect.element(frame).toBeInTheDocument();
+  await delivered;
   return frame.element() as HTMLIFrameElement;
 };
 
