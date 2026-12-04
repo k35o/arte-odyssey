@@ -1,9 +1,9 @@
 'use client';
 
-import { useWindowEvent } from '@k8ordo/external';
+import { useWindowEvent } from '@k8ordo/effects';
 import { useState } from 'react';
 
-import { lastKey, noKey } from '../messages/external';
+import { lastKey, noKey } from '../messages/effects';
 
 export function LastKey() {
   const [key, setKey] = useState<string | null>(null);

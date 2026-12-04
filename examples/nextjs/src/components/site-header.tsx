@@ -1,12 +1,6 @@
 import Link from 'next/link';
 
-import {
-  contact,
-  external,
-  home,
-  preferences,
-  products,
-} from '../messages/nav';
+import { contact, effects, home, preferences, products } from '../messages/nav';
 import { SchemeToggle } from './scheme-toggle';
 
 export function SiteHeader() {
@@ -17,7 +11,7 @@ export function SiteHeader() {
         <Link href="/preferences">{preferences()}</Link>
         <Link href="/products">{products()}</Link>
         <Link href="/contact">{contact()}</Link>
-        <Link href="/external">{external()}</Link>
+        <Link href="/effects">{effects()}</Link>
       </nav>
       <SchemeToggle />
     </header>

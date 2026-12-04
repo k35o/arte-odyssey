@@ -151,7 +151,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
     await browser.close();
   });
 
-  it.each(['/', '/preferences', '/products', '/contact', '/external'])(
+  it.each(['/', '/preferences', '/products', '/contact', '/effects'])(
     'hydrates %s without an error',
     async (pathname) => {
       const context = await newContext();
@@ -358,7 +358,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
   it('writes useOnline’s server value into the HTML before JavaScript runs', async () => {
     const context = await newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto(`${origin}/external`);
+    await page.goto(`${origin}/effects`);
     expect(await page.getByTestId('connection').textContent()).toBe(
       'オンライン',
     );
@@ -368,7 +368,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
   it('follows the browser going offline and back online', async () => {
     const context = await newContext();
     const page = await context.newPage();
-    await page.goto(`${origin}/external`);
+    await page.goto(`${origin}/effects`);
     await hydrated(page);
     const connection = page.getByTestId('connection');
 
@@ -382,7 +382,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
   it('calls the window’s keydown handler from a Client Component', async () => {
     const context = await newContext();
     const page = await context.newPage();
-    await page.goto(`${origin}/external`);
+    await page.goto(`${origin}/effects`);
     await hydrated(page);
 
     await page.keyboard.press('k');
@@ -393,16 +393,26 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
     await context.close();
   });
 
+  it('lets a Server Component import the module that defines a resource', async () => {
+    const context = await newContext();
+    const html = await (await context.request.get(`${origin}/effects`)).text();
+
+    expect(html).toContain(
+      '<link rel="preload" href="/api/greeting?name=k8o" as="fetch" crossorigin=""/>',
+    );
+    await context.close();
+  });
+
   it('leaves a resource to the browser: the server’s HTML holds the fallback, and the browser loads it', async () => {
     const context = await newContext();
-    const html = await (await context.request.get(`${origin}/external`)).text();
+    const html = await (await context.request.get(`${origin}/effects`)).text();
     expect(/<p data-testid="greeting">([^<]*)<\/p>/.exec(html)?.[1]).toBe(
       '読み込み中',
     );
 
     const page = await context.newPage();
     const errors = errorsOf(page);
-    await page.goto(`${origin}/external`);
+    await page.goto(`${origin}/effects`);
     await hydrated(page);
 
     await expect

@@ -388,9 +388,9 @@ importers:
       '@k8ordo/color-scheme':
         specifier: workspace:^
         version: link:../../packages/color-scheme
-      '@k8ordo/external':
+      '@k8ordo/effects':
         specifier: workspace:^
-        version: link:../../packages/external
+        version: link:../../packages/effects
       '@k8ordo/field':
         specifier: workspace:^
         version: link:../../packages/field
@@ -748,7 +748,7 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.10)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.3.8001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.0.2))
 
-  packages/external:
+  packages/effects:
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'
