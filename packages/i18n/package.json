@@ -59,19 +59,29 @@
     "@arethetypeswrong/cli": "catalog:",
     "@k8ordo/contracts": "workspace:^",
     "@k8ordo/field": "workspace:^",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-rsc": "0.5.39",
     "@vitest/browser-playwright": "catalog:",
+    "next": "16.4.6",
     "publint": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "@types/react": ">=19.3.0",
     "next": ">=16.3.0",
     "react": ">=19.3.0",
     "typescript": ">=7.0.0"
   },
   "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
     "next": {
       "optional": true
     },
