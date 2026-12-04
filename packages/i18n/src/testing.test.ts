@@ -28,7 +28,7 @@ describe('resetLocales', () => {
     resetLocales();
 
     expect(currentLocale()).toBeNull();
-    expect(() => home()).toThrow(/no locale set is defined here/u);
+    expect(() => home()).toThrow(/no locale set is defined on this server/u);
   });
 
   it('drops the locale a route’s params entered with the storage it was kept in', () => {

@@ -56,10 +56,10 @@ describe('getLocale (browser)', () => {
       localeSetSlot.set(undefined);
       history.replaceState(null, '', '/en/ui');
       expect(() => home()).toThrow(
-        /no locale set is defined here — the module that calls defineLocales has to run before any message, in the browser too/u,
+        /^message: no locale set is defined in this browser — import the module that calls defineLocales from a client module that loads before any message: a Client Component the root layout renders \(with Next\.js, the client providers\)/u,
       );
       history.replaceState(null, '', '/');
-      expect(() => home()).toThrow(/no locale set is defined here/u);
+      expect(() => home()).toThrow(/no locale set is defined in this browser/u);
     } finally {
       localeSetSlot.set(saved);
       history.replaceState(null, '', original);

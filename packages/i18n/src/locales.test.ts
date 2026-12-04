@@ -303,10 +303,10 @@ describe('message', () => {
     try {
       localeSetSlot.set(undefined);
       expect(() => nav.home()).toThrow(
-        /no locale set is defined here — the module that calls defineLocales has to run before any message/u,
+        /^message: no locale set is defined on this server — import the module that calls defineLocales from the root layout/u,
       );
       expect(() => locales.run('en', () => nav.home())).toThrow(
-        /no locale set is defined here/u,
+        /no locale set is defined on this server/u,
       );
     } finally {
       localeSetSlot.set(saved);
