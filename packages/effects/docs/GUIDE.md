@@ -96,7 +96,10 @@ Nothing here is a React state helper either (`useToggle`, `useDebounce`,
 Every hook is a client hook (its module is `'use client'`), so call them from
 Client Components. `defineResource` is not a hook and has no directive, so a
 resource can be defined in any module. A hook that reads returns the value; one that also
-writes returns `[value, update]`, as `useState` does. Every callback a hook
+writes returns `[value, update]`, as `useState` does. A hook that only
+subscribes returns nothing (`useWindowEvent`, `useInterval`, `usePolling`),
+and one that only writes returns the function that writes
+(`useBroadcastChannel`'s `post`, `useTimeout`'s `restart`). Every callback a hook
 takes — a handler, `onMessage`, a timer's callback, `poll` — is the latest
 render's when it runs, so it reads current props and state and never
 restarts what it is attached to.
