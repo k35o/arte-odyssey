@@ -105,7 +105,7 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   rendered at the visitor's URL, where the declaration accepts `en`, so it is
   English from the server's HTML on.
 - **An unknown locale is a 404.** `src/routes/[locale]/layout.tsx` exports
-  `const { paramsSchema } = locales` — the generator parses the file for the
+  `const paramsSchema = locales.params` — the generator parses the file for the
   export, so any spelling of it counts — so `/fr/ui` is a
   pathname the `/:locale/…` patterns do not answer: the walk falls through to
   `not-found.tsx` under a real 404, under `mode: 'server'` as much as on the
@@ -174,7 +174,7 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   module so a Server Component could read it. The `@k8ordo/ui` storage hooks
   (`useLocalStorage`, `useSessionStorage`, `useHash`) no longer exist, so
   neither do their pages.
-- **i18n**: `@k8ordo/i18n`. `src/i18n.ts` is `defineLocales({ ja: …, en: … })`
+- **i18n**: `@k8ordo/i18n`. `src/i18n.ts` is `defineLocales({ locales: { ja: …, en: … } })`
   — the one place the list is spelled, with each locale's `timeZone`
   (`Asia/Tokyo`, `UTC`) and `dir` — exported as `locales`, from which the
   framework generates the `Register` augmentation that types every message

@@ -9,9 +9,11 @@ or `Accept-Language`, and the static build's path list. Each message is a
 function — `message({ ja: 'ホーム', en: 'Home' })` — that reads the locale
 where it is called. On the server that is the locale the request's
 `[locale]` route accepted; in the browser it is the URL. So the same call
-renders in a Server Component and in a Client Component, there is no
-provider and no hook, and a bundler keeps only the messages a client module
-names.
+renders in a Server Component and in a Client Component, there is no hook,
+and a bundler keeps only the messages a client module names. Under
+`@k8ordo/framework` there is no provider either; under Next.js one
+`LocaleProvider` in `app/[locale]/layout.tsx` hands the locale to the
+browser ([Next.js](#nextjs)).
 
 Like every k8ordo package it assumes React 19 and Server Components, uses
 only what has reached Baseline newly available, and ships no polyfills or
@@ -37,8 +39,10 @@ legacy fallbacks.
 import { defineLocales } from '@k8ordo/i18n';
 
 export const locales = defineLocales({
-  ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
-  en: { timeZone: 'UTC', dir: 'ltr' },
+  locales: {
+    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+    en: { timeZone: 'UTC', dir: 'ltr' },
+  },
 });
 ```
 
@@ -57,7 +61,7 @@ export const greeting = message({
 // src/routes/[locale]/layout.tsx — a Server Component
 import { locales } from '../../i18n';
 
-export const { paramsSchema } = locales;
+export const paramsSchema = locales.params;
 ```
 
 ```tsx
@@ -69,7 +73,9 @@ import { greeting, home } from '../messages/nav';
 ```
 
 That is all a working setup needs under `@k8ordo/framework`:
-`defineLocales`, `message`, and `paramsSchema` on the `[locale]` segment.
+`defineLocales`, `message`, and `locales.params` on the `[locale]` segment.
+Next.js takes the `[locale]` from its own root layout instead; see
+[Next.js](#nextjs).
 
 `Register` is what holds every message to the set. Under the framework it is
 generated: when the application's `package.json` lists `@k8ordo/i18n` and
@@ -109,20 +115,30 @@ Register.locale, or under @k8ordo/framework generate .k8ordo/ and include it
 in tsconfig", …>>'.
 ```
 
-— and `currentLocale()` returns that string, so comparing it with a locale
-fails the same way. A `locale` that is not a union of literals (`string`) is
+— and `RegisteredLocale` is that string, so comparing it with a locale fails
+the same way. A `locale` that is not a union of literals (`string`) is
 refused too (`Register.locale is not a literal union`): there is no way to
 opt out into unchecked messages.
 
 ## The locale set
 
-`defineLocales(definitions, { default? })` returns the set. `definitions` is
-keyed by locale tag, and each locale states its `timeZone` and its `dir`. The
-first entry is the default unless told otherwise (without `default`,
+`defineLocales({ locales, default? })` returns the set. `locales` is keyed by
+locale tag, and each locale states its `timeZone` and its `dir`. The first
+entry is the default unless `default` names another (without it,
 `locales.default` is typed as the whole union); every tag must be BCP 47
 (checked with `Intl.Locale`); an empty set, a default outside the list, a time
 zone the runtime does not know, and a `dir` other than `ltr` / `rtl` throw at
 the definition, not later.
+
+```ts
+export const locales = defineLocales({
+  locales: {
+    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+    en: { timeZone: 'UTC', dir: 'ltr' },
+  },
+  default: 'en',
+});
+```
 
 | Member                | What it is                                                                        |
 | --------------------- | --------------------------------------------------------------------------------- |
@@ -134,12 +150,12 @@ the definition, not later.
 | `negotiateRequest(…)` | The best supported tag for a request: the choice given, then `Accept-Language`.   |
 | `localize`            | `'/ui'` → `'/en/ui'`; `'/'` → `'/en'`; `'/ja/ui'` → `'/en/ui'`.                   |
 | `delocalize`          | `'/en/ui'` → `{ locale: 'en', pathname: '/ui' }`; `'/x'` → `{ locale: null, … }`. |
-| `paramsSchema`        | The `[locale]` segment's params declaration, `field.object({ locale: … })`.       |
+| `params`              | The `[locale]` segment's params declaration, `field.object({ locale: … })`.       |
 | `getLocale()`         | The locale of the render in progress. Not a hook.                                 |
 | `run(locale, fn)`     | Server only: runs `fn` with `locale` current.                                     |
 | `dateTimeFormat`…     | `Intl` for the current locale ([Formatting](#formatting)).                        |
 
-`LocaleOf<typeof locales>` is the tag union and `LocaleDefinition` one
+`LocaleOf<typeof locales>` is the tag union and `LocaleSettings` one
 locale's `{ timeZone, dir }`. `delocalize` says `null` for a first segment
 that is not a locale rather than guessing the default, so the root layout and
 the 404 page choose the fallback visibly.
@@ -178,7 +194,10 @@ locales.negotiateRequest(request, { chosen: cookies().get('locale') }); // on a 
 
 `negotiateRequest(request, { chosen? })` is the server's form. `chosen` comes
 first — the locale the visitor chose before — then the `Accept-Language`
-header in its order of preference. Both go through `negotiate`, so a choice
+header in its order of preference: `q` weights decide the order (a `q` that
+is not a number is ignored), ties keep the header's order, and a weight of 0
+or less (an empty `q=` included) and `*` are dropped — the wildcard says
+"anything", which the default already means. Both go through `negotiate`, so a choice
 still holding a locale the set no longer lists falls through to the header,
 and a `chosen` of `null` or `undefined` — no choice yet — leaves only the
 header. Where the choice comes from is the application's: a cookie the
@@ -206,11 +225,6 @@ the choice stick. Why the choice is a plain cookie rather than a
 `@k8ordo/state` cookie state, beside the application's other preferences, is
 in `@k8ordo/framework`'s guide
 (`node_modules/@k8ordo/framework/docs/GUIDE.md`, "Preferences").
-
-`parseAcceptLanguage(header)` is the header half on its own: it turns an
-`Accept-Language` header into a preference list for `negotiate`: `q` weights decide the order (a `q` that is not a number is ignored),
-ties keep the header's order, a weight of 0 or less (an empty `q=` included)
-and `*` are dropped, and a missing header is an empty list.
 
 ## Messages
 
@@ -350,7 +364,11 @@ takes the tag from `locales.getLocale()`.
 
 ## Where the locale comes from
 
-**On the server**, `paramsSchema` is data: `field.object({ locale:
+This section is `@k8ordo/framework`'s side, and any other server that keeps
+the locale with `locales.run`. Next.js reads it its own way:
+[Next.js](#nextjs).
+
+**On the server**, `locales.params` is data: `field.object({ locale:
 field.enum(locales.all, { required: true }) })`, which refuses a segment
 outside the set. What makes a locale current is `@k8ordo/framework`: as it
 reads a route's params, a param named `locale` that the set has becomes the
@@ -372,7 +390,7 @@ in the default.
 The server keeps the locale in `AsyncLocalStorage`, reached through
 `process.getBuiltinModule`. On a runtime without them the framework throws
 as it accepts a locale
-(`acceptLocale: this runtime has no AsyncLocalStorage to scope a locale to`),
+(`locales.params: this runtime has no AsyncLocalStorage to scope a locale to`),
 and `run` throws too, rather than rendering the page in the default.
 
 **In the browser**, the URL is the locale: the first segment of
@@ -405,9 +423,15 @@ message called where no set is defined throws, naming the module that has to
 run first, rather than rendering some variant. `@k8ordo/framework` runs
 `src/i18n.ts` before any route file, in the browser and on the server, so
 nothing is left to wire there. Anywhere else, import the module that
-defines the set from code that runs first on each side — in the browser, a
-client module the root renders. A test or a Storybook preview does the same
-(see [Testing](#testing)).
+defines the set from code that runs first on each side — on the server, the
+root layout; in the browser, a Client Component the root layout renders
+(under Next.js, the client providers). A test or a Storybook preview does
+the same (see [Testing](#testing)). The error says which side is missing
+it:
+
+```
+message: no locale set is defined in this browser — import the module that calls defineLocales from a client module that loads before any message: a Client Component the root layout renders (with Next.js, the client providers), a test's setupFiles, or .storybook/preview.tsx. Under @k8ordo/framework, export the set as locales from src/i18n.ts
+```
 
 `locales.getLocale()` reads the same source for code that needs the tag
 itself: `<html lang>`, a language switcher, an `Intl` API the set does not
@@ -588,6 +612,173 @@ export function DocumentLocale() {
 }
 ```
 
+## Next.js
+
+`@k8ordo/i18n/next` is the entry for Next.js's App Router, 16.3 or later: it
+reads the locale from `next/root-params`. The locale is the URL's first
+segment, as under the framework, so the root layout is
+`app/[locale]/layout.tsx` and there is no `app/layout.tsx` — root params
+belong to the root layout.
+
+```
+src/
+  app/
+    [locale]/
+      layout.tsx   the root layout: <html lang dir>, LocaleProvider
+      page.tsx
+      news/page.tsx
+  components/
+    providers.tsx  'use client'; imports ../i18n
+  i18n.ts          defineLocales, and Register by hand
+  proxy.ts         sends / to a locale
+```
+
+The root layout puts one `LocaleProvider` around `<body>`'s children, and
+lists the locales for the static build:
+
+```tsx
+// src/app/[locale]/layout.tsx
+import { LocaleProvider } from '@k8ordo/i18n/next';
+import type { ReactNode } from 'react';
+
+import { Providers } from '../../components/providers';
+import { locales } from '../../i18n';
+
+export const generateStaticParams = () =>
+  locales.all.map((locale) => ({ locale }));
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  const locale = locales.getLocale();
+  return (
+    <html dir={locales.definitions[locale].dir} lang={locale}>
+      <body>
+        <LocaleProvider>
+          <Providers>{children}</Providers>
+        </LocaleProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+The browser defines the set from the client module the layout renders — the
+one place a Client Component has to import it:
+
+```tsx
+// src/components/providers.tsx
+'use client';
+
+// defines the set in the browser, for messages and the components' words
+import '../i18n';
+```
+
+What each kind of module writes:
+
+| Where                            | What it writes                                                  |
+| -------------------------------- | --------------------------------------------------------------- |
+| A synchronous Server Component   | Nothing. It stays static.                                       |
+| An async Server Component        | `await accept()` first, before anything else.                   |
+| `generateMetadata`               | `await accept()` first, before anything else.                   |
+| A Client Component               | Nothing.                                                        |
+| A Server Action, a Route Handler | `locales.run(locale, …)`, with the locale the page bound to it. |
+
+```tsx
+// src/app/[locale]/news/page.tsx
+import { accept } from '@k8ordo/i18n/next';
+import type { Metadata } from 'next';
+
+export const generateMetadata = async (): Promise<Metadata> => {
+  await accept();
+  return { title: title() };
+};
+
+export default async function NewsPage() {
+  await accept();
+  const news = await loadNews();
+  return <h1>{title()}</h1>;
+}
+```
+
+Why `accept()`: a message reads the root params through React's `use()`,
+and React keeps no component to read for after an `await`. `accept()` reads
+them once for the request, and every message after it uses that. Forgotten,
+the text after an `await` is refused by name:
+
+```
+@k8ordo/i18n/next: text was read after an await — an async Server Component or generateMetadata awaits accept() first, before anything else
+```
+
+It goes first, not just before the first text: an async component that reads
+a message before its first `await` without `accept()` can stop the response
+with no error at all, which React gives no way to name. And another
+component's `accept()` in the same request can hide a missing one, so each
+async component writes its own.
+
+A Client Component reads the locale `LocaleProvider` hands it: through
+context while it renders on the server, and in the browser the locale the
+provider last rendered — not the URL, which still names the page being left
+while Next.js renders the next one. So a `next/link` to another locale is a
+soft navigation that changes every text, `@k8ordo/ui`'s and
+`@k8ordo/form`'s built-in words included.
+
+A Server Action and a Route Handler are not rendered, and Next.js gives them
+no root params. The page binds its locale to the action, and the action reads
+it back — it came from the browser, so it goes through `is` again — and runs
+its text inside `locales.run`:
+
+```tsx
+// src/app/[locale]/contact/page.tsx
+<ContactForm action={sendContact.bind(null, locales.getLocale())} />
+```
+
+```ts
+// src/lib/contact-actions.ts
+'use server';
+
+export async function sendContact(
+  locale: string,
+  _previous: ContactState,
+  formData: FormData,
+): Promise<ContactState> {
+  return locales.run(locales.is(locale) ? locale : locales.default, () => {
+    const parsed = parseForm(contactForm, formData);
+    return parsed.success ? { accepted: true } : parsed.state;
+  });
+}
+```
+
+There, `accept()` throws (`accept: not inside a Server Component render —
+…`), and text read outside `run` is the default locale's.
+
+A `[locale]` the set does not have is `notFound()`, so `/fr/…` is a 404.
+`locales.params` is the framework's declaration and has no part here. `/` is
+answered before anything renders, by the proxy:
+
+```ts
+// src/proxy.ts
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+import { locales } from './i18n';
+
+export function proxy(request: NextRequest): NextResponse {
+  return NextResponse.redirect(
+    new URL(`/${locales.negotiateRequest(request)}`, request.nextUrl),
+  );
+}
+
+export const config = { matcher: '/' };
+```
+
+A language switcher is a `next/link` to
+`locales.localize(usePathname(), locale)`.
+
+`LocaleProvider` is the one provider in the package, and it only hands a
+value down. Next.js renders a layout and its page side by side, so the
+layout cannot tell the page's Client Components the locale any other way; the
+framework has no such provider because it reads the locale before it renders
+anything.
+
 ## Alongside the rest of k8ordo
 
 - **`@k8ordo/router`**: the locale is a param of every pattern
@@ -612,9 +803,10 @@ export function DocumentLocale() {
   page it is on with `const pathname = usePathname()` and takes it to
   another locale with `withBase(locales.localize(pathname, locale))`.
 
-- **`@k8ordo/ui`**: its built-in strings read `currentLocale()` from this
-  package — the locale messages render in, or `null` (English there) when no
-  set is defined in that environment — so they follow the app's locale with
+- **`@k8ordo/ui`**: its built-in strings read the current locale the way a
+  message does, through what the two packages agree on (neither imports the
+  other) — the locale messages render in, or none (English there) when no set
+  is defined in that environment — so they follow the app's locale with
   nothing passed. `ja` and `en` ship with it; another locale is registered
   next to the set with `registerMessages` from `@k8ordo/ui/i18n`. The module
   that defines the set has to be loaded in the browser too, or the components
@@ -665,7 +857,7 @@ export function DocumentLocale() {
 Adding a locale is a handful of edits, and each one left out is a type error
 or names itself:
 
-1. Add it to the set in `src/i18n.ts`, with its time zone and direction:
+1. Add it to `locales` in `src/i18n.ts`, with its time zone and direction:
    `ar: { timeZone: 'Africa/Cairo', dir: 'rtl' }`. `RegisteredLocale` gains
    it — through the generated `Register` under `@k8ordo/framework`, through
    the hand-written one elsewhere.
@@ -707,8 +899,8 @@ or names itself:
 
 Nothing else is written per locale. The `[locale]` declaration, negotiation,
 `localize`, the static build's `[locale]/paths.ts` (it returns
-`locales.all`) and `<html lang dir>` (it reads `definitions`) all follow the
-set.
+`locales.all`), Next.js's `generateStaticParams` (the same) and
+`<html lang dir>` (it reads `definitions`) all follow the set.
 
 ## What it guarantees
 
@@ -728,13 +920,18 @@ set.
   names, or the default.
 - On a server runtime without `AsyncLocalStorage`, accepting a locale throws
   rather than rendering in the default.
+- Under Next.js, a page under `app/[locale]/` renders in the locale its URL
+  spells on the server and in the browser, and a `[locale]` outside the set
+  is `notFound()`. Text an async Server Component or `generateMetadata`
+  reads after an `await` without `accept()` is refused by name, never
+  rendered in another locale.
 - A date written through `dateTimeFormat` is in its locale's time zone on the
   server and in every browser; the type refuses any other.
 
 ## Testing
 
 Under Node, `locales.run('en', () => home())` renders in `en`; without
-it, the default. `paramsSchema` is data and sets nothing: a test of a page
+it, the default. `locales.params` is data and sets nothing: a test of a page
 under `[locale]` puts the locale it renders in with `run`. A test that calls `defineLocales`
 itself replaces the set messages read: the last one defined wins. In a
 browser environment, `history.replaceState(null, '', '/en/…')` is the locale
@@ -758,16 +955,16 @@ import '../src/i18n';
 ```
 
 The set and the server's storage of the locale live on `globalThis`, so
-they outlast a test. `resetLocaleRegistry()` from `@k8ordo/i18n/testing`, an
+they outlast a test. `resetLocales()` from `@k8ordo/i18n/testing`, an
 entry of its own, forgets both: what runs next reads as an application that
-defines no set — a message throws, `currentLocale()` is `null` — until a test
-defines one again, and a locale a route's params entered is gone with the
-storage.
+defines no set — a message throws, and `@k8ordo/ui` and `@k8ordo/form` speak
+English — until a test defines one again, and a locale a route's params
+entered is gone with the storage.
 
 ```ts
-import { resetLocaleRegistry } from '@k8ordo/i18n/testing';
+import { resetLocales } from '@k8ordo/i18n/testing';
 
 afterEach(() => {
-  resetLocaleRegistry();
+  resetLocales();
 });
 ```

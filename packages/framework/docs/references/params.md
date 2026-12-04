@@ -64,7 +64,7 @@ paramsSchema: a route file exports an object as paramsSchema, which takes field.
 ```
 
 The export is found by parsing the file, so any spelling of it counts —
-`export const { paramsSchema } = locales` included — and the words inside a
+`export const paramsSchema = locales.params` included — and the words inside a
 string or a comment do not. The generated table checks each declaration
 against its file's pattern, and only loosely: on a pattern that has params, a
 declaration that names none of them is a type error there, which
@@ -79,7 +79,7 @@ has to be a client component keeps its declaration in a Server Component
 One param name means more than its value: a `locale` that the application's
 locale set (`src/i18n.ts`, `@k8ordo/i18n`) has becomes the current locale for
 the pattern that answered — its render, its guards and the Server Action a
-`POST` carries. `@k8ordo/i18n`'s `locales.paramsSchema` is that declaration,
+`POST` carries. `@k8ordo/i18n`'s `locales.params` is that declaration,
 written once.
 
 **A refused param is a pathname the pattern does not answer.** `/products/shoes`
@@ -527,7 +527,7 @@ page's `paramsSchema` to read, so it is never read for a shell; the
 declarations of the layouts above are, over the parameters the location
 fills. A declaration whose work has to reach the shell belongs on a layout —
 `@k8ordo/i18n`'s, whose accepted locale the shell's messages are rendered in,
-on `[locale]/layout.tsx` (`export const { paramsSchema } = locales;`). A
+on `[locale]/layout.tsx` (`export const paramsSchema = locales.params;`). A
 layout declaration that refuses a value a `paths.ts` above the shell returned
 stops the build:
 
