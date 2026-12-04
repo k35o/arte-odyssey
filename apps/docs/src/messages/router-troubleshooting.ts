@@ -96,8 +96,8 @@ export const pathnameCause = message({
 });
 
 export const pathnameFix = message({
-  ja: '`<Router>`の下か、フレームワークが描画するページの中で使います。`useInterceptedNavigation`で自前のホストを作っているときは、`<PathnameProvider>`で描画中のパスを渡します。',
-  en: 'Use it under `<Router>` or in a page the framework renders. In a host of your own built on `useInterceptedNavigation`, provide the pathname being rendered through `<PathnameProvider>`.',
+  ja: '`<Router>`の下か、フレームワークが描画するページの中で使います。`@k8ordo/router/host`で自前のホストを作っているときは、同じ入口の`<PathnameProvider>`で描画中のパスを渡します。',
+  en: 'Use it under `<Router>` or in a page the framework renders. In a host of your own built on `@k8ordo/router/host`, provide the pathname being rendered through that entry’s `<PathnameProvider>`.',
 });
 
 export const earlyTitle = message({

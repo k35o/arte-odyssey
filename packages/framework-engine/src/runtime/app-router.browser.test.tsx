@@ -1,10 +1,10 @@
 import {
   normalizePathname,
   notFound,
-  TreePathname,
   usePageShow,
   usePathname,
 } from '@k8ordo/router';
+import { TreePathname } from '@k8ordo/router/host';
 import { Component, Suspense, use, useLayoutEffect } from 'react';
 import type { ReactNode } from 'react';
 import {

@@ -688,7 +688,8 @@ is the URL coming back to the page on screen. An `update()` called from the
 page being left writes nothing — what it shows is no longer the URL's — and
 its `finished` resolves at once. Under a router that does not say which page
 a component renders in (Next.js, or a host of your own built on
-`useInterceptedNavigation`), a page state follows the URL.
+`@k8ordo/router/host` that does not provide `TreePathname`), a page state
+follows the URL.
 
 Keystrokes do not belong in the URL. Let the DOM or local React state hold
 the draft and call `update()` at commit points — submit, blur, pagination —

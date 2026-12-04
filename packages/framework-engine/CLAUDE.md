@@ -375,7 +375,8 @@ pnpm check         # check:write to auto-fix
 - **A tree carries the pathname it is the page of.** `Applied` holds it
   beside the tree (normalized, in the URL's terms; `null` in the HTML
   render), and `AppRouter` provides the deferred one under the router's
-  `TreePathname` context for a page state to read the values of its own
+  `TreePathname` context (`@k8ordo/router/host`, as every context a host
+  provides) for a page state to read the values of its own
   page while the URL already names the next. Every road that applies a
   tree sets it: a navigation with the URL it loaded, a Server Action's
   answer with the URL it was posted to (`answerAction`'s `url`), `vite

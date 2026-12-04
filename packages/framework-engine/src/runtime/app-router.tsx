@@ -1,15 +1,17 @@
 'use client';
 
 import {
-  NavigationGeneration,
   normalizePathname,
+  usePendingPathname,
+  withoutBase,
+} from '@k8ordo/router';
+import {
+  NavigationGeneration,
   PathnameProvider,
   ShownPage,
   TreePathname,
   useInterceptedNavigation,
-  usePendingPathname,
-  withoutBase,
-} from '@k8ordo/router';
+} from '@k8ordo/router/host';
 import {
   createContext,
   startTransition,

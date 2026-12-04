@@ -100,7 +100,7 @@ pnpm check         # check:write to auto-fix
   match together with the pathname it was loaded for, so the deferred value
   that puts a tree on screen moves both in one commit, and provides that
   pathname (normalized, in the URL's terms) under `TreePathname`
-  (re-exported from `@k8ordo/contracts`). `@k8ordo/framework`'s runtime
+  (re-exported from `@k8ordo/contracts` on `./host`). `@k8ordo/framework`'s runtime
   imports it and provides it as `<Router>` does; `@k8ordo/state`, which
   never loads the router, reads it to keep a page state's values with the
   tree on screen while the URL already names the next page. Both bundle
@@ -308,6 +308,14 @@ pnpm check         # check:write to auto-fix
   has no idea which mode did. Nor which kind of component a route file is:
   the framework hands a Client Component no `request`, and the type shows
   the field all the same, which the member's own doc says.
+- **`.` is what an application writes; `./host` is what a host builds
+  from.** `useInterceptedNavigation`, the contexts a host provides
+  (`NavigationGeneration`, `ShownPage`, `TreePathname`) and the pathname
+  seeds (`PathnameProvider`, `BrowserPathname`), with the types `Shown`
+  and `NavigationHandler`, are on `./host` only: `<Router>` and
+  `@k8ordo/framework`'s client runtime are the hosts, and an application
+  that imports neither never needs them. A new export goes to one or the
+  other by who writes it.
 - **A new export is also a decision for `@k8ordo/framework`.** Its `.` entry
   re-exports the application half of this package by name, so an application
   on the framework never names this one; `packages/framework/src/index.test.ts`
@@ -372,6 +380,7 @@ src/
   outlet.tsx        Outlet (a layout's hole, nested by context; the table's boundaries render it too)
   router.tsx        Router / useRoute / useParams
   not-found.ts      notFound / isNotFound (the framework answers it; branded, not a class)
+  host.ts           ./host: useInterceptedNavigation and the contexts a host provides (TreePathname re-exported)
   testing.ts        resetRouter (./testing): the positions left at and the pending pathname forgotten
   traversal.test.ts serves fixtures/traversal with Vite and opens it top-level
 fixtures/

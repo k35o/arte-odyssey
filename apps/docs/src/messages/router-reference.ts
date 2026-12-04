@@ -375,8 +375,8 @@ export const pathnameProviderPathname = message({
 
 export const pathnameProviderCaveats = [
   message({
-    ja: '`<Router>`と、`@k8ordo/framework`のランタイムが自分で置きます。アプリが書くのは、`useInterceptedNavigation`で自分のホストを作るときだけです。',
-    en: '`<Router>` and the runtime of `@k8ordo/framework` provide it themselves. An app writes it only when it builds its own host on `useInterceptedNavigation`.',
+    ja: '`<Router>`と、`@k8ordo/framework`のランタイムが自分で置きます。アプリが書くのは、`@k8ordo/router/host`で自分のホストを作るときだけです。',
+    en: '`<Router>` and the runtime of `@k8ordo/framework` provide it themselves. An app writes it only when it builds its own host on `@k8ordo/router/host`.',
   }),
 ] as const;
 

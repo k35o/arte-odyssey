@@ -8,6 +8,7 @@ const ROUTES_RECORD = `type RoutesRecord = Record<\`/\${string}\`, RouteNode>;`;
 
 const t = m.routerReference;
 const FROM = '@k8ordo/router';
+const HOST = '@k8ordo/router/host';
 
 const DEFINE_ROUTES_EXAMPLE = `export const routes = defineRoutes({
   '/': Home,
@@ -45,7 +46,7 @@ import {
   PathnameProvider,
   ShownPage,
   useInterceptedNavigation,
-} from '@k8ordo/router';
+} from '@k8ordo/router/host';
 import { useDeferredValue, useState } from 'react';
 import type { ReactNode } from 'react';
 
@@ -362,7 +363,7 @@ export default function RouterReferencePage() {
 
       <ApiEntry
         caveats={t.pathnameProviderCaveats}
-        from={FROM}
+        from={HOST}
         id="pathname-provider"
         name="PathnameProvider"
         params={[
@@ -378,7 +379,7 @@ export default function RouterReferencePage() {
 
       <ApiEntry
         caveats={t.browserPathnameCaveats}
-        from={FROM}
+        from={HOST}
         id="browser-pathname"
         name="BrowserPathname"
         signature="<BrowserPathname>{children}</BrowserPathname>"
@@ -387,7 +388,7 @@ export default function RouterReferencePage() {
 
       <ApiEntry
         caveats={t.generationCaveats}
-        from={FROM}
+        from={HOST}
         id="navigation-generation"
         name="NavigationGeneration"
         params={[
@@ -401,7 +402,7 @@ export default function RouterReferencePage() {
 
       <ApiEntry
         caveats={t.generationCaveats}
-        from={FROM}
+        from={HOST}
         id="shown-page"
         name="ShownPage"
         params={[
@@ -415,7 +416,7 @@ export default function RouterReferencePage() {
 
       <ApiEntry
         caveats={t.interceptHookCaveats}
-        from={FROM}
+        from={HOST}
         id="use-intercepted-navigation"
         name="useInterceptedNavigation"
         params={[
@@ -632,7 +633,7 @@ export default function RouterReferencePage() {
             description: t.handlerRefresh,
           },
         ]}
-        from={FROM}
+        from={HOST}
         id="navigation-handler"
         name="NavigationHandler"
         signature={`type NavigationHandler<T> = {

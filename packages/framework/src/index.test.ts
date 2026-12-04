@@ -17,16 +17,6 @@ const WITHHELD: Readonly<Record<string, string>> = {
     'reads the match a <Router> provides, and under the framework the browser holds no table',
   useParams:
     'reads the match a <Router> provides; a framework page receives its params as a prop',
-  PathnameProvider: "the framework's runtimes supply the pathname themselves",
-  BrowserPathname:
-    'the framework wraps a fallback.tsx in it; an application never writes it',
-  NavigationGeneration: "a seam the framework's client runtime is built from",
-  useInterceptedNavigation:
-    "a seam the framework's client runtime is built from",
-  TreePathname: "a seam the framework's client runtime is built from",
-  ShownPage: "a seam the framework's client runtime is built from",
-  Shown: 'what useInterceptedNavigation returns for ShownPage, the runtime’s',
-  NavigationHandler: "the handler of useInterceptedNavigation, the runtime's",
   withoutBase:
     'the framework takes the base off a request before anything reads the pathname',
   defineRoutes:

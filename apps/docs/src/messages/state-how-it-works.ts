@@ -241,6 +241,6 @@ export const nonBlocked = message({
 });
 
 export const nonTree = message({
-  ja: 'どのページを描いているかを知らせないルーターの下では、ページの状態はURLに従います。`@k8ordo/router`の`useInterceptedNavigation`で作った自前のホストもこれに当たります。',
-  en: 'Under a router that does not say which page a component renders in, a page state follows the URL. A host of your own built on `@k8ordo/router`’s `useInterceptedNavigation` is one.',
+  ja: 'どのページを描いているかを知らせないルーターの下では、ページの状態はURLに従います。`@k8ordo/router/host`で作った自前のホストも、`TreePathname`を配らなければこれに当たります。',
+  en: 'Under a router that does not say which page a component renders in, a page state follows the URL. A host of your own built on `@k8ordo/router/host` is one, unless it provides `TreePathname`.',
 });
