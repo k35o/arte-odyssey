@@ -1,8 +1,7 @@
 'use client';
 
+import { useRef } from 'react';
 import type { MouseEvent, SyntheticEvent } from 'react';
-
-import { useControllableState } from '../../hooks/controllable-state';
 
 export const useDetailsState = ({
   isOpen,
@@ -13,19 +12,21 @@ export const useDetailsState = ({
   defaultOpen: boolean;
   onChange: ((isOpen: boolean) => void) | undefined;
 }) => {
-  const [open, setOpen] = useControllableState({
-    value: isOpen,
-    defaultValue: defaultOpen,
-    onChange,
-  });
+  // toggle は React が open を書いたとき（最初の描画を含む）にも後のタスクで
+  // 届く。ブラウザで起きた開閉だけを知らせるため、最後に届いた状態と比べる
+  const lastRef = useRef(defaultOpen);
 
   return {
     detailsProps: {
-      open,
+      // 非制御のときに渡すのは最初の open だけで、値が変わらないので React は
+      // 二度と書かない。そのあとの開閉は <details> が持つ
+      open: isOpen ?? defaultOpen,
       onToggle: (event: SyntheticEvent<HTMLDetailsElement>) => {
         const next = event.currentTarget.open;
-        if (next !== open) {
-          setOpen(next);
+        const known = isOpen ?? lastRef.current;
+        lastRef.current = next;
+        if (next !== known) {
+          onChange?.(next);
         }
       },
     },
@@ -35,7 +36,7 @@ export const useDetailsState = ({
         ? undefined
         : (event: MouseEvent<HTMLElement>) => {
             event.preventDefault();
-            setOpen(!open);
+            onChange?.(!isOpen);
           },
   };
 };

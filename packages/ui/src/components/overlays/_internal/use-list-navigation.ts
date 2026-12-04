@@ -18,6 +18,10 @@ export type ListNavigation = {
   getItemProps: (id: string) => ListItemProps;
   /** 先頭の項目をアクティブにする。キーボードで開いたときに呼ぶ */
   activateFirst: () => void;
+  /** 選択済みの項目、無ければ先頭をアクティブにする。開いたときに呼ぶ */
+  activateInitial: () => void;
+  /** アクティブな項目を無くす。閉じたときに呼ぶ */
+  reset: () => void;
 };
 
 const isVerticalWritingMode = (el: HTMLElement): boolean => {
@@ -38,49 +42,30 @@ const inDocumentOrder = (items: ReadonlySet<HTMLElement>): HTMLElement[] =>
  * - 縦書き(vertical-rl, 項目は右→左に並ぶ): ←=次 / →=前（↑/↓ も保険として有効）
  *
  * roving-tabindex: アクティブな項目だけ tabIndex=0、他は -1。アクティブ変更時に
- * その項目へフォーカスを移す。開いたら先頭（選択済みがあればそれ）をアクティブにする。
- * hover で開くサブメニューのようにフォーカスを奪ってはいけない場合は
- * autoActivateOnOpen=false にし、キーボード開時だけ呼び出し側が activateFirst する。
+ * その項目へフォーカスを移す。開閉はブラウザの popover が持つので、開いた・
+ * 閉じたあとに呼び出し側が activateInitial と reset を呼ぶ。hover で開く
+ * サブメニューのようにフォーカスを奪ってはいけない場合は activateInitial を呼ばず、
+ * キーボード開時だけ activateFirst する。
  *
  * 項目は index を受け取らない。子を合成するメニューでは、項目が自分の位置を
  * 知るには親が数えて注入するしかなく、条件付きで出し入れすると数え直しになる。
  * 登録された要素を DOM の順に並べ直せば、描かれた並びがそのまま順番になる。
  */
 export const useListNavigation = ({
-  open,
   activeId,
   setActiveId,
   selectedIndex = null,
   loop = true,
-  autoActivateOnOpen = true,
 }: {
-  open: boolean;
   activeId: string | null;
   setActiveId: Dispatch<SetStateAction<string | null>>;
   selectedIndex?: number | null;
   loop?: boolean;
-  autoActivateOnOpen?: boolean;
 }): ListNavigation => {
   const itemElementsRef = useRef(new Set<HTMLElement>());
 
-  // 開いたら先頭（選択済みがあればそれ）をアクティブに、閉じたらリセット。
   useEffect(() => {
-    if (!open) {
-      setActiveId(null);
-      return;
-    }
-    if (!autoActivateOnOpen) {
-      return;
-    }
-    const items = inDocumentOrder(itemElementsRef.current);
-    const initial =
-      selectedIndex !== null && selectedIndex >= 0 ? selectedIndex : 0;
-    setActiveId((prev) => prev ?? items[initial]?.id ?? null);
-  }, [open, selectedIndex, setActiveId, autoActivateOnOpen]);
-
-  // アクティブ項目へフォーカスを移す。
-  useEffect(() => {
-    if (!open || activeId === null) {
+    if (activeId === null) {
       return;
     }
     for (const item of itemElementsRef.current) {
@@ -88,7 +73,7 @@ export const useListNavigation = ({
         item.focus();
       }
     }
-  }, [open, activeId]);
+  }, [activeId]);
 
   const activateAt = (
     pick: (items: HTMLElement[]) => HTMLElement | undefined,
@@ -169,6 +154,15 @@ export const useListNavigation = ({
     }),
     activateFirst: () => {
       activateAt((items) => items.at(0));
+    },
+    activateInitial: () => {
+      const items = inDocumentOrder(itemElementsRef.current);
+      const initial =
+        selectedIndex !== null && selectedIndex >= 0 ? selectedIndex : 0;
+      setActiveId((prev) => prev ?? items[initial]?.id ?? null);
+    },
+    reset: () => {
+      setActiveId(null);
     },
   };
 };

@@ -2,27 +2,11 @@
   padding: calc(var(--spacing) * 4);
 }
 
-.layer {
-  padding: calc(var(--spacing) * 4);
-  background-color: var(--color-bg-raised);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-}
-
 .controls {
   display: flex;
   flex-direction: column;
   gap: calc(var(--spacing) * 4);
   align-items: flex-start;
-}
-
-.layers {
-  display: flex;
-  gap: calc(var(--spacing) * 4);
-}
-
-.modalBody {
-  padding: calc(var(--spacing) * 4);
 }
 
 .viewport {

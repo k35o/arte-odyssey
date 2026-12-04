@@ -10,6 +10,14 @@ const meta = preview.meta({
   component: DropdownMenu.Root,
 });
 
+// 起動ボタンの popovertarget が指す popover。開いているかはブラウザが持つ
+const isOpen = (trigger: HTMLElement): boolean =>
+  document
+    .querySelector(
+      `#${CSS.escape(trigger.getAttribute('popovertarget') ?? '')}`,
+    )
+    ?.matches(':popover-open') ?? false;
+
 export const Default = meta.story({
   render: () => (
     <DropdownMenu.Root>
@@ -40,8 +48,15 @@ export const Default = meta.story({
     const trigger = canvas.getByRole('button', {
       name: '操作',
     });
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
+    // 開いているかは popovertarget を見てブラウザが支援技術へ伝える
+    await expect(trigger).not.toHaveAttribute('aria-expanded');
     trigger.focus();
     await userEvent.keyboard('{Enter}');
+    await waitFor(() => {
+      expect(screen.getByRole('menuitem', { name: '編集' })).toHaveFocus();
+    });
+    await expect(isOpen(trigger)).toBe(true);
   },
 });
 
@@ -178,7 +193,7 @@ export const LinkItems = meta.story({
     await userEvent.keyboard('{Enter}');
     await expect(visit).toHaveBeenCalledWith('#form');
     await waitFor(() => {
-      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      expect(isOpen(trigger)).toBe(false);
     });
   },
 });
@@ -201,7 +216,7 @@ export const LinkItemSpace = meta.story({
     await expect(visit).toHaveBeenCalledOnce();
     await expect(visit).toHaveBeenCalledWith('#form');
     await waitFor(() => {
-      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      expect(isOpen(trigger)).toBe(false);
     });
   },
 });

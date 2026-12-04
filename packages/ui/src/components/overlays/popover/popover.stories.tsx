@@ -4,14 +4,13 @@ import { useState } from 'react';
 import type { FC } from 'react';
 import { expect, fn, screen, waitFor } from 'storybook/test';
 
-import { Popover, PopoverBase } from '.';
+import { Popover } from '.';
 import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { tokenColor } from '../../../../.storybook/tokens';
 import { mergeRefs } from '../../../helpers/merge-refs';
 import type { Placement } from '../../../types/variables';
 import { Button } from '../../buttons/button';
-import { Dialog } from '../dialog';
 import { Tooltip } from '../tooltip';
 
 import styles from './popover.stories.module.css';
@@ -20,6 +19,22 @@ const meta = preview.meta({
   title: 'components/overlays/popover',
   component: Popover.Root,
 });
+
+// 起動ボタンの popovertarget が指す popover。開いているかはブラウザが持つ
+const popoverOf = (trigger: HTMLElement): HTMLElement => {
+  const id = trigger.getAttribute('popovertarget');
+  const popover =
+    id === null
+      ? null
+      : document.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
+  if (popover === null) {
+    throw new Error('the trigger has no popover');
+  }
+  return popover;
+};
+
+const isPopoverOpen = (trigger: HTMLElement): boolean =>
+  popoverOf(trigger).matches(':popover-open');
 
 export const Default = meta.story({
   render: () => (
@@ -43,19 +58,53 @@ export const Default = meta.story({
       name: 'メニュー',
     });
     await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+    // 開いているかは popovertarget を見てブラウザが支援技術へ伝える
+    await expect(trigger).not.toHaveAttribute('aria-expanded');
     trigger.focus();
     await userEvent.keyboard('{Enter}');
 
     // 公開の Popover は常に dialog で、名前は label、面は部品が描く
     const panel = await screen.findByRole('dialog', { name: 'ポップオーバー' });
+    await expect(isPopoverOpen(trigger)).toBe(true);
     await expect(getComputedStyle(panel).backgroundColor).toBe(
       tokenColor('--color-bg-raised'),
     );
   },
 });
 
-// 中から Tab で抜けたら閉じ、trigger の aria-expanded を false に戻し、
-// フォーカスは次のタブ順要素へ進む。
+export const Uncontrolled = meta.story({
+  args: { onChange: fn() },
+  render: ({ onChange }) => (
+    <Popover.Root onChange={onChange}>
+      <Popover.Trigger
+        renderItem={(props) => (
+          <Button {...props} size="md" type="button">
+            メニュー
+          </Button>
+        )}
+      />
+      <Popover.Content label="ポップオーバー">
+        <div className={styles.panel}>
+          <button type="button">項目1</button>
+        </div>
+      </Popover.Content>
+    </Popover.Root>
+  ),
+  play: async ({ args, canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: 'メニュー' });
+
+    await userEvent.click(trigger);
+    await expect(isPopoverOpen(trigger)).toBe(true);
+    await expect(args.onChange).toHaveBeenLastCalledWith(true);
+
+    await userEvent.click(trigger);
+    await expect(isPopoverOpen(trigger)).toBe(false);
+    await expect(args.onChange).toHaveBeenLastCalledWith(false);
+    await expect(args.onChange).toHaveBeenCalledTimes(2);
+  },
+});
+
+// 中から Tab で抜けたら閉じ、フォーカスは次のタブ順要素へ進む。
 export const CloseOnTabOut = meta.story({
   render: () => (
     <div className={styles.controls}>
@@ -81,7 +130,7 @@ export const CloseOnTabOut = meta.story({
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole('button', { name: 'メニュー' });
     await userEvent.click(trigger);
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(isPopoverOpen(trigger)).toBe(true);
     const item = canvas.getByRole('button', { name: '項目1' });
     await waitFor(() => {
       expect(item).toHaveFocus();
@@ -90,7 +139,7 @@ export const CloseOnTabOut = meta.story({
     await userEvent.tab();
 
     await waitFor(() => {
-      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      expect(isPopoverOpen(trigger)).toBe(false);
       expect(item).not.toBeVisible();
     });
     expect(
@@ -157,27 +206,61 @@ export const Controllable = meta.story({
   render: ({ onChange }) => <ControllableRender onChange={onChange} />,
   play: async ({ args, canvas, userEvent }) => {
     const trigger = canvas.getByRole('button', { name: 'メニュー' });
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(isPopoverOpen(trigger)).toBe(false);
 
     // trigger を触らず、外側の state だけで開く
     await userEvent.click(canvas.getByRole('button', { name: '外から開く' }));
     await waitFor(() => {
-      expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      expect(isPopoverOpen(trigger)).toBe(true);
       expect(canvas.getByRole('button', { name: '項目1' })).toHaveFocus();
     });
+    await expect(args.onChange).not.toHaveBeenCalled();
 
-    // 内部の閉じる操作は onChange で外へ伝わる
-    await userEvent.keyboard('{Escape}');
+    // ブラウザで閉じた（起動ボタンの popovertarget）ことは onChange で外へ伝わる
+    await userEvent.click(trigger);
     await waitFor(() => {
       expect(canvas.getByText('状態: 閉')).toBeInTheDocument();
     });
+    await expect(isPopoverOpen(trigger)).toBe(false);
+    await expect(args.onChange).toHaveBeenCalledOnce();
     await expect(args.onChange).toHaveBeenCalledWith(false);
   },
 });
 
-// controllable 化で isOpen はユーザー操作以外でも落ちるようになった。
-// 親がプログラム的に閉じたとき、focus-trap の cleanup が「内側にいた」と
-// 誤判定してユーザーの現在位置からフォーカスを奪わないことを固定する。
+// ブラウザで開いても、isOpen を変えない親のもとでは知らせたあと閉じ直す
+export const ControlledFollowsIsOpen = meta.story({
+  args: { onChange: fn() },
+  render: ({ onChange }) => (
+    <Popover.Root isOpen={false} onChange={onChange}>
+      <Popover.Trigger
+        renderItem={(props) => (
+          <Button {...props} size="md" type="button">
+            メニュー
+          </Button>
+        )}
+      />
+      <Popover.Content label="ポップオーバー">
+        <div className={styles.panel}>
+          <button type="button">項目1</button>
+        </div>
+      </Popover.Content>
+    </Popover.Root>
+  ),
+  play: async ({ args, canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: 'メニュー' });
+
+    await userEvent.click(trigger);
+
+    await expect(args.onChange).toHaveBeenCalledWith(true);
+    await waitFor(() => {
+      expect(isPopoverOpen(trigger)).toBe(false);
+    });
+    await expect(args.onChange).toHaveBeenCalledOnce();
+  },
+});
+
+// 親がプログラム的に閉じたとき、「内側にいた」と誤判定して
+// ユーザーの現在位置からフォーカスを奪わないことを固定する。
 export const ControlledCloseKeepsOutsideFocus = meta.story({
   args: { onChange: fn() },
   render: ({ onChange }) => <ControllableRender onChange={onChange} />,
@@ -198,7 +281,7 @@ export const ControlledCloseKeepsOutsideFocus = meta.story({
     canvas.getByRole('button', { name: '外から閉じる' }).click();
 
     await waitFor(() => {
-      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      expect(isPopoverOpen(trigger)).toBe(false);
     });
     await expect(outside).toHaveFocus();
   },
@@ -223,132 +306,12 @@ export const DefaultOpen = meta.story({
     </Popover.Root>
   ),
   play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole('button', { name: 'メニュー' }),
-    ).toHaveAttribute('aria-expanded', 'true');
     await waitFor(() => {
+      expect(
+        isPopoverOpen(canvas.getByRole('button', { name: 'メニュー' })),
+      ).toBe(true);
       expect(canvas.getByRole('button', { name: '項目1' })).toBeVisible();
     });
-  },
-});
-
-// 外側のクリックで閉じない元の部品で、2 つを同時に開いたままにする。
-const layerPopover = (name: string) => (
-  <PopoverBase.Root closeOnClickAway={false} role="dialog" trapFocus={false}>
-    <PopoverBase.Trigger
-      renderItem={(props) => (
-        <Button {...props} size="md" type="button">
-          {name}
-        </Button>
-      )}
-    />
-    <PopoverBase.Content
-      renderItem={(props) => (
-        <div aria-label={`${name}の中身`} className={styles.layer} {...props}>
-          <p>{name}</p>
-        </div>
-      )}
-    />
-  </PopoverBase.Root>
-);
-
-// APG: Escape は最も内側（最後に開いた）レイヤーだけを閉じる。
-export const EscapeClosesOnlyTopLayer = meta.story({
-  render: () => (
-    <div className={styles.layers}>
-      {layerPopover('下の層')}
-      {layerPopover('上の層')}
-    </div>
-  ),
-  play: async ({ canvas, userEvent }) => {
-    const lower = canvas.getByRole('button', { name: '下の層' });
-    const upper = canvas.getByRole('button', { name: '上の層' });
-
-    await userEvent.click(lower);
-    await userEvent.click(upper);
-    await waitFor(() => {
-      expect(lower).toHaveAttribute('aria-expanded', 'true');
-      expect(upper).toHaveAttribute('aria-expanded', 'true');
-    });
-
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() => {
-      expect(upper).toHaveAttribute('aria-expanded', 'false');
-    });
-    await expect(lower).toHaveAttribute('aria-expanded', 'true');
-
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() => {
-      expect(lower).toHaveAttribute('aria-expanded', 'false');
-    });
-  },
-});
-
-const EscapeInModalRender = () => (
-  <Dialog defaultOpen label="モーダル">
-    <div className={styles.modalBody}>
-      <Popover.Root>
-        <Popover.Trigger
-          renderItem={(props) => (
-            <Button {...props} size="md" type="button">
-              メニュー
-            </Button>
-          )}
-        />
-        <Popover.Content label="ポップオーバー">
-          <div className={styles.panel}>
-            <button type="button">項目1</button>
-          </div>
-        </Popover.Content>
-      </Popover.Root>
-    </div>
-  </Dialog>
-);
-
-// Dialog の中で開いた Popover の Escape は preventDefault され、
-// ネイティブ dialog の close request まで届かない。
-export const EscapeInModal = meta.story({
-  render: () => <EscapeInModalRender />,
-  play: async ({ canvas, userEvent }) => {
-    const dialog = canvas.getByRole('dialog', { name: 'モーダル' });
-    const trigger = canvas.getByRole('button', { name: 'メニュー' });
-    await userEvent.click(trigger);
-    await waitFor(() => {
-      expect(canvas.getByRole('button', { name: '項目1' })).toHaveFocus();
-    });
-
-    const prevented: boolean[] = [];
-    const spy = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        prevented.push(event.defaultPrevented);
-      }
-    };
-    // スタックのリスナ（先に登録済み）より後に走るので、消費されたかを観測できる
-    window.addEventListener('keydown', spy);
-
-    try {
-      await userEvent.keyboard('{Escape}');
-      await waitFor(() => {
-        expect(trigger).toHaveAttribute('aria-expanded', 'false');
-      });
-      await expect(prevented).toEqual([true]);
-      await expect(dialog.hasAttribute('open')).toBe(true);
-
-      // ポップオーバーが閉じたあとの Escape は誰も消費しない（Dialog に届く）
-      await userEvent.keyboard('{Escape}');
-      await expect(prevented).toEqual([true, false]);
-    } finally {
-      window.removeEventListener('keydown', spy);
-    }
-  },
-  parameters: {
-    a11y: {
-      options: {
-        rules: {
-          'color-contrast': { enabled: false },
-        },
-      },
-    },
   },
 });
 

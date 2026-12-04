@@ -16,7 +16,7 @@ import type { Placement } from '../../../types/variables';
 import { useCanHover, useHoverIntent } from '../_internal';
 import type { HoverIntent } from '../_internal';
 import { PopoverBase } from '../popover';
-import { usePopoverContext } from '../popover/hooks';
+import { listIdOf, usePopoverContext } from '../popover/hooks';
 import { bridgeClass } from './bridge';
 
 import styles from './tooltip.module.css';
@@ -30,7 +30,7 @@ export type TooltipTriggerProps = {
   onMouseLeave: MouseEventHandler<HTMLElement>;
   onFocus: FocusEventHandler<HTMLElement>;
   onBlur: FocusEventHandler<HTMLElement>;
-  'aria-describedby'?: string;
+  'aria-describedby': string;
 };
 
 const useTooltipTriggerProps = (): TooltipTriggerProps => {
@@ -47,14 +47,14 @@ const useTooltipTriggerProps = (): TooltipTriggerProps => {
       onFocus: (e: FocusEvent<HTMLElement>) => {
         if (e.target.matches(':focus-visible')) {
           intent.cancel();
-          popover.onOpen();
+          popover.show();
         }
       },
       onBlur: () => {
         intent.cancel();
-        popover.onClose();
+        popover.hide();
       },
-      'aria-describedby': popover.isOpen ? `${popover.rootId}_list` : undefined,
+      'aria-describedby': listIdOf(popover.rootId),
     }),
     [popover, intent],
   );
@@ -66,8 +66,8 @@ const IntentProvider: FC<
   const popover = usePopoverContext();
   const canHover = useCanHover();
   const intent = useHoverIntent({
-    onOpen: popover.onOpen,
-    onClose: popover.onClose,
+    onOpen: popover.show,
+    onClose: popover.hide,
     openDelay,
     closeDelay,
     enabled: canHover,
@@ -100,13 +100,15 @@ export const Root: FC<
   openDelay = 0,
   closeDelay = 150,
 }) => (
+  // hint の popover と interestfor は Baseline に無い。auto の popover は、開くと
+  // ほかのメニューやポップオーバーを閉じてしまう
   <PopoverBase.Root
-    closeOnClickAway={false}
     defaultOpen={defaultOpen}
     isOpen={isOpen}
+    moveFocus={false}
     onChange={onChange}
     placement={placement}
-    trapFocus={false}
+    popover="manual"
     role="dialog"
   >
     <IntentProvider closeDelay={closeDelay} openDelay={openDelay}>
@@ -127,16 +129,15 @@ export const Content: FC<PropsWithChildren> = ({ children }) => {
     <PopoverBase.Content
       anchoredClassName={bridgeClass(popover.placement)}
       animation="fade"
-      renderItem={({ id, ref }) => (
+      renderItem={({ id }) => (
         // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- WCAG 1.4.13 のため tooltip 自身へのホバー/フォーカス中は表示を維持する
         <div
           className={styles.content}
           id={id}
-          onBlur={popover.onClose}
-          onFocus={popover.onOpen}
+          onBlur={popover.hide}
+          onFocus={popover.show}
           onMouseEnter={intent.hoverStart}
           onMouseLeave={intent.hoverEnd}
-          ref={ref}
           role="tooltip"
         >
           {children}

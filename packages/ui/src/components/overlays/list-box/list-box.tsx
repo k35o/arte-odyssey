@@ -4,13 +4,20 @@ import { useId, useState } from 'react';
 import type { FC, PropsWithChildren, ReactElement } from 'react';
 
 import { useControllableState } from '../../../hooks/controllable-state';
+import { useHydrated } from '../../../hooks/hydrated';
 import type { Option, Placement } from '../../../types/variables';
 import { Button } from '../../buttons/button';
 import { IconButton } from '../../buttons/icon-button';
 import { CheckIcon } from '../../icons/check';
 import { ChevronDownIcon } from '../../icons/chevron-down';
 import { useListNavigation } from '../_internal/use-list-navigation';
-import { PopoverBase, useOpenContext } from '../popover';
+import { PopoverBase } from '../popover';
+import {
+  listIdOf,
+  useMenuButton,
+  usePopoverContext,
+  usePopoverToggle,
+} from '../popover/hooks';
 import {
   MenuContextProvider,
   useMenuContent,
@@ -86,16 +93,26 @@ const MenuProvider: FC<
     onChange: (value: Option['value']) => void;
   }>
 > = ({ children, options, onChange, value }) => {
-  const { isOpen } = useOpenContext();
   const selectedIndex = options.findIndex((option) => option.value === value);
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const nav = useListNavigation({
-    open: isOpen,
     activeId,
     setActiveId,
     selectedIndex,
     loop: true,
+  });
+
+  // 開閉はブラウザの popover が持つ。combobox の役割は aria-expanded を属性で
+  // 求める（ARIA と axe）ので、起動ボタンに書くためにだけ写す
+  const [expanded, setExpanded] = useState(false);
+  usePopoverToggle((open) => {
+    setExpanded(open);
+    if (open) {
+      nav.activateInitial();
+    } else {
+      nav.reset();
+    }
   });
 
   const handleSelect = (index: number) => {
@@ -107,7 +124,7 @@ const MenuProvider: FC<
 
   return (
     <MenuContextProvider
-      value={{ ...nav, options, selectedIndex, handleSelect }}
+      value={{ ...nav, options, selectedIndex, handleSelect, expanded }}
     >
       {children}
     </MenuContextProvider>
@@ -123,9 +140,9 @@ const Content: FC<{
   return (
     <PopoverBase.Content
       // helpContent は role="listbox" の直下に置くと aria-required-children 違反に
-      // なるため listbox の外へ出す。ref（外側クリック判定）は最外周に置く。
-      renderItem={({ ref, ...listProps }) => (
-        <div className={styles.panel} ref={ref}>
+      // なるため listbox の外へ出す。
+      renderItem={(listProps) => (
+        <div className={styles.panel}>
           {helpContent === undefined ? null : (
             <div id={helpId}>{helpContent}</div>
           )}
@@ -169,49 +186,53 @@ const Item: FC<{
 // role="combobox" は「内容から名前を取る」ことができないため、現在値は
 // 参照用の要素に包んで aria-labelledby で明示的に名前へ組み込む。
 // label があれば「ラベル + 現在値」、無ければ従来どおり現在値だけが名前になる。
-const useTriggerLabels = (label: string | undefined) => {
-  const { valueLabel } = useMenuTrigger();
+const useTrigger = (label: string | undefined) => {
+  const { valueLabel, expanded } = useMenuTrigger();
+  const { rootId } = usePopoverContext();
+  const { popoverTarget, ...button } = useMenuButton();
+  const hydrated = useHydrated();
   const labelId = useId();
   const valueId = useId();
 
-  return {
-    valueLabel,
-    labelId,
-    valueId,
-    labelledBy: label === undefined ? valueId : `${labelId} ${valueId}`,
+  const props = {
+    ...button,
+    // 選ぶのはスクリプトなので、動く前に開いても選べない一覧になる
+    popoverTarget: hydrated ? popoverTarget : undefined,
+    role: 'combobox' as const,
+    'aria-haspopup': 'listbox' as const,
+    'aria-expanded': expanded,
+    'aria-controls': listIdOf(rootId),
+    'aria-labelledby': label === undefined ? valueId : `${labelId} ${valueId}`,
   };
+
+  return { props, valueLabel, labelId, valueId };
 };
 
 const Trigger: FC<{
   size: Size;
   label: string | undefined;
 }> = ({ size, label }) => {
-  const { valueLabel, labelId, valueId, labelledBy } = useTriggerLabels(label);
+  const { props, valueLabel, labelId, valueId } = useTrigger(label);
 
   return (
-    <PopoverBase.Trigger
-      renderItem={(props) => (
-        <>
-          {label !== undefined && (
-            <span className={srOnly.srOnly} id={labelId}>
-              {label}
-            </span>
-          )}
-          <Button
-            {...props}
-            aria-labelledby={labelledBy}
-            color="base"
-            endIcon={<ChevronDownIcon />}
-            width="full"
-            size={size}
-            type="button"
-            variant="solid"
-          >
-            <span id={valueId}>{valueLabel}</span>
-          </Button>
-        </>
+    <>
+      {label !== undefined && (
+        <span className={srOnly.srOnly} id={labelId}>
+          {label}
+        </span>
       )}
-    />
+      <Button
+        {...props}
+        color="base"
+        endIcon={<ChevronDownIcon />}
+        width="full"
+        size={size}
+        type="button"
+        variant="solid"
+      >
+        <span id={valueId}>{valueLabel}</span>
+      </Button>
+    </>
   );
 };
 
@@ -220,32 +241,27 @@ const IconTrigger: FC<{
   icon: ReactElement;
   label: string | undefined;
 }> = ({ size, icon, label }) => {
-  const { valueLabel, labelId, valueId, labelledBy } = useTriggerLabels(label);
+  const { props, valueLabel, labelId, valueId } = useTrigger(label);
 
   return (
-    <PopoverBase.Trigger
-      renderItem={(props) => (
-        <>
-          {label !== undefined && (
-            <span className={srOnly.srOnly} id={labelId}>
-              {label}
-            </span>
-          )}
-          <IconButton
-            aria-labelledby={labelledBy}
-            label={label ?? valueLabel}
-            size={size}
-            tooltipDisabled
-            {...props}
-          >
-            {icon}
-            {/* アイコンには可視テキストが無いので、現在値は読み上げ専用テキストで持つ */}
-            <span className={srOnly.srOnly} id={valueId}>
-              {valueLabel}
-            </span>
-          </IconButton>
-        </>
+    <>
+      {label !== undefined && (
+        <span className={srOnly.srOnly} id={labelId}>
+          {label}
+        </span>
       )}
-    />
+      <IconButton
+        label={label ?? valueLabel}
+        size={size}
+        tooltipDisabled
+        {...props}
+      >
+        {icon}
+        {/* アイコンには可視テキストが無いので、現在値は読み上げ専用テキストで持つ */}
+        <span className={srOnly.srOnly} id={valueId}>
+          {valueLabel}
+        </span>
+      </IconButton>
+    </>
   );
 };

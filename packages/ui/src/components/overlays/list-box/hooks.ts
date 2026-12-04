@@ -6,12 +6,13 @@ import { createSafeContext } from '../../../helpers/create-safe-context';
 import { getMessages } from '../../../i18n/current';
 import type { Option } from '../../../types/variables';
 import type { ListNavigation } from '../_internal/use-list-navigation';
-import { useOpenContext } from '../popover/hooks';
+import { usePopoverContext } from '../popover/hooks';
 
 type MenuContext = ListNavigation & {
   options: readonly Option[];
   selectedIndex: number;
   handleSelect: (index: number) => void;
+  expanded: boolean;
 };
 
 const [MenuContextProvider, useMenuContext] = createSafeContext<MenuContext>(
@@ -35,7 +36,7 @@ export const useMenuContent = () => {
 
 export const useMenuItem = (index: number, id: string) => {
   const menu = useMenuContext();
-  const { onClose } = useOpenContext();
+  const { hide } = usePopoverContext();
   return useMemo(
     () => ({
       selected: menu.selectedIndex === index,
@@ -45,11 +46,11 @@ export const useMenuItem = (index: number, id: string) => {
         ...menu.getItemProps(id),
         onClick: () => {
           menu.handleSelect(index);
-          onClose();
+          hide();
         },
       },
     }),
-    [id, index, menu, onClose],
+    [id, index, menu, hide],
   );
 };
 
@@ -60,5 +61,8 @@ export const useMenuTrigger = () => {
     menu.selectedIndex < 0
       ? defaultLabel
       : (menu.options[menu.selectedIndex]?.label ?? defaultLabel);
-  return useMemo(() => ({ valueLabel }), [valueLabel]);
+  return useMemo(
+    () => ({ valueLabel, expanded: menu.expanded }),
+    [valueLabel, menu.expanded],
+  );
 };

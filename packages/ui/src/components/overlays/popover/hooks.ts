@@ -1,35 +1,29 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
-import type {
-  KeyboardEvent,
-  MouseEvent,
-  KeyboardEventHandler,
-  MouseEventHandler,
-  RefCallback,
-  RefObject,
-} from 'react';
+import { useEffectEvent, useLayoutEffect, useMemo } from 'react';
+import type { KeyboardEvent, RefCallback, RefObject } from 'react';
 
 import type { Placement } from '../../../types/variables';
 import { createSafeContext } from './../../../helpers/create-safe-context';
-import { useClickAway } from './../../../hooks/click-away';
 
 type PopoverContext = {
   rootId: string;
   role: 'dialog' | 'menu' | 'listbox';
-  closeOnClickAway: boolean;
-  trapFocus: boolean;
-  isOpen: boolean;
-  toggleOpen: () => void;
-  onOpen: () => void;
-  onClose: () => void;
+  popover: 'auto' | 'manual';
+  moveFocus: boolean;
+  isOpen: boolean | undefined;
+  defaultOpen: boolean;
+  onChange: ((isOpen: boolean) => void) | undefined;
 
   // 要求された placement。位置決めは CSS Anchor Positioning が行うため、
   // flip 後の解決値ではなく利用側が指定した値をそのまま保持する。
   placement: Placement;
   flipDisabled: boolean;
+  popoverRef: RefObject<HTMLDivElement | null>;
   triggerRef: RefObject<HTMLElement | null>;
   setTriggerRef: (node: HTMLElement | null) => void;
+  show: () => void;
+  hide: () => void;
 };
 
 // Tooltip とメニューの部品もこの context を読むが、どれも自分の context を先に
@@ -40,183 +34,108 @@ export const [PopoverProvider, usePopoverContext] =
     'Popover, DropdownMenu: no <Popover.Root> or <DropdownMenu.Root> above it',
   );
 
-export const useOpenContext = () => {
-  const popover = usePopoverContext();
-  return useMemo(
-    () => ({
-      isOpen: popover.isOpen,
-      onOpen: popover.onOpen,
-      onClose: popover.onClose,
-      toggleOpen: popover.toggleOpen,
-    }),
-    [popover.isOpen, popover.onClose, popover.onOpen, popover.toggleOpen],
-  );
+/**
+ * Calls `listener` after the popover opens or closes, whoever opened or
+ * closed it. Every part that uses it sits under a `Content` that is always
+ * drawn.
+ */
+export const usePopoverToggle = (listener: (isOpen: boolean) => void) => {
+  const { popoverRef } = usePopoverContext();
+  const onToggle = useEffectEvent(listener);
+  // 描いたその commit で開いた popover（defaultOpen）の toggle も受けるよう、
+  // commit と同時に付ける
+  useLayoutEffect(() => {
+    const popover = popoverRef.current;
+    if (!popover) {
+      return undefined;
+    }
+    const handleToggle = (event: ToggleEvent) => {
+      // 開いてすぐ閉じたときは、1 つにまとまった toggle が届く
+      if (event.oldState !== event.newState) {
+        onToggle(event.newState === 'open');
+      }
+    };
+    popover.addEventListener('toggle', handleToggle);
+    return () => {
+      popover.removeEventListener('toggle', handleToggle);
+    };
+  }, [popoverRef]);
 };
 
 export type PopoverContentProps = {
   id: string;
-  ref: RefObject<HTMLDivElement | null>;
   role: 'dialog' | 'menu' | 'listbox';
   'aria-orientation'?: 'vertical';
 };
 
-export const usePopoverContent = () => {
-  const popover = usePopoverContext();
-  const ref = useRef<HTMLDivElement>(null);
-  useClickAway(
-    ref,
-    (event) => {
-      if (!popover.isOpen) {
-        return;
-      }
-      if (
-        event.target instanceof Node &&
-        popover.triggerRef.current?.contains(event.target) === true
-      ) {
-        return;
-      }
-      popover.onClose();
-    },
-    popover.closeOnClickAway,
-  );
+export const listIdOf = (rootId: string): string => `${rootId}_list`;
 
-  const itemProps = useMemo<PopoverContentProps>(() => {
-    const id = `${popover.rootId}_list`;
-    switch (popover.role) {
+export const popoverIdOf = (rootId: string): string => `${rootId}_popover`;
+
+export const usePopoverContent = (): PopoverContentProps => {
+  const { rootId, role } = usePopoverContext();
+  return useMemo(() => {
+    const id = listIdOf(rootId);
+    switch (role) {
       case 'dialog':
-        return { id, ref, role: 'dialog' };
+        return { id, role: 'dialog' };
       case 'menu':
-        return {
-          id,
-          ref,
-          role: 'menu',
-          'aria-orientation': 'vertical',
-        };
+        return { id, role: 'menu', 'aria-orientation': 'vertical' };
       case 'listbox':
-        return { id, ref, role: 'listbox' };
+        return { id, role: 'listbox' };
       default: {
-        const exhaustive: never = popover.role;
+        const exhaustive: never = role;
         return exhaustive;
       }
     }
-  }, [popover.rootId, popover.role, ref]);
-
-  return useMemo(
-    () => ({
-      id: `${popover.rootId}_list`,
-      ref,
-      isOpen: popover.isOpen,
-      trapFocus: popover.trapFocus,
-      placement: popover.placement,
-      flipDisabled: popover.flipDisabled,
-      itemProps,
-    }),
-    [
-      popover.rootId,
-      popover.isOpen,
-      popover.placement,
-      popover.flipDisabled,
-      ref,
-      popover.trapFocus,
-      itemProps,
-    ],
-  );
+  }, [rootId, role]);
 };
-
-export const popoverIdOf = (rootId: string): string => `${rootId}_popover`;
 
 export type PopoverTriggerProps = {
   ref: RefCallback<HTMLElement>;
   /**
-   * The popover the trigger opens with the browser's own `popovertarget`, so it
-   * opens and closes before JavaScript runs. Absent on a list box, whose
-   * options cannot be chosen without JavaScript.
+   * The popover the trigger opens and closes with the browser's own
+   * `popovertarget`, before JavaScript runs too. The browser also tells
+   * assistive technology whether it is open, so the trigger carries no
+   * `aria-expanded`.
    */
-  popoverTarget?: string;
-  onClick: MouseEventHandler<HTMLElement>;
-  onKeyDown: KeyboardEventHandler<HTMLElement>;
-  'aria-haspopup': 'dialog' | 'menu' | 'listbox';
-  'aria-expanded': boolean;
-  'aria-controls'?: string;
-  role?: 'combobox';
+  popoverTarget: string;
+  'aria-haspopup': 'dialog';
 };
 
 export const usePopoverTrigger = (): PopoverTriggerProps => {
-  const popover = usePopoverContext();
-  return useMemo(() => {
-    const listId = popover.isOpen ? `${popover.rootId}_list` : undefined;
-    // スクリプトが動いた後は、ブラウザの popovertarget で開け閉めさせず state で
-    // 開け閉めする。両方が動くと、開いたそばから閉じる
-    const toggleInsteadOfBrowser = (event: MouseEvent) => {
-      event.preventDefault();
-      popover.toggleOpen();
-    };
-    switch (popover.role) {
-      case 'dialog':
-        return {
-          popoverTarget: popoverIdOf(popover.rootId),
-          onClick: toggleInsteadOfBrowser,
-          onKeyDown: (e: KeyboardEvent) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              popover.toggleOpen();
-            }
-          },
-          'aria-haspopup': 'dialog',
-          'aria-expanded': popover.isOpen,
-          'aria-controls': listId,
-          ref: popover.setTriggerRef,
-        };
-      case 'menu':
-        return {
-          popoverTarget: popoverIdOf(popover.rootId),
-          onClick: toggleInsteadOfBrowser,
-          onKeyDown: (e: KeyboardEvent) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              popover.toggleOpen();
-            }
-            if (e.key === 'ArrowUp') {
-              e.preventDefault();
-              popover.onOpen();
-            }
-            if (e.key === 'ArrowDown') {
-              e.preventDefault();
-              popover.onOpen();
-            }
-          },
-          'aria-haspopup': 'menu',
-          'aria-expanded': popover.isOpen,
-          'aria-controls': listId,
-          ref: popover.setTriggerRef,
-        };
-      case 'listbox':
-        return {
-          onClick: popover.toggleOpen,
-          onKeyDown: (e: KeyboardEvent) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              popover.toggleOpen();
-            }
-            if (e.key === 'ArrowUp') {
-              e.preventDefault();
-              popover.onOpen();
-            }
-            if (e.key === 'ArrowDown') {
-              e.preventDefault();
-              popover.onOpen();
-            }
-          },
-          role: 'combobox',
-          'aria-haspopup': 'listbox',
-          'aria-expanded': popover.isOpen,
-          'aria-controls': listId,
-          ref: popover.setTriggerRef,
-        };
-      default: {
-        const exhaustive: never = popover.role;
-        return exhaustive;
-      }
-    }
-  }, [popover]);
+  const { rootId, setTriggerRef } = usePopoverContext();
+  return useMemo(
+    () => ({
+      ref: setTriggerRef,
+      popoverTarget: popoverIdOf(rootId),
+      'aria-haspopup': 'dialog',
+    }),
+    [rootId, setTriggerRef],
+  );
+};
+
+export type MenuButtonProps = {
+  ref: RefCallback<HTMLElement>;
+  popoverTarget: string;
+  onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+};
+
+// メニューボタン（DropdownMenu）とセレクトだけのコンボボックス（ListBox）の
+// 起動ボタン。Enter と Space はボタンの popovertarget が開け閉めする
+export const useMenuButton = (): MenuButtonProps => {
+  const { rootId, setTriggerRef, show } = usePopoverContext();
+  return useMemo(
+    () => ({
+      ref: setTriggerRef,
+      popoverTarget: popoverIdOf(rootId),
+      onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          show();
+        }
+      },
+    }),
+    [rootId, setTriggerRef, show],
+  );
 };
