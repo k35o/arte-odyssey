@@ -44,6 +44,18 @@ export function Progress() {
   return <p role="status">Loading {pending}…</p>;
 }`;
 
+const PAGE_SHOW = `import { usePageShow } from '@k8ordo/router';
+
+export function ViewCounter({ slug }: { slug: string }) {
+  usePageShow(() => {
+    void fetch(\`/api/posts/\${slug}/views\`, {
+      method: 'POST',
+      keepalive: true,
+    });
+  });
+  return null;
+}`;
+
 const PARAMS = `import { useParams } from '@k8ordo/router';
 
 export function ProductPage() {
@@ -136,6 +148,24 @@ export default function RouterLocationPage() {
         </p>
         <p>
           <Rich>{t.pendingWhen()}</Rich>
+        </p>
+      </DocSection>
+
+      <DocSection id="page-show" title={t.showTitle}>
+        <CodeBlock
+          code={PAGE_SHOW}
+          lang="tsx"
+          marks={{ 4: 'highlight' }}
+          title="src/view-counter.tsx"
+        />
+        <p>
+          <Rich>{t.showCalls()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.showWhen()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.showOnce()}</Rich>
         </p>
       </DocSection>
 

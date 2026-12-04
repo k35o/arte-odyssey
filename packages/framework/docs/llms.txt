@@ -103,7 +103,7 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   going back and forward, and `client-files.json` linked with a payload),
   MDX (the application's own compiler plugin, `enforce: 'pre'`; the CSS
   an `.mdx` file imports reaches the pages rendering it, with no query),
-  and counting page views (`navigatesuccess`, not `usePathname()`).
+  and counting page views (`usePageShow`, not `usePathname()`).
 - [Parameters](references/params.md): `paramsSchema`, a
   `field.object({ … })` declaration — what each kind reads from a segment,
   the declarations along a stack each reading the pathname's strings (the
@@ -196,9 +196,10 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
 - `@k8ordo/framework` — what application code imports, re-exported from
   `@k8ordo/router` (which stays a peer, one copy): `href`,
   `bindParams`, `notFound`, `isNotFound`, `usePathname`,
-  `usePendingPathname`, `useMatch`, `matchPath`, `normalizePathname`,
-  `withBase`, and the types `PageProps`, `LayoutProps`, `RouteContext`,
-  `ErrorProps`, `BoundParams`, `MatchablePattern`,
+  `usePendingPathname`, `useMatch`, `matchPath`, `usePageShow`,
+  `normalizePathname`, `withBase`, and the types `PageProps`,
+  `LayoutProps`, `RouteContext`, `ErrorProps`, `BoundParams`,
+  `MatchablePattern`, `PageShow`,
   `MatchOptions` and the `Registered*` types; and two
   types of its own, `Paths<Pattern>`, what a `paths.ts` exports by default,
   and `RedirectTarget`, what a `redirect.ts` does.

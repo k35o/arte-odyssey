@@ -16,6 +16,8 @@ import {
 import { leftAt, rememberLeftAt, restoreLeftAt } from './left-at';
 import type { Position } from './left-at';
 import { appPathname } from './location';
+import { DOCUMENT_LOAD } from './page-show';
+import type { Shown } from './page-show';
 import { decodeOrKeep } from './paths';
 
 export type NavigationHandler<T> = {
@@ -243,9 +245,15 @@ export const NavigationGeneration = createContext(-1);
  * What gets loaded is the caller's business: a route table match for a plain
  * client app, an RSC payload under the framework. Neither has to teach this
  * hook anything about the other.
+ *
+ * The host provides what it returns: `generation` under
+ * `NavigationGeneration`, and `shown` — which showing of a page is on screen,
+ * moving with a page change's tree and when the back/forward cache brings the
+ * document back — under `ShownPage`, for `usePageShow`.
  */
 export function useInterceptedNavigation<T>(handler: NavigationHandler<T>): {
   readonly generation: number;
+  readonly shown: Shown;
 } {
   // The handler is read at event time, not at render time, so a re-created
   // object per render costs nothing and needs no memoization at the call
@@ -279,6 +287,10 @@ export function useInterceptedNavigation<T>(handler: NavigationHandler<T>): {
   // values on screen.
   const [traversed, setTraversed] = useState(-1);
   const traversedOnScreen = useDeferredValue(traversed);
+  // 木と同じく遅らせて、ページの切り替えの木が画面に出る commit で動かす。
+  // 急ぎの描画で動かすと、前のページが残っている間に新しいページを数える
+  const [pageShown, setPageShown] = useState<Shown>(DOCUMENT_LOAD);
+  const pageShownOnScreen = useDeferredValue(pageShown);
 
   // The pathname whose tree is on screen — not `location.pathname`. Under
   // interception the URL commits before the tree arrives, so while a page is
@@ -453,13 +465,28 @@ export function useInterceptedNavigation<T>(handler: NavigationHandler<T>): {
           // moves in the same background commit as the host's — and names
           // which navigation that commit belongs to.
           setApplied(id);
+          if (!inPlace) {
+            setPageShown({
+              id,
+              page: { url: url.href, navigationType: event.navigationType },
+            });
+          }
           await committed;
         },
       });
     };
+    const onPageShow = (event: PageTransitionEvent): void => {
+      if (!event.persisted) return;
+      setPageShown({
+        id: count.current++,
+        page: { url: location.href, navigationType: 'traverse' },
+      });
+    };
     navigation.addEventListener('navigate', onNavigate);
+    window.addEventListener('pageshow', onPageShow);
     return () => {
       navigation.removeEventListener('navigate', onNavigate);
+      window.removeEventListener('pageshow', onPageShow);
       steps.stop();
     };
   }, []);
@@ -504,5 +531,5 @@ export function useInterceptedNavigation<T>(handler: NavigationHandler<T>): {
     });
   }, [applied, onScreen]);
 
-  return { generation: onScreen };
+  return { generation: onScreen, shown: pageShownOnScreen };
 }

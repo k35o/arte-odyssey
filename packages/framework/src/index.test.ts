@@ -24,6 +24,8 @@ const WITHHELD: Readonly<Record<string, string>> = {
   useInterceptedNavigation:
     "a seam the framework's client runtime is built from",
   TreePathname: "a seam the framework's client runtime is built from",
+  ShownPage: "a seam the framework's client runtime is built from",
+  Shown: 'what useInterceptedNavigation returns for ShownPage, the runtime’s',
   NavigationHandler: "the handler of useInterceptedNavigation, the runtime's",
   withoutBase:
     'the framework takes the base off a request before anything reads the pathname',

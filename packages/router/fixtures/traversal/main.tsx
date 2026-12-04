@@ -4,14 +4,35 @@ import { createRoot } from 'react-dom/client';
 
 import { defineRoutes } from '../../src/define-routes';
 import { usePathname } from '../../src/location';
+import { usePageShow } from '../../src/page-show';
 import { Router } from '../../src/router';
 import { List, Measured } from './list';
 
-const AboutPage: FC = () => <h1>about</h1>;
+declare global {
+  /** Every page shown, as `<navigationType> <pathname><search>`, in order. */
+  var shows: string[];
+}
+
+globalThis.shows = [];
+
+const Shows: FC = () => {
+  usePageShow(({ url, navigationType }) => {
+    shows.push(`${navigationType} ${url.pathname}${url.search}`);
+  });
+  return null;
+};
+
+const AboutPage: FC = () => (
+  <>
+    <Shows />
+    <h1>about</h1>
+  </>
+);
 
 // 十分に背の高いページ。離れた位置を戻ってきたときに確かめる
 const TallPage: FC = () => (
   <div style={{ height: '5000px' }}>
+    <Shows />
     <h1>tall</h1>
   </div>
 );
@@ -45,6 +66,7 @@ const ListPage: FC = () => {
   const shown = useDeferredValue(q);
   return (
     <>
+      <Shows />
       <h1>list</h1>
       <input aria-label="q" readOnly value={q} />
       <List few={shown === 'few'} />

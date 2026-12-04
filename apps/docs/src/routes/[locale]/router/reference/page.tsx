@@ -43,6 +43,7 @@ const HOST_EXAMPLE = `'use client';
 import {
   NavigationGeneration,
   PathnameProvider,
+  ShownPage,
   useInterceptedNavigation,
 } from '@k8ordo/router';
 import { useDeferredValue, useState } from 'react';
@@ -52,17 +53,17 @@ type Props = { initial: ReactNode; pathname: string };
 
 export function ArticleHost({ initial, pathname }: Props) {
   const [latest, setLatest] = useState(initial);
-  const { generation } = useInterceptedNavigation<ReactNode>({
+  const { generation, shown } = useInterceptedNavigation<ReactNode>({
     claim: (url) => url.pathname.startsWith('/articles/'),
     load: (url, signal) => loadArticle(url, signal),
     apply: setLatest,
   });
-  const shown = useDeferredValue(latest);
+  const current = useDeferredValue(latest);
 
   return (
     <PathnameProvider pathname={pathname}>
       <NavigationGeneration value={generation}>
-        {shown}
+        <ShownPage value={shown}>{current}</ShownPage>
       </NavigationGeneration>
     </PathnameProvider>
   );
@@ -235,6 +236,22 @@ export default function RouterReferencePage() {
       />
 
       <ApiEntry
+        caveats={t.pageShowHookCaveats}
+        from={FROM}
+        id="use-page-show"
+        name="usePageShow"
+        params={[
+          {
+            name: 'callback',
+            type: '(page: PageShow) => void',
+            description: t.pageShowHookCallback,
+          },
+        ]}
+        signature="usePageShow(callback: (page: PageShow) => void): void"
+        summary={t.pageShowHookSummary}
+      />
+
+      <ApiEntry
         caveats={t.paramsHookCaveats}
         from={FROM}
         id="use-params"
@@ -383,6 +400,20 @@ export default function RouterReferencePage() {
       />
 
       <ApiEntry
+        caveats={t.generationCaveats}
+        from={FROM}
+        id="shown-page"
+        name="ShownPage"
+        params={[
+          { name: 'value', type: 'Shown', description: t.shownPageValue },
+        ]}
+        signature={`<ShownPage value={shown}>
+  {children}
+</ShownPage>`}
+        summary={t.shownPageSummary}
+      />
+
+      <ApiEntry
         caveats={t.interceptHookCaveats}
         from={FROM}
         id="use-intercepted-navigation"
@@ -395,12 +426,12 @@ export default function RouterReferencePage() {
           },
         ]}
         returns={{
-          type: '{ readonly generation: number }',
+          type: '{ readonly generation: number; readonly shown: Shown }',
           description: t.interceptHookReturns,
         }}
         signature={`useInterceptedNavigation<T>(
   handler: NavigationHandler<T>,
-): { readonly generation: number }`}
+): { readonly generation: number; readonly shown: Shown }`}
         summary={t.interceptHookSummary}
       >
         <CodeBlock
@@ -611,6 +642,25 @@ export default function RouterReferencePage() {
   refresh?: (url: URL) => boolean;
 };`}
         summary={t.navigationHandlerSummary}
+      />
+
+      <ApiEntry
+        fields={[
+          { name: 'url', type: 'URL', description: t.pageShowTypeUrl },
+          {
+            name: 'navigationType',
+            type: 'NavigationType',
+            description: t.pageShowTypeNavigationType,
+          },
+        ]}
+        from={FROM}
+        id="page-show"
+        name="PageShow"
+        signature={`type PageShow = {
+  readonly url: URL;
+  readonly navigationType: NavigationType;
+};`}
+        summary={t.pageShowTypeSummary}
       />
 
       <ApiEntry

@@ -561,18 +561,28 @@ export const viewsTitle = message({
 });
 
 export const viewsWhen = message({
-  ja: 'ページの切り替えは文書の読み込みではなく、`pushState`でもありません。ルーターはNavigation APIで切り替えるので、読み込みだけを数える計測や、History APIを見張る計測には数えられません。切り替えが終わった時点は、ブラウザの`navigatesuccess`イベントでわかります。新しいページが画面に出て、`<title>`も替わったあとに発火します。',
-  en: 'A page change is not a document load, and it is not `pushState` either. The router changes pages through the Navigation API, so a tool that counts only loads, or that watches the History API, misses it. The browser’s `navigatesuccess` event says when a change is done: it fires once the new page is on screen with its `<title>` in place.',
+  ja: 'この部品をルートレイアウトから描くと、訪問者に表示されたすべてのページで`usePageShow`のcallbackが呼ばれます。文書の読み込みと、戻る/進むを含むページの移動と、バックフォワードキャッシュからの復元が対象です。クエリやフラグメントだけの変更では呼ばれません。`search`をexportするページを新しいクエリで描き直したときも呼ばれません。',
+  en: 'Rendered from the root layout, this calls the callback of `usePageShow` for every page the visitor is shown: the document’s load, each page change with going back and forward included, and the back/forward cache bringing the document back. A change of only the query or the fragment does not call it, nor does a page that exports `search` rendered again for a new query.',
 });
 
-export const viewsWhere = message({
-  ja: 'この部品はルートレイアウトから描きます。同じリスナーは、Reactを使わない素のスクリプトにも書けます。クエリやフラグメントだけの変更も`navigatesuccess`を発火するので、pathnameが変わったときだけ数えます。',
-  en: 'Render this component from the root layout. The same listener works in a plain script with no React. A change of only the search or the fragment fires `navigatesuccess` too, so count only when the pathname moved.',
+export const viewsWhy = message({
+  ja: 'ページの切り替えは文書の読み込みではなく、`pushState`でもありません。ルーターはNavigation APIで切り替えるので、読み込みだけを数える計測や、History APIを見張る計測には数えられません。計測ツール自身の「履歴の変更を数える」設定は切ります。切らないと、ページの切り替えを2回数えます。',
+  en: 'A page change is not a document load, and it is not `pushState` either. The router changes pages through the Navigation API, so a tool that counts only loads, or that watches the History API, misses it. Turn off the tool’s own counting of history changes, or page changes are counted twice.',
 });
 
-export const viewsNot = message({
-  ja: '`usePathname()`が変わった時点では数えません。`usePathname()`はURLに従い、ルーターは次のページが届く前にURLを書き換えるので、その時点の`<title>`はまだ離れるページのものです。計測ツール自身の「履歴の変更を数える」設定も切ります。戻る/進むは`popstate`も発火するので、切らないと2回数えられます。',
-  en: 'Do not count when `usePathname()` changes. It follows the URL, which the router commits before the next page arrives, so the `<title>` at that moment is still the page being left. Turn off the tool’s own counting of history changes as well: going back and forward still fires `popstate`, and those views would be counted twice.',
+export const viewsPage = message({
+  ja: '1つのページだけで数えるものは、そのページから描きます。paramはページから受け取れます。callbackが呼ばれる時機と受け取る値は、ルーターの',
+  en: 'A count that belongs to one page is rendered from that page, where its params are at hand. When the callback runs and what it receives are in the router’s ',
+});
+
+export const viewsPageLink = message({
+  ja: '現在地',
+  en: 'Location',
+});
+
+export const viewsPageAfter = message({
+  ja: 'のページにあります。',
+  en: ' page.',
 });
 
 export const mdxTitle = message({

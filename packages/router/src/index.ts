@@ -44,4 +44,6 @@ export type {
   RouteContext,
 } from './register';
 export { Outlet } from './outlet';
+export { ShownPage, usePageShow } from './page-show';
+export type { PageShow, Shown } from './page-show';
 export { Router, useParams, useRoute } from './router';

@@ -771,44 +771,54 @@ is not a fallback chain — React renders both.
 
 ## Counting page views
 
-A page change here is not a document load, and it is not `pushState`
-either — the router commits it through the Navigation API — so an analytics
-script that counts only loads, or that watches the History API, misses
-it. The platform says when a page change is done: `navigatesuccess` fires
-once the new page is on screen, its `<title>` in place.
-
 ```tsx
 'use client';
 
-import { useEffect } from 'react';
+import { usePageShow } from '@k8ordo/framework';
 
 export function PageViews() {
-  useEffect(() => {
-    let counted = location.pathname;
-    const count = () => {
-      // a search or a fragment that moved is a navigation too
-      if (location.pathname === counted) return;
-      counted = location.pathname;
-      gtag('event', 'page_view', {
-        page_location: location.href,
-        page_title: document.title,
-      });
-    };
-    navigation.addEventListener('navigatesuccess', count);
-    return () => {
-      navigation.removeEventListener('navigatesuccess', count);
-    };
-  }, []);
+  usePageShow(({ url }) => {
+    gtag('event', 'page_view', {
+      page_location: url.href,
+      page_title: document.title,
+    });
+  });
   return null;
 }
 ```
 
-Render it from the root layout; the same listener works from a plain
-script with no React at all. `usePathname()` is not the moment to count
-from: it follows the URL, which the router commits before the next page
-arrives, so the title read then is still the page being left. Turn off the
-tool's own counting of history changes as well — going back and forward
-still fires `popstate`, and those views would be counted twice.
+Render it from the root layout and it hears every page the visitor is shown:
+the document's load, each page change — going back and forward included —
+and the back/forward cache bringing the document back. A page change here is
+not a document load, and it is not `pushState` either — the router commits
+it through the Navigation API — so an analytics script that counts only
+loads, or that watches the History API, misses it. `usePageShow` runs after
+the new page is painted, its `<title>` in place, and not for a navigation
+that keeps the pathname: a search or a fragment that moved, or a page that
+exports `search` rendered again for a new one.
+
+A count that belongs to one page goes in that page, where its params are at
+hand:
+
+```tsx
+'use client';
+
+import { usePageShow } from '@k8ordo/framework';
+
+export function ViewCounter({ slug }: { slug: string }) {
+  usePageShow(() => {
+    void fetch(`/api/posts/${slug}/views`, { method: 'POST', keepalive: true });
+  });
+  return null;
+}
+```
+
+`usePathname()` is not the moment to count from: it follows the URL, which
+the router commits before the next page arrives, so the title read then is
+still the page being left. Turn off the tool's own counting of history
+changes as well, or the page changes are counted twice. The router's guide
+has the rest — the `navigationType` the callback receives, and what happens
+to a component that appears after its page.
 
 ## MDX
 

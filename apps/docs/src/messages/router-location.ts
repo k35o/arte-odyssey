@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: 'ブラウザが今開いているパスを読んで、現在のページへのリンクに`aria-current`を付けたり、読み込み中のページを表示したりします。',
-  en: 'Read the path the browser is on, to set `aria-current` on the link to the current page or show which page is loading.',
+  ja: 'ブラウザが今開いているパスを読んで、現在のページへのリンクに`aria-current`を付けたり、読み込み中のページを表示したりします。表示されたページを数えることもできます。',
+  en: 'Read the path the browser is on, to set `aria-current` on the link to the current page or show which page is loading. You can also count the pages shown.',
 });
 
 export const pathnameTitle = message({
@@ -122,6 +122,26 @@ export const pendingWhy = message({
 export const pendingWhen = message({
   ja: '値はナビゲーションが始まった時点で入り、新しいページが画面に出ると`null`に戻ります。ナビゲーションの中断や読み込みの失敗でも`null`に戻ります。クエリだけを変える更新では、ページが読み込み直さない限り値は入りません。',
   en: 'It is set as the navigation starts and goes back to `null` once the new page is on screen, or when the navigation is abandoned or fails to load. An update that changes only the query does not set it, unless the page loads again for it.',
+});
+
+export const showTitle = message({
+  ja: 'ページの表示',
+  en: 'Page views',
+});
+
+export const showCalls = message({
+  ja: '`usePageShow`は、そのコンポーネントを含むページが表示されるたびにcallbackを呼びます。ルートレイアウトに置けばすべてのページで呼ばれ、ページに置けばそのページだけで呼ばれます。',
+  en: '`usePageShow` calls the callback each time a page with the component on it is shown. In the root layout it is called for every page, and in a page only for that page.',
+});
+
+export const showWhen = message({
+  ja: 'ページが表示されるのは、文書を読み込んだとき、別のページへ移ったとき、バックフォワードキャッシュから文書が戻ったときです。別のページへの移動には、リンクと`navigation.navigate()`と戻る/進むが含まれます。クエリやフラグメントだけの変更と、読み込み中に取り消した移動では呼びません。',
+  en: 'A page is shown when the document loads, when the visitor moves to another page, and when the back/forward cache brings the document back. Moving to another page includes a link, `navigation.navigate()`, and going back or forward. A change of only the query or the fragment does not call it, nor does a move called off while it loads.',
+});
+
+export const showOnce = message({
+  ja: '呼ぶのは新しいページを描画したあとで、`<title>`はもう新しいページのものです。1つのコンポーネントで、1回の表示につき1回だけ呼びます。ページが表示されたあとで現れたコンポーネントは、現れたときにそのページの分を1回呼びます。',
+  en: 'It calls back after the new page is painted, with its `<title>` in place, and once per component for each page shown. A component that appears after its page was shown calls back for that page when it appears.',
 });
 
 export const paramsTitle = message({
