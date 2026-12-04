@@ -1,5 +1,6 @@
 import {
   acceptLocale,
+  currentLocale,
   hydratingPathnameSlot,
   localeSetSlot,
 } from '@k8ordo/contracts';
@@ -12,7 +13,6 @@ import {
   vi,
 } from 'vite-plus/test';
 
-import { currentLocale } from './current';
 import { defineLocales } from './locales';
 import { message } from './message';
 

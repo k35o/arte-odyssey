@@ -1,5 +1,6 @@
 import {
   acceptLocale,
+  currentLocale,
   localeSetSlot,
   localeStorageSlot,
 } from '@k8ordo/contracts';
@@ -7,7 +8,6 @@ import { read } from '@k8ordo/field';
 import type { ValueOf } from '@k8ordo/field';
 import { beforeEach, describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
-import { currentLocale } from './current';
 import { defineLocales } from './locales';
 import { message } from './message';
 
@@ -359,7 +359,7 @@ describe('getLocale / run (server)', () => {
   });
 });
 
-describe('currentLocale', () => {
+describe('currentLocale, the locale a library reads through @k8ordo/contracts', () => {
   it('is the locale named, else the default of the set', () => {
     defineLocales({ locales: { ja, en } });
     expect(currentLocale()).toBe('ja');

@@ -1,4 +1,5 @@
-import { currentLocale } from './current';
+import { currentLocale } from '@k8ordo/contracts';
+
 import type { RegisteredLocale } from './register';
 
 /**
@@ -42,7 +43,7 @@ export function message<A extends readonly unknown[]>(
   // し得る呼び出しはバンドラに副作用と見なされ、使われない文言が消えなく
   // なる。欠けは描画で言う。
   return (...args: A): string => {
-    const locale = currentLocale();
+    const locale = currentLocale() as RegisteredLocale | null;
     if (locale === null) {
       throw new TypeError(
         'message: no locale set is defined here — the module that calls defineLocales has to run before any message, in the browser too (under @k8ordo/framework, export it as locales from src/i18n.ts; a test imports that file from its setupFiles, and Storybook from .storybook/preview.tsx)',

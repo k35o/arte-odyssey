@@ -1,7 +1,6 @@
-import { acceptLocale } from '@k8ordo/contracts';
+import { acceptLocale, currentLocale } from '@k8ordo/contracts';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
-import { currentLocale } from './current';
 import { defineLocales } from './locales';
 import { message } from './message';
 import { resetLocaleRegistry } from './testing';
@@ -21,7 +20,7 @@ afterEach(() => {
 });
 
 describe('resetLocaleRegistry', () => {
-  it('leaves no locale set, so a message refuses and the current locale is null', () => {
+  it('leaves no locale set, so a message refuses and a library reads no locale', () => {
     defineLocales({ locales: { ja: tokyo, en: utc } });
     const home = message({ ja: 'ホーム', en: 'Home' });
     expect(home()).toBe('ホーム');

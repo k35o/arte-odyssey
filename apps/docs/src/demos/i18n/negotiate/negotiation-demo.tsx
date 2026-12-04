@@ -1,6 +1,5 @@
 'use client';
 
-import { parseAcceptLanguage } from '@k8ordo/i18n';
 import { Badge, Button, Code, FormControl, TextField } from '@k8ordo/ui';
 import { useId, useState } from 'react';
 
@@ -30,8 +29,35 @@ const languageOf = (tag: string): string | null => {
   }
 };
 
-// 答えそのものは locales.negotiate が出す。ここはタグごとの「なぜ」を
-// 見せるためだけに、同じ規則（完全一致 → 言語 → 飛ばす）で分類する。
+// 答えそのものは locales.negotiateRequest が出す。ここはヘッダーの並びと
+// タグごとの「なぜ」を見せるためだけに、同じ規則（q の順、同じ q は書いた順、
+// q が 0 以下と * は落とす／完全一致 → 言語 → 飛ばす）でなぞる。
+const preferencesOf = (header: string): string[] =>
+  header
+    .split(',')
+    .flatMap((part, index) => {
+      const [rawTag = '', ...params] = part.split(';');
+      const tag = rawTag.trim();
+      if (tag === '' || tag === '*') return [];
+      const q = params
+        .map((param) => param.split('='))
+        .find(([name]) => name.trim().toLowerCase() === 'q')?.[1];
+      const weight = q === undefined ? 1 : Number(q.trim());
+      const quality = Number.isNaN(weight) ? 1 : weight;
+      return quality > 0 ? [{ tag, quality, index }] : [];
+    })
+    .toSorted((a, b) => b.quality - a.quality || a.index - b.index)
+    .map(({ tag }) => tag);
+
+// ヘッダーに載らない文字（Latin-1 の外）は、ブラウザが送れない
+const requestWith = (header: string): { headers: Headers } | null => {
+  try {
+    return { headers: new Headers({ 'accept-language': header }) };
+  } catch {
+    return null;
+  }
+};
+
 const stepFor = (tag: string): Step => {
   const exact = locales.all.find(
     (locale) => locale.toLowerCase() === tag.toLowerCase(),
@@ -75,10 +101,14 @@ export function NegotiationDemo() {
   const text = m.i18nNegotiate;
   const presetsId = useId();
   const [header, setHeader] = useState<string>(PRESETS[0]);
-  const requested = parseAcceptLanguage(header);
-  const steps = requested.map((tag) => ({ tag, step: stepFor(tag) }));
+  const steps = preferencesOf(header).map((tag) => ({
+    tag,
+    step: stepFor(tag),
+  }));
   const decidedAt = steps.findIndex(({ step }) => decides(step));
-  const answer = locales.negotiate(requested);
+  const request = requestWith(header);
+  const answer =
+    request === null ? locales.default : locales.negotiateRequest(request);
 
   return (
     <div className={styles.root}>

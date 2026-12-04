@@ -54,12 +54,11 @@ export type Locales<
   readonly is: (value: unknown) => value is L;
   /**
    * The best supported locale for a preference list — `navigator.languages`
-   * in the browser, `parseAcceptLanguage(header)` on a server. Each requested
-   * tag is tried in order — the exact tag, then the first supported locale
-   * that speaks its language — and nothing matching is the default. A tag
-   * that is not BCP 47 is skipped, not thrown on: the list is user input.
-   * So are `null` and `undefined`, a choice not made yet:
-   * `negotiate([saved?.value, ...navigator.languages])`.
+   * in the browser. Each requested tag is tried in order — the exact tag,
+   * then the first supported locale that speaks its language — and nothing
+   * matching is the default. A tag that is not BCP 47 is skipped, not thrown
+   * on: the list is user input. So are `null` and `undefined`, a choice not
+   * made yet: `negotiate([saved?.value, ...navigator.languages])`.
    */
   readonly negotiate: (requested: Iterable<string | null | undefined>) => L;
   /**
