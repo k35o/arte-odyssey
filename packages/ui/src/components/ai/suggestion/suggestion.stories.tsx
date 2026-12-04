@@ -4,21 +4,21 @@ import { Suggestion } from '.';
 import preview from '../../../../.storybook/preview';
 
 const meta = preview
-  .type<{ args: { onSelect: (value: string) => void } }>()
+  .type<{ args: { onAction: (value: string) => void } }>()
   .meta({
     title: 'components/ai/suggestion',
     args: {
-      onSelect: fn(),
+      onAction: fn(),
     },
-    render: ({ onSelect }) => (
+    render: ({ onAction }) => (
       <Suggestion.List>
-        <Suggestion.Item onSelect={onSelect} value="使い方を教えて">
+        <Suggestion.Item onAction={onAction} value="使い方を教えて">
           使い方を教えて
         </Suggestion.Item>
-        <Suggestion.Item onSelect={onSelect} value="サンプルを見せて">
+        <Suggestion.Item onAction={onAction} value="サンプルを見せて">
           サンプルを見せて
         </Suggestion.Item>
-        <Suggestion.Item onSelect={onSelect} value="料金は？">
+        <Suggestion.Item onAction={onAction} value="料金は？">
           料金は？
         </Suggestion.Item>
       </Suggestion.List>
@@ -30,6 +30,6 @@ export const Default = meta.story({
     await userEvent.click(
       canvas.getByRole('button', { name: '使い方を教えて' }),
     );
-    await expect(args.onSelect).toHaveBeenCalledWith('使い方を教えて');
+    await expect(args.onAction).toHaveBeenCalledWith('使い方を教えて');
   },
 });

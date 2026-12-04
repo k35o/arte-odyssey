@@ -4823,7 +4823,7 @@
           "required": false
         },
         {
-          "name": "onSelect",
+          "name": "onAction",
           "types": ["(value: string) => void"],
           "defaultValue": null,
           "required": false

@@ -384,14 +384,14 @@ Dangerous schemes such as `javascript:` are neutralized by rehype-harden regardl
 
 ## Suggestion
 
-Suggested prompts shown as chips. Clicking one passes its `value` to `onSelect`.
+Suggested prompts shown as chips. Clicking one passes its `value` to `onAction`, the name every pressable item in the library uses.
 
 ```tsx
 import { Suggestion } from '@k8ordo/ui/ai';
 
 <Suggestion.List>
-  <Suggestion.Item onSelect={send} value="Tell me about IME support" />
-  <Suggestion.Item onSelect={send} value="streaming">
+  <Suggestion.Item onAction={send} value="Tell me about IME support" />
+  <Suggestion.Item onAction={send} value="streaming">
     How does streaming display work?
   </Suggestion.Item>
 </Suggestion.List>;
@@ -404,7 +404,7 @@ Props (Suggestion.List):
 Props (Suggestion.Item):
 
 - `value`: string (required; also serves as the visible text when children is omitted)
-- `onSelect`: `(value: string) => void`
+- `onAction`: `(value: string) => void`
 
 ## ToolInvocation
 
