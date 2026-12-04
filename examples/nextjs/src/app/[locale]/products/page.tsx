@@ -1,5 +1,6 @@
 import { formFields } from '@k8ordo/form/server';
 import { accept } from '@k8ordo/i18n/next';
+import { StateSeed } from '@k8ordo/state';
 import { Heading, Stack } from '@k8ordo/ui';
 import Link from 'next/link';
 
@@ -13,31 +14,34 @@ export default async function ProductsPage({
   searchParams,
 }: PageProps<'/[locale]/products'>) {
   await accept();
-  const url = productsState.parseUrl(await searchParams);
+  const search = await searchParams;
+  const url = productsState.parseUrl(search);
   const locale = locales.getLocale();
   const products = PRODUCTS.filter(
     (product) =>
       product.name.includes(url.q) && (!url.inStock || product.inStock),
   );
   return (
-    <Stack direction="column" gap="lg">
-      <Heading level="h1">{title()}</Heading>
-      <ProductFilter fields={formFields(productsForm)} initialUrl={url} />
-      <ul data-testid="products">
-        {products.map((product) => (
-          <li key={product.id}>{product.name}</li>
-        ))}
-      </ul>
-      <nav className="flex gap-4">
-        <Link
-          href={productsState.href(`/${locale}/products`, { inStock: true })}
-        >
-          {showInStock()}
-        </Link>
-        <Link href={productsState.href(`/${locale}/products`, {})}>
-          {showAll()}
-        </Link>
-      </nav>
-    </Stack>
+    <StateSeed search={search}>
+      <Stack direction="column" gap="lg">
+        <Heading level="h1">{title()}</Heading>
+        <ProductFilter fields={formFields(productsForm, { values: url })} />
+        <ul data-testid="products">
+          {products.map((product) => (
+            <li key={product.id}>{product.name}</li>
+          ))}
+        </ul>
+        <nav className="flex gap-4">
+          <Link
+            href={productsState.href(`/${locale}/products`, { inStock: true })}
+          >
+            {showInStock()}
+          </Link>
+          <Link href={productsState.href(`/${locale}/products`, {})}>
+            {showAll()}
+          </Link>
+        </nav>
+      </Stack>
+    </StateSeed>
   );
 }

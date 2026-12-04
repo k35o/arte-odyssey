@@ -10,6 +10,7 @@ import { render } from 'vitest-browser-react';
 import { defineCookieState } from './cookie-state';
 import { defineMemoryState } from './memory-state';
 import { definePageState } from './page-state';
+import { StateSeed } from './state-seed';
 import { defineLocalState, defineSessionState } from './storage-state';
 import type { UpdateHandle } from './store/core';
 import { mountPageUrl } from './testing';
@@ -503,6 +504,67 @@ it('a run of hash writes is thinned like any other url write', async () => {
   expect(navigations - before).toBe(2);
 });
 
+const QueryProbe: FC<{ seen: string[] }> = ({ seen }) => {
+  const [{ q }] = useAppState(listState, ['q']);
+  useLayoutEffect(() => {
+    seen.push(q);
+  });
+  return <p>{q}</p>;
+};
+
+it("the server render shows the page's search when seeded, and hydration keeps it", async () => {
+  restore();
+  restore = mountPageUrl({ search: 'q=shoes' });
+  const seen: string[] = [];
+
+  const app = hydrate(
+    <StateSeed search={{ q: 'shoes' }}>
+      <QueryProbe seen={seen} />
+    </StateSeed>,
+  );
+  expect(app.container.textContent).toBe('shoes');
+  await vi.waitFor(() => {
+    expect(seen).toContain('shoes');
+  });
+  await frame();
+
+  expect(seen).not.toContain('');
+  app.unmount();
+});
+
+it('lays the search of a page over the cookies a layout seeded', async () => {
+  restore();
+  restore = mountPageUrl({ search: 'q=shoes' });
+  await cookieStore.set(
+    densityState.cookieName,
+    densityCookie({ density: 'compact' }),
+  );
+  committed.length = 0;
+  const seen: string[] = [];
+
+  const app = hydrate(
+    <StateSeed
+      cookies={cookieList({
+        [densityState.cookieName]: '{"density":"compact","fontSize":16}',
+      })}
+    >
+      <StateSeed search={new URLSearchParams('q=shoes')}>
+        <QueryProbe seen={seen} />
+        <DensityProbe />
+      </StateSeed>
+    </StateSeed>,
+  );
+  expect(app.container.textContent).toBe('shoescompact');
+  await vi.waitFor(() => {
+    expect(committed).toContain('compact');
+  });
+  await frame();
+
+  expect(seen).not.toContain('');
+  expect(committed).not.toContain('comfortable');
+  app.unmount();
+});
+
 it('the server render shows the default and hydration takes the fragment', async () => {
   await moveToFragment('6');
   const host = document.createElement('div');
@@ -961,27 +1023,26 @@ const TwoBatches: FC = () => {
 const committed: string[] = [];
 const committedViews: string[] = [];
 
-const VersionProbe: FC<{
-  initialCookie?: { view: 'grid' | 'table'; pageSize: number };
-}> = ({ initialCookie }) => {
-  const [{ view }] = useAppState(versionedCookie, ['view'], { initialCookie });
+const VersionProbe: FC = () => {
+  const [{ view }] = useAppState(versionedCookie, ['view']);
   useLayoutEffect(() => {
     committedViews.push(view);
   });
   return <p>{view}</p>;
 };
 
-const DensityProbe: FC<{ initialCookie?: DensityValues }> = ({
-  initialCookie,
-}) => {
-  const [{ density }] = useAppState(densityState, ['density'], {
-    initialCookie,
-  });
+const DensityProbe: FC = () => {
+  const [{ density }] = useAppState(densityState, ['density']);
   useLayoutEffect(() => {
     committed.push(density);
   });
   return <p>{density}</p>;
 };
+
+const cookieList = (cookies: Record<string, string>) => ({
+  getAll: () =>
+    Object.entries(cookies).map(([name, value]) => ({ name, value })),
+});
 
 const hydrate = (
   element: ReactElement,
@@ -1093,12 +1154,16 @@ it("the server render shows the request's cookie and hydration keeps it", async 
     densityState.cookieName,
     densityCookie({ density: 'compact' }),
   );
-  // サーバーでページが読む request.cookies は、値を復号済みで持っている
-  const initialCookie = densityState.parseCookies(
-    new Map([[densityState.cookieName, '{"density":"compact","fontSize":16}']]),
+  // サーバーが受け取るリクエストの Cookie は、値を復号済みで持っている
+  const app = hydrate(
+    <StateSeed
+      cookies={cookieList({
+        [densityState.cookieName]: '{"density":"compact","fontSize":16}',
+      })}
+    >
+      <DensityProbe />
+    </StateSeed>,
   );
-
-  const app = hydrate(<DensityProbe initialCookie={initialCookie} />);
   await vi.waitFor(() => {
     expect(committed).toContain('compact');
   });
@@ -1428,6 +1493,9 @@ it("another frame's sessionStorage write flows in through the storage event", as
 });
 
 // v1 は { layout: 'list' | 'cards' } を書いていた。v2 で view に改名した
+const failure = (message: string, cause: unknown): unknown =>
+  expect.objectContaining({ message, cause });
+
 const versionedFields = {
   view: field.enum(['grid', 'table'], { default: 'grid' }),
   pageSize: field.number({ default: 20 }),
@@ -1546,7 +1614,12 @@ it('a local row a failing migrate cannot turn stays as it was, and the error is 
     expect(localStorage.getItem('k8ordo-state:failing')).toBe(
       '[1,{"layout":"list"}]',
     );
-    expect(reported).toHaveBeenCalledExactlyOnceWith(thrown);
+    expect(reported).toHaveBeenCalledExactlyOnceWith(
+      failure(
+        'useAppState: the migrate of "failing" threw on the localStorage row k8ordo-state:failing, which reads as nothing stored and is left as it is',
+        thrown,
+      ),
+    );
   } finally {
     reported.mockRestore();
     localStorage.removeItem('k8ordo-state:failing');
@@ -1584,7 +1657,12 @@ it('a local row a failing migrate cannot turn survives an update, whose value st
     await screen.getByRole('button').click();
 
     await expect.element(screen.getByRole('button')).toHaveTextContent('table');
-    await expect((handle as UpdateHandle).committed).rejects.toBe(thrown);
+    await expect((handle as UpdateHandle).committed).rejects.toStrictEqual(
+      failure(
+        'update: the migrate of "failing-update" threw on the localStorage row k8ordo-state:failing-update, which is left as it is rather than written over',
+        thrown,
+      ),
+    );
     expect(localStorage.getItem('k8ordo-state:failing-update')).toBe(
       '[1,{"layout":"list"}]',
     );
@@ -1598,7 +1676,12 @@ it('a local row a failing migrate cannot turn survives an update, whose value st
 
     await frame();
     expect(screen.getByRole('button').element().textContent).toBe('table');
-    expect(reported).toHaveBeenCalledExactlyOnceWith(thrown);
+    expect(reported).toHaveBeenCalledExactlyOnceWith(
+      failure(
+        'useAppState: the migrate of "failing-update" threw on the localStorage row k8ordo-state:failing-update, which reads as nothing stored and is left as it is',
+        thrown,
+      ),
+    );
   } finally {
     reported.mockRestore();
     localStorage.removeItem('k8ordo-state:failing-update');
@@ -1625,7 +1708,10 @@ it('a different row a failing migrate cannot turn is reported again after the fi
       .element(screen.getByTestId('failing-view'))
       .toHaveTextContent('grid');
     expect(reported).toHaveBeenCalledExactlyOnceWith(
-      new Error('unexpected layout list'),
+      failure(
+        'useAppState: the migrate of "failing-another" threw on the localStorage row k8ordo-state:failing-another, which reads as nothing stored and is left as it is',
+        new Error('unexpected layout list'),
+      ),
     );
 
     localStorage.setItem(
@@ -1641,7 +1727,10 @@ it('a different row a failing migrate cannot turn is reported again after the fi
 
     expect(reported).toHaveBeenCalledTimes(2);
     expect(reported).toHaveBeenLastCalledWith(
-      new Error('unexpected layout cards'),
+      failure(
+        'useAppState: the migrate of "failing-another" threw on the localStorage row k8ordo-state:failing-another, which reads as nothing stored and is left as it is',
+        new Error('unexpected layout cards'),
+      ),
     );
   } finally {
     reported.mockRestore();
@@ -1677,11 +1766,15 @@ it("hydration of a migrated cookie shows the server's values without a flash", a
     encodeURIComponent('{"layout":"list"}'),
   );
   // サーバーも同じ migrate を通して読むので、ブラウザの最初の読み取りと一致する
-  const initialCookie = versionedCookie.parseCookies(
-    new Map([[versionedCookie.cookieName, '{"layout":"list"}']]),
+  const app = hydrate(
+    <StateSeed
+      cookies={cookieList({
+        [versionedCookie.cookieName]: '{"layout":"list"}',
+      })}
+    >
+      <VersionProbe />
+    </StateSeed>,
   );
-
-  const app = hydrate(<VersionProbe initialCookie={initialCookie} />);
   await vi.waitFor(() => {
     expect(committedViews).toContain('table');
   });
@@ -1951,7 +2044,12 @@ it('a cookie a failing migrate cannot turn stays as it was, and the error is rep
     expect(decodeURIComponent(cookie.value as string)).toBe(
       '[1,{"layout":"list"}]',
     );
-    expect(reported).toHaveBeenCalledExactlyOnceWith(thrown);
+    expect(reported).toHaveBeenCalledExactlyOnceWith(
+      failure(
+        'useAppState: the migrate of "failing" threw on the cookie k8ordo-state.failing, which reads as nothing stored and is left as it is',
+        thrown,
+      ),
+    );
   } finally {
     reported.mockRestore();
     await cookieStore.delete(failing.cookieName);
@@ -1992,7 +2090,12 @@ it('a cookie a failing migrate cannot turn survives an update, whose value stays
     await screen.getByRole('button').click();
 
     await expect.element(screen.getByRole('button')).toHaveTextContent('table');
-    await expect((handle as UpdateHandle).committed).rejects.toBe(thrown);
+    await expect((handle as UpdateHandle).committed).rejects.toStrictEqual(
+      failure(
+        'update: the migrate of "failing-update" threw on the cookie k8ordo-state.failing-update, which is left as it is rather than written over',
+        thrown,
+      ),
+    );
     const cookie = (await cookieStore.get(
       failing.cookieName,
     )) as CookieListItem;
@@ -2008,7 +2111,12 @@ it('a cookie a failing migrate cannot turn survives an update, whose value stays
 
     await frame();
     expect(screen.getByRole('button').element().textContent).toBe('table');
-    expect(reported).toHaveBeenCalledExactlyOnceWith(thrown);
+    expect(reported).toHaveBeenCalledExactlyOnceWith(
+      failure(
+        'useAppState: the migrate of "failing-update" threw on the cookie k8ordo-state.failing-update, which reads as nothing stored and is left as it is',
+        thrown,
+      ),
+    );
   } finally {
     reported.mockRestore();
     await cookieStore.delete(failing.cookieName);

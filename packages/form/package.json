@@ -38,6 +38,10 @@
       "types": "./dist/i18n/index.d.mts",
       "default": "./dist/i18n/index.mjs"
     },
+    "./testing": {
+      "types": "./dist/testing.d.mts",
+      "default": "./dist/testing.mjs"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -56,6 +60,7 @@
     "@arethetypeswrong/cli": "catalog:",
     "@k8ordo/contracts": "workspace:^",
     "@k8ordo/field": "workspace:^",
+    "@k8ordo/i18n": "workspace:^",
     "@k8ordo/state": "workspace:^",
     "@types/react": "catalog:",
     "@vitejs/plugin-react": "catalog:",
@@ -71,12 +76,16 @@
   },
   "peerDependencies": {
     "@k8ordo/field": "workspace:^",
+    "@k8ordo/i18n": "workspace:^",
     "@types/react": ">=19.3.0",
     "react": ">=19.3.0",
     "react-dom": ">=19.3.0",
     "typescript": ">=7.0.0"
   },
   "peerDependenciesMeta": {
+    "@k8ordo/i18n": {
+      "optional": true
+    },
     "@types/react": {
       "optional": true
     },

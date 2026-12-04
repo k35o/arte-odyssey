@@ -46,8 +46,8 @@ export const resetTitle = message({
 });
 
 export const resetRegistry = message({
-  ja: 'ストアはProviderの下にはなく、モジュールの中の登録表に残ります。`resetStateRegistry()`で登録表を空にしないと、前のテストの状態が次のテストに持ち越されます。`resetStateRegistry()`はテスト用の入り口`@k8ordo/state/testing`から読むので、アプリのバンドルには入りません。',
-  en: 'Stores live in a registry inside the module, not under a Provider. Unless `resetStateRegistry()` empties it, one test’s state carries into the next. It comes from `@k8ordo/state/testing`, the entry for tests, so nothing of it reaches the application’s bundle.',
+  ja: 'ストアはProviderの下にはなく、モジュールの中の登録表に残ります。`resetState()`で登録表を空にしないと、前のテストの状態が次のテストに持ち越されます。`resetState()`はテスト用の入り口`@k8ordo/state/testing`から読むので、アプリのバンドルには入りません。',
+  en: 'Stores live in a registry inside the module, not under a Provider. Unless `resetState()` empties it, one test’s state carries into the next. It comes from `@k8ordo/state/testing`, the entry for tests, so nothing of it reaches the application’s bundle.',
 });
 
 export const resetStored = message({
@@ -56,8 +56,8 @@ export const resetStored = message({
 });
 
 export const resetUnmount = message({
-  ja: '`resetStateRegistry()`の前に、コンポーネントをアンマウントします。マウントされたままのフックは、クロージャを通して古いストアを持ち続けます。',
-  en: 'Unmount components before calling `resetStateRegistry()`. A hook that is still mounted keeps its old store through closures.',
+  ja: '`resetState()`の前に、コンポーネントをアンマウントします。マウントされたままのフックは、クロージャを通して古いストアを持ち続けます。',
+  en: 'Unmount components before calling `resetState()`. A hook that is still mounted keeps its old store through closures.',
 });
 
 export const routerTitle = message({
@@ -71,8 +71,8 @@ export const routerIntercept = message({
 });
 
 export const routerHome = message({
-  ja: '`mountPageUrl()`は後始末の関数を返します。この関数は`resetStateRegistry()`を呼び、URLと履歴エントリの状態を呼ぶ前のものに戻します。VitestとStorybookは`beforeEach`が返した関数をテストのあとに呼ぶので、そのまま返せば足ります。',
-  en: '`mountPageUrl()` returns the cleanup. It calls `resetStateRegistry()` and puts back the URL and the history entry’s state as they were. Vitest and Storybook call what `beforeEach` returns after the test, so returning it is enough.',
+  ja: '`mountPageUrl()`は後始末の関数を返します。この関数は`resetState()`を呼び、URLと履歴エントリの状態を呼ぶ前のものに戻します。VitestとStorybookは`beforeEach`が返した関数をテストのあとに呼ぶので、そのまま返せば足ります。',
+  en: '`mountPageUrl()` returns the cleanup. It calls `resetState()` and puts back the URL and the history entry’s state as they were. Vitest and Storybook call what `beforeEach` returns after the test, so returning it is enough.',
 });
 
 export const routerUrl = message({

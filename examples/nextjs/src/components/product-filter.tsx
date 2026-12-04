@@ -1,6 +1,5 @@
 'use client';
 
-import type { ValuesOf } from '@k8ordo/field';
 import { useForm } from '@k8ordo/form';
 import type { FormFields } from '@k8ordo/form';
 import { useAppState } from '@k8ordo/state';
@@ -12,37 +11,24 @@ import type { productsForm } from '../state';
 
 type Props = {
   fields: FormFields<typeof productsForm>;
-  initialUrl: ValuesOf<typeof productsState.url>;
 };
 
-export function ProductFilter({ fields, initialUrl }: Props) {
+export function ProductFilter({ fields }: Props) {
   const form = useForm(fields);
   const q = form.field('q');
   const inStock = form.field('inStock');
-  const [current] = useAppState(productsState, { initialUrl });
+  const [current] = useAppState(productsState);
   return (
     <>
       <p data-testid="searching">{searching(current.q)}</p>
-      {/* Link で URL が変わっても入力は作り直されないので、URL の値ごとに作り直す */}
-      <form
-        className="flex flex-col gap-4"
-        key={productsState.href('', current)}
-        method="get"
-        {...form.props}
-      >
+      <form className="flex flex-col gap-4" method="get" {...form.props}>
         <FormControl
           errorText={q.error}
           label={keyword()}
-          renderInput={(props) => (
-            <TextField {...props} {...q.input} defaultValue={current.q} />
-          )}
+          renderInput={(props) => <TextField {...props} {...q.input} />}
           required={q.required}
         />
-        <Checkbox
-          {...inStock.input}
-          defaultChecked={current.inStock}
-          label={inStockOnly()}
-        />
+        <Checkbox {...inStock.input} label={inStockOnly()} />
         <Button type="submit" variant="solid">
           {search()}
         </Button>

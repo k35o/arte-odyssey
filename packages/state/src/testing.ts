@@ -1,8 +1,8 @@
 import { routerIntercepts } from '@k8ordo/contracts';
 
-import { resetStateRegistry } from './store/registry';
+import { resetState } from './store/registry';
 
-export { resetStateRegistry } from './store/registry';
+export { resetState } from './store/registry';
 
 export type PageUrl = {
   /** Params to add to the search the page already has, as written. */
@@ -33,7 +33,7 @@ const replace = (url: string, state: unknown): void => {
  * Storybook keep params of their own there — and in the spelling given.
  * Returns the cleanup: the stores are emptied, which drops any write still
  * waiting, and the URL and entry state found are put back. Unmount what was
- * rendered first, as for `resetStateRegistry()`.
+ * rendered first, as for `resetState()`.
  */
 export const mountPageUrl = ({ search, hash }: PageUrl = {}): (() => void) => {
   const found = {
@@ -53,7 +53,7 @@ export const mountPageUrl = ({ search, hash }: PageUrl = {}): (() => void) => {
   if (url.href !== found.url) replace(url.href, found.state);
 
   return () => {
-    resetStateRegistry();
+    resetState();
     // updateCurrentEntry は undefined の state を受け取らないので、URL が同じでも navigate で戻す
     replace(found.url, found.state);
     navigation.removeEventListener('navigate', interceptAsRouter);

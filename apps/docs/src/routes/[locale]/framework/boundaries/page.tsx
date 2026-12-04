@@ -272,6 +272,12 @@ export default function FrameworkBoundariesPage() {
           <Rich>{t.searchSplit()}</Rich>
         </p>
         <p>
+          <Rich>{t.searchRenderServer()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.searchRenderStatic()}</Rich>
+        </p>
+        <p>
           <Rich>{t.searchRender()}</Rich>
         </p>
         <p>

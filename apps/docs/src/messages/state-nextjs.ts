@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: 'Next.jsのApp Routerで`@k8ordo/state`を使えるようになります。サーバーで読んだ値の渡し方と、Next.jsで変わる点をたどります。',
-  en: 'Use `@k8ordo/state` under the Next.js App Router: hand the server-read values to the client, and know what changes under Next.js.',
+  ja: 'Next.jsのApp Routerで`@k8ordo/state`を使えるようになります。リクエストの値を最初の描画に渡す方法と、Next.jsで変わる点をたどります。',
+  en: 'Use `@k8ordo/state` under the Next.js App Router: seed the first render with the request’s values, and know what changes under Next.js.',
 });
 
 export const worksTitle = message({
@@ -40,9 +40,14 @@ export const serverHref = message({
   en: '`href` is a pure function, so it runs inside a Server Component as well.',
 });
 
-export const serverInitial = message({
-  ja: '読んだ値は、`initialUrl`としてClient Componentに渡します。サーバーの描画とハイドレーションの描画が、既定値でなくURLの値で行われます。',
-  en: 'Pass the values read to the Client Component as `initialUrl`. The server render and the hydration render then show the URL’s values, not the defaults.',
+export const serverSeed = message({
+  ja: '`StateSeed`の`search`には、`await searchParams`の値をそのまま渡します。`StateSeed`はServer Componentで描画します。ブラウザに渡るのは、クエリの文字列だけです。',
+  en: 'Hand `StateSeed` the value of `await searchParams` as its `search`, as it is. Render `StateSeed` in a Server Component; only the query, as a string, reaches the browser.',
+});
+
+export const serverFilters = message({
+  ja: '`Filters`は`useAppState(listState)`を呼ぶだけで、propsを受け取りません。`StateSeed`の下にあるページの状態は、渡したクエリを読みます。サーバーの描画とハイドレーションの描画が、既定値でなくURLの値で行われます。',
+  en: '`Filters` calls `useAppState(listState)` and takes no props. Every page state below a `StateSeed` reads the query it was given, so the server render and the hydration render show the URL’s values, not the defaults.',
 });
 
 export const cookieTitle = message({
@@ -50,14 +55,29 @@ export const cookieTitle = message({
   en: 'Cookie state',
 });
 
-export const cookieRead = message({
-  ja: 'Next.jsの`cookies()`の`get`は、`{ name, value }`のオブジェクトを返します。`parseCookies`には、値だけを返す`get`で包んで渡します。',
-  en: 'The `get` of Next.js’s `cookies()` returns a `{ name, value }` object. Wrap it in a `get` that returns the value alone, and pass that to `parseCookies`.',
+export const cookieSeed = message({
+  ja: 'Cookieの状態には、`StateSeed`の`cookies`に`await cookies()`をそのまま渡します。その下のCookieの状態は、サーバーの描画から保存した値で描画されます。ページに渡るのは、名前が`k8ordo-state.`で始まるCookieだけです。セッションのようなほかのCookieは、サーバーに残ります。',
+  en: 'For cookie state, hand `await cookies()` to `StateSeed`’s `cookies` as it is. Every cookie state below it renders the saved values from the server render on. Only the cookies whose names start with `k8ordo-state.` go into the page; other cookies, such as a session, stay on the server.',
+});
+
+export const cookieLayer = message({
+  ja: 'ページの`StateSeed`は、レイアウトの`StateSeed`に重ねて使えます。ページで渡した`search`は、レイアウトで渡した`cookies`に足されます。',
+  en: 'A page’s `StateSeed` goes over the layout’s: the `search` the page passes adds to the `cookies` the layout passed.',
+});
+
+export const cookieDynamic = message({
+  ja: 'Next.jsでは、`cookies()`を呼んだルートはリクエストごとに描画されます。ほかのルートを静的に保つなら、Cookieの状態を描画する部分だけを`StateSeed`で包みます。',
+  en: 'In Next.js, a route that calls `cookies()` renders per request. To keep other routes static, wrap only the part that renders a cookie state in `StateSeed`.',
 });
 
 export const cookieWrite = message({
-  ja: 'Server Actionで同じCookieを書くときは、`cookie()`の2つ目の引数にも同じ`get`を渡します。返る名前と値と属性を`set`に展開します。Next.jsの`set`も値をパーセントエンコードするので、ブラウザの`useAppState`がそのまま読めます。',
-  en: 'To write the same cookie from a Server Action, pass the same `get` as `cookie()`’s second argument, and spread the name, value and attributes it returns into `set`. Next.js’s `set` percent-encodes the value too, so `useAppState` in the browser reads it as it is.',
+  ja: 'Server Actionで同じCookieを書くときは、定義の`cookie()`を使います。Next.jsの`cookies()`の`get`は、`{ name, value }`のオブジェクトを返します。`cookie()`の2つ目の引数には、値だけを返す`get`で包んで渡します。サーバーのコードで値を読む`parseCookies`にも、同じ`get`を渡します。',
+  en: 'To write the same cookie from a Server Action, use the definition’s `cookie()`. The `get` of Next.js’s `cookies()` returns a `{ name, value }` object, so wrap it in a `get` that returns the value alone and pass that as `cookie()`’s second argument. `parseCookies`, which reads the values in server code, takes the same `get`.',
+});
+
+export const cookieSpread = message({
+  ja: '`cookie()`が返す名前と値と属性を、`set`に展開します。Next.jsの`set`も値をパーセントエンコードするので、ブラウザの`useAppState`がそのまま読めます。',
+  en: 'Spread the name, value and attributes `cookie()` returns into `set`. Next.js’s `set` percent-encodes the value too, so `useAppState` in the browser reads it as it is.',
 });
 
 export const typedTitle = message({

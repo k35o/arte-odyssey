@@ -208,7 +208,7 @@ export default async function ProductsPage({
   search,
 }: PageProps<'/products'>) {
   const products = await fetchProducts(search);
-  return <ProductList initialUrl={search} products={products} />;
+  return <ProductList products={products} />;
 }`;
 
 export default function FrameworkParamsPage() {
@@ -536,11 +536,11 @@ export default function FrameworkParamsPage() {
         <CodeBlock
           callouts={{
             7: t.searchSchemaCallout(),
-            13: t.searchInitialCallout(),
+            12: t.searchFetchCallout(),
           }}
           code={SEARCH}
           lang="tsx"
-          marks={{ 7: 'highlight', 10: 'highlight', 13: 'highlight' }}
+          marks={{ 7: 'highlight', 10: 'highlight', 12: 'highlight' }}
           title="src/routes/products/page.tsx"
         />
         <p>
@@ -554,7 +554,7 @@ export default function FrameworkParamsPage() {
           <Rich>{t.see()}</Rich>
         </p>
         <p>
-          <Rich>{t.searchInitial()}</Rich>
+          <Rich>{t.searchClient()}</Rich>
         </p>
       </DocSection>
     </DocPage>
