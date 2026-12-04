@@ -8,13 +8,13 @@ export const params = field.object({
 });
 
 export default function EntryPage({
-  params,
+  params: { slug, year },
 }: {
   readonly params: { readonly year: string; readonly slug: string };
 }) {
   return (
     <p>
-      {params.slug} in {params.year}
+      {slug} in {year}
     </p>
   );
 }

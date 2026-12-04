@@ -88,9 +88,9 @@ import type { PageProps } from '@k8ordo/framework';
 export const params = field.object({ id: field.integer({ min: 1 }) });
 
 export default async function ProductPage({
-  params,
+  params: { id },
 }: PageProps<'/products/:id'>) {
-  const product = await findProduct(params.id); // a number
+  const product = await findProduct(id); // a number
   if (product === undefined) notFound();
   return <h1>{product.name}</h1>;
 }

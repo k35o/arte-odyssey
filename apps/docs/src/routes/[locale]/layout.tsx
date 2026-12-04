@@ -19,11 +19,11 @@ export const params = locales.paramsSchema;
 // レイアウトが受け取る params は宣言していても文字列のまま
 // （not-found の下では、宣言が拒んでも描かれるため）。
 export default function LocaleLayout({
-  params,
+  params: { locale },
   children,
 }: LayoutProps<'/:locale'>) {
   return (
-    <LocaleShell componentGroups={componentGroups} locale={params.locale}>
+    <LocaleShell componentGroups={componentGroups} locale={locale}>
       {children}
     </LocaleShell>
   );

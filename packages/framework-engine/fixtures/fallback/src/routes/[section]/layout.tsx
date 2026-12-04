@@ -8,15 +8,15 @@ export const params = field.object({
 
 export default function SectionLayout({
   children,
-  params,
+  params: received,
 }: {
   children: ReactNode;
   params: Readonly<Record<string, string>>;
 }) {
   return (
     <section
-      data-keys={Object.keys(params).join(',')}
-      data-section={params.section}
+      data-keys={Object.keys(received).join(',')}
+      data-section={received.section}
     >
       {children}
     </section>

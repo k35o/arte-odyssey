@@ -20,10 +20,16 @@ import type { PageProps } from '@k8ordo/framework';
 
 export const params = field.object({ id: field.integer({ min: 1 }) });
 
-export default function ProductPage({ params }: PageProps<'/products/:id'>) {
-  return <h1>{params.id}</h1>; // a number — the declaration said so
+export default function ProductPage({
+  params: { id },
+}: PageProps<'/products/:id'>) {
+  return <h1>{id}</h1>; // a number — the declaration said so
 }
 ```
+
+The page takes its params one level down, `{ params: { id } }`: taken as
+`{ params }`, the binding would shadow the exported declaration, which a
+`no-shadow` lint rule refuses.
 
 The generator sees the `params` export and wires it in: the declarations
 along a page's stack — every layout above it that declared one, then its own —
@@ -137,8 +143,10 @@ export const params = field.object({
   }),
 });
 
-export default function DocPage({ params }: PageProps<'/docs/:path+'>) {
-  return <h1>{params.path.join(' / ')}</h1>;
+export default function DocPage({
+  params: { path },
+}: PageProps<'/docs/:path+'>) {
+  return <h1>{path.join(' / ')}</h1>;
 }
 ```
 
@@ -326,8 +334,10 @@ import { findPost } from '../../../lib/posts.server';
 
 export const params = field.object({ id: field.integer({ min: 1 }) });
 
-export default async function PostPage({ params }: PageProps<'/posts/:id'>) {
-  const post = await findPost(params.id);
+export default async function PostPage({
+  params: { id },
+}: PageProps<'/posts/:id'>) {
+  const post = await findPost(id);
   if (post === undefined) notFound();
   return <PostArticle post={post} />;
 }

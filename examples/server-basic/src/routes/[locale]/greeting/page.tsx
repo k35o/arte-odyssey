@@ -8,11 +8,11 @@ import { locales } from '../../../i18n';
 export const params = locales.paramsSchema;
 
 export default function GreetingPage({
-  params,
+  params: { locale },
 }: PageProps<'/:locale/greeting'>) {
   return (
     <>
-      <h1 data-testid="title">greeting ({params.locale})</h1>
+      <h1 data-testid="title">greeting ({locale})</h1>
       <GreetForm />
     </>
   );

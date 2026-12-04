@@ -30,6 +30,11 @@ export const schemaExport = message({
   en: "Export `params` from `page.tsx`, and the declaration reads the parameter before the page renders. `field.integer()` reads the segment as a number, so `params.id` in `PageProps<'/products/:id'>` is a `number`. The type comes from the generated route table, so you never write the type of `params` by hand.",
 });
 
+export const schemaDestructure = message({
+  ja: 'ページは`params`を`{ params: { id } }`のように1段深く分割代入して受け取ります。`{ params }`と受け取ると、exportした`params`と同じ名前の変数になり、`no-shadow`のlintに当たるためです。',
+  en: 'A page takes its `params` one level down, as `{ params: { id } }`. Taken as `{ params }`, the binding would shadow the exported `params`, which the `no-shadow` lint rule refuses.',
+});
+
 export const schemaKinds = message({
   ja: '`params`には`field.object({ … })`を渡し、パラメータごとに値の種類を書きます。種類には`string`や`integer`、`enum`などがあり、それぞれ同じ型のHTMLの入力欄と同じ規則で区間を読みます。`field.object()`でないものをexportすると、`params: a route file exports … as params`で始まるエラーになります。',
   en: '`params` takes `field.object({ … })`, with a kind per parameter. The kinds, such as `string`, `integer` and `enum`, each read the segment by the rules of the HTML input of that type. Exporting anything but `field.object()` fails with an error that begins `params: a route file exports … as params`.',

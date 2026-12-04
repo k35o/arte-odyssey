@@ -9,10 +9,14 @@
 // src/routes/products/[id]/page.tsx
 export const params = field.object({ id: field.integer({ min: 1 }) });
 
-export default function ProductPage({ params }: PageProps<'/products/:id'>) {
-  return <h1>{params.id}</h1>;
+export default function ProductPage({
+  params: { id },
+}: PageProps<'/products/:id'>) {
+  return <h1>{id}</h1>;
 }
 ```
+
+ページは`params`を`{ params: { id } }`と1段深く分割代入して受け取ります。`{ params }`と受け取ると、exportした`params`と同じ名前の変数になり、`no-shadow`のlintに当たります。
 
 - `field.object(…)`でないものを`params`としてexportすると、`params: a route file exports … as params, …`のエラーになります。
 - routerの型`ParamsSchemaFor`は`ParamsDeclarationFor`になりました。`SchemaOutput`はなくなりました。宣言が読む値の型は`ValueOf`で表します。`ParsedParams`と`ParsedParamsMap`の型引数の名前も`Declarations`に変えています。

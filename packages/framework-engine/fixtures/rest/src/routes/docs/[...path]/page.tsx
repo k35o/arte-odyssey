@@ -5,13 +5,11 @@ export const params = field.object({
 });
 
 export default function DocPage({
-  params,
+  params: { path },
 }: {
   params: { path: readonly number[] };
 }) {
   return (
-    <h1 data-total={params.path.reduce((total, part) => total + part, 0)}>
-      doc
-    </h1>
+    <h1 data-total={path.reduce((total, part) => total + part, 0)}>doc</h1>
   );
 }
