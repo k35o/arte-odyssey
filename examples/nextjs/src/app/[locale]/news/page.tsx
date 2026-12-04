@@ -11,8 +11,8 @@ export const generateMetadata = async (): Promise<Metadata> => {
 };
 
 export default async function NewsPage() {
-  const news = await loadNews();
   await accept();
+  const news = await loadNews();
   return (
     <Stack direction="column" gap="lg">
       <Heading level="h1">{title()}</Heading>

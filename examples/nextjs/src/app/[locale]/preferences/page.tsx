@@ -9,8 +9,8 @@ import { compactOnServer, title } from '../../../messages/preferences';
 import { densityState } from '../../../state';
 
 export default async function PreferencesPage() {
-  const store = await cookies();
   await accept();
+  const store = await cookies();
   const initialCookie = densityState.parseCookies({
     get: (name) => store.get(name)?.value,
   });
