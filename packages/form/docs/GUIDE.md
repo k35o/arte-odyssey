@@ -816,10 +816,12 @@ into React state and pushing it back out at submit:
 
 ```tsx
 <Editor onChange={setBody} value={body} />
-<HiddenValue name="body" value={body} />
+<HiddenValue {...form.field('body').hidden} value={body} />
 ```
 
-The value is an ordinary form entry, so it goes out with the rest of the
+The name is the field's: `field.hidden` carries the name the field submits
+under, so a path the definition lacks is a type error rather than an entry
+`parseForm` never reads. The value is an ordinary form entry, so it goes out with the rest of the
 FormData and needs no submit-time code. `HiddenValue` is a component rather
 than a props helper because React updates a controlled value without any DOM
 event — the component announces each change with one, so cross-field rules and

@@ -50,7 +50,8 @@ the server only.
   `formFields` result (and the action's state, when there is one) and
   returns props for the `<form>` element — which also hear a reset, React's
   own after every form action included — a
-  `field(path)` accessor giving input attributes, the current error, and
+  `field(path)` accessor giving input attributes, the name it submits under
+  (`hidden`), the current error, and
   `invalid` / `required`, an `array(path)` accessor for repeated rows (its
   `error` is the list's own message, with `errorProps` to let focus land on
   it), `formError` (the message no field owns, with the props that let focus
@@ -67,7 +68,8 @@ the server only.
   first failure in document order, and a first failure the hook has no
   message for (a control outside the declaration) is reported by the browser
   itself through `reportValidity()`. Also `HiddenValue` for components that
-  render no input of their own. The types
+  render no input of their own, named by the field it stands in for
+  (`<HiddenValue {...form.field('body').hidden} value={body} />`). The types
   of the `formFields` result (`FormFields`, `DerivedField`, `DerivedArray`,
   `Rule`, `DerivedRule`, and
   the input types `field()` gives per control: `NumberInput`, `CheckboxInput`

@@ -43,7 +43,7 @@ const ASYNC_EXAMPLE = `const slug = form.field('slug', { check: checkSlugAvailab
 <button disabled={slug.isChecking} type="submit">Save</button>`;
 
 const HIDDEN_EXAMPLE = `<Editor onChange={setBody} value={body} />
-<HiddenValue name="body" value={body} />`;
+<HiddenValue {...form.field('body').hidden} value={body} />`;
 
 export default function FormReferenceClientPage() {
   return (
@@ -118,6 +118,11 @@ export default function FormReferenceClientPage() {
         fields={[
           { name: 'input', type: 'Input', description: t.fieldViewInput },
           {
+            name: 'hidden',
+            type: '{ name: string }',
+            description: t.fieldViewHidden,
+          },
+          {
             name: 'error',
             type: 'string | undefined',
             description: t.fieldViewError,
@@ -139,6 +144,7 @@ export default function FormReferenceClientPage() {
         name="FieldView"
         signature={`type FieldView<Input = FieldInput> = {
   input: Input;
+  hidden: { name: string };
   error: string | undefined;
   invalid: boolean;
   required: boolean;
@@ -262,10 +268,14 @@ form.field(path, { check: FieldCheck }): FieldView<Input & CheckedInput>`}
         id="hidden-value"
         name="HiddenValue"
         params={[
-          { name: 'name', type: 'string', description: t.hiddenValueName },
+          {
+            name: '...field.hidden',
+            type: '{ name: string }',
+            description: t.hiddenValueName,
+          },
           { name: 'value', type: 'string', description: t.hiddenValueValue },
         ]}
-        signature="<HiddenValue name={string} value={string} />"
+        signature="<HiddenValue {...field.hidden} value={string} />"
         summary={t.hiddenValueSummary}
       >
         <CodeBlock code={HIDDEN_EXAMPLE} lang="tsx" title="post-form.tsx" />

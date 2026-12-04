@@ -109,6 +109,11 @@ export const fieldViewInvalid = message({
   en: '`true` while there is an `error`. Pass it to `aria-invalid` and the like.',
 });
 
+export const fieldViewHidden = message({
+  ja: 'その欄が送信に使う名前。`<input name>`を描画しないコンポーネントの値を送るとき、`HiddenValue`に展開します。',
+  en: 'The name the field submits under. Spread it onto `HiddenValue` to submit the value of a component that renders no `<input name>`.',
+});
+
 export const fieldViewRequired = message({
   ja: '宣言に`required: true`があるとき、チェックボックスの集まりなら`min`が1以上のときに`true`。ラベルに必須の印を付けるのに使います。',
   en: '`true` when the declaration has `required: true`, or for a checkbox group when its `min` is 1 or more. Use it for the label’s required marker.',
@@ -246,8 +251,8 @@ export const hiddenValueSummary = message({
 });
 
 export const hiddenValueName = message({
-  ja: '送信するときの名前。定義でのパスと同じにします。',
-  en: 'The name to submit under. Use the field’s path in the definition.',
+  ja: '送信するときの名前。`form.field()`が返す`hidden`を展開します。',
+  en: 'The name to submit under: spread the `hidden` that `form.field()` returns.',
 });
 
 export const hiddenValueValue = message({

@@ -383,7 +383,7 @@ const Editor: FC = () => {
 
   return (
     <form {...form.props}>
-      <HiddenValue name="body" value={body} />
+      <HiddenValue {...form.field('body').hidden} value={body} />
       <button
         onClick={() => {
           setBody('推敲済み');
@@ -593,7 +593,7 @@ const Draft: FC = () => {
   return (
     <form {...form.props}>
       <input aria-label="title" {...form.field('title').input} />
-      <HiddenValue name="body" value={body} />
+      <HiddenValue {...form.field('body').hidden} value={body} />
       <button
         onClick={() => {
           setBody('推敲済み');
@@ -1238,6 +1238,13 @@ describe('useForm in a browser', () => {
       .toHaveTextContent('false');
     await screen.getByRole('button', { name: 'edit' }).click();
     await expect.element(screen.getByTestId('dirty')).toHaveTextContent('true');
+  });
+
+  it('submits a HiddenValue under the name its field submits under', async () => {
+    await render(<Editor />);
+
+    const form = document.querySelector('form') as HTMLFormElement;
+    expect([...new FormData(form)]).toStrictEqual([['body', '初稿']]);
   });
 
   it('turns native validation off with JavaScript, never in the markup', async () => {

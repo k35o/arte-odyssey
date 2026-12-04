@@ -65,7 +65,7 @@ export function RatingDemo({ fields }: Props) {
           ))}
         </div>
       </fieldset>
-      <HiddenValue name="rating" value={String(rating)} />
+      <HiddenValue {...form.field('rating').hidden} value={String(rating)} />
       <div className={styles.dirty}>
         <span className={styles.dirtyLabel}>isDirty</span>
         <Badge

@@ -104,6 +104,12 @@ const messageFor = (
 
 export type FieldView<Input = FieldInput> = {
   input: Input;
+  /**
+   * The name the field submits under, to spread onto `HiddenValue` for a
+   * component that renders no input of its own:
+   * `<HiddenValue {...field.hidden} value={body} />`.
+   */
+  hidden: { name: string };
   error: string | undefined;
   invalid: boolean;
   required: boolean;
@@ -701,6 +707,7 @@ export const useForm = <Inputs, Arrays>(
 
       return {
         input,
+        hidden: { name },
         error,
         invalid: error !== undefined,
         required:
