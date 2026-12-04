@@ -191,7 +191,9 @@ describe('formFields', () => {
   });
 
   it('refuses a locale with no words, naming where to register them', () => {
-    defineLocales({ locales: { fr: { timeZone: 'Europe/Paris', dir: 'ltr' } } });
+    defineLocales({
+      locales: { fr: { timeZone: 'Europe/Paris', dir: 'ltr' } },
+    });
     expect(() =>
       formFields(defineForm({ fields: { title: field.string() } })),
     ).not.toThrow();
@@ -215,6 +217,73 @@ describe('formFields', () => {
       // @ts-expect-error -- a tag that is not BCP 47 is no locale of a set either; at run time it is refused by name
       registerMessages('not a tag', en);
     }).toThrow(/^registerMessages: "not a tag" is not a BCP 47 language tag$/u);
+  });
+
+  it('spells the values a form starts from as a submission echoes them', () => {
+    const { initial } = formFields(
+      defineForm({
+        fields: {
+          title: field.string(),
+          count: field.integer({ default: 1 }),
+          open: field.boolean(),
+          closed: field.boolean(),
+          topics: field.list(field.enum(['a', 'b'])),
+          author: field.object({ email: field.email() }),
+          items: field.list(field.object({ name: field.string() })),
+          notes: field.string(),
+        },
+      }),
+      {
+        values: {
+          title: 'Talk',
+          count: 1,
+          open: true,
+          closed: false,
+          topics: ['b'],
+          author: { email: 'k8o@example.com' },
+          items: [{ name: 'one' }, { name: 'two' }],
+        },
+      },
+    );
+    expect(initial).toStrictEqual({
+      values: {
+        title: 'Talk',
+        count: '1',
+        open: 'true',
+        topics: ['b'],
+        'author.email': 'k8o@example.com',
+        'items[0].name': 'one',
+        'items[1].name': 'two',
+      },
+      rows: { items: 2 },
+    });
+  });
+
+  it('derives no values to start from when it is handed none', () => {
+    expect(
+      formFields(defineForm({ fields: { title: field.string() } })),
+    ).not.toHaveProperty('initial');
+  });
+
+  it('refuses a value for a password, which a page never carries back', () => {
+    expect(() =>
+      formFields(defineForm({ fields: { secret: field.password() } }), {
+        values: { secret: 'hunter2' },
+      }),
+    ).toThrow(
+      /^formFields: values hold "secret", a password field, which a page never carries a value back into$/u,
+    );
+  });
+
+  it('names a field and the value it cannot spell', () => {
+    expect(() =>
+      formFields(defineForm({ fields: { count: field.integer() } }), {
+        // @ts-expect-error past the types, a string for an integer
+        values: { count: 'many' },
+      }),
+    ).toThrow(
+      /^formFields: values hold "many" for "count", which field.integer\(\) cannot spell$/u,
+    );
   });
 
   it('names nested fields with their path', () => {

@@ -87,11 +87,17 @@ the server only.
   `RowView` and `DerivedArray` take the same plus the list's path
   (`row: RowView<typeof orderForm, 'items'>` in a component that draws a
   whole row).
-- `@k8ordo/form/server` — server. `formFields(definition)` derives
-  serializable fields: each control's attributes, the words for each way the
+- `@k8ordo/form/server` — server. `formFields(definition, { values? })`
+  derives serializable fields: each control's attributes, the words for each way the
   browser can refuse it in the current locale, the repeated rows, and the
   rules, with a checkbox group's `min` / `max` added as `minChecked` /
-  `maxChecked` rules worded as its `tooFew` / `tooMany`.
+  `maxChecked` rules worded as its `tooFew` / `tooMany`. `values` (typed by
+  the declaration: a GET filter's from `listState.parseUrl(search)`, an edit
+  form's record) are what every control starts from, spelled as the
+  submission would be, a value equal to a field's `default` included; a
+  later render handing different ones makes `useForm` reset the form to
+  them, edits and all, and the same ones leave it alone. A value for a
+  `password` or a `file` throws.
   `parseForm(definition, formData)` lays the submission out by the
   declaration and reads it with the same checks the browser's constraint
   validation runs, returning typed data or per-field errors with the

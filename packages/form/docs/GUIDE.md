@@ -627,8 +627,29 @@ export const listState = definePageState('product-list', {
 export const listForm = defineForm({ fields: listState.url });
 ```
 
-`formFields(listForm)` derives the controls, and `useForm(fields)` wires them
-with no state. The form submits the names and spellings the state reads back:
+`formFields(listForm, { values })` derives the controls, starting from the
+values the page's request holds — `listState.parseUrl(search)` on the
+server — and `useForm(fields)` wires them with no state:
+
+```tsx
+// the page, a Server Component
+<Filters
+  fields={formFields(listForm, { values: listState.parseUrl(search) })}
+/>;
+
+// src/components/filters.tsx
+const form = useForm(fields);
+
+<form method="get" {...form.props}>
+  <input {...form.field('q').input} type="search" />
+  <input {...form.field('inStock').input} />
+</form>;
+```
+
+A link that moves the search renders the page again with new values, and
+`useForm` puts the form back to them — the text typed and not yet submitted
+included — so the controls never show a search the URL no longer holds. A
+render with the same values leaves the form alone. The form submits the names and spellings the state reads back:
 a text param as typed, a checked box as `true`, a checkbox group as a repeated
 param, and a blank number as an empty param, which reads as its `default`. A
 url field's `messages` are the words the form shows for it, and one without

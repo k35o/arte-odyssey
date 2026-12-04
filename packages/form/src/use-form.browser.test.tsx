@@ -373,6 +373,58 @@ const AsyncSlug: FC<{
   );
 };
 
+const filterForm = defineForm({
+  fields: {
+    q: field.string(),
+    page: field.integer({ min: 1, default: 1 }),
+    inStock: field.boolean(),
+    sort: field.enum(['new', 'old']),
+    tags: field.list(field.enum(['sale', 'used'])),
+  },
+});
+
+type FilterValues = {
+  q: string;
+  page: number;
+  inStock: boolean;
+  sort: 'new' | 'old' | undefined;
+  tags: Array<'sale' | 'used'>;
+};
+
+const StartedFilter: FC<{ values: FilterValues }> = ({ values }) => {
+  const form = useForm(formFields(filterForm, { values }));
+  const tags = form.field('tags');
+  return (
+    <form {...form.props}>
+      <input aria-label="q" {...form.field('q').input} />
+      <input aria-label="page" {...form.field('page').input} />
+      <input aria-label="in stock" {...form.field('inStock').input} />
+      <select aria-label="sort" {...form.field('sort').input}>
+        <option value="">any</option>
+        <option value="new">new</option>
+        <option value="old">old</option>
+      </select>
+      {(['sale', 'used'] as const).map((tag) => (
+        <input
+          aria-label={tag}
+          defaultChecked={tags.input.defaultValue?.includes(tag)}
+          key={tag}
+          name={tags.input.name}
+          type="checkbox"
+          value={tag}
+        />
+      ))}
+      <p data-testid="filter-dirty">{String(form.isDirty)}</p>
+    </form>
+  );
+};
+
+const valueOf = (label: string): string =>
+  (document.querySelector(`[aria-label="${label}"]`) as HTMLInputElement).value;
+const checkedOf = (label: string): boolean =>
+  (document.querySelector(`[aria-label="${label}"]`) as HTMLInputElement)
+    .checked;
+
 const editorFields = formFields(
   defineForm({ fields: { body: field.string() } }),
 );
@@ -1407,6 +1459,79 @@ describe('useForm in a browser', () => {
     // グループの検証は先頭のボックスが代表して持つ
     await expect.element(screen.getByLabelText('a')).toHaveFocus();
     expect(action).not.toHaveBeenCalled();
+  });
+
+  it('starts every control from the values formFields was handed', async () => {
+    await render(
+      <StartedFilter
+        values={{
+          q: 'shoes',
+          page: 1,
+          inStock: true,
+          sort: 'old',
+          tags: ['used'],
+        }}
+      />,
+    );
+
+    expect(valueOf('q')).toBe('shoes');
+    // 宣言の既定値と同じ値も、入力欄には書く
+    expect(valueOf('page')).toBe('1');
+    expect(checkedOf('in stock')).toBe(true);
+    expect(valueOf('sort')).toBe('old');
+    expect([checkedOf('sale'), checkedOf('used')]).toStrictEqual([false, true]);
+  });
+
+  it('puts the form back to the values a later render starts it from, edits and all', async () => {
+    const first: FilterValues = {
+      q: 'shoes',
+      page: 2,
+      inStock: true,
+      sort: 'old',
+      tags: ['used'],
+    };
+    const screen = await render(<StartedFilter values={first} />);
+    await screen.getByLabelText('q').fill('boots');
+    await expect
+      .element(screen.getByTestId('filter-dirty'))
+      .toHaveTextContent('true');
+
+    await screen.rerender(
+      <StartedFilter
+        values={{ q: 'hats', page: 3, inStock: false, sort: 'new', tags: [] }}
+      />,
+    );
+
+    await expect
+      .element(screen.getByTestId('filter-dirty'))
+      .toHaveTextContent('false');
+    expect(valueOf('q')).toBe('hats');
+    expect(valueOf('page')).toBe('3');
+    expect(checkedOf('in stock')).toBe(false);
+    expect(valueOf('sort')).toBe('new');
+    expect([checkedOf('sale'), checkedOf('used')]).toStrictEqual([
+      false,
+      false,
+    ]);
+  });
+
+  it('keeps what the person typed when a later render starts from the same values', async () => {
+    const values: FilterValues = {
+      q: 'shoes',
+      page: 1,
+      inStock: false,
+      sort: undefined,
+      tags: [],
+    };
+    const screen = await render(<StartedFilter values={values} />);
+    await screen.getByLabelText('q').fill('boots');
+
+    await screen.rerender(<StartedFilter values={{ ...values }} />);
+
+    expect(valueOf('q')).toBe('boots');
+    await expect
+      .element(screen.getByTestId('filter-dirty'))
+      .toHaveTextContent('true');
   });
 
   // The async checks are last on purpose: their answers land from plain

@@ -150,6 +150,17 @@ export type FieldsBy<Inputs, Arrays> = {
    * sides. A function message has already been called.
    */
   rules: DerivedRule[];
+  /** What `formFields` was handed as `values`, when it was. */
+  initial?: InitialValues;
+};
+
+/**
+ * The values `formFields(definition, { values })` starts a form from, spelled
+ * as a submission echoes them, and the rows each list starts with.
+ */
+export type InitialValues = {
+  values: Record<string, string | string[]>;
+  rows: Record<string, number>;
 };
 
 /**

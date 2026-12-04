@@ -25,6 +25,7 @@ import type {
   FieldInput,
   FieldsBy,
   FormState,
+  InitialValues,
   ItemInputsOf,
 } from './types';
 
@@ -48,6 +49,7 @@ type Fields = {
   fields: Record<string, DerivedField<AnyFieldInput>>;
   arrays: Record<string, AnyDerivedArray>;
   rules: DerivedRule[];
+  initial?: InitialValues;
 };
 
 const isControl = (target: unknown): target is Control =>
@@ -240,7 +242,8 @@ const rowCountsFor = (
 ): Record<string, number> => {
   const counts: Record<string, number> = {};
   for (const [path, array] of Object.entries(fields.arrays)) {
-    counts[path] = state.rows?.[path] ?? array.minItems ?? 0;
+    counts[path] =
+      state.rows?.[path] ?? fields.initial?.rows[path] ?? array.minItems ?? 0;
   }
   return counts;
 };
@@ -275,6 +278,8 @@ const rowKeysFor = (
 type Notes = {
   /** The result these notes belong to — its content plus its token. */
   readonly result: string;
+  /** The values `formFields` started the form from, as their content. */
+  readonly initial: string;
   /** Whether that result arrived after the form was rendered. */
   readonly arrived: boolean;
   readonly clientErrors: Record<string, string>;
@@ -298,6 +303,7 @@ const blankNotes = (
   const baselineRows = rowCountsFor(fields, state);
   return {
     result,
+    initial: JSON.stringify(fields.initial ?? null),
     arrived,
     clientErrors: {},
     edited: new Set(),
@@ -396,16 +402,28 @@ export const useForm = <Inputs, Arrays>(
   // caller writing `useForm(fields, {})` hands over a new object on every
   // render, and the token keeps two identical failed submissions apart.
   const result = JSON.stringify(state);
+  const initial = JSON.stringify(lookup.initial ?? null);
   const [notes, setNotes] = useState(() =>
     blankNotes(result, false, lookup, state),
   );
   // A fresh result from the server supersedes everything the client worked out
   // before the submit, including which fields the person had already fixed and
   // how many rows there are — in the render that brings it, so no commit shows
-  // the old notes beside the new result.
-  if (notes.result !== result) {
-    setNotes(blankNotes(result, true, lookup, state, notes.rowKeys));
+  // the old notes beside the new result. New values to start from do the same,
+  // and the form goes back to them below.
+  if (notes.result !== result || notes.initial !== initial) {
+    setNotes(
+      blankNotes(
+        result,
+        notes.result === result ? notes.arrived : true,
+        lookup,
+        state,
+        notes.rowKeys,
+      ),
+    );
   }
+  // A submission's echo, else the values the form was started from.
+  const values = state.values ?? lookup.initial?.values;
   const { clientErrors, edited, domDirty, baselineRows, rowKeys } = notes;
   // 問い合わせ中の欄は結果ごと・リセットごとに消す notes とは別に持つ。
   // 答えは送信やリセットをまたいで届く
@@ -441,8 +459,18 @@ export const useForm = <Inputs, Arrays>(
   // 書いた既定値に追従する。layout effect なのは、描画と、reset の 1 タスク後に
   // isDirty を DOM から読み直すのより先に済ませるため
   useLayoutEffect(() => {
-    writeEchoToSelects(formRef.current, lookup, state.values);
-  }, [lookup, state.values]);
+    writeEchoToSelects(formRef.current, lookup, values);
+  }, [lookup, values]);
+
+  // 始める値が変わったら、フォームをその値に戻す。React は描画で input と
+  // checkbox の既定値を書き換え、select の既定値は上で書いたので、reset が
+  // どの欄も新しい既定値に戻す。入力中の値も、それが無かったことになる
+  const startedFrom = useRef(initial);
+  useLayoutEffect(() => {
+    if (startedFrom.current === initial) return;
+    startedFrom.current = initial;
+    formRef.current?.reset();
+  }, [initial]);
 
   const evaluate = useCallback(
     (target: EventTarget | null, onlyIfShown: boolean) => {
@@ -688,7 +716,7 @@ export const useForm = <Inputs, Arrays>(
     ): FieldView<AnyFieldInput> => {
       const serverError = edited.has(name) ? undefined : state.errors?.[name];
       const error = clientErrors[name] ?? serverError;
-      const value = state.values?.[name];
+      const value = values?.[name];
       const input: AnyFieldInput = { ...field.input, name };
 
       if (field.group !== undefined) {
@@ -698,7 +726,7 @@ export const useForm = <Inputs, Arrays>(
       } else if (field.input.type === 'checkbox') {
         // An unchecked box is simply absent from the echo, so presence is the
         // whole answer — defaultValue would only set the value attribute.
-        if (state.values !== undefined) {
+        if (values !== undefined) {
           input.defaultChecked = value !== undefined;
         }
       } else if (typeof value === 'string') {
@@ -717,7 +745,7 @@ export const useForm = <Inputs, Arrays>(
         isChecking: checking.has(name),
       };
     },
-    [checking, clientErrors, edited, state],
+    [checking, clientErrors, edited, state, values],
   );
 
   const field = useCallback(
