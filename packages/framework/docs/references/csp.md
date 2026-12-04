@@ -143,7 +143,9 @@ A preference only the browser applies — a density kept with
 first paint through an inline script in the root layout's `<head>`, which
 reads the stored value with `inlineRead()`
 ([Routing](routing.md#how-a-page-is-sent) says why `<head>`). Write it the
-way `@k8ordo/color-scheme` writes its own, under either mode:
+way `@k8ordo/color-scheme` writes its own, under either mode — the
+framework places that one itself
+([What the framework places](routing.md#what-the-framework-places)):
 
 - **A `'use client'` component, not a `<script>` in the layout.** The text of
   a `<script>` a Server Component renders goes into every page's payload —

@@ -1,6 +1,12 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 import { SERVER_STYLESHEETS, STYLESHEET_ORDER_HREF } from './stylesheets';
+
+/**
+ * The providers of the concerns the framework places for an application —
+ * its colour scheme's — nested, around everything.
+ */
+export type DocumentProviders = ComponentType<{ readonly children: ReactNode }>;
 
 /**
  * What the HTML render and the browser both render at the root, around the
@@ -12,10 +18,13 @@ import { SERVER_STYLESHEETS, STYLESHEET_ORDER_HREF } from './stylesheets';
 export function DocumentRoot({
   children,
   styleNonce,
+  providers: Providers,
 }: {
   children: ReactNode;
   /** The HTML render's, under a server. The browser finds the style written. */
   styleNonce?: string | undefined;
+  /** Around the application, when the framework places a concern's provider. */
+  providers?: DocumentProviders | null | undefined;
 }): ReactNode {
   return (
     <>
@@ -29,7 +38,11 @@ export function DocumentRoot({
         precedence={SERVER_STYLESHEETS}
         nonce={styleNonce}
       />
-      {children}
+      {Providers === null || Providers === undefined ? (
+        children
+      ) : (
+        <Providers>{children}</Providers>
+      )}
     </>
   );
 }

@@ -53,10 +53,11 @@ import { defineColorScheme } from '@k8ordo/color-scheme';
 export const colorScheme = defineColorScheme();
 ```
 
-The script goes in the root layout's `<head>`, and the provider inside
-`<body>`, around everything, both given that definition. `@k8ordo/framework`
-writes the script ahead of every stylesheet, which it has to be for the first
-paint to be right:
+Under `@k8ordo/framework` that is all: the framework finds
+`src/color-scheme.ts`, puts the script first in `<head>`, ahead of every
+stylesheet, and the provider around everything. Elsewhere, the script goes in
+the root layout's `<head>` ahead of every stylesheet, and the provider inside
+`<body>`, around everything, both given that definition:
 
 ```tsx
 // src/routes/layout.tsx — a Server Component
@@ -131,8 +132,10 @@ Point your agent at them once by pasting this into your project's `CLAUDE.md` /
 ```markdown
 Use `@k8ordo/color-scheme` for light and dark mode. Before touching the
 colour scheme, read `node_modules/@k8ordo/color-scheme/docs/GUIDE.md`. The
-scheme is defined once with `defineColorScheme()` in a module of its own, and
-that one definition goes to `<ColorSchemeScript scheme>` in the root layout's
+scheme is defined once with `defineColorScheme()` in `src/color-scheme.ts`,
+exported as `colorScheme`. Under `@k8ordo/framework` nothing else is written:
+the framework places the script and the provider. Elsewhere, that one
+definition goes to `<ColorSchemeScript scheme>` in the root layout's
 `<head>` and to `<ColorSchemeProvider scheme>` around everything inside its
 `<body>`, with `suppressHydrationWarning` on `<html>`. Components read the
 scheme on screen and the visitor's preference, and change the preference,

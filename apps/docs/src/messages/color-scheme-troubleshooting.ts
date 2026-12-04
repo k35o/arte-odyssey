@@ -31,8 +31,8 @@ export const cspCause = message({
 });
 
 export const cspFix = message({
-  ja: "nonceで許可するなら、`ColorSchemeScript`の`nonce`にリクエストごとのnonceを渡します（`@k8ordo/framework`のserverモードでは`nonce()`）。ハッシュで許可するなら、`ColorSchemeScript`と同じ定義を`colorSchemeScriptHash()`に渡し、ポリシーを組み立てるたびに計算します。`'unsafe-inline'`は使いません。ほかのインラインスクリプトまで許可してしまいます。",
-  en: "To allow it by nonce, pass the request’s nonce to `ColorSchemeScript`’s `nonce` (`nonce()` in `@k8ordo/framework`’s server mode). To allow it by hash, pass the definition `ColorSchemeScript` is given to `colorSchemeScriptHash()` and compute the hash each time you build the policy, instead of copying it. Do not use `'unsafe-inline'`: it allows every other inline script too.",
+  ja: "`@k8ordo/framework`では、フレームワークが自分の書くポリシーで許可するので、`framework()`の`csp`で`script-src`を書き換えていないか確かめます。その外でnonceで許可するなら、`ColorSchemeScript`の`nonce`にリクエストごとのnonceを渡します。ハッシュで許可するなら、`ColorSchemeScript`と同じ定義を`colorSchemeScriptHash()`に渡し、ポリシーを組み立てるたびに計算します。`'unsafe-inline'`は使いません。ほかのインラインスクリプトまで許可してしまいます。",
+  en: "Under `@k8ordo/framework` the framework allows it in the policy it writes, so check what `framework()`’s `csp` adds to `script-src`. Outside it, to allow it by nonce, pass the request’s nonce to `ColorSchemeScript`’s `nonce`. To allow it by hash, pass the definition `ColorSchemeScript` is given to `colorSchemeScriptHash()` and compute the hash each time you build the policy, instead of copying it. Do not use `'unsafe-inline'`: it allows every other inline script too.",
 });
 
 export const hydrationTitle = message({

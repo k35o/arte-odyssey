@@ -6,10 +6,12 @@
 > resolves it against `prefers-color-scheme`; the result is the `dark` class
 > on `<html>` (what `@k8ordo/ui` reads, and Tailwind's `dark:` with a
 > class-based `@custom-variant dark`). The application defines its scheme
-> once with `defineColorScheme()` and hands that one definition to
-> `<ColorSchemeScript>` in the root layout's `<head>`, the inline script that
-> puts the class on before the first paint, and to `<ColorSchemeProvider>`
-> in its `<body>`, which keeps it in step afterwards;
+> once with `defineColorScheme()` in `src/color-scheme.ts`, exported as
+> `colorScheme`; under `@k8ordo/framework` the framework places
+> `<ColorSchemeScript>`, the inline script that puts the class on before the
+> first paint, first in `<head>`, and `<ColorSchemeProvider>`, which keeps
+> it in step afterwards, around everything; elsewhere the root layout hands
+> that one definition to both;
 > `const [{ scheme, preference }, update] = useColorScheme()` reads the
 > scheme on screen and the preference, and changes the preference. Given the application's colours, the two keep
 > `<meta name="theme-color">` on the same scheme. The server renders the
@@ -27,9 +29,10 @@ When installed via npm, these docs live under `node_modules/@k8ordo/color-scheme
   not the colours or the `color-scheme` property; the rule, not the storage;
   no contrast preference — `prefers-contrast` and `forced-colors` are the
   OS's, which `@k8ordo/ui` follows in either scheme), defining the scheme
-  once and handing the definition to the script in the root layout's
-  `<head>` (ahead of every stylesheet, which `@k8ordo/framework` ensures)
-  and the provider in its `<body>`, the browser's own UI (the theme-color
+  once in `src/color-scheme.ts` — which `@k8ordo/framework` finds and
+  places the script and the provider from — and, elsewhere, handing the
+  definition to the script in the root layout's `<head>` (ahead of every
+  stylesheet) and the provider in its `<body>`, the browser's own UI (the theme-color
   `<meta>` the script writes from the colours the definition carries),
   allowing the inline script under a Content-Security-Policy (by nonce or by
   hash, and what a blocked script costs), reading the scheme and the
@@ -48,21 +51,20 @@ When installed via npm, these docs live under `node_modules/@k8ordo/color-scheme
   is `'light' | 'dark' | 'system'` (`'system'` when omitted), `themeColor`
   is `{ light, dark }`, and anything else throws where it is defined.
   `<ColorSchemeScript scheme nonce?>` (goes in the root layout's `<head>`,
-  ahead of every stylesheet, which `@k8ordo/framework` ensures) is the
+  ahead of every stylesheet; `@k8ordo/framework` places it itself) is the
   inline `<script>` that puts `dark` on `<html>` before the first paint from
   the stored preference, the definition's default, or the system; with
   `themeColor` it writes a `<meta name="theme-color">` per scheme, the
   pinned scheme's applying once a choice or a default pins one and each
   under its own `prefers-color-scheme` otherwise (write no theme-color
-  `<meta>` of your own); `nonce` signs it for a Content-Security-Policy (in
-  `@k8ordo/framework`'s server mode, `nonce()` from
-  `@k8ordo/framework/server`). `<ColorSchemeProvider scheme>` (client; goes
-  inside `<body>` around everything, given the same definition) keeps the
-  class and the theme-color `<meta>` in step after hydration.
-  `colorSchemeScriptHash(definition)` resolves to the script's hash as a CSP
-  source (`'sha256-…'`), for a policy that allows it by hash — the `csp`
-  option of `@k8ordo/framework`'s static mode; pass the definition the
-  script is given. `useColorScheme()` returns
+  `<meta>` of your own); `nonce` signs it for a Content-Security-Policy.
+  `<ColorSchemeProvider scheme>` (client; goes inside `<body>` around
+  everything, given the same definition; `@k8ordo/framework` places it
+  itself) keeps the class and the theme-color `<meta>` in step after
+  hydration. `colorSchemeScriptHash(definition)` resolves to the script's
+  hash as a CSP source (`'sha256-…'`), for a policy that allows it by hash
+  outside the framework, which signs the script it places itself; pass the
+  definition the script is given. `useColorScheme()` returns
   `[{ scheme, preference }, update]` and throws without a provider above
   it: `scheme` is the scheme on screen, `'light' | 'dark'`; `preference` is
   what the visitor chose, `'light' | 'dark' | undefined`; `update` is

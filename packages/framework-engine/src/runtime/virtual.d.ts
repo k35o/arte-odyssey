@@ -9,6 +9,22 @@
 declare module 'virtual:k8ordo/locales' {}
 
 /**
+ * The concerns the framework places for the application, by the packages it
+ * uses: `@k8ordo/color-scheme`'s script and provider for a `src/color-scheme.ts`
+ * exporting `colorScheme`. The RSC environment is told only whether a script
+ * rewrites `<html>`; the HTML render and the browser get the rest.
+ */
+declare module 'virtual:k8ordo/document' {
+  import type { ComponentType, ReactNode } from 'react';
+
+  export const rewritesHtml: boolean;
+  export const headElements: (nonce: string) => ReactNode[];
+  export const DocumentProviders: ComponentType<{
+    readonly children: ReactNode;
+  }> | null;
+}
+
+/**
  * The environment, read against the application's `src/env.ts` as the
  * handler loads. `envProblem` is what stands in the way under `vite dev`,
  * which answers it to every request; anywhere else a problem is thrown as

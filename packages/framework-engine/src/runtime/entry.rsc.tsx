@@ -14,6 +14,7 @@ import {
   renderToReadableStream,
 } from '@vitejs/plugin-rsc/rsc/server';
 import type { ReactNode } from 'react';
+import { rewritesHtml } from 'virtual:k8ordo/document';
 // 環境は、アプリのどのモジュールより先に読む。レイアウトがモジュールの最上位で
 // env を読んでも、決まった値が見える
 import { envProblem } from 'virtual:k8ordo/env';
@@ -567,10 +568,11 @@ const respond = async (request: Request): Promise<Response> => {
     return {
       tree:
         nearest.match === null
-          ? renderNotFound(routes, pathname)
+          ? renderNotFound(routes, pathname, rewritesHtml)
           : renderMatch(await withNotFound(nearest.match), {
               pathname,
               params: nearest.parsed.params,
+              rewritesHtml,
             }),
       enter: nearest.parsed.enter,
     };
@@ -618,7 +620,7 @@ const respond = async (request: Request): Promise<Response> => {
     disownedBy === null
       ? action.redirect === undefined
         ? match === null
-          ? renderNotFound(routes, pathname)
+          ? renderNotFound(routes, pathname, rewritesHtml)
           : renderMatch(
               // A catch-all renders its not-found, read. A shell's layouts
               // receive the params it fills, and nothing for the ones it
@@ -634,6 +636,7 @@ const respond = async (request: Request): Promise<Response> => {
                 page: page?.Page,
                 search,
                 shell: shell !== undefined,
+                rewritesHtml,
               },
             )
         : null

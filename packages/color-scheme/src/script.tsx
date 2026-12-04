@@ -16,9 +16,9 @@ export type ColorSchemeScriptProps = {
   readonly scheme: ColorSchemeDefinition;
   /**
    * The nonce the page's `Content-Security-Policy` lets inline scripts run
-   * with — under `@k8ordo/framework`'s server mode, `nonce()` from
-   * `@k8ordo/framework/server`. A policy that allows the script by its hash
-   * instead names `colorSchemeScriptHash()`.
+   * with. A policy that allows the script by its hash instead names
+   * `colorSchemeScriptHash()`. Under `@k8ordo/framework` the framework
+   * renders the script, with the answer's nonce.
    */
   readonly nonce?: string;
 };

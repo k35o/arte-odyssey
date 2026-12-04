@@ -45,13 +45,10 @@ const HOOK_EXAMPLE = `const [{ scheme }, update] = useColorScheme();
   Toggle
 </button>`;
 
-const HASH_EXAMPLE = `framework({
-  mode: 'static',
-  site: 'https://example.com',
-  csp: {
-    'script-src': ["'self'", await colorSchemeScriptHash(colorScheme)],
-  },
-});`;
+const HASH_EXAMPLE = `const scriptSrc = [
+  "'self'",
+  await colorSchemeScriptHash(colorScheme),
+];`;
 
 export default function ColorSchemeReferencePage() {
   return (
@@ -205,7 +202,7 @@ export default function ColorSchemeReferencePage() {
 ): Promise<string>`}
         summary={t.hashSummary}
       >
-        <CodeBlock code={HASH_EXAMPLE} lang="ts" title="vite.config.ts" />
+        <CodeBlock code={HASH_EXAMPLE} lang="ts" title="csp.ts" />
         <p className={styles.example}>
           <Rich>{t.hashExampleBefore()}</Rich>
           <LocaleAnchor path="/:locale/color-scheme/csp">

@@ -298,6 +298,31 @@ export const htmlDefault = message({
   en: 'Outside `[locale]`, it returns the default locale. On a 404, it returns the locale the declarations of the layouts above `not-found.tsx` accepted. Either way, it is the locale the page’s messages use.',
 });
 
+export const placedTitle = message({
+  ja: 'フレームワークが置くもの',
+  en: 'What the framework places',
+});
+
+export const placedLead = message({
+  ja: '最初の描画の前に動くスクリプトや、すべてのページを包むプロバイダは、`src/i18n.ts`と同じようにフレームワークが見つけて置きます。ルートレイアウトにはどちらも書きません。',
+  en: 'A script that runs before the first paint and a provider around every page are found and placed by the framework, as `src/i18n.ts` is. The root layout writes neither.',
+});
+
+export const placedColorScheme = message({
+  ja: '`@k8ordo/color-scheme`に依存し、`src/color-scheme.ts`が定義を`colorScheme`としてexportしていると、`ColorSchemeScript`を`<head>`の先頭に置きます。`<meta charSet>`とポリシーの`<meta>`の後ろで、スタイルシートとレイアウト自身のスクリプトより前です。serverモードでは応答のnonceを付け、staticモードではハッシュで許可します。`ColorSchemeProvider`はページ全体を包むので、どのページでも`useColorScheme()`が使えます。',
+  en: 'When the application depends on `@k8ordo/color-scheme` and `src/color-scheme.ts` exports the definition as `colorScheme`, `ColorSchemeScript` goes first in `<head>`: after the `<meta charSet>` and the policy’s `<meta>`, ahead of the stylesheets and the layout’s own scripts. Under server mode it carries the answer’s nonce, and under static mode it is allowed by hash. `ColorSchemeProvider` wraps the whole page, so `useColorScheme()` works on every page.',
+});
+
+export const placedSuppress = message({
+  ja: 'スクリプトはReactより先に`<html>`を変えるので、ルートレイアウトが返す`<html>`は`suppressHydrationWarning`付きでハイドレーションされます。ルートレイアウトがClient Componentなら、自分で付けます。`colorScheme`をexportしていない`src/color-scheme.ts`は何も置かず、ビルドと`vite dev`がそう伝えます。',
+  en: 'The script changes `<html>` before React hydrates it, so the `<html>` the root layout returns is hydrated with `suppressHydrationWarning`; a root layout that is a Client Component writes it itself. A `src/color-scheme.ts` that exports no `colorScheme` places nothing, and the build and `vite dev` say so.',
+});
+
+export const placedOptional = message({
+  ja: '`@k8ordo/color-scheme`は`@k8ordo/framework`のoptional peerです。依存していないアプリには何も置きません。',
+  en: '`@k8ordo/color-scheme` is an optional peer of `@k8ordo/framework`. Nothing is placed for an application that does not depend on it.',
+});
+
 export const orderTitle = message({
   ja: 'ルートの順番',
   en: 'Route order',

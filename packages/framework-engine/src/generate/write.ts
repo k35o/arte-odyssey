@@ -166,7 +166,10 @@ export const silentRoutes = (
     }));
 
 /** Whether the application's manifest lists `name`. */
-const dependsOn = async (root: string, name: string): Promise<boolean> => {
+export const dependsOn = async (
+  root: string,
+  name: string,
+): Promise<boolean> => {
   let text: string;
   try {
     text = await readFile(path.join(root, 'package.json'), 'utf8');

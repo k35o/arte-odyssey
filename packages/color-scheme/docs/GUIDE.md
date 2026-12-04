@@ -100,7 +100,12 @@ import { defineColorScheme } from '@k8ordo/color-scheme';
 export const colorScheme = defineColorScheme();
 ```
 
-Then hand that definition to both pieces in the root layout — a Server
+Under `@k8ordo/framework` that is all: the framework finds
+`src/color-scheme.ts`, as it finds `src/i18n.ts`, puts the script first in
+`<head>` — signed for the page's Content-Security-Policy — and the provider
+around everything, and hydrates the root layout's `<html>` with
+`suppressHydrationWarning`. The root layout writes none of it. Elsewhere,
+hand that definition to both pieces in the root layout — a Server
 Component: the script in `<head>`, and the provider inside `<body>`, around
 everything:
 
@@ -149,11 +154,10 @@ both light and dark`.
 The script has to come before every stylesheet in the HTML as sent. A
 script after a stylesheet waits for it to load, and the browser may paint
 the page in the meantime — light, for a visitor who gets dark. React writes
-the stylesheets it hoists into `<head>` ahead of what the layout put there,
-and `@k8ordo/framework` moves the inline scripts of the `<head>` back in
-front of them, so under the framework the layout above is all it takes.
-Without the framework, check the HTML your server sends: the script has to
-come before the first `<link rel="stylesheet">` and `<style>`.
+the stylesheets it hoists into `<head>` ahead of what the layout put there;
+`@k8ordo/framework` puts the script it places ahead of them. Without the
+framework, check the HTML your server sends: the script has to come before
+the first `<link rel="stylesheet">` and `<style>`.
 
 Nothing else is required: the first paint is right, and a visitor who
 never chooses follows the system, in either direction, for as long as the
@@ -209,33 +213,29 @@ default — sees the flash the script exists to prevent; and the theme-color
 `<meta>` are never written. Do not reach for `'unsafe-inline'`,
 which allows every inline script that reaches the page; name this one.
 
-`nonce` puts the answer's nonce on it — in `@k8ordo/framework`'s server
-mode, `nonce()` from `@k8ordo/framework/server`, which the render may read
-(signing a script is not writing the response):
+Under `@k8ordo/framework` there is nothing to do: the script it places is
+signed with the answer's nonce under a server and named by hash in a file,
+in the policy the framework writes. Elsewhere, `nonce` puts the answer's
+nonce on it:
 
 ```tsx
-<ColorSchemeScript nonce={nonce()} scheme={colorScheme} />
+<ColorSchemeScript nonce={nonce} scheme={colorScheme} />
 ```
 
 `colorSchemeScriptHash(colorScheme)` resolves to its hash as a CSP source,
-`'sha256-…'`, for a policy that allows it by what it is — the `csp` option
-of its static mode, whose files cannot carry a nonce, or a header that names
-none. Pass it the definition the script is given: the script carries its
-default and its colours, so the hash depends on them. The module that
-defines the scheme is the one the layout and the config both import, so
-the two cannot drift apart:
+`'sha256-…'`, for a policy that allows it by what it is — a static file,
+which cannot carry a nonce, or a header that names none. Pass it the
+definition the script is given: the script carries its default and its
+colours, so the hash depends on them. The module that defines the scheme is
+the one the layout and the policy both import, so the two cannot drift
+apart:
 
 ```ts
-// vite.config.ts
+import { colorSchemeScriptHash } from '@k8ordo/color-scheme';
+
 import { colorScheme } from './src/color-scheme';
 
-framework({
-  mode: 'static',
-  site: 'https://example.com',
-  csp: {
-    'script-src': ["'self'", await colorSchemeScriptHash(colorScheme)],
-  },
-});
+const policy = `script-src 'self' ${await colorSchemeScriptHash(colorScheme)}`;
 ```
 
 Compute the hash where the policy is written, every time, rather than
@@ -355,8 +355,7 @@ one way in.
 - **No flash.** The script runs before the first paint and reads the same
   row the provider writes; a dark page loads dark. That holds while the
   script comes before every stylesheet in the HTML as sent, which
-  `@k8ordo/framework` ensures for a script in the root layout's `<head>`
-  (see "Setup"). It is an inline script, so a Content-Security-Policy that
+  `@k8ordo/framework` ensures for the script it places (see "Setup"). It is an inline script, so a Content-Security-Policy that
   restricts scripts has to allow it (see "Under a Content-Security-Policy").
 - **The script and the provider cannot disagree.** Both are handed the one
   definition, so the default the first paint applies is the default the

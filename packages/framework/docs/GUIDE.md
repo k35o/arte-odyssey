@@ -378,7 +378,10 @@ three cases, and each has one place:
   `@k8ordo/state`'s `defineLocalState`, and put it on `<html>` before the
   first paint with an inline script that reads it through `inlineRead()`
   ([A script of the application's that runs before the first paint](references/csp.md#a-script-of-the-applications-that-runs-before-the-first-paint)).
-  The same code runs under both modes. `@k8ordo/color-scheme` is this case.
+  The same code runs under both modes. `@k8ordo/color-scheme` is this
+  case, and the framework places its script and provider from
+  `src/color-scheme.ts`
+  ([What the framework places](references/routing.md#what-the-framework-places)).
 - **The server answers by it** — a guard that sends the visitor elsewhere, a
   form that sets it without JavaScript, HTML that differs with it. The
   density in `@k8ordo/state`'s cookie examples is here for the second

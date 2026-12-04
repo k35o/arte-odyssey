@@ -154,6 +154,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   );
 }`;
 
+const COLOR_SCHEME = `import { defineColorScheme } from '@k8ordo/color-scheme';
+
+export const colorScheme = defineColorScheme();`;
+
 const SHADOW_TREE = `src/routes/
   about/
     page.tsx
@@ -514,6 +518,29 @@ export default function FrameworkRoutingPage() {
         <p>
           <Rich>{t.htmlDefault()}</Rich>
         </p>
+      </DocSection>
+
+      <DocSection id="placed" title={t.placedTitle}>
+        <p>
+          <Rich>{t.placedLead()}</Rich>
+        </p>
+        <CodeBlock
+          code={COLOR_SCHEME}
+          lang="ts"
+          marks={{ 3: 'highlight' }}
+          title="src/color-scheme.ts"
+        />
+        <p>
+          <Rich>{t.placedColorScheme()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.placedSuppress()}</Rich>
+        </p>
+        <Note>
+          <p>
+            <Rich>{t.placedOptional()}</Rich>
+          </p>
+        </Note>
       </DocSection>
 
       <DocSection id="order" title={t.orderTitle}>

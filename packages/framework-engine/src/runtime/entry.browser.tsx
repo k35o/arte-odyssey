@@ -1,11 +1,13 @@
 import { createFromReadableStream } from '@vitejs/plugin-rsc/browser';
 import { rscStream } from 'rsc-html-stream/client';
+import { DocumentProviders } from 'virtual:k8ordo/document';
 // locale の集合は評価されたときに自分を登録する。どの client コンポーネントも
 // import しないアプリでは、ブラウザの文言が集合を知らないまま読まれる
 import 'virtual:k8ordo/locales';
 
 import { connectAppRouter } from './browser-payloads';
 import { whenClientReady } from './client-ready';
+import { removeMarkedHead } from './document-head';
 import { mount, renderedHere } from './mount';
 import type { HydrateOptions } from './mount';
 import { reportCaught } from './page-boundary';
@@ -47,13 +49,20 @@ const start = async (): Promise<void> => {
   // above the boundary changes.
   await whenClientReady([payload.tree, payload.notFound], { rows: 'wait' });
 
+  removeMarkedHead(document.head);
   // Present only when a form was posted without JavaScript. Hydration has to
   // be told, or React discards the result the page came back with and the
   // message the visitor is reading disappears the moment the script loads.
-  mount(document, payload, reread, {
-    formState: payload.formState as HydrateOptions['formState'],
-    onCaughtError: reportCaught,
-  });
+  mount(
+    document,
+    payload,
+    reread,
+    {
+      formState: payload.formState as HydrateOptions['formState'],
+      onCaughtError: reportCaught,
+    },
+    DocumentProviders,
+  );
 };
 
 // oxlint-disable-next-line unicorn/prefer-top-level-await -- awaited at the top, the wait for client components would never end (see above)

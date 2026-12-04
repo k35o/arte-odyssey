@@ -895,6 +895,9 @@ importers:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'
         version: 0.18.5
+      '@k8ordo/color-scheme':
+        specifier: workspace:^
+        version: link:../color-scheme
       '@k8ordo/field':
         specifier: workspace:^
         version: link:../field

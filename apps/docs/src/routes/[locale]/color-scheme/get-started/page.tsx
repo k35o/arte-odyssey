@@ -18,13 +18,15 @@ const LAYOUT = `import {
   ColorSchemeProvider,
   ColorSchemeScript,
 } from '@k8ordo/color-scheme';
-import type { LayoutProps } from '@k8ordo/framework';
+import type { ReactNode } from 'react';
 
-import { colorScheme } from '../color-scheme';
+import { colorScheme } from './color-scheme';
 
 export default function RootLayout({
   children,
-}: LayoutProps<'/'>) {
+}: {
+  children: ReactNode;
+}) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -108,15 +110,24 @@ export default function ColorSchemeGetStartedPage() {
       <DocSection id="provider" title={t.providerTitle}>
         <CodeBlock
           callouts={{
-            13: t.providerSuppressCallout(),
-            15: t.providerScriptCallout(),
-            18: t.providerWrapCallout(),
+            15: t.providerSuppressCallout(),
+            17: t.providerScriptCallout(),
+            20: t.providerWrapCallout(),
           }}
           code={LAYOUT}
           lang="tsx"
-          marks={{ 13: 'highlight', 15: 'highlight', 18: 'highlight' }}
-          title="src/routes/layout.tsx"
+          marks={{ 15: 'highlight', 17: 'highlight', 20: 'highlight' }}
+          title="layout.tsx"
         />
+        <Note>
+          <p>
+            <Rich>{t.providerFramework()}</Rich>
+            <LocaleAnchor path="/:locale/framework/routing">
+              {m.framework.navRouting()}
+            </LocaleAnchor>
+            <Rich>{t.see()}</Rich>
+          </p>
+        </Note>
         <p>
           <Rich>{t.providerPlace()}</Rich>
         </p>

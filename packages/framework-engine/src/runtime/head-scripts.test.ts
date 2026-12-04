@@ -117,7 +117,10 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 /** What the stream gives for `chunks`, written one after another. */
-const through = async (chunks: readonly Uint8Array[]): Promise<string> => {
+const through = async (
+  chunks: readonly Uint8Array[],
+  framework = '',
+): Promise<string> => {
   const parts: string[] = [];
   await new ReadableStream<Uint8Array>({
     start(controller) {
@@ -125,7 +128,7 @@ const through = async (chunks: readonly Uint8Array[]): Promise<string> => {
       controller.close();
     },
   })
-    .pipeThrough(scriptsBeforeStylesheetsStream())
+    .pipeThrough(scriptsBeforeStylesheetsStream(framework))
     .pipeTo(
       new WritableStream({
         write(chunk) {
@@ -135,6 +138,52 @@ const through = async (chunks: readonly Uint8Array[]): Promise<string> => {
     );
   return parts.join('') + decoder.decode();
 };
+
+describe('scriptsBeforeStylesheets with the framework’s own', () => {
+  const framework =
+    '<!--k8ordo:head--><script nonce="n">scheme()</script><!--/k8ordo:head-->';
+
+  it('puts them ahead of the layout’s inline scripts and the stylesheets, behind the charset', () => {
+    expect(
+      scriptsBeforeStylesheets(
+        documentWith(
+          '<meta charSet="utf-8"/><link rel="stylesheet" href="/a.css" data-precedence="p"/><title>t</title><script>density()</script>',
+        ),
+        framework,
+      ),
+    ).toBe(
+      documentWith(
+        `<meta charSet="utf-8"/>${framework}<script>density()</script><link rel="stylesheet" href="/a.css" data-precedence="p"/><title>t</title>`,
+      ),
+    );
+  });
+
+  it('puts them at the end of a <head> with nothing that runs or styles', () => {
+    expect(
+      scriptsBeforeStylesheets(
+        documentWith('<meta charSet="utf-8"/><title>t</title>'),
+        framework,
+      ),
+    ).toBe(documentWith(`<meta charSet="utf-8"/><title>t</title>${framework}`));
+  });
+
+  it('opens a <head> of their own right after <html> in a document that has none', () => {
+    expect(
+      scriptsBeforeStylesheets(
+        '<!DOCTYPE html><html lang="en"><body><main>page</main></body></html>',
+        framework,
+      ),
+    ).toBe(
+      `<!DOCTYPE html><html lang="en"><head>${framework}</head><body><main>page</main></body></html>`,
+    );
+  });
+
+  it('opens a <head> of their own ahead of the first element of a document with no <html> either', () => {
+    expect(
+      scriptsBeforeStylesheets('<!DOCTYPE html><p>page</p>', framework),
+    ).toBe(`<!DOCTYPE html><head>${framework}</head><p>page</p>`);
+  });
+});
 
 describe('scriptsBeforeStylesheetsStream', () => {
   it('moves the scripts the same wherever the bytes are split, inside a character included', async () => {
@@ -152,6 +201,38 @@ describe('scriptsBeforeStylesheetsStream', () => {
       expect(await through([bytes.subarray(0, at), bytes.subarray(at)])).toBe(
         moved,
       );
+    }
+  });
+
+  it('puts the framework’s own ahead of the moved scripts wherever the bytes are split', async () => {
+    const framework =
+      '<!--k8ordo:head--><script>scheme()</script><!--/k8ordo:head-->';
+    const bytes = encoder.encode(
+      documentWith(
+        '<title>配色</title><link rel="stylesheet" href="/a.css"/><script>a()</script>',
+      ),
+    );
+    const placed = documentWith(
+      `<title>配色</title>${framework}<script>a()</script><link rel="stylesheet" href="/a.css"/>`,
+    );
+    for (let at = 0; at <= bytes.length; at += 1) {
+      expect(
+        await through([bytes.subarray(0, at), bytes.subarray(at)], framework),
+      ).toBe(placed);
+    }
+  });
+
+  it('opens a <head> for the framework’s own in a document without one, wherever the bytes are split', async () => {
+    const framework =
+      '<!--k8ordo:head--><script>scheme()</script><!--/k8ordo:head-->';
+    const bytes = encoder.encode(
+      '<!DOCTYPE html><html lang="ja"><body><p>配色</p></body></html>',
+    );
+    const placed = `<!DOCTYPE html><html lang="ja"><head>${framework}</head><body><p>配色</p></body></html>`;
+    for (let at = 0; at <= bytes.length; at += 1) {
+      expect(
+        await through([bytes.subarray(0, at), bytes.subarray(at)], framework),
+      ).toBe(placed);
     }
   });
 

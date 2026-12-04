@@ -649,6 +649,39 @@ pnpm check         # check:write to auto-fix
   the reading on strings and split streams, and builds
   `fixtures/head-scripts/`, whose layout's script runs in every engine
   while the stylesheet is held back, and hydrates with nothing reported.
+- **The framework places a concern's script and provider.**
+  `virtual:k8ordo/document` (`plugin/document.ts`) is generated per
+  environment from `documentConcernsOf`: `@k8ordo/color-scheme` when the
+  application lists it, resolves it and `src/color-scheme.ts` exports
+  `colorScheme` (read by syntax; one that does not is warned about once).
+  It is the framework's optional peer: only this generated source names
+  it, never the engine's code. The HTML render and the browser get
+  `headElements` (`ColorSchemeScript`) and `DocumentProviders`
+  (`ColorSchemeProvider`), which `DocumentRoot` puts around the
+  application in both, so ids stay the same; the RSC environment gets only
+  `rewritesHtml`, importing no client component. A root layout writes its
+  own `<head>`, which leaves no place in the tree for an element of the
+  framework's: `renderHtml` renders `headElements` with the answer's nonce
+  to markup (`renderToStaticMarkup`) between two comments
+  (`markedHead`), and `scriptsBeforeStylesheetsStream` puts that ahead of
+  every stylesheet and every inline script of the head — after
+  `<meta charSet>`, and under static mode after the policy's `<meta>`,
+  which then names it by hash as it does the framework's other scripts. A
+  document whose layout wrote no `<head>` gets one of the framework's,
+  right after `<html>` or, with no `<html>` either, ahead of the first
+  element, where the parser still reads it as the document's: placed nowhere,
+  the script would be dropped unseen. The
+  browser entry takes the marked nodes out before hydrating
+  (`removeMarkedHead`): React hydrates `<head>` by claiming the first
+  `<script>` it meets for each of the layout's, so one left ahead of them
+  would be claimed in its place. The script changes `<html>`, so under
+  `rewritesHtml` `renderMatch` and `renderNotFound` call the outermost
+  route file (`withRewrittenHtml`, a client reference aside) and give the
+  `<html>` it returns `suppressHydrationWarning`. `vite dev` restarts
+  when `src/color-scheme.ts` appears or goes. `plugin/document.test.ts`,
+  `runtime/head-scripts.test.ts`, `runtime/document-head.browser.test.tsx`
+  and `runtime/render.test.ts` hold the parts; `examples/static-basic` and
+  `examples/server-basic` the placed script under each mode.
 - **A static page's HTML says which client modules its payload named, and
   which stylesheets its Server Components link.** What the RSC render kept
   for the HTML render to link (above), the HTML answer says in
@@ -1175,6 +1208,8 @@ src/
   runtime/env-store.ts       settleEnv, run as the handler loads, and what env reads
   runtime/env.ts             @k8ordo/framework/env: env, Register, Env
   runtime/testing.ts         @k8ordo/framework/testing: resetFramework, the hydrating pathname and the env sources forgotten
+  plugin/document.ts         virtual:k8ordo/document: the concerns placed (src/color-scheme.ts), per environment
+  runtime/document-head.ts   the head scripts placed, marked, and taken out before hydration
   plugin/env.ts              publicEnv (the client declaration's defines), the environment handed to vite dev and a static build, virtual:k8ordo/env, the import refusal
   runtime/virtual.d.ts       types of virtual:k8ordo/routes, virtual:k8ordo/env and K8ORDO_MODE
   host.ts                    Mode, EngineOptions and FRAMEWORK, the package the engine is bundled into

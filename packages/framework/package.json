@@ -92,6 +92,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
+    "@k8ordo/color-scheme": "workspace:^",
     "@k8ordo/field": "workspace:^",
     "@k8ordo/framework-engine": "workspace:^",
     "@k8ordo/i18n": "workspace:^",
@@ -112,6 +113,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "@k8ordo/color-scheme": "workspace:^",
     "@k8ordo/field": "workspace:^",
     "@k8ordo/i18n": "workspace:^",
     "@k8ordo/router": "workspace:^",
@@ -123,6 +125,9 @@
     "vite": ">=8.1.0"
   },
   "peerDependenciesMeta": {
+    "@k8ordo/color-scheme": {
+      "optional": true
+    },
     "@k8ordo/i18n": {
       "optional": true
     },

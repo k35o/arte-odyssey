@@ -234,19 +234,21 @@ while the browser may paint the page without what the script sets. So the
 framework moves each inline classic script of `<head>` — no `src`, no
 `type` — ahead of the first stylesheet there, in the order the layout wrote
 them, in either mode and under `vite dev`. It is the place for a script that
-has to run before the first paint, such as `@k8ordo/color-scheme`'s:
+has to run before the first paint, such as a density kept in local state
+([A script of the application's that runs before the first paint](csp.md#a-script-of-the-applications-that-runs-before-the-first-paint)):
 
 ```tsx
 // src/routes/layout.tsx
-import { ColorSchemeScript } from '@k8ordo/color-scheme';
 import type { LayoutProps } from '@k8ordo/framework';
+
+import { DensityScript } from '../components/density-script';
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
-        <ColorSchemeScript />
+        <DensityScript />
       </head>
       <body>{children}</body>
     </html>
@@ -262,6 +264,37 @@ so does one inside a `<noscript>` or a `<template>`, and every script in
 the `<meta charSet>` that opens `<head>` (first in `<head>` when there is
 none), ahead of the moved scripts, so the policy covers them
 ([Content Security Policy](csp.md#static-mode-hashes-in-a-meta)).
+
+## What the framework places
+
+A concern that needs a script before the first paint or a provider around
+every page is placed by the framework, as it loads `src/i18n.ts`: the root
+layout writes neither.
+
+- **`@k8ordo/color-scheme`**, when the application depends on it and
+  `src/color-scheme.ts` exports the definition as `colorScheme`:
+
+  ```ts
+  // src/color-scheme.ts
+  import { defineColorScheme } from '@k8ordo/color-scheme';
+
+  export const colorScheme = defineColorScheme();
+  ```
+
+  Its `ColorSchemeScript` goes first in `<head>` — after the `<meta
+  charSet>` and the policy's `<meta>`, ahead of every stylesheet and the
+  layout's own scripts — signed with the answer's nonce under a server, and
+  named by hash in a file; `ColorSchemeProvider` goes around everything, so
+  `useColorScheme()` works on every page. The script changes `<html>` before
+  React hydrates it, so the `<html>` the root layout returns is hydrated with
+  `suppressHydrationWarning` — a root layout that is a client component
+  writes it itself. The script leaves `<head>` once it has run, before
+  hydration, since React would take it for one of the layout's. A
+  `src/color-scheme.ts` that exports no `colorScheme` places nothing, and
+  the build and `vite dev` say so.
+
+An application that does not depend on `@k8ordo/color-scheme` gets none
+of it: it is an optional peer of `@k8ordo/framework`.
 
 ## What the build refuses
 

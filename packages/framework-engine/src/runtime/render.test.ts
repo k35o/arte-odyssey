@@ -1,5 +1,6 @@
 import { defineRoutes } from '@k8ordo/router';
 import type { Match } from '@k8ordo/router';
+import { createElement } from 'react';
 import type { FC, ReactElement, ReactNode } from 'react';
 import { describe, expect, it } from 'vite-plus/test';
 
@@ -75,6 +76,43 @@ describe('renderMatch with a search', () => {
     }) as ReactElement<{ children?: ReactNode }>;
     const page = rendered.props.children as ReactElement<object>;
     expect('search' in page.props).toBe(false);
+  });
+});
+
+describe('renderMatch where a script rewrites <html>', () => {
+  const html: FC<{ children?: ReactNode }> = ({ children }) =>
+    createElement(
+      'html',
+      { lang: 'en' },
+      createElement('body', null, children),
+    );
+  const htmlRoutes = defineRoutes(
+    buildTable(tree, (file): FC =>
+      file === 'layout.tsx' ? (html as FC) : component(file),
+    ),
+  );
+
+  it('hydrates the <html> the root layout returns without reporting what the script changed', async () => {
+    const rendered = renderMatch(htmlRoutes.match('/products/7') as Match, {
+      pathname: '/products/7',
+      rewritesHtml: true,
+    }) as ReactElement<{ children?: ReactNode }>;
+    const Root = rendered.type as (
+      props: object,
+    ) => Promise<ReactElement<{ suppressHydrationWarning?: boolean }>>;
+
+    const element = await Root(rendered.props);
+
+    expect(element.type).toBe('html');
+    expect(element.props.suppressHydrationWarning).toBe(true);
+  });
+
+  it('renders the root layout as it is when nothing rewrites <html>', () => {
+    const rendered = renderMatch(htmlRoutes.match('/products/7') as Match, {
+      pathname: '/products/7',
+    }) as ReactElement;
+
+    expect(rendered.type).toBe(html);
   });
 });
 

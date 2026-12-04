@@ -81,9 +81,12 @@ pnpm check         # check:write to auto-fix
   of its own, which the root layout renders in `<head>`; React still writes
   the stylesheets it hoists ahead of the head's own children, and
   `@k8ordo/framework` moves the head's inline scripts back in front of them
-  (`packages/framework-engine`'s `head-scripts.ts`). It cannot read the
-  provider, which sits in `<body>`, so both take the one definition.
-  Hydration finds the node in place and does not run it again.
+  (`packages/framework-engine`'s `head-scripts.ts`). Under the framework the
+  application writes neither: it finds `src/color-scheme.ts` and places the
+  script first in `<head>` and the provider around everything
+  (`packages/framework-engine`'s `plugin/document.ts`). The script cannot
+  read the provider, so both take the one definition. Hydration finds the
+  node in place and does not run it again.
 - **The script's text is in the HTML, never in the payload.**
   `ColorSchemeScript` holds no state and is still `'use client'`: as a
   Server Component the `<script>` it rendered, text and all, went into the

@@ -4,6 +4,7 @@ import type { Root } from 'react-dom/client';
 
 import { AppRouter } from './app-router';
 import { DocumentRoot } from './document-root';
+import type { DocumentProviders } from './document-root';
 import { hydrateAs } from './hydrating-pathname';
 import type { Payload } from './payload';
 
@@ -36,11 +37,12 @@ export const mount = (
   payload: Payload,
   reread: Promise<Payload> | undefined,
   options?: HydrateOptions,
+  providers?: DocumentProviders | null,
 ): Root => {
   if (reread !== undefined) hydrateAs(payload.pathname);
   return hydrateRoot(
     container,
-    <DocumentRoot>
+    <DocumentRoot providers={providers}>
       <AppRouter arrived={payload} reread={reread} />
     </DocumentRoot>,
     options,
