@@ -4,6 +4,7 @@ import {
   NavigationGeneration,
   normalizePathname,
   PathnameProvider,
+  ShownPage,
   TreePathname,
   useInterceptedNavigation,
   usePendingPathname,
@@ -503,7 +504,7 @@ export function AppRouter({
     inView.current?.pending(pendingPathname);
   }, [pendingPathname]);
 
-  const { generation } = useInterceptedNavigation<Loaded>({
+  const { generation, shown: pageShown } = useInterceptedNavigation<Loaded>({
     // The browser holds no route table, so this cannot answer "is it mine?"
     // the way the client router does. It claims every same-origin URL under
     // Vite's `base` and finds out from the answer — which is why `load` has
@@ -580,15 +581,17 @@ export function AppRouter({
     <Hydrating value={hydrating}>
       <PathnameProvider pathname={arrived.pathname}>
         <NavigationGeneration value={generation}>
-          <TreePathname value={current.pathname}>
-            <Recover>
-              <ShowNotFound
-                value={current.notFound === undefined ? null : show}
-              >
-                {current.tree}
-              </ShowNotFound>
-            </Recover>
-          </TreePathname>
+          <ShownPage value={pageShown}>
+            <TreePathname value={current.pathname}>
+              <Recover>
+                <ShowNotFound
+                  value={current.notFound === undefined ? null : show}
+                >
+                  {current.tree}
+                </ShowNotFound>
+              </Recover>
+            </TreePathname>
+          </ShownPage>
         </NavigationGeneration>
       </PathnameProvider>
     </Hydrating>

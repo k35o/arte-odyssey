@@ -20,6 +20,9 @@ declare module './register' {
       '/area/boom': RouteComponent;
       '/area/inner/fine': RouteComponent;
       '/area/inner/about': RouteComponent;
+      '/pages': RouteComponent;
+      '/pages/about': RouteComponent;
+      '/pages/later': RouteComponent;
       '/:locale': RouteComponent;
       '/:locale/about': RouteComponent;
       '/:locale/ui': RouteComponent;

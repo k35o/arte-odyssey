@@ -9,6 +9,7 @@ import type { Match, Routes } from './define-routes';
 import { appPathname, PathnameProvider } from './location';
 import { NavigationGeneration, useInterceptedNavigation } from './navigation';
 import { RenderStack } from './outlet';
+import { ShownPage } from './page-show';
 import type { ParamsOf } from './paths';
 import type { RegisteredPattern } from './register';
 
@@ -48,7 +49,7 @@ export function Router({ routes }: { routes: Routes }): ReactNode {
     appliedFor(routes, location.pathname),
   );
 
-  const { generation } = useInterceptedNavigation<Applied>({
+  const { generation, shown } = useInterceptedNavigation<Applied>({
     claim: (url) => matchUrl(routes, url.pathname) !== null,
     load: (url) => appliedFor(routes, url.pathname),
     apply: setLatest,
@@ -69,9 +70,11 @@ export function Router({ routes }: { routes: Routes }): ReactNode {
   return (
     <PathnameProvider pathname={appPathname()}>
       <NavigationGeneration value={generation}>
-        <TreePathname value={current.pathname}>
-          <RouterContext value={value}>{stack}</RouterContext>
-        </TreePathname>
+        <ShownPage value={shown}>
+          <TreePathname value={current.pathname}>
+            <RouterContext value={value}>{stack}</RouterContext>
+          </TreePathname>
+        </ShownPage>
       </NavigationGeneration>
     </PathnameProvider>
   );

@@ -873,6 +873,38 @@ describe.each(browserTypes)(
       await expect.poll(scrollY).toBe(left);
     }, 30_000);
 
+    const pageShows = (): Promise<string[]> =>
+      page.evaluate(() => globalThis.shows);
+
+    it('tells the page the document load showed, with the kind of load', async () => {
+      await open('/about');
+      await navigate('/tall');
+      await page.goto(`${origin}/about`);
+      await heading('about');
+      await expect.poll(pageShows).toStrictEqual(['push /about']);
+
+      await page.reload();
+      await heading('about');
+
+      await expect.poll(pageShows).toStrictEqual(['reload /about']);
+    }, 30_000);
+
+    it('tells the page the visitor goes back or forward to, and nothing for a move within a page', async () => {
+      await open('/about');
+      await navigate('/list');
+      await navigate('/list?q=few');
+
+      await traverse('back');
+      await traverse('back');
+      await heading('about');
+      await traverse('forward');
+      await heading('list');
+
+      await expect
+        .poll(async () => (await pageShows()).slice(1))
+        .toStrictEqual(['push /list', 'traverse /about', 'traverse /list']);
+    }, 30_000);
+
     it('restores the position a page was left at when the visitor follows a link while going back to another, and then comes back', async () => {
       await open('/host.html');
       const left = await scrollTo(1500);

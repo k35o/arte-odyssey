@@ -2,6 +2,7 @@ import {
   normalizePathname,
   notFound,
   TreePathname,
+  usePageShow,
   usePathname,
 } from '@k8ordo/router';
 import { Component, Suspense, use, useLayoutEffect } from 'react';
@@ -1172,6 +1173,85 @@ describe('the pathname a tree is applied for', () => {
 
     await vi.waitFor(() => {
       expect(textOf('answer')).toBe(first());
+    });
+  });
+});
+
+describe('the pages the visitor is shown', () => {
+  let told: string[] = [];
+  function Reporter(): ReactNode {
+    usePageShow(({ url, navigationType }) => {
+      told = [...told, `${navigationType} ${url.pathname}${url.search}`];
+    });
+    return null;
+  }
+  beforeEach(() => {
+    told = [];
+  });
+
+  // 文書の読み込みの種類は iframe ではエンジンで違うので、URL だけを比べる
+  const urls = (): string[] => told.map((show) => show.split(' ')[1] ?? '');
+
+  it('tells usePageShow below it about the document’s page and each page a navigation shows', async () => {
+    rsc.payloads.set('next', () => ({
+      tree: <Reporter />,
+      pathname: '/next',
+      client: RUNNING,
+    }));
+    answerByPathname({
+      '/next/index.rsc': () =>
+        Promise.resolve(jsonResponse({ $payload: 'next' })),
+    });
+    const { pathname, search } = new URL(home);
+    await render(<AppRouter arrived={documentPayload(<Reporter />)} />);
+    await vi.waitFor(() => {
+      expect(urls()).toStrictEqual([`${pathname}${search}`]);
+    });
+
+    await navigation.navigate('/next').finished;
+
+    await vi.waitFor(() => {
+      expect(told.slice(1)).toStrictEqual(['push /next']);
+    });
+  });
+
+  it('tells nothing when a page that reads the search is loaded again for a new one', async () => {
+    const { pathname } = location;
+    rsc.payloads.set('again', () => ({
+      tree: <Reporter />,
+      pathname,
+      client: RUNNING,
+      search: '?q=shoes',
+    }));
+    rsc.payloads.set('next', () => ({
+      tree: <Reporter />,
+      pathname: '/next',
+      client: RUNNING,
+    }));
+    answerByPathname({
+      [`${pathname.replace(/\/$/u, '')}/index.rsc`]: () =>
+        Promise.resolve(jsonResponse({ $payload: 'again' })),
+      '/next/index.rsc': () =>
+        Promise.resolve(jsonResponse({ $payload: 'next' })),
+    });
+    await render(
+      <AppRouter
+        arrived={documentPayload(<Reporter />, {
+          pathname,
+          search: location.search,
+        })}
+      />,
+    );
+    await vi.waitFor(() => {
+      expect(told).toHaveLength(1);
+    });
+
+    await navigation.navigate(`${pathname}?q=shoes`, { history: 'replace' })
+      .finished;
+    await navigation.navigate('/next').finished;
+
+    await vi.waitFor(() => {
+      expect(told.slice(1)).toStrictEqual(['push /next']);
     });
   });
 });
