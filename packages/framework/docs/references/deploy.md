@@ -162,25 +162,32 @@ files before rules. Nothing else is needed.
 ### Cloudflare Workers static assets
 
 Rules come before files there, which is what the first block is for, and
-the assets' settings decide whether the rules work:
+the assets' settings decide whether the rules work. With the `cf` CLI the
+client build is the directory `cf deploy dist/client` is handed, and the
+settings are the Worker's:
 
-```jsonc
-// wrangler.jsonc
-{
-  "assets": {
-    "directory": "dist/client",
-    "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page",
+```ts
+// cloudflare.config.ts
+import { defineConfig } from 'cf/config';
+
+export default defineConfig({
+  worker: {
+    name: 'my-site',
+    compatibilityDate: '2026-12-04',
+    assets: {
+      htmlHandling: 'auto-trailing-slash',
+      notFoundHandling: '404-page',
+    },
   },
-}
+});
 ```
 
-- `html_handling` has to be `auto-trailing-slash`, the default, or
+- `htmlHandling` has to be `auto-trailing-slash`, the default, or
   `force-trailing-slash`. The shell rules rewrite to `…/!fallback/`, a
   directory's own URL under those two. Under `drop-trailing-slash` that URL
   is redirected to `…/!fallback`, which the same rule catches again, and
   under `none` it is a 404.
-- `404.html` is served only under `not_found_handling: "404-page"`.
+- `404.html` is served only under `notFoundHandling: '404-page'`.
 - A Worker that runs before the assets bypasses `_redirects`, and the
   shells with it.
 
@@ -455,15 +462,31 @@ runtime that has it.
 files under `assets/` with `Cache-Control: public, max-age=31536000,
 immutable`, since their names carry their contents' hash — and hand it every
 request that names none. On Workers that is static assets pointed at the
-client build, which answer before the Worker runs:
+client build, which answer before the Worker runs. `cf deploy` bundles a
+Worker with code through Wrangler, installed beside `cf`, and Wrangler's
+config is where the assets directory goes:
 
-```jsonc
-// wrangler.jsonc
-{
-  "main": "worker.js",
-  "compatibility_flags": ["nodejs_compat"],
-  "assets": { "directory": "dist/client" },
-}
+```ts
+// cloudflare.config.ts
+import { defineConfig } from 'cf/config';
+
+export default defineConfig({
+  worker: {
+    name: 'my-app',
+    compatibilityDate: '2026-12-04',
+    compatibilityFlags: ['nodejs_compat'],
+    entrypoint: 'worker.js',
+  },
+});
+```
+
+```ts
+// wrangler.config.ts
+import { defineWranglerConfig } from 'wrangler/experimental-config';
+
+export default defineWranglerConfig({
+  assetsDirectory: 'dist/client',
+});
 ```
 
 The handler answers `GET`, `HEAD` and `POST`, and any other method with a

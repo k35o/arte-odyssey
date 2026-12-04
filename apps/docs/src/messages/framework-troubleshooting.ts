@@ -306,13 +306,13 @@ export const cloudflareLoopTitle = message({
 });
 
 export const cloudflareLoopCause = message({
-  ja: 'Workersの静的アセットで、`html_handling`が`drop-trailing-slash`になっています。シェルのルールはスラッシュで終わるURLへ書き換えるので、スラッシュを外すリダイレクトとの間でループします。`none`では、シェルが404になります。',
-  en: 'Workers static assets run with `html_handling` set to `drop-trailing-slash`. The shell rules rewrite to a URL ending in a slash, and the redirect that drops the slash sends the visitor round again. Under `none`, the shell is a 404.',
+  ja: 'Workersの静的アセットで、`assets.htmlHandling`が`drop-trailing-slash`になっています。シェルのルールはスラッシュで終わるURLへ書き換えるので、スラッシュを外すリダイレクトとの間でループします。`none`では、シェルが404になります。',
+  en: 'Workers static assets run with `assets.htmlHandling` set to `drop-trailing-slash`. The shell rules rewrite to a URL ending in a slash, and the redirect that drops the slash sends the visitor round again. Under `none`, the shell is a 404.',
 });
 
 export const cloudflareLoopFix = message({
-  ja: '`html_handling`を既定の`auto-trailing-slash`か`force-trailing-slash`にします。',
-  en: 'Set `html_handling` to the default `auto-trailing-slash`, or to `force-trailing-slash`.',
+  ja: '`assets.htmlHandling`を既定の`auto-trailing-slash`か`force-trailing-slash`にします。',
+  en: 'Set `assets.htmlHandling` to the default `auto-trailing-slash`, or to `force-trailing-slash`.',
 });
 
 export const cannotListTitle = message({

@@ -703,7 +703,7 @@ describe.each(browserTypes)('a written page in $name', ({ type }) => {
   let deployed = client;
   let mountedAt = '/';
   // ホストの _redirects の読み方。既定は Netlify、真なら Cloudflare の
-  // Workers static assets（html_handling は既定の auto-trailing-slash）
+  // Workers static assets（htmlHandling は既定の auto-trailing-slash）
   let cloudflare = false;
   // _redirects からペイロードの規則（index.rsc の行）を除いて読む
   let withoutPayloadRules = false;
