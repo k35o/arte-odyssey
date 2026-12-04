@@ -41,7 +41,7 @@ describe('catalogValueIssues', () => {
     [
       'Pagination',
       '2',
-      'Pagination.defaultPage: Invalid input: expected number, received string',
+      'Pagination.defaultValue: Invalid input: expected number, received string',
     ],
     [
       'Autocomplete',

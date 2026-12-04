@@ -3,7 +3,7 @@
 import { clsx } from 'clsx';
 import type { FC, PropsWithChildren } from 'react';
 
-import { ChevronIcon } from '../../icons/chevron';
+import { ChevronDownIcon } from '../../icons/chevron-down';
 import { useAccordionItem } from './context';
 
 import focusRing from '../../_internal/focus-ring.module.css';
@@ -25,7 +25,7 @@ export const AccordionButton: FC<
     >
       <HeadingTag>{children}</HeadingTag>
       <span className={styles.chevron}>
-        <ChevronIcon direction="down" />
+        <ChevronDownIcon />
       </span>
     </summary>
   );

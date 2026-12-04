@@ -110,8 +110,8 @@ export const button = {
     en: 'As a link',
   }),
   linkDescription: message({
-    ja: '`href`を渡すと`<a>`を描きます。見た目はボタンと同じで、`target`などの属性は`<a>`に渡ります。Next.jsの`Link`のようなリンク部品は、`renderAnchor`で受け取ったpropsを展開して描きます。',
-    en: 'With `href`, it renders an `<a>` that looks the same, and attributes such as `target` go to the `<a>`. A link component such as Next.js’s `Link` is drawn through `renderAnchor`, spreading the props it receives.',
+    ja: '`href`を渡すと`<a>`を描きます。見た目はボタンと同じで、`download`などの属性は`<a>`に渡ります。新しいタブで開くときは、`target`の代わりに`openInNewTab`を渡します。`rel`と、新しいタブで開くことを読み上げる文言も付きます。Next.jsの`Link`のようなリンク部品は、`renderAnchor`で受け取ったpropsを展開して描きます。',
+    en: 'With `href`, it renders an `<a>` that looks the same, and attributes such as `download` go to the `<a>`. To open it in a new tab, pass `openInNewTab` instead of `target`; it adds `rel` and wording that tells a screen reader so. A link component such as Next.js’s `Link` is drawn through `renderAnchor`, spreading the props it receives.',
   }),
 };
 
@@ -1231,8 +1231,8 @@ export const dialog = {
     en: 'Closing',
   }),
   closingDescription: message({
-    ja: '`onClose`は、開いているはずのダイアログが閉じたときに呼ばれます。Escape、枠外のクリック、閉じるボタン、`<form method="dialog">`、`<dialog>`の`close()`です。`isOpen`を`false`にして自分で閉じたときは呼ばれないので、`onClose`で前のページへ戻るダイアログが2回戻ることはありません。開いたダイアログが`<Activity>`で隠れると、ダイアログはトップレイヤーから外れます。見えないダイアログの後ろで、ページが操作できないまま残ることはありません。`<Activity>`がまた表示すると、ダイアログは開き直します。このとき`onClose`は呼ばれず、`isOpen`もそのままです。閉じている間も子は外れず、制御していない入力欄は次に開くまで値を保ちます。開くたびに初めからにしたいときは、`isOpen`を条件にして子を描きます。',
-    en: '`onClose` is called when the dialog closes while it is meant to be open: Escape, a click outside, the close button, a `<form method="dialog">`, or `close()` on the `<dialog>`. It is not called when you set `isOpen` to `false` yourself, so a dialog that goes back a page in `onClose` never goes back twice. When an `<Activity>` hides an open dialog, the dialog leaves the top layer, so the page is not left inert behind a dialog nobody sees. It opens again when the `<Activity>` shows it, without calling `onClose` or changing `isOpen`. The children stay mounted while the dialog is closed, and an uncontrolled field keeps its value until the next opening. To start over on every opening, render the children under `isOpen`.',
+    ja: '`onChange`は、開いているはずのダイアログが閉じたときに`false`で呼ばれます。Escape、枠外のクリック、閉じるボタン、`<form method="dialog">`、`<dialog>`の`close()`です。制御していないダイアログを起動ボタンや`showModal()`で開いたときは、`true`で呼ばれます。`isOpen`を自分で変えたときは呼ばれないので、`onChange`で前のページへ戻るダイアログが2回戻ることはありません。開いたダイアログが`<Activity>`で隠れると、ダイアログはトップレイヤーから外れます。見えないダイアログの後ろで、ページが操作できないまま残ることはありません。`<Activity>`がまた表示すると、ダイアログは開き直します。このとき`onChange`は呼ばれず、`isOpen`もそのままです。閉じている間も子は外れず、制御していない入力欄は次に開くまで値を保ちます。開くたびに初めからにしたいときは、`isOpen`を条件にして子を描きます。',
+    en: '`onChange` is called with `false` when the dialog closes while it is meant to be open: Escape, a click outside, the close button, a `<form method="dialog">`, or `close()` on the `<dialog>`. It is called with `true` when an uncontrolled dialog is opened by its trigger or by `showModal()`. It is not called when you change `isOpen` yourself, so a dialog that goes back a page in `onChange` never goes back twice. When an `<Activity>` hides an open dialog, the dialog leaves the top layer, so the page is not left inert behind a dialog nobody sees. It opens again when the `<Activity>` shows it, without calling `onChange` or changing `isOpen`. The children stay mounted while the dialog is closed, and an uncontrolled field keeps its value until the next opening. To start over on every opening, render the children under `isOpen`.',
   }),
   portalRootTitle: message({
     ja: 'トップレイヤーとポータル',
@@ -1277,8 +1277,8 @@ export const commandPalette = {
     en: 'Opening and closing from a key',
   }),
   shortcutDescription: message({
-    ja: '開閉は`Dialog`と同じく`isOpen`と`onClose`で行います。⌘KやCtrl+Kのようなキーは、アプリ側で割り当てます。閉じるとフォーカスは開く前の場所へ戻り、次に開いたときは空の検索から始まります。',
-    en: 'Open and close it like `Dialog`, with `isOpen` and `onClose`. A key such as ⌘K or Ctrl+K is the application’s to wire. Closing returns focus to where it was, and the next opening starts from an empty search.',
+    ja: '開閉は`Dialog`と同じく`isOpen`と`onChange`で行います。⌘KやCtrl+Kのようなキーは、アプリ側で割り当てます。閉じるとフォーカスは開く前の場所へ戻り、次に開いたときは空の検索から始まります。',
+    en: 'Open and close it like `Dialog`, with `isOpen` and `onChange`. A key such as ⌘K or Ctrl+K is the application’s to wire. Closing returns focus to where it was, and the next opening starts from an empty search.',
   }),
 };
 
@@ -1505,7 +1505,7 @@ export const icons = {
     en: 'There are no logos here. Draw a logo, or any shape this set lacks, on `BaseIcon`. It gets the same `size` steps and the same `aria-hidden` as the other icons.',
   }),
   propsDescription: message({
-    ja: 'アイコンは共通で`size`を受け取ります。向きを持つ`ChevronIcon`と、ステータスを表す`AlertIcon`には追加のpropsがあります。`BaseIcon`は`renderItem`に渡した`<svg>`へ、大きさのクラスと`aria-hidden`を渡します。',
-    en: 'Icons share a `size` prop. `ChevronIcon` (direction) and `AlertIcon` (status) take additional props. `BaseIcon` hands the size class and `aria-hidden` to the `<svg>` you return from `renderItem`.',
+    ja: 'アイコンが受け取るのは`size`だけです。向きや状態で形を変えたいときは、`ChevronDownIcon`や`TriangleAlertIcon`のように、その形のアイコンを選びます。`BaseIcon`は`renderItem`に渡した`<svg>`へ、大きさのクラスと`aria-hidden`を渡します。',
+    en: 'Every icon takes `size` and nothing else. To change the shape with a direction or a status, pick the icon of that shape, such as `ChevronDownIcon` or `TriangleAlertIcon`. `BaseIcon` hands the size class and `aria-hidden` to the `<svg>` you return from `renderItem`.',
   }),
 };

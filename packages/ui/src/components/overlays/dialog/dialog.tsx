@@ -46,8 +46,13 @@ type Props = PropsWithChildren<
       /** Drawn above the children; the only text the dialog is described by. */
       description?: ReactNode;
       defaultOpen?: boolean;
-      /** Called when the dialog closes while it is meant to be open, never when `isOpen` turns false or an `<Activity>` hides it. */
-      onClose?: () => void;
+      /**
+       * Called with `false` when the dialog closes while it is meant to be open
+       * (Escape, the close button, a press outside it), and with `true` when
+       * its trigger or `showModal()` opens it while uncontrolled. Never called
+       * when `isOpen` changes or an `<Activity>` hides it.
+       */
+      onChange?: (isOpen: boolean) => void;
       ref?: Ref<HTMLDialogElement>;
     }
 >;
@@ -61,7 +66,7 @@ export const Dialog: FC<Props> = ({
   isOpen,
   renderTrigger,
   defaultOpen,
-  onClose,
+  onChange,
   ref,
   children,
 }) => {
@@ -80,7 +85,7 @@ export const Dialog: FC<Props> = ({
         id={dialogId}
         isOpen={isOpen}
         label={label}
-        onClose={onClose}
+        onChange={onChange}
         ref={ref}
         role={role}
         side={side}

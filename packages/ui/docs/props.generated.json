@@ -119,26 +119,6 @@
       "omitted": ["children", "role", "className", "style"]
     },
     {
-      "name": "AlertIcon",
-      "category": "icons",
-      "props": [
-        {
-          "name": "status",
-          "types": ["Status"],
-          "defaultValue": null,
-          "required": true
-        },
-        {
-          "name": "size",
-          "types": ["'xs'", "'sm'", "'md'", "'lg'", "'xl'", "'2xl'", "'3xl'"],
-          "defaultValue": "'md'",
-          "required": false
-        }
-      ],
-      "inherits": null,
-      "omitted": []
-    },
-    {
       "name": "Anchor",
       "category": "navigation",
       "props": [
@@ -639,14 +619,14 @@
           "required": false
         },
         {
-          "name": "fullWidth",
-          "types": ["boolean"],
-          "defaultValue": "false",
+          "name": "href",
+          "types": ["T"],
+          "defaultValue": null,
           "required": false
         },
         {
-          "name": "href",
-          "types": ["T"],
+          "name": "openInNewTab",
+          "types": ["boolean"],
           "defaultValue": null,
           "required": false
         },
@@ -679,10 +659,16 @@
           "types": ["'solid'", "'outline'", "'skeleton'"],
           "defaultValue": "'solid'",
           "required": false
+        },
+        {
+          "name": "width",
+          "types": ["'fit'", "'full'"],
+          "defaultValue": "'fit'",
+          "required": false
         }
       ],
       "inherits": "ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>",
-      "omitted": ["className", "style", "aria-disabled"]
+      "omitted": ["className", "style", "aria-disabled", "rel", "target"]
     },
     {
       "name": "Calendar",
@@ -1093,26 +1079,6 @@
       "omitted": []
     },
     {
-      "name": "ChevronIcon",
-      "category": "icons",
-      "props": [
-        {
-          "name": "direction",
-          "types": ["Direction"],
-          "defaultValue": null,
-          "required": true
-        },
-        {
-          "name": "size",
-          "types": ["'xs'", "'sm'", "'md'", "'lg'", "'xl'", "'2xl'", "'3xl'"],
-          "defaultValue": "'md'",
-          "required": false
-        }
-      ],
-      "inherits": null,
-      "omitted": []
-    },
-    {
       "name": "ChevronLeftIcon",
       "category": "icons",
       "props": [
@@ -1466,8 +1432,8 @@
           "required": false
         },
         {
-          "name": "onClose",
-          "types": ["() => void"],
+          "name": "onChange",
+          "types": ["(isOpen: boolean) => void"],
           "defaultValue": null,
           "required": false
         },
@@ -1868,8 +1834,8 @@
           "required": false
         },
         {
-          "name": "onClose",
-          "types": ["() => void"],
+          "name": "onChange",
+          "types": ["(isOpen: boolean) => void"],
           "defaultValue": null,
           "required": false
         },
@@ -1926,12 +1892,6 @@
       "category": "overlays",
       "props": [
         {
-          "name": "title",
-          "types": ["ReactNode"],
-          "defaultValue": null,
-          "required": true
-        },
-        {
           "name": "children",
           "types": ["ReactNode"],
           "defaultValue": null,
@@ -1956,8 +1916,14 @@
           "required": false
         },
         {
-          "name": "onClose",
-          "types": ["() => void"],
+          "name": "label",
+          "types": ["string"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
+          "name": "onChange",
+          "types": ["(isOpen: boolean) => void"],
           "defaultValue": null,
           "required": false
         },
@@ -1977,6 +1943,12 @@
           "name": "side",
           "types": ["DrawerSide"],
           "defaultValue": "'right'",
+          "required": false
+        },
+        {
+          "name": "title",
+          "types": ["ReactNode"],
+          "defaultValue": null,
           "required": false
         }
       ],
@@ -2740,6 +2712,12 @@
           "required": false
         },
         {
+          "name": "openInNewTab",
+          "types": ["boolean"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "renderAnchor",
           "types": ["(props: RenderAnchorProps<T>) => ReactNode"],
           "defaultValue": null,
@@ -2777,7 +2755,7 @@
         }
       ],
       "inherits": "ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>",
-      "omitted": ["className", "style", "aria-disabled"]
+      "omitted": ["className", "style", "aria-disabled", "rel", "target"]
     },
     {
       "name": "ImageIcon",
@@ -3364,22 +3342,16 @@
       "category": "navigation",
       "props": [
         {
-          "name": "currentPage",
-          "types": ["number"],
-          "defaultValue": null,
-          "required": true
-        },
-        {
-          "name": "onChange",
-          "types": ["(page: number) => void"],
-          "defaultValue": null,
-          "required": true
-        },
-        {
           "name": "totalPages",
           "types": ["number"],
           "defaultValue": null,
           "required": true
+        },
+        {
+          "name": "defaultValue",
+          "types": ["number"],
+          "defaultValue": null,
+          "required": false
         },
         {
           "name": "disabled",
@@ -3400,6 +3372,12 @@
           "required": false
         },
         {
+          "name": "onChange",
+          "types": ["(page: number) => void"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "prevLabel",
           "types": ["string"],
           "defaultValue": null,
@@ -3408,6 +3386,12 @@
         {
           "name": "ref",
           "types": ["Ref<HTMLElement>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
+          "name": "value",
+          "types": ["number"],
           "defaultValue": null,
           "required": false
         }
@@ -4823,7 +4807,7 @@
           "required": false
         },
         {
-          "name": "onSelect",
+          "name": "onAction",
           "types": ["(value: string) => void"],
           "defaultValue": null,
           "required": false
@@ -4965,7 +4949,7 @@
         {
           "name": "align",
           "types": ["CellAlign"],
-          "defaultValue": "'left'",
+          "defaultValue": "'start'",
           "required": false
         },
         {
@@ -5043,7 +5027,7 @@
         {
           "name": "align",
           "types": ["CellAlign"],
-          "defaultValue": "'left'",
+          "defaultValue": "'start'",
           "required": false
         },
         {
@@ -5911,7 +5895,7 @@
     },
     {
       "key": "opensInNewTab",
-      "usedBy": ["Anchor", "Card"]
+      "usedBy": ["Anchor", "Button", "Card", "IconButton"]
     },
     {
       "key": "breadcrumb",

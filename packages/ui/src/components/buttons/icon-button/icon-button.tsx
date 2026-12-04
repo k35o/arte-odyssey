@@ -14,6 +14,7 @@ import type {
 import { useMemo, useTransition } from 'react';
 import { useFormStatus } from 'react-dom';
 
+import { getMessages } from '../../../i18n/current';
 import type { Placement } from '../../../types/variables';
 import { Tooltip } from '../../overlays/tooltip';
 import type { TooltipTriggerProps } from '../../overlays/tooltip';
@@ -25,7 +26,14 @@ import styles from './icon-button.module.css';
 
 type AnchorAttributes = Omit<
   ComponentPropsWithRef<'a'>,
-  'aria-disabled' | 'children' | 'className' | 'href' | 'style' | 'type'
+  | 'aria-disabled'
+  | 'children'
+  | 'className'
+  | 'href'
+  | 'rel'
+  | 'style'
+  | 'target'
+  | 'type'
 >;
 
 type RenderAnchorProps<T extends string> = {
@@ -36,6 +44,8 @@ type RenderAnchorProps<T extends string> = {
   onClick: MouseEventHandler<HTMLAnchorElement> | undefined;
   'aria-label': string;
   'aria-disabled': true | undefined;
+  target?: string;
+  rel?: string;
 } & Omit<AnchorAttributes, 'aria-label' | 'onClick' | 'ref'>;
 
 const SOLID = {
@@ -68,6 +78,7 @@ type ButtonProps = Look & {
    * `preventDefault` したら `action` は呼ばない。
    */
   action?: () => void | Promise<void>;
+  openInNewTab?: never;
   renderAnchor?: never;
 } & Omit<
     ComponentPropsWithRef<'button'>,
@@ -79,6 +90,11 @@ type LinkProps<T extends string> = Look & {
   href: T;
   type?: never;
   action?: never;
+  /**
+   * Opens the link in a new tab (`target="_blank"`, `rel="noopener noreferrer"`)
+   * and adds the wording that says so to its name, after `label`.
+   */
+  openInNewTab?: boolean;
   /** `<a>` の代わりに描く要素。Next.js の `Link` などに受け取った props を展開する。 */
   renderAnchor?: (props: RenderAnchorProps<T>) => ReactNode;
 } & AnchorAttributes;
@@ -169,6 +185,7 @@ export const IconButton: IconButtonComponent = <T extends string>({
       onFocus,
       onBlur,
       ref,
+      openInNewTab = false,
       renderAnchor = defaultRenderAnchor,
       ...anchorRest
     } = rest;
@@ -179,7 +196,13 @@ export const IconButton: IconButtonComponent = <T extends string>({
         href,
         className,
         children,
-        'aria-label': label,
+        'aria-label': openInNewTab
+          ? `${label} ${getMessages().opensInNewTab}`
+          : label,
+        ...(openInNewTab && {
+          target: '_blank',
+          rel: 'noopener noreferrer',
+        }),
         'aria-disabled': disabled || undefined,
         // <a> には disabled が無いので、無効なあいだはクリックで遷移させない。
         onClick: disabled

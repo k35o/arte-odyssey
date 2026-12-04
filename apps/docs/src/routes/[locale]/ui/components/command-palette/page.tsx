@@ -16,7 +16,7 @@ const USAGE = `const [isOpen, setIsOpen] = useState(false);
 
 <CommandPalette
   isOpen={isOpen}
-  onClose={() => setIsOpen(false)}
+  onChange={setIsOpen}
   items={[
     {
       id: 'new-file',

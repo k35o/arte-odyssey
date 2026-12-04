@@ -10,14 +10,23 @@ import type {
 import { useTransition } from 'react';
 import { useFormStatus } from 'react-dom';
 
+import { getMessages } from '../../../i18n/current';
 import { Spinner } from '../../feedback/spinner/spinner';
 
 import focusRing from '../../_internal/focus-ring.module.css';
+import srOnly from '../../_internal/sr-only.module.css';
 import styles from './button.module.css';
 
 type AnchorAttributes = Omit<
   ComponentPropsWithRef<'a'>,
-  'aria-disabled' | 'children' | 'className' | 'href' | 'style' | 'type'
+  | 'aria-disabled'
+  | 'children'
+  | 'className'
+  | 'href'
+  | 'rel'
+  | 'style'
+  | 'target'
+  | 'type'
 >;
 
 type RenderAnchorProps<T extends string> = {
@@ -26,13 +35,16 @@ type RenderAnchorProps<T extends string> = {
   children: ReactNode;
   onClick: MouseEventHandler<HTMLAnchorElement> | undefined;
   'aria-disabled': true | undefined;
+  target?: string;
+  rel?: string;
 } & Omit<AnchorAttributes, 'onClick'>;
 
 type Look = {
   size?: 'sm' | 'md' | 'lg';
   color?: 'primary' | 'secondary' | 'base';
   variant?: 'solid' | 'outline' | 'skeleton';
-  fullWidth?: boolean;
+  /** `full` fills the inline size of its container; `fit` (the default) wraps the content. */
+  width?: 'fit' | 'full';
   startIcon?: ReactNode;
   endIcon?: ReactNode;
   children?: ReactNode;
@@ -50,6 +62,7 @@ type ButtonProps = Look & {
    * `onClick` が `preventDefault` したら `action` は呼ばない。
    */
   action?: () => void | Promise<void>;
+  openInNewTab?: never;
   renderAnchor?: never;
 } & Omit<
     ComponentPropsWithRef<'button'>,
@@ -61,6 +74,11 @@ type LinkProps<T extends string> = Look & {
   href: T;
   type?: never;
   action?: never;
+  /**
+   * Opens the link in a new tab (`target="_blank"`, `rel="noopener noreferrer"`)
+   * and adds the hidden wording that says so to its name.
+   */
+  openInNewTab?: boolean;
   /** `<a>` の代わりに描く要素。Next.js の `Link` などに受け取った props を展開する。 */
   renderAnchor?: (props: RenderAnchorProps<T>) => ReactNode;
 } & AnchorAttributes;
@@ -98,6 +116,8 @@ const VARIANT = {
 
 const SIZE = { sm: styles.sm, md: styles.md, lg: styles.lg } as const;
 
+const WIDTH = { fit: undefined, full: styles.fullWidth } as const;
+
 // Stable module-level reference so it is not re-created on every render
 // (default prop function expressions break referential equality).
 const defaultRenderAnchor = ({
@@ -109,7 +129,7 @@ export const Button: ButtonComponent = <T extends string>({
   size = 'md',
   color = 'primary',
   variant = 'solid',
-  fullWidth = false,
+  width = 'fit',
   disabled = false,
   startIcon,
   endIcon,
@@ -137,17 +157,21 @@ export const Button: ButtonComponent = <T extends string>({
     variant === 'skeleton' ? styles.skeleton : VARIANT[variant][color],
     focusRing.ring,
     SIZE[size],
-    fullWidth && styles.fullWidth,
+    WIDTH[width],
     (hasStartIcon || hasEndIcon) && styles.withIcons,
     hasStartIcon && !hasEndIcon && variant !== 'skeleton'
       ? styles.iconsCentered
       : hasEndIcon && styles.iconsApart,
     isDisabled && styles.disabled,
   );
+  const opensInNewTab = isLink(rest) && rest.openInNewTab === true;
   const content = (
     <>
       {resolvedStartIcon}
       {children}
+      {opensInNewTab && (
+        <span className={srOnly.srOnly}>{getMessages().opensInNewTab}</span>
+      )}
       {endIcon}
     </>
   );
@@ -156,6 +180,7 @@ export const Button: ButtonComponent = <T extends string>({
     const {
       href,
       onClick,
+      openInNewTab: _openInNewTab,
       renderAnchor = defaultRenderAnchor,
       ...anchorRest
     } = rest;
@@ -164,6 +189,10 @@ export const Button: ButtonComponent = <T extends string>({
       href,
       className,
       children: content,
+      ...(opensInNewTab && {
+        target: '_blank',
+        rel: 'noopener noreferrer',
+      }),
       'aria-disabled': disabled || undefined,
       // <a> には disabled が無いので、無効なあいだはクリックで遷移させない。
       onClick: disabled

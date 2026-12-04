@@ -1,1 +1,1 @@
-export { resetMessageRegistry } from './i18n/current';
+export { resetMessages } from './i18n/current';

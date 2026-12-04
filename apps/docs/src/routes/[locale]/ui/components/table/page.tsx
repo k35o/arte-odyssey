@@ -50,14 +50,14 @@ export default function TablePage() {
     <Table.Row>
       <Table.HeaderCell>Feature</Table.HeaderCell>
       <Table.HeaderCell>Status</Table.HeaderCell>
-      <Table.HeaderCell align="right">Coverage</Table.HeaderCell>
+      <Table.HeaderCell align="end">Coverage</Table.HeaderCell>
     </Table.Row>
   </Table.Head>
   <Table.Body>
     <Table.Row interactive>
       <Table.Cell>Switch</Table.Cell>
       <Table.Cell>Stable</Table.Cell>
-      <Table.Cell align="right">100%</Table.Cell>
+      <Table.Cell align="end">100%</Table.Cell>
     </Table.Row>
   </Table.Body>
 </Table.Root>`}
@@ -67,7 +67,7 @@ export default function TablePage() {
                 <Table.Row>
                   <Table.HeaderCell>Feature</Table.HeaderCell>
                   <Table.HeaderCell>Status</Table.HeaderCell>
-                  <Table.HeaderCell align="right">Coverage</Table.HeaderCell>
+                  <Table.HeaderCell align="end">Coverage</Table.HeaderCell>
                 </Table.Row>
               </Table.Head>
               <Table.Body>
@@ -76,14 +76,14 @@ export default function TablePage() {
                   <Table.Cell>
                     <Badge label="Stable" tone="success" />
                   </Table.Cell>
-                  <Table.Cell align="right">100%</Table.Cell>
+                  <Table.Cell align="end">100%</Table.Cell>
                 </Table.Row>
                 <Table.Row interactive>
                   <Table.Cell>Table</Table.Cell>
                   <Table.Cell>
                     <Badge label="Planned" tone="info" variant="outline" />
                   </Table.Cell>
-                  <Table.Cell align="right">0%</Table.Cell>
+                  <Table.Cell align="end">0%</Table.Cell>
                 </Table.Row>
               </Table.Body>
             </Table.Root>
@@ -103,7 +103,7 @@ export default function TablePage() {
     <Table.Row>
       <Table.HeaderCell>Name</Table.HeaderCell>
       <Table.HeaderCell>Role</Table.HeaderCell>
-      <Table.HeaderCell align="right">Projects</Table.HeaderCell>
+      <Table.HeaderCell align="end">Projects</Table.HeaderCell>
     </Table.Row>
   </Table.Head>
   <Table.Body>
@@ -120,7 +120,7 @@ export default function TablePage() {
                 <Table.Row>
                   <Table.HeaderCell>Name</Table.HeaderCell>
                   <Table.HeaderCell>Role</Table.HeaderCell>
-                  <Table.HeaderCell align="right">Projects</Table.HeaderCell>
+                  <Table.HeaderCell align="end">Projects</Table.HeaderCell>
                 </Table.Row>
               </Table.Head>
               <Table.Body>

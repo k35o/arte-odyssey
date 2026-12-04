@@ -12,7 +12,7 @@ import {
   NAV_TITLE_CLASS_NAME,
   navLinkClassName,
 } from '../../_internal/nav-link';
-import { ChevronIcon } from '../../icons/chevron';
+import { ChevronRightIcon } from '../../icons/chevron-right';
 
 import styles from './side-nav.module.css';
 
@@ -100,7 +100,7 @@ export const Sub: FC<
       <summary className={styles.summary}>
         {/* 三角の印を消した代わりの向きの印。開くと下を向く */}
         <span className={styles.chevron}>
-          <ChevronIcon direction="right" size="sm" />
+          <ChevronRightIcon size="sm" />
         </span>
         {title}
       </summary>

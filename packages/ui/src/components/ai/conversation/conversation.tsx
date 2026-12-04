@@ -8,7 +8,7 @@ import { createSafeContext } from '../../../helpers/create-safe-context';
 import { getMessages } from '../../../i18n/current';
 import { InView } from '../../_internal/in-view';
 import { Resize } from '../../_internal/resize';
-import { ChevronIcon } from '../../icons/chevron';
+import { ChevronDownIcon } from '../../icons/chevron-down';
 
 import focusRing from '../../_internal/focus-ring.module.css';
 import styles from './conversation.module.css';
@@ -139,7 +139,7 @@ export const ScrollButton: FC<{ label?: string }> = ({ label }) => {
       }}
       type="button"
     >
-      <ChevronIcon direction="down" size="sm" />
+      <ChevronDownIcon size="sm" />
     </button>
   );
 };

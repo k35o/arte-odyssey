@@ -76,8 +76,8 @@ export const suggestionTitle = message({
 });
 
 export const suggestionDescription = message({
-  ja: '`Suggestion.Item`は候補のチップです。押すと`value`が`onSelect`に渡ります。`children`を省くと、`value`がそのまま表示の文字になります。',
-  en: '`Suggestion.Item` is a chip for one prompt. Pressing it passes `value` to `onSelect`. Without `children`, `value` is also the visible text.',
+  ja: '`Suggestion.Item`は候補のチップです。押すと`value`が`onAction`に渡ります。`children`を省くと、`value`がそのまま表示の文字になります。',
+  en: '`Suggestion.Item` is a chip for one prompt. Pressing it passes `value` to `onAction`. Without `children`, `value` is also the visible text.',
 });
 
 export const responseTitle = message({

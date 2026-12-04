@@ -5,7 +5,6 @@ The shared types `@k8ordo/ui` exports for typing component props.
 ```tsx
 import type {
   DialogSide,
-  Direction,
   DrawerSide,
   Option,
   Placement,
@@ -19,15 +18,7 @@ import type {
 type Status = 'success' | 'info' | 'warning' | 'error';
 ```
 
-Used for the status of `Alert`, `Callout`, `Toast`, and `AlertIcon`. `Badge` takes its own `tone`, which also allows `'neutral'`.
-
-## Direction
-
-```tsx
-type Direction = 'up' | 'down' | 'right' | 'left';
-```
-
-Used to point ChevronIcon and similar icons.
+Used for the status of `Alert`, `Callout`, and `Toast`. `Badge` takes its own `tone`, which also allows `'neutral'`.
 
 ## Placement
 
@@ -95,5 +86,11 @@ code around it:
 | `ComboboxSearch`                              | `Combobox`'s `search`: `(query, { signal }) => Promise<readonly Option[]>`                                  |
 | `CheckboxCardOption` / `RadioCardOption`      | A choice in `CheckboxCard` / `RadioCard`: `value` and `label`, plus `description`, `visual`, `disabled`     |
 | `StepperStep`                                 | A step in `Stepper`: `label`, plus `description`                                                            |
-| `CellAlign`                                   | A table cell's `align`: `'left'`, `'center'`, or `'right'`                                                  |
-| `BaseIconProps` / `IconRenderProps`           | An icon's `size`, and the props an icon puts on its `<svg>`                                                 |
+| `CellAlign`                                   | A table cell's `align`: `'start'`, `'center'`, or `'end'`                                                   |
+
+`@k8ordo/ui/icons` exports the icons' own types, for drawing an icon of your
+own with `BaseIcon`:
+
+| Type                                | What it types                                               |
+| ----------------------------------- | ----------------------------------------------------------- |
+| `BaseIconProps` / `IconRenderProps` | An icon's `size`, and the props an icon puts on its `<svg>` |

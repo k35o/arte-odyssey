@@ -13,7 +13,7 @@ import * as m from '../../../../../messages';
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/icons.module.css';
 
-const { AlertIcon, BaseIcon, ChevronIcon, ...shapes } = icons;
+const { BaseIcon, ...shapes } = icons;
 const { CheckIcon } = shapes;
 
 const IconCard = ({
@@ -148,22 +148,6 @@ export const DotIcon = ({ size = 'md' }: Partial<BaseIconProps>) => (
           <Rich>{m.components.icons.propsDescription()}</Rich>
         </p>
         <PropsTable items={propsOf('CheckIcon')} />
-        <Heading level="h3">ChevronIcon</Heading>
-        <div className={styles.sizes}>
-          <ChevronIcon direction="up" />
-          <ChevronIcon direction="down" />
-          <ChevronIcon direction="left" />
-          <ChevronIcon direction="right" />
-        </div>
-        <PropsTable items={propsOf('ChevronIcon')} />
-        <Heading level="h3">AlertIcon</Heading>
-        <div className={styles.sizes}>
-          <AlertIcon status="success" />
-          <AlertIcon status="info" />
-          <AlertIcon status="warning" />
-          <AlertIcon status="error" />
-        </div>
-        <PropsTable items={propsOf('AlertIcon')} />
         <Heading level="h3">BaseIcon</Heading>
         <PropsTable items={propsOf('BaseIcon')} />
       </section>

@@ -70,13 +70,7 @@ export function CommandPalettePreview() {
           <span className={styles.last}>Ran: {last}</span>
         )}
       </p>
-      <CommandPalette
-        isOpen={isOpen}
-        items={items}
-        onClose={() => {
-          setIsOpen(false);
-        }}
-      />
+      <CommandPalette isOpen={isOpen} items={items} onChange={setIsOpen} />
     </div>
   );
 }

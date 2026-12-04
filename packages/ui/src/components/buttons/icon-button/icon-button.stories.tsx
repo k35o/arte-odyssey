@@ -245,6 +245,32 @@ export const Link = meta.story({
   },
 });
 
+/**
+ * `openInNewTab` は新しいタブで開き、そのことを `label` の後ろに足して名前にする。
+ * tooltip は `label` のまま。
+ */
+export const LinkInNewTab = meta.story({
+  render: () => (
+    <IconButton href="https://example.com" label="コピー" openInNewTab>
+      <CopyIcon />
+    </IconButton>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const link = canvas.getByRole('link', {
+      name: 'コピー 新しいタブで開きます',
+    });
+
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+
+    await userEvent.hover(link);
+
+    await expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'コピー',
+    );
+  },
+});
+
 const disabledLinkClick = fn();
 
 export const LinkDisabled = meta.story({

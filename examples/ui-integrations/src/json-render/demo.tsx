@@ -134,7 +134,7 @@ export const jsonRenderSpec = {
       type: 'Table',
       props: {
         caption: 'プラン比較',
-        columns: [{ label: 'プラン' }, { label: '料金', align: 'right' }],
+        columns: [{ label: 'プラン' }, { label: '料金', align: 'end' }],
         rows: [
           ['Free', '¥0'],
           ['Pro', '¥1,000'],

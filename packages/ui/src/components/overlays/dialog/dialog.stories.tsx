@@ -132,7 +132,7 @@ export const CloseButton = meta.story({
   args: {
     defaultOpen: true,
     title: '確認',
-    onClose: fn(),
+    onChange: fn(),
     children: <p>閉じるボタンで閉じるダイアログ</p>,
   },
   play: async ({ args, canvas, userEvent }) => {
@@ -142,10 +142,8 @@ export const CloseButton = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: '閉じる' }));
 
     await expect(dialog).not.toHaveAttribute('open');
-    // close イベントは閉じたあとのタスクで届く
-    await waitFor(() => {
-      expect(args.onClose).toHaveBeenCalledOnce();
-    });
+    await expect(args.onChange).toHaveBeenCalledOnce();
+    await expect(args.onChange).toHaveBeenCalledWith(false);
   },
 });
 
@@ -156,7 +154,7 @@ export const UncontrolledCloses = meta.story({
     defaultOpen: true,
     label: 'お知らせ',
     children: <p>枠外を押すと閉じるダイアログ</p>,
-    onClose: fn(),
+    onChange: fn(),
   },
   play: async ({ args, canvas, userEvent }) => {
     const dialog = canvas.getByRole('dialog', { name: 'お知らせ' });
@@ -164,17 +162,16 @@ export const UncontrolledCloses = meta.story({
     await userEvent.click(dialog);
 
     await expect(dialog).not.toHaveAttribute('open');
-    await waitFor(() => {
-      expect(args.onClose).toHaveBeenCalledOnce();
-    });
+    await expect(args.onChange).toHaveBeenCalledOnce();
+    await expect(args.onChange).toHaveBeenCalledWith(false);
   },
 });
 
 const ExternalRefControlRender = ({
-  onClose,
+  onChange,
   title,
 }: {
-  onClose: () => void;
+  onChange: (isOpen: boolean) => void;
   title: ReactNode;
 }) => {
   const ref = useRef<HTMLDialogElement>(null);
@@ -187,18 +184,19 @@ const ExternalRefControlRender = ({
       >
         開く
       </Button>
-      <Dialog onClose={onClose} ref={ref} title={title}>
+      <Dialog onChange={onChange} ref={ref} title={title}>
         <p>ref.current.showModal() から開かれました</p>
       </Dialog>
     </>
   );
 };
 
+// 非制御のダイアログは、ref の showModal() で開いたことも onChange で知らせる
 export const ExternalRefControl = meta.story({
-  args: { onClose: fn(), title: '外部ref制御' },
-  render: ({ onClose, title }) => (
+  args: { onChange: fn(), title: '外部ref制御' },
+  render: ({ onChange, title }) => (
     <ExternalRefControlRender
-      onClose={onClose ?? (() => undefined)}
+      onChange={onChange ?? (() => undefined)}
       title={title}
     />
   ),
@@ -206,19 +204,20 @@ export const ExternalRefControl = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: '開く' }));
     const dialog = await canvas.findByRole('dialog', { name: '外部ref制御' });
     await waitForOpened(dialog);
+    await expect(args.onChange).toHaveBeenCalledOnce();
+    await expect(args.onChange).toHaveBeenCalledWith(true);
 
     await userEvent.click(canvas.getByRole('button', { name: '閉じる' }));
 
     await expect(dialog).not.toHaveAttribute('open');
-    await waitFor(() => {
-      expect(args.onClose).toHaveBeenCalledOnce();
-    });
+    await expect(args.onChange).toHaveBeenCalledTimes(2);
+    await expect(args.onChange).toHaveBeenLastCalledWith(false);
   },
 });
 
 const ControlledRender = () => {
   const [isOpen, setIsOpen] = useState(true);
-  const [closeCount, setCloseCount] = useState(0);
+  const [notified, setNotified] = useState<boolean[]>([]);
   return (
     <>
       <Button
@@ -229,13 +228,13 @@ const ControlledRender = () => {
         開く
       </Button>
       <p>{isOpen ? '開いています' : '閉じています'}</p>
-      <p>{`onClose: ${String(closeCount)}回`}</p>
+      <p>{`onChange: ${notified.join(', ')}`}</p>
       <Dialog
         isOpen={isOpen}
         label="制御されたダイアログ"
-        onClose={() => {
-          setCloseCount((count) => count + 1);
-          setIsOpen(false);
+        onChange={(next) => {
+          setNotified((list) => [...list, next]);
+          setIsOpen(next);
         }}
       >
         <Button
@@ -271,7 +270,8 @@ export const Controlled = meta.story({
 
     await canvas.findByText('閉じています');
     await expect(dialog).not.toHaveAttribute('open');
-    await expect(canvas.getByText('onClose: 1回')).toBeInTheDocument();
+    // isOpen を変えたときは知らせず、枠外を押して閉じたときだけ知らせる
+    await expect(canvas.getByText('onChange: false')).toBeInTheDocument();
   },
 });
 
@@ -289,10 +289,10 @@ export const KeepsChildrenWhileClosed = meta.story({
 });
 
 const HiddenByActivityRender = ({
-  onClose,
+  onChange,
   title,
 }: {
-  onClose: () => void;
+  onChange: (isOpen: boolean) => void;
   title: ReactNode;
 }) => {
   const [hidden, setHidden] = useState(false);
@@ -306,7 +306,7 @@ const HiddenByActivityRender = ({
         表示する
       </Button>
       <Activity mode={hidden ? 'hidden' : 'visible'}>
-        <Dialog defaultOpen onClose={onClose} title={title}>
+        <Dialog defaultOpen onChange={onChange} title={title}>
           <Button
             onClick={() => {
               setHidden(true);
@@ -321,10 +321,10 @@ const HiddenByActivityRender = ({
 };
 
 export const HiddenByActivity = meta.story({
-  args: { onClose: fn(), title: '隠れるダイアログ' },
-  render: ({ onClose, title }) => (
+  args: { onChange: fn(), title: '隠れるダイアログ' },
+  render: ({ onChange, title }) => (
     <HiddenByActivityRender
-      onClose={onClose ?? (() => undefined)}
+      onChange={onChange ?? (() => undefined)}
       title={title}
     />
   ),
@@ -340,13 +340,13 @@ export const HiddenByActivity = meta.story({
 
     await expect(dialog).not.toHaveAttribute('open');
     await expect(document.querySelector(':modal')).toBeNull();
-    await expect(args.onClose).not.toHaveBeenCalled();
+    await expect(args.onChange).not.toHaveBeenCalled();
 
     await userEvent.click(canvas.getByRole('button', { name: '表示する' }));
 
     await waitForOpened(dialog);
     await expect(dialog.matches(':modal')).toBe(true);
-    await expect(args.onClose).not.toHaveBeenCalled();
+    await expect(args.onChange).not.toHaveBeenCalled();
   },
 });
 
@@ -354,7 +354,7 @@ export const WithTrigger = meta.story({
   args: {
     title: '確認',
     children: <p>この操作を実行してもよろしいですか？</p>,
-    onClose: fn(),
+    onChange: fn(),
     renderTrigger: (trigger) => <Button {...trigger}>確認を開く</Button>,
   },
   play: async ({ args, canvas, userEvent }) => {
@@ -364,6 +364,8 @@ export const WithTrigger = meta.story({
     await userEvent.click(trigger);
     const dialog = canvas.getByRole('dialog', { name: '確認' });
     await waitForOpened(dialog);
+    await expect(args.onChange).toHaveBeenCalledOnce();
+    await expect(args.onChange).toHaveBeenCalledWith(true);
     await expect(dialog).toHaveAttribute(
       'id',
       trigger.getAttribute('commandfor'),
@@ -371,9 +373,8 @@ export const WithTrigger = meta.story({
 
     await userEvent.click(canvas.getByRole('button', { name: '閉じる' }));
     await expect(dialog).not.toHaveAttribute('open');
-    await waitFor(() => {
-      expect(args.onClose).toHaveBeenCalledOnce();
-    });
+    await expect(args.onChange).toHaveBeenCalledTimes(2);
+    await expect(args.onChange).toHaveBeenLastCalledWith(false);
     await expect(trigger).toHaveFocus();
   },
 });

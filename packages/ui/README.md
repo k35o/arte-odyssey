@@ -266,7 +266,7 @@ entry in [docs/references/components.md](docs/references/components.md).
 
 ### Icons
 
-- [Icons](docs/references/components.md#icons) — decorative icons from `@k8ordo/ui/icons` (`XIcon`, `ChevronIcon`, …)
+- [Icons](docs/references/components.md#icons) — decorative icons from `@k8ordo/ui/icons` (`XIcon`, `ChevronDownIcon`, …)
 
 <!-- /generated:component-categories -->
 
@@ -330,11 +330,7 @@ function MyComponent() {
   return (
     <>
       <Button onClick={() => setIsOpen(true)}>Open Dialog</Button>
-      <Dialog
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        title="Confirm Action"
-      >
+      <Dialog isOpen={isOpen} onChange={setIsOpen} title="Confirm Action">
         <p>Are you sure you want to continue?</p>
         <Button onClick={() => setIsOpen(false)}>Confirm</Button>
       </Dialog>
@@ -361,7 +357,7 @@ Optional features live behind dedicated subpath exports:
 | `@k8ordo/ui/tokens`         | Design tokens as a DTCG resolver document                                                         |
 | `@k8ordo/ui/props.json`     | Every component's props, and the components each wording key is drawn by, as JSON                 |
 | `@k8ordo/ui/i18n`           | `ja` / `en`, `registerMessages`, `getMessages`, and the `Messages` type                           |
-| `@k8ordo/ui/testing`        | `resetMessageRegistry`, for tests                                                                 |
+| `@k8ordo/ui/testing`        | `resetMessages`, for tests                                                                        |
 | `@k8ordo/ui/ai`             | AI chat components                                                                                |
 | `@k8ordo/ui/ai/response`    | `Response` Markdown renderer (needs optional peer `streamdown`)                                   |
 | `@k8ordo/ui/code-block`     | `CodeBlock`, highlighted on the server with shiki (Server Component; needs optional peer `shiki`) |

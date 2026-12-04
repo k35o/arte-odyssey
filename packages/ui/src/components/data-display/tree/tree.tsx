@@ -6,7 +6,7 @@ import type { FC, HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 
 import { useControllableState } from '../../../hooks/controllable-state';
 import { readWritingMode } from '../../../hooks/writing-mode';
-import { ChevronIcon } from '../../icons/chevron';
+import { ChevronRightIcon } from '../../icons/chevron-right';
 
 import focusRing from '../../_internal/focus-ring.module.css';
 import styles from './tree.module.css';
@@ -238,7 +238,7 @@ export const Tree: FC<Props> = ({
                 isExpanded && styles.expanded,
               )}
             >
-              <ChevronIcon direction="right" size="sm" />
+              <ChevronRightIcon size="sm" />
             </span>
             {item.icon === undefined ? null : (
               <span aria-hidden="true" className={styles.icon}>

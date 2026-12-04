@@ -359,7 +359,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
   Button: ({ props, on }) => {
     const look = {
       color: props.color,
-      fullWidth: props.fullWidth,
+      width: props.width,
       size: props.size,
       variant: props.variant,
     };
@@ -445,7 +445,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
   ),
   Pagination: ({ props, value, setValue }) => (
     <Pagination
-      currentPage={value}
+      value={value}
       disabled={props.disabled}
       nextLabel={props.nextLabel}
       onChange={setValue}
@@ -458,7 +458,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
       aria-label={props.label}
       orientation={props.orientation}
       steps={props.steps}
-      value={props.current}
+      value={props.value}
     />
   ),
   SideNav: ({ props }) => (

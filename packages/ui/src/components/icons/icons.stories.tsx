@@ -11,7 +11,7 @@ const meta = preview.type<{ args: FC }>().meta({
   title: 'components/icons',
 });
 
-const { AlertIcon, BaseIcon, ChevronIcon, ...shapes } = icons;
+const { BaseIcon, ...shapes } = icons;
 
 const isDecorative = async (canvasElement: HTMLElement) => {
   const svgs = [...canvasElement.querySelectorAll('svg')];
@@ -51,30 +51,6 @@ export const Sizes = meta.story({
       <shapes.CheckIcon size="xl" />
       <shapes.CheckIcon size="2xl" />
       <shapes.CheckIcon size="3xl" />
-    </div>
-  ),
-  play: ({ canvasElement }) => isDecorative(canvasElement),
-});
-
-export const Chevron = meta.story({
-  render: () => (
-    <div className={styles.row}>
-      <ChevronIcon direction="up" />
-      <ChevronIcon direction="down" />
-      <ChevronIcon direction="left" />
-      <ChevronIcon direction="right" />
-    </div>
-  ),
-  play: ({ canvasElement }) => isDecorative(canvasElement),
-});
-
-export const Alert = meta.story({
-  render: () => (
-    <div className={styles.row}>
-      <AlertIcon status="success" />
-      <AlertIcon status="info" />
-      <AlertIcon status="warning" />
-      <AlertIcon status="error" />
     </div>
   ),
   play: ({ canvasElement }) => isDecorative(canvasElement),

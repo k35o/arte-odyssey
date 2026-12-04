@@ -2,7 +2,6 @@
 
 export { BaseIcon } from './base';
 export type { BaseIconProps, IconRenderProps } from './base';
-export { AlertIcon } from './alert';
 export { ArrowDownIcon } from './arrow-down';
 export { ArrowLeftIcon } from './arrow-left';
 export { ArrowRightIcon } from './arrow-right';
@@ -15,7 +14,6 @@ export { BotIcon } from './bot';
 export { BotMessageIcon } from './bot-message';
 export { CalendarIcon } from './calendar';
 export { CheckIcon } from './check';
-export { ChevronIcon } from './chevron';
 export { ChevronDownIcon } from './chevron-down';
 export { ChevronLeftIcon } from './chevron-left';
 export { ChevronRightIcon } from './chevron-right';

@@ -87,7 +87,7 @@ export default function DialogPage() {
 <Dialog
   description="This action cannot be undone."
   isOpen={isOpen}
-  onClose={() => setIsOpen(false)}
+  onChange={setIsOpen}
   role="alertdialog"
   title="Delete this item?"
 >
@@ -177,7 +177,7 @@ export default function DialogPage() {
         <CodeBlock
           code={`const [container, setContainer] = useState<HTMLDialogElement | null>(null);
 
-<Dialog isOpen={isOpen} onClose={close} ref={setContainer} title="Pick a date">
+<Dialog isOpen={isOpen} onChange={setIsOpen} ref={setContainer} title="Pick a date">
   <ThirdPartyDatePicker portalContainer={container} />
 </Dialog>`}
           lang="tsx"
