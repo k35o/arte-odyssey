@@ -7,7 +7,8 @@ import * as m from '../../../../messages';
 
 const t = m.stateBeforeHydration;
 
-const THEME = `import { defineLocalState, field } from '@k8ordo/state';
+const THEME = `import { field } from '@k8ordo/field';
+import { defineLocalState } from '@k8ordo/state';
 
 export const themeState = defineLocalState('theme', {
   fields: { mode: field.enum(['light', 'dark']) },

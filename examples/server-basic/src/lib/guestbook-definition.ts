@@ -1,4 +1,5 @@
-import { defineForm, field } from '@k8ordo/form';
+import { field } from '@k8ordo/field';
+import { defineForm } from '@k8ordo/form';
 
 export const guestbookForm = defineForm({
   fields: {

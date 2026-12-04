@@ -1,7 +1,7 @@
+import { field } from '@k8ordo/field';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { defineCookieState } from '../cookie-state';
-import { field } from '../fields';
 import { defineLocalState } from '../storage-state';
 import type { Versioning } from './codec';
 

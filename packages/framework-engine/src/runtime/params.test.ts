@@ -76,6 +76,33 @@ describe('parseParams', () => {
     );
   });
 
+  it('refuses a param declared as a form control or with words of its own, naming it', () => {
+    expect(() =>
+      parseParams([field.object({ id: field.password() })], { id: 'x' }),
+    ).toThrow(
+      /^paramsSchema: param "id" is a password, which only a form's control is$/u,
+    );
+    expect(() =>
+      parseParams([field.object({ path: field.list(field.file()) })], {
+        path: ['a'],
+      }),
+    ).toThrow(
+      /^paramsSchema: param "path" is a file, which only a form's control is$/u,
+    );
+    expect(() =>
+      parseParams(
+        [
+          field.object({
+            id: field.integer({ messages: { badInput: 'A number' } }),
+          }),
+        ],
+        { id: '1' },
+      ),
+    ).toThrow(
+      /^paramsSchema: param "id" has messages — a refused param is a 404, which shows no words of its own$/u,
+    );
+  });
+
   it('keeps the locale a declaration accepted for the render of the stack that answered, and from the caller', async () => {
     localeSetSlot.set(localeSet);
 

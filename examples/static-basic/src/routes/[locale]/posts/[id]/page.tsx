@@ -1,4 +1,5 @@
-import { field, notFound } from '@k8ordo/framework';
+import { field } from '@k8ordo/field';
+import { notFound } from '@k8ordo/framework';
 import type { PageProps } from '@k8ordo/framework';
 
 import { PostArticle } from '../../../../components/post';

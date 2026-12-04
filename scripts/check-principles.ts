@@ -9,7 +9,9 @@
 //    @k8ordo/contracts を通す。
 // 3. Symbol.for に渡す @k8ordo/ の名前は @k8ordo/contracts の中にだけある。
 //    2 か所で綴ると、片方だけ直したときに型もテストも通ったまま協調が壊れる。
-// 4. framework が生成するコードは、framework 自身とその peer しか import
+// 4. @k8ordo/field は @k8ordo/* を import しない。関心のパッケージも土台も
+//    宣言をこれで書くので、これが何かに依ると循環か、使わないものへの依存になる。
+// 5. framework が生成するコードは、framework 自身とその peer しか import
 //    しない。peer に無いものを import すると、合わない版を入れても
 //    パッケージマネージャーが警告しない。生成コードは、ビルド済みの
 //    framework のアプリ（apps/*, examples/*）の .k8ordo/ から読むので、
@@ -32,6 +34,7 @@ const CONCERNS = new Set([
   'external',
 ]);
 const FOUNDATION = ['@k8ordo/router', '@k8ordo/framework'];
+const VOCABULARY = 'field';
 const CONTRACTS_SRC = join(ROOT, 'packages/contracts/src');
 
 const SKIP_DIRS = new Set([
@@ -100,6 +103,12 @@ for (const { dir, name, manifest } of packages) {
   }
   for (const file of walk(join(dir, 'src')).filter(isShipped)) {
     for (const specifier of importsOf(file)) {
+      if (name === VOCABULARY && specifier.startsWith('@k8ordo/')) {
+        findings.push(
+          `${relative(ROOT, file)}: ${manifest.name} が ${specifier} を import している（宣言の語彙はどのパッケージにも依らない）`,
+        );
+        continue;
+      }
       const why = refused.get(specifier);
       if (why === undefined) continue;
       findings.push(

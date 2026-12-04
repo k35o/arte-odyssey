@@ -10,12 +10,12 @@ A `[...name]` directory's parameter arrives as an array of segments
 
 A parameter arrives as a string, because a URL carries nothing else. A page —
 or a layout, for every page below it — may say what it expects instead, with
-`field` from `@k8ordo/framework` (`paramsSchema`, not `params`: the page's own
+`field` from `@k8ordo/field` (`paramsSchema`, not `params`: the page's own
 prop is `params`, and a module-level binding of the same name would shadow it):
 
 ```tsx
 // src/routes/products/[id]/page.tsx
-import { field } from '@k8ordo/framework';
+import { field } from '@k8ordo/field';
 import type { PageProps } from '@k8ordo/framework';
 
 export const paramsSchema = field.object({ id: field.integer({ min: 1 }) });
@@ -50,6 +50,12 @@ kind reads the segment as the HTML input of that type reads its value:
 | `field.date()` / `field.time()` / `field.datetime()` | the string, `YYYY-MM-DD`, `HH:MM` or `YYYY-MM-DDTHH:MM`; `min`, `max`                            |
 | `field.list(item)`                                   | a [rest parameter](#rest-parameters)'s segments, each read as `item`; `min`, `max` count them    |
 
+A param is a segment, so `field.password()` and `field.file()` — a form's
+controls — and `messages` — a refused param is a 404, which shows no words of
+its own — are refused: a type error in the generated table, and a throw as the
+pattern is walked (`paramsSchema: param "id" is a password, which only a
+form's control is`). `required` is taken, and changes nothing.
+
 A declaration is plain data, so what it reads is a string, a finite number or a
 boolean as the kind says, and nothing it cannot say: no transform (a segment
 cannot come out uppercased, or as a `Date`) and no check written as a function.
@@ -60,7 +66,7 @@ but `field.object({ … })` exported as `paramsSchema` throws as the pattern is
 walked:
 
 ```
-paramsSchema: a route file exports an object as paramsSchema, which takes field.object({ … }) from '@k8ordo/framework'
+paramsSchema: a route file exports an object as paramsSchema, which takes field.object({ … }) from '@k8ordo/field'
 ```
 
 The export is found by parsing the file, so any spelling of it counts —
@@ -127,7 +133,7 @@ link takes.
 
 ```tsx
 // src/routes/docs/[...path]/page.tsx
-import { field } from '@k8ordo/framework';
+import { field } from '@k8ordo/field';
 import type { PageProps } from '@k8ordo/framework';
 
 export const paramsSchema = field.object({
@@ -317,7 +323,8 @@ the build writes no post at all, and the shell answers every id.
 
 ```tsx
 // src/routes/posts/[id]/page.tsx — the ids paths.ts returns
-import { field, notFound } from '@k8ordo/framework';
+import { field } from '@k8ordo/field';
+import { notFound } from '@k8ordo/framework';
 import type { PageProps } from '@k8ordo/framework';
 
 import { PostArticle } from '../../../components/post';

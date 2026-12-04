@@ -17,6 +17,9 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 // 利用者が叩くのは組み上がった bin なので、dist のものを走らせる
 const cli = fileURLToPath(new URL('../dist/cli.mjs', import.meta.url));
 const framework = fileURLToPath(new URL('..', import.meta.url));
+const field = path.dirname(
+  fileURLToPath(import.meta.resolve('@k8ordo/field/package.json')),
+);
 
 const ROUTE = 'export default function Route() { return null; }\n';
 
@@ -35,7 +38,8 @@ afterEach(async () => {
 
 /**
  * An application with `vite.config.ts` saying `config` and the files under
- * it, `@k8ordo/framework` installed as a link to this package.
+ * it, `@k8ordo/framework` installed as a link to this package and
+ * `@k8ordo/field`, its peer, beside it.
  */
 const app = async (
   config: string,
@@ -45,6 +49,7 @@ const app = async (
   roots.push(root);
   await mkdir(path.join(root, 'node_modules/@k8ordo'), { recursive: true });
   await symlink(framework, path.join(root, 'node_modules/@k8ordo/framework'));
+  await symlink(field, path.join(root, 'node_modules/@k8ordo/field'));
   await writeFile(
     path.join(root, 'package.json'),
     JSON.stringify({ type: 'module' }),
@@ -135,7 +140,7 @@ export default { plugins: [framework({ mode: 'server' })] };
         'src/routes/layout.tsx': ROUTE,
         'src/routes/page.tsx': ROUTE,
         // どちらも環境に無い値を求めるので、読めばビルドは止まる
-        'src/env.ts': `import { field } from '@k8ordo/framework';
+        'src/env.ts': `import { field } from '@k8ordo/field';
 
 export const server = field.object({ NAME: field.string({ required: true }) });
 export const client = field.object({ VITE_NAME: field.string({ required: true }) });

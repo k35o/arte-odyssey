@@ -1,4 +1,5 @@
-import { definePageState, field } from '@k8ordo/state';
+import { field } from '@k8ordo/field';
+import { definePageState } from '@k8ordo/state';
 
 export const TABS = ['overview', 'details', 'reviews'] as const;
 

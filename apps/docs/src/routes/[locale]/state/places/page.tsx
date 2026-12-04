@@ -7,13 +7,13 @@ import * as m from '../../../../messages';
 
 const t = m.statePlaces;
 
-const SIX = `import {
+const SIX = `import { field } from '@k8ordo/field';
+import {
   defineCookieState,
   defineLocalState,
   defineMemoryState,
   definePageState,
   defineSessionState,
-  field,
 } from '@k8ordo/state';
 
 export const listState = definePageState('product-list', {

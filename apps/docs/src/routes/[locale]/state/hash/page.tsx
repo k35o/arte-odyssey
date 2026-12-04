@@ -5,7 +5,8 @@ import * as m from '../../../../messages';
 
 const t = m.stateHash;
 
-const HASH = `import { definePageState, field, useAppState } from '@k8ordo/state';
+const HASH = `import { field } from '@k8ordo/field';
+import { definePageState, useAppState } from '@k8ordo/state';
 
 export const deckState = definePageState('deck', {
   url: { mode: field.enum(['view', 'present'], { default: 'view' }) },

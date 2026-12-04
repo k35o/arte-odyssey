@@ -433,6 +433,33 @@ export const PACKAGES: PackageEntry[] = [
       },
     ],
   },
+  {
+    name: '@k8ordo/field',
+    label: 'Field',
+    path: '/:locale/field',
+    description: m.field.description,
+    groups: [
+      {
+        label: m.nav.groupStart,
+        sections: [
+          { path: '/:locale/field/get-started', label: m.nav.getStarted },
+        ],
+      },
+      {
+        label: m.nav.groupGuides,
+        sections: [
+          { path: '/:locale/field/kinds', label: m.field.navKinds },
+          { path: '/:locale/field/reading', label: m.field.navReading },
+        ],
+      },
+      {
+        label: m.nav.groupReference,
+        sections: [
+          { path: '/:locale/field/reference', label: m.field.navReference },
+        ],
+      },
+    ],
+  },
 ];
 
 /** A package's pages in reading order, across its groups. */

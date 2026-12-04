@@ -1,4 +1,4 @@
-import { field } from '@k8ordo/framework';
+import { field } from '@k8ordo/field';
 
 // ビルドだけが読む変数。静的ビルドはページを書く間に、.env も含めて読む。
 // @k8ordo/framework/env の env から、宣言が読んだ値を読む

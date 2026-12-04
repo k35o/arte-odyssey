@@ -7,7 +7,8 @@ import * as m from '../../../../messages';
 
 const t = m.colorSchemeStorage;
 
-const DEFINITION = `import { defineLocalState, field } from '@k8ordo/state';
+const DEFINITION = `import { field } from '@k8ordo/field';
+import { defineLocalState } from '@k8ordo/state';
 
 export const colorSchemeState = defineLocalState('color-scheme', {
   fields: { preference: field.enum(['light', 'dark']) },

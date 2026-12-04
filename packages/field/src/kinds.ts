@@ -17,11 +17,14 @@ export type Flag =
   | 'tooFew'
   | 'tooMany';
 
-/** Wording shown to a visitor: the text, or a function that returns it where it is shown. */
-export type Message = string | (() => string);
-
-/** A field's own words for a refusal, by flag, ahead of the built-in ones. */
-export type FieldMessages = Partial<Readonly<Record<Flag, Message>>>;
+/**
+ * A field's own words for a refusal, by flag, ahead of the built-in ones: the
+ * text, or a function that returns it where it is shown (a message of
+ * `@k8ordo/i18n`, which reads the current locale).
+ */
+export type FieldMessages = Partial<
+  Readonly<Record<Flag, string | (() => string)>>
+>;
 
 export type TextKind = 'string' | 'email' | 'url' | 'tel' | 'password';
 export type TimeKind = 'date' | 'time' | 'datetime';

@@ -1,7 +1,7 @@
 import { formMessagesSlot, localeSetSlot } from '@k8ordo/contracts';
+import { field } from '@k8ordo/field';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
-import { field } from '../fields';
 import { en } from '../i18n/en';
 import { registerMessages } from '../i18n/index';
 import { defineForm } from '../rules/define-form';
@@ -324,6 +324,7 @@ describe('defineForm', () => {
 describe('defineForm and a boolean', () => {
   it('refuses a boolean that defaults to true, which an unchecked box could never turn false', () => {
     expect(() =>
+      // @ts-expect-error an unchecked box reads as the default, so a true one could never be false
       defineForm({ fields: { open: field.boolean({ default: true }) } }),
     ).toThrow(
       /^defineForm: field "open" is a boolean that defaults to true — an unchecked box submits nothing/u,

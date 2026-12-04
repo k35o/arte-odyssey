@@ -17,8 +17,8 @@ export const entriesDescription = message({
 
 export const entriesList = [
   message({
-    ja: '`@k8ordo/framework`：アプリのコードがimportする型と関数です。`paramsSchema`と`src/env.ts`を書く`field`も、ここからimportします。',
-    en: '`@k8ordo/framework`: the types and functions the application’s code imports, `field` included, which a `paramsSchema` and `src/env.ts` are written with.',
+    ja: '`@k8ordo/framework`：アプリのコードがimportする型と関数です。`paramsSchema`と`src/env.ts`を書く`field`は、`@k8ordo/field`からimportします。',
+    en: '`@k8ordo/framework`: the types and functions the application’s code imports. The `field` a `paramsSchema` and `src/env.ts` are written with comes from `@k8ordo/field`.',
   }),
   message({
     ja: '`@k8ordo/framework/vite`：`vite.config.ts`で使うプラグイン`framework()`と、インラインスクリプトのハッシュを作る`scriptHash()`です。Viteを読み込みます。',
@@ -265,69 +265,14 @@ export const rootTitle = message({
 });
 
 export const rootDescription = message({
-  ja: 'ほとんどは`@k8ordo/router`のexportを、名前で再exportしたものです。フレームワーク自身のものは、`paths.ts`と`redirect.ts`のdefault exportの型`Paths`と`RedirectTarget`、宣言を作る`field`とその型です。`useParams`と`useRoute`は、フレームワークが描画しない`<Router>`を読むので含みません。ページは`params`をpropsで受け取ります。ルーターのものの説明は`@k8ordo/router`の',
-  en: 'Most are exports of `@k8ordo/router`, re-exported by name. The framework’s own are `Paths` and `RedirectTarget`, the types of a `paths.ts`’s and a `redirect.ts`’s default export, and `field` with the types of a declaration. `useParams` and `useRoute` are not among them: they read a `<Router>` the framework never renders. A page receives `params` as a prop instead. The router’s are described on the ',
+  ja: 'ほとんどは`@k8ordo/router`のexportを、名前で再exportしたものです。フレームワーク自身のものは、`paths.ts`と`redirect.ts`のdefault exportの型`Paths`と`RedirectTarget`です。`useParams`と`useRoute`は、フレームワークが描画しない`<Router>`を読むので含みません。ページは`params`をpropsで受け取ります。ルーターのものの説明は`@k8ordo/router`の',
+  en: 'Most are exports of `@k8ordo/router`, re-exported by name. The framework’s own are `Paths` and `RedirectTarget`, the types of a `paths.ts`’s and a `redirect.ts`’s default export. `useParams` and `useRoute` are not among them: they read a `<Router>` the framework never renders. A page receives `params` as a prop instead. The router’s are described on the ',
 });
 
 export const rootLinkTail = message({
   ja: 'にあります。',
   en: ' page of `@k8ordo/router`.',
 });
-
-export const fieldSummary = message({
-  ja: 'ルートの`paramsSchema`と、`src/env.ts`の`server`と`client`を宣言する関数をまとめたものです。どの種類も1つの文字列を、同じ型のHTMLの入力欄と同じ規則で読みます。',
-  en: 'The builders of what an application declares to the framework: a route’s `paramsSchema`, and the `server` and `client` that `src/env.ts` exports. Each kind reads one string by the rules of the HTML input of that type.',
-});
-
-export const fieldText = message({
-  ja: '文字列。`minLength`と`maxLength`、値全体に合わせる`pattern`を取ります。`email`と`url`は、HTMLの入力欄が受け付ける形だけを読みます。',
-  en: 'A string, with `minLength`, `maxLength` and a `pattern` matched against the whole value. `email` and `url` read only what the HTML input accepts.',
-});
-
-export const fieldNumber = message({
-  ja: '数。HTMLの数の入力欄が送る綴りだけを読み、`min`と`max`、`step`を取ります。',
-  en: 'A number, read only in the spelling an HTML number input submits, with `min`, `max` and `step`.',
-});
-
-export const fieldBoolean = message({
-  ja: '真偽値。`true`か`false`の綴りだけを読みます。',
-  en: 'A boolean, read only from `true` or `false`.',
-});
-
-export const fieldEnum = message({
-  ja: '`values`のどれか1つ。',
-  en: 'One of `values`.',
-});
-
-export const fieldTime = message({
-  ja: '`YYYY-MM-DD`、`HH:MM`、`YYYY-MM-DDTHH:MM`の文字列。`Date`にはせず、文字列のまま読みます。`min`と`max`を取ります。',
-  en: 'A `YYYY-MM-DD`, `HH:MM` or `YYYY-MM-DDTHH:MM` string, read as the string, never a `Date`, with `min` and `max`.',
-});
-
-export const fieldList = message({
-  ja: '`[...name]`のパラメータの区間を、1つずつ`item`で読みます。`min`と`max`は区間の数です。`src/env.ts`では使えません。',
-  en: 'The segments of a `[...name]` parameter, each read as `item`; `min` and `max` count them. Not in `src/env.ts`.',
-});
-
-export const fieldObject = message({
-  ja: '`paramsSchema`と`server`、`client`に渡す形です。キーごとに上の種類を書きます。',
-  en: 'What `paramsSchema`, `server` and `client` take: a kind per key.',
-});
-
-export const fieldCaveats = [
-  message({
-    ja: 'どの種類も`default`と`required`を取ります。値が無いときは`default`を読み、`required`は値が無いことを拒みます。',
-    en: 'Every kind takes `default` and `required`. An absent value reads as the `default`, and `required` refuses one.',
-  }),
-  message({
-    ja: '宣言はデータです。読んだ値を変換することも、関数や非同期の検査を書くこともできません。',
-    en: 'A declaration is data: it transforms nothing it reads, and holds no check written as a function or run asynchronously.',
-  }),
-  message({
-    ja: '拒んだときの文言を渡す`messages`はありません。拒まれたパラメータは答えないパターンに、拒まれた環境変数は名前を挙げたエラーになります。',
-    en: 'There are no `messages` to word a refusal: a refused parameter is a pattern that does not answer, and a refused variable an error naming it.',
-  }),
-] as const;
 
 export const cookiesSummary = message({
   ja: 'serverモードだけ。リクエストのCookieを読み書きします。`guard.ts`と`route.ts`、Server Actionの中で呼びます。',

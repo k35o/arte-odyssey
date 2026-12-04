@@ -6,7 +6,7 @@ import {
 } from '@k8ordo/contracts';
 import type { LocaleStorage } from '@k8ordo/contracts';
 import { field } from '@k8ordo/field';
-import type { Field, ObjectData } from '@k8ordo/field';
+import type { EnumData, Field, ObjectData } from '@k8ordo/field';
 
 import { parseAcceptLanguage } from './accept-language';
 import { intlFormats } from './format';
@@ -93,7 +93,17 @@ export type Locales<
    * framework makes the locale it accepted the current one for the render of
    * the page that accepted it, which is how `getLocale()` knows it there.
    */
-  readonly paramsSchema: Field<{ locale: L }, ObjectData>;
+  readonly paramsSchema: Field<
+    { locale: L },
+    Omit<ObjectData, 'fields'> & {
+      readonly fields: {
+        readonly locale: Field<
+          L,
+          Omit<EnumData, 'required' | 'messages'> & { readonly required: true }
+        >;
+      };
+    }
+  >;
   /**
    * The locale of the render in progress. In the browser it is the first
    * segment of `location.pathname` below Vite's `base`; on the server it is the locale a

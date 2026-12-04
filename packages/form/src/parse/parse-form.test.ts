@@ -1,6 +1,6 @@
+import { field } from '@k8ordo/field';
 import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
-import { field } from '../fields';
 import { defineForm } from '../rules/define-form';
 import { requiredWhen, sameAs } from '../rules/rules';
 import { parseForm } from './parse-form';

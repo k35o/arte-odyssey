@@ -262,14 +262,18 @@ pnpm check         # check:write to auto-fix
   the table is consulted — and to anything the platform reports it cannot
   intercept (`canIntercept`); a GET form (no `formData`) still comes through.
 - **Params declarations are typed here, read elsewhere.** `ParamsSchemaFor`
-  (a `field.object({ … })` declaration, `Field` from `@k8ordo/field`) /
+  (a `field.object({ … })` declaration, `Field` from `@k8ordo/field`, each
+  param a kind a segment spells or a rest param's list of one, never a
+  `password`, a `file` or the `messages` mark) /
   `SchemaOutput` (its `ValueOf`) / `ParsedParams` / `RegisteredParams`
   describe what a route file's declaration reads so `href` can take it;
   `ParsedParams` strips `undefined` from a param the pattern names, since a
   segment is never empty. The framework walks `matchAll` and reads the
   declarations on each fit, passing over one whose param they refused, so
   the next pattern answers. Only the types of `@k8ordo/field` are imported
-  (bundled, `deps.alwaysBundle`); nothing in this package reads a value.
+  (a required peer, never bundled, so the types an application's
+  declarations carry are the ones checked here); nothing in this package
+  reads a value.
 - **An `error` boundary is an element of the stack, cleared by generation.**
   `boundaryFor` puts it after the layout; `RouteErrorBoundary` clears its
   class boundary's failure when `NavigationGeneration` — the id of the

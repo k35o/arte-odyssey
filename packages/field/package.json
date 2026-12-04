@@ -1,14 +1,29 @@
 {
   "name": "@k8ordo/field",
-  "version": "0.1.0",
-  "private": true,
-  "description": "The kinds of value the @k8ordo/* packages declare and read — a URL param, a stored value, a form field, a route param, an environment variable — bundled into each. Not published.",
+  "version": "4.0.0",
+  "description": "A value declared once — its kind, its constraints, its default, and the words a form shows — as plain data that @k8ordo/state, @k8ordo/form and @k8ordo/framework each read for their own place.",
+  "keywords": [
+    "declaration",
+    "form",
+    "parse",
+    "typescript",
+    "url",
+    "validation"
+  ],
+  "homepage": "https://ordo.k8o.me",
+  "bugs": {
+    "url": "https://github.com/k35o/k8ordo/issues"
+  },
   "license": "MIT",
   "author": "k8o <kosakanoki@gmail.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/k35o/k8ordo.git"
   },
+  "files": [
+    "dist/**",
+    "docs/**"
+  ],
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -18,20 +33,32 @@
     },
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
   "scripts": {
     "build": "vp pack",
     "test": "vp test",
     "typecheck": "tsc --noEmit",
     "check": "vp check",
-    "check:write": "vp check --fix"
+    "check:write": "vp check --fix",
+    "check:package": "publint && attw --pack . --profile esm-only"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "catalog:",
+    "publint": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:"
   },
-  "engines": {
-    "node": ">=24.0.0"
+  "peerDependencies": {
+    "typescript": ">=7.0.0"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
   }
 }
