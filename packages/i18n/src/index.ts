@@ -2,7 +2,7 @@ export { currentLocale } from './current';
 export { defineLocales } from './locales';
 export type {
   Delocalized,
-  LocaleDefinition,
+  LocaleSettings,
   LocaleOf,
   Locales,
   LocalesOptions,

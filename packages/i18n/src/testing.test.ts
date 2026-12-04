@@ -22,7 +22,7 @@ afterEach(() => {
 
 describe('resetLocaleRegistry', () => {
   it('leaves no locale set, so a message refuses and the current locale is null', () => {
-    defineLocales({ ja: tokyo, en: utc });
+    defineLocales({ locales: { ja: tokyo, en: utc } });
     const home = message({ ja: 'ホーム', en: 'Home' });
     expect(home()).toBe('ホーム');
 
@@ -33,12 +33,12 @@ describe('resetLocaleRegistry', () => {
   });
 
   it('drops the locale a route’s params entered with the storage it was kept in', () => {
-    defineLocales({ ja: tokyo, en: utc });
+    defineLocales({ locales: { ja: tokyo, en: utc } });
     acceptLocale({ locale: 'en' });
     expect(currentLocale()).toBe('en');
 
     resetLocaleRegistry();
-    defineLocales({ ja: tokyo, en: utc });
+    defineLocales({ locales: { ja: tokyo, en: utc } });
 
     expect(currentLocale()).toBe('ja');
   });

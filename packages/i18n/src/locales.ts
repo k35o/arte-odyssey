@@ -25,7 +25,7 @@ export type Delocalized<L extends string> = {
  * visitor's browser, and `Intl.Locale#getTextInfo` has not reached every
  * browser.
  */
-export type LocaleDefinition = {
+export type LocaleSettings = {
   /**
    * The IANA time zone this locale's dates are shown in (`'Asia/Tokyo'`) —
    * the same one on the server and in every browser, so a date renders the
@@ -46,8 +46,8 @@ export type Locales<
 > = IntlFormats & {
   /** Every locale, in the order defined; the first is the default unless told otherwise. */
   readonly all: readonly L[];
-  /** Each locale's definition, as given: `definitions[locale].dir` for `<html dir>`. */
-  readonly definitions: Readonly<Record<L, LocaleDefinition>>;
+  /** Each locale's settings, as given: `definitions[locale].dir` for `<html dir>`. */
+  readonly definitions: Readonly<Record<L, LocaleSettings>>;
   /** The locale used when negotiation finds nothing better, and when nothing names one. */
   readonly default: D;
   /** Membership, as a type guard — the check `params.locale` and a pathname segment go through. */
@@ -121,8 +121,14 @@ export type NegotiateRequestOptions = {
   readonly chosen?: string | null | undefined;
 };
 
-export type LocalesOptions<D extends string> = {
-  /** The default locale. Must be one of the list; the first entry when omitted. */
+/** What `defineLocales` takes. */
+export type LocalesOptions<
+  S extends Readonly<Record<string, LocaleSettings>>,
+  D extends keyof S & string,
+> = {
+  /** Each locale's settings, keyed by its BCP 47 tag, in the order they are listed. */
+  readonly locales: S;
+  /** The default locale. Must be one of `locales`; the first one when omitted. */
   readonly default?: D;
 };
 
@@ -186,22 +192,30 @@ const resolveTimeZone = (value: unknown): string | null => {
  *
  * ```ts
  * export const locales = defineLocales({
- *   ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
- *   en: { timeZone: 'America/New_York', dir: 'ltr' },
+ *   locales: {
+ *     ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+ *     en: { timeZone: 'America/New_York', dir: 'ltr' },
+ *   },
  * });
  * ```
  */
 export const defineLocales = <
-  const Definitions extends Readonly<Record<string, LocaleDefinition>>,
-  D extends keyof Definitions & string = keyof Definitions & string,
+  const S extends Readonly<Record<string, LocaleSettings>>,
+  D extends keyof S & string = keyof S & string,
 >(
-  definitions: Definitions,
-  options?: LocalesOptions<D>,
-): Locales<keyof Definitions & string, D> => {
-  type L = keyof Definitions & string;
+  options: LocalesOptions<S, D>,
+): Locales<keyof S & string, D> => {
+  type L = keyof S & string;
+  // 型は { locales } を求めるが、JS からの呼び出しや `as` で通した値は通り抜ける
+  // oxlint-disable-next-line typescript/no-unnecessary-condition -- 上のとおり型に反して来うる
+  if (typeof options?.locales !== 'object' || options.locales === null) {
+    throw new TypeError(
+      'defineLocales: no locales — list them as { locales: { ja: { timeZone, dir }, … } }',
+    );
+  }
   // BCP 47 のタグは英字で始まるので、整数に見えるキーは無く、オブジェクトの
   // キーは書いた順に並ぶ。
-  const byTag: Readonly<Record<L, LocaleDefinition>> = definitions;
+  const byTag: Readonly<Record<L, LocaleSettings>> = options.locales;
   const list = Object.keys(byTag) as L[];
   if (list.length === 0) {
     throw new TypeError('defineLocales: no locale is defined');
@@ -209,7 +223,7 @@ export const defineLocales = <
   // 型は既定値が一覧に含まれることを保証するが、`as` で通した値や JS からの
   // 呼び出しは通り抜ける。ここで確かめておけば negotiate が既定値を返した
   // 瞬間に「一覧に無いロケール」が漏れることはない。
-  const fallback = (options?.default ?? list[0]) as D;
+  const fallback = (options.default ?? list[0]) as D;
   if (!list.includes(fallback)) {
     throw new TypeError(
       `defineLocales: the default ${JSON.stringify(fallback)} is not in ${JSON.stringify(list)}`,

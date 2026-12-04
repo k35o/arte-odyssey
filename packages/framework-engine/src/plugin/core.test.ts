@@ -448,7 +448,7 @@ describe('the engine plugin under vite dev', () => {
 
       await writeFile(
         i18n,
-        "export const locales = defineLocales({ en: { timeZone: 'UTC', dir: 'ltr' } });\n",
+        "export const locales = defineLocales({ locales: { en: { timeZone: 'UTC', dir: 'ltr' } } });\n",
       );
       await changed(i18n);
       expect(await register()).toContain("declare module '@k8ordo/i18n' {");

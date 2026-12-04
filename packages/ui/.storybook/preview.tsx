@@ -13,7 +13,7 @@ import './preview.css';
 
 // Storybook は日本語のアプリとして描く（デザインは日本語の組版に合わせてある）。
 // ロケール集合を定義しないと、組み込みの文言は英語になる。
-defineLocales(definitions);
+defineLocales({ locales: definitions });
 
 export default definePreview({
   initialGlobals: {

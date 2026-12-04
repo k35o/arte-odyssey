@@ -1,4 +1,4 @@
-import type { LocaleDefinition } from './locales';
+import type { LocaleSettings } from './locales';
 
 /**
  * `Intl.DateTimeFormatOptions` without a `timeZone`: the locale's own is the
@@ -59,7 +59,7 @@ const cached = <L extends string, O extends object, T>(
 /** The members of a locale set that draw `Intl` for its current locale. */
 export const intlFormats = <L extends string>(
   getLocale: () => L,
-  definitions: Readonly<Record<L, LocaleDefinition>>,
+  definitions: Readonly<Record<L, LocaleSettings>>,
 ): IntlFormats => ({
   dateTimeFormat: cached(
     getLocale,

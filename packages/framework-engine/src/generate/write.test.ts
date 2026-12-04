@@ -336,7 +336,7 @@ const exporting = (exportsLocales: boolean) => ({
 
 const DEFINED = [
   "import { defineLocales } from '@k8ordo/i18n';",
-  "export const locales = defineLocales({ en: { timeZone: 'UTC', dir: 'ltr' } });",
+  "export const locales = defineLocales({ locales: { en: { timeZone: 'UTC', dir: 'ltr' } } });",
 ].join('\n');
 
 describe('localeSetOf', () => {
@@ -364,7 +364,7 @@ describe('localeSetOf', () => {
       await localeSetIn({
         i18n: [
           "import { defineLocales } from '@k8ordo/i18n';",
-          "const locales = defineLocales({ en: { timeZone: 'UTC', dir: 'ltr' } });",
+          "const locales = defineLocales({ locales: { en: { timeZone: 'UTC', dir: 'ltr' } } });",
           'export const { getLocale } = locales;',
         ].join('\n'),
       }),
