@@ -25,8 +25,8 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   types, `usePageView` for counting the pages a visitor is shown, how
   the framework reuses the navigation half (an application on
   `@k8ordo/framework` imports that half from `@k8ordo/framework`, which
-  re-exports it, with this package installed as its peer), and what a host
-  of its own builds on.
+  re-exports it, with this package installed as its peer), what a host of
+  its own builds on, and testing (`resetRouter` from `@k8ordo/router/testing`).
 
 ## Entry points
 
@@ -149,3 +149,9 @@ When installed via npm, these docs live under `node_modules/@k8ordo/router/docs/
   render's `usePathname` (and `useMatch`) waits for the browser with
   `use(browser())`, leaving the nearest `<Suspense>` to it, as the
   framework's runtime does around a `fallback.tsx`.
+- `@k8ordo/router/testing` — the entry for tests, kept out of the main one:
+  `resetRouter()` forgets what the router keeps for the document between
+  navigations — the position each history entry was left at (with its copy
+  in `sessionStorage`) and the pathname a page change is loading, which a
+  `<Router>` unmounted before that page arrived leaves for the next test's
+  `usePendingPathname()`. Unmount what was rendered first.
