@@ -873,7 +873,7 @@ describe.each(browserTypes)(
       await expect.poll(scrollY).toBe(left);
     }, 30_000);
 
-    const pageShows = (): Promise<string[]> =>
+    const pageViews = (): Promise<string[]> =>
       page.evaluate(() => globalThis.shows);
 
     it('tells the page the document load showed, with the kind of load', async () => {
@@ -881,12 +881,12 @@ describe.each(browserTypes)(
       await navigate('/tall');
       await page.goto(`${origin}/about`);
       await heading('about');
-      await expect.poll(pageShows).toStrictEqual(['push /about']);
+      await expect.poll(pageViews).toStrictEqual(['push /about']);
 
       await page.reload();
       await heading('about');
 
-      await expect.poll(pageShows).toStrictEqual(['reload /about']);
+      await expect.poll(pageViews).toStrictEqual(['reload /about']);
     }, 30_000);
 
     it('tells the page the visitor goes back or forward to, and nothing for a move within a page', async () => {
@@ -901,7 +901,7 @@ describe.each(browserTypes)(
       await heading('list');
 
       await expect
-        .poll(async () => (await pageShows()).slice(1))
+        .poll(async () => (await pageViews()).slice(1))
         .toStrictEqual(['push /list', 'traverse /about', 'traverse /list']);
     }, 30_000);
 

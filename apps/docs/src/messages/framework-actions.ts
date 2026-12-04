@@ -111,8 +111,8 @@ export const contextTitle = message({
 });
 
 export const contextPage = message({
-  ja: 'アクションの呼び出しは、画面に出ているページのURLへ送られます。そのリクエストでも、ページとその上のレイアウトの`paramsSchema`がパラメータを読みます。',
-  en: 'An action call is posted to the URL of the page on screen. The `paramsSchema` declarations along the page’s stack, its layouts’ and its own, read the params for that request too.',
+  ja: 'アクションの呼び出しは、画面に出ているページのURLへ送られます。そのリクエストでも、ページとその上のレイアウトの`params`がパラメータを読みます。',
+  en: 'An action call is posted to the URL of the page on screen. The `params` declarations along the page’s stack, its layouts’ and its own, read the params for that request too.',
 });
 
 export const contextLocale = message({

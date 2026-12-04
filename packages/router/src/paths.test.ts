@@ -2,7 +2,7 @@ import { field } from '@k8ordo/field';
 import type { Field, ObjectData } from '@k8ordo/field';
 import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
-import type { ParamsSchemaFor, ParsedParams } from './paths';
+import type { ParamsDeclarationFor, ParsedParams } from './paths';
 
 type LocaleLayout = Field<
   { locale: 'en' | 'ja' | undefined; year: number | undefined },
@@ -16,7 +16,7 @@ type Archive = ParsedParams<
 >;
 
 describe('ParsedParams', () => {
-  it('types a param two schemas name by the later one, which runs last', () => {
+  it('types a param two declarations name by the later one, which runs last', () => {
     expectTypeOf<
       Archive['year']
     >().toEqualTypeOf<`${number}-${number}-${number}`>();
@@ -26,30 +26,30 @@ describe('ParsedParams', () => {
     expectTypeOf<Archive['locale']>().toEqualTypeOf<'en' | 'ja'>();
   });
 
-  it('keeps the type of a param only an outer schema names', () => {
+  it('keeps the type of a param only an outer declaration names', () => {
     expectTypeOf<Archive['locale']>().toEqualTypeOf<'en' | 'ja'>();
   });
 
-  it('leaves a param no schema names a string', () => {
+  it('leaves a param no declaration names a string', () => {
     expectTypeOf<Archive['slug']>().toEqualTypeOf<string>();
     expectTypeOf<keyof Archive>().toEqualTypeOf<'locale' | 'year' | 'slug'>();
   });
 });
 
-describe('ParamsSchemaFor', () => {
+describe('ParamsDeclarationFor', () => {
   it('takes what a segment spells, and refuses a form control or words of its own', () => {
-    const id: ParamsSchemaFor<'/posts/:id'> = field.object({
+    const id: ParamsDeclarationFor<'/posts/:id'> = field.object({
       id: field.integer({ min: 1 }),
     });
-    const path: ParamsSchemaFor<'/files/:path+'> = field.object({
+    const path: ParamsDeclarationFor<'/files/:path+'> = field.object({
       path: field.list(field.string()),
     });
     // @ts-expect-error a param is a segment, never a password
-    const secret: ParamsSchemaFor<'/posts/:id'> = field.object({
+    const secret: ParamsDeclarationFor<'/posts/:id'> = field.object({
       id: field.password(),
     });
     // @ts-expect-error a refused param is a 404, which shows no words
-    const worded: ParamsSchemaFor<'/posts/:id'> = field.object({
+    const worded: ParamsDeclarationFor<'/posts/:id'> = field.object({
       id: field.integer({ messages: { badInput: 'A number' } }),
     });
     expect([id, path, secret, worded]).toHaveLength(4);

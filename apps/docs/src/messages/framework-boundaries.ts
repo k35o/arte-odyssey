@@ -90,8 +90,8 @@ export const shellSchemaCallout = message({
 });
 
 export const shellWhy = message({
-  ja: "`paramsSchema`は、`'use client'`の無いファイルからしかexportできません。一方、フックやプロバイダを使うレイアウトはClient Componentです。両方が要るときは、宣言を持つ`layout.tsx`と、それが描画するClient Componentに分けます。",
-  en: "`paramsSchema` can only be exported from a file without `'use client'`, while a layout that uses hooks or providers is a Client Component. When you need both, split the layout into a `layout.tsx` that holds the declaration and a Client Component it renders.",
+  ja: "`params`は、`'use client'`の無いファイルからしかexportできません。一方、フックやプロバイダを使うレイアウトはClient Componentです。両方が要るときは、宣言を持つ`layout.tsx`と、それが描画するClient Componentに分けます。",
+  en: "`params` can only be exported from a file without `'use client'`, while a layout that uses hooks or providers is a Client Component. When you need both, split the layout into a `layout.tsx` that holds the declaration and a Client Component it renders.",
 });
 
 export const shellChildren = message({
@@ -155,8 +155,8 @@ export const whereTitle = message({
 });
 
 export const whereNoTable = message({
-  ja: 'このフレームワークでは、ブラウザはルート表を持たず、ページのコンポーネントツリーをサーバーから受け取ります。そのため、`useRoute()`と`useParams()`は`@k8ordo/framework`からexportしていません。',
-  en: 'In this framework the browser holds no route table and receives the page’s component tree from the server. So `@k8ordo/framework` does not export `useRoute()` or `useParams()`.',
+  ja: 'このフレームワークでは、ブラウザはルート表を持たず、ページのコンポーネントツリーをサーバーから受け取ります。そのため、`useParams()`は`@k8ordo/framework`からexportしていません。',
+  en: 'In this framework the browser holds no route table and receives the page’s component tree from the server. So `@k8ordo/framework` does not export `useParams()`.',
 });
 
 export const whereUse = message({

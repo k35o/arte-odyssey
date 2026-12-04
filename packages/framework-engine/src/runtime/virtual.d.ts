@@ -36,17 +36,19 @@ declare module 'virtual:k8ordo/routes' {
   export type Leaf = Readonly<Record<string, unknown>>;
   type Load = () => Promise<Leaf>;
   /**
-   * Per page pattern, the schemas along its stack — layouts first, then the
+   * Per page pattern, the declarations along its stack — layouts first, then the
    * page's own, read off the module of the file that answers it.
    */
-  export const paramSchemas: Readonly<
-    Record<string, ((leaf: Leaf) => Schemas) | undefined>
+  export const paramDeclarations: Readonly<
+    Record<string, ((leaf: Leaf) => Declarations) | undefined>
   >;
   /**
-   * Per catch-all pattern, the schemas of the layouts above its not-found —
+   * Per catch-all pattern, the declarations of the layouts above its not-found —
    * read for the locale they accept, never to refuse it.
    */
-  export const catchAllSchemas: Readonly<Record<string, Schemas | undefined>>;
+  export const catchAllDeclarations: Readonly<
+    Record<string, Declarations | undefined>
+  >;
   /**
    * Per page pattern, what reads the search a page declared it reads, made
    * from the page's module.
@@ -61,13 +63,13 @@ declare module 'virtual:k8ordo/routes' {
   export const pageModules: Readonly<Record<string, Load | undefined>>;
   /**
    * Per `paths.ts`, by its file relative to `routes/`: what reads it, and the
-   * schemas of the layouts in the directories above its own. Empty under a
+   * declarations of the layouts in the directories above its own. Empty under a
    * running server.
    */
   export const paths: Readonly<
     Record<
       string,
-      { readonly load: Load; readonly schemas: Schemas } | undefined
+      { readonly load: Load; readonly declarations: Declarations } | undefined
     >
   >;
   /** Per pattern, what reads the `route.ts` module that answers it. */
@@ -91,7 +93,7 @@ declare module 'virtual:k8ordo/routes' {
   /**
    * Per page pattern with a `fallback.tsx`, under a build into files: what
    * reads its shell, the params a shell may leave to the browser, and the
-   * schemas of the layouts above it. Empty under a running server.
+   * declarations of the layouts above it. Empty under a running server.
    */
   export const fallbacks: Readonly<
     Record<
@@ -99,14 +101,14 @@ declare module 'virtual:k8ordo/routes' {
       | {
           readonly load: Load;
           readonly open: readonly string[];
-          readonly schemas: Schemas;
+          readonly declarations: Declarations;
         }
       | undefined
     >
   >;
 
-  /** Each route file's `paramsSchema` export, checked as it is read. */
-  type Schemas = readonly unknown[];
+  /** Each route file's `params` export, checked as it is read. */
+  type Declarations = readonly unknown[];
 }
 
 /**

@@ -834,7 +834,8 @@ the way:
 - Under `mode: 'server'`, a redirect the application asks for is sent as
   written: `redirect()` from a Server Action, a `guard.ts` or a `route.ts`.
   It takes a URL, so build it with `href()` — `redirect(href('/talks'))` —
-  or give a pathname built some other way its base with `withBase()`.
+  or give a path outside the route table, such as a file in `public/`, its
+  base with `withBase()`.
 - A URL outside the base is none of the application's: the handler answers
   it with a `404`, and the client runtime leaves it to the browser.
 

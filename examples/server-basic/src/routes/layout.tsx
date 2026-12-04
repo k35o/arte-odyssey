@@ -1,7 +1,7 @@
 import { ColorSchemeProvider, ColorSchemeScript } from '@k8ordo/color-scheme';
 import { href } from '@k8ordo/framework';
+import type { LayoutProps } from '@k8ordo/framework';
 import { nonce } from '@k8ordo/framework/server';
-import type { ReactNode } from 'react';
 
 import { colorScheme } from '../color-scheme';
 import { SchemeToggle } from '../components/scheme';
@@ -9,7 +9,7 @@ import { Where } from '../components/where';
 import { locales } from '../i18n';
 
 // ディレクティブなし = Server Component（既定）
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default function RootLayout({ children }: LayoutProps<'/'>) {
   const locale = locales.getLocale();
   return (
     // スクリプトがサーバーの描いていない dark を足すので、その差分は報告させない

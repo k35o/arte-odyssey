@@ -1,5 +1,5 @@
 import { ColorSchemeProvider, ColorSchemeScript } from '@k8ordo/color-scheme';
-import type { ReactNode } from 'react';
+import type { LayoutProps } from '@k8ordo/framework';
 
 import { getLocale, locales } from '../i18n';
 import { colorScheme } from '../theme/color-scheme';
@@ -7,7 +7,7 @@ import { colorScheme } from '../theme/color-scheme';
 import '../styles/globals.css';
 import styles from '../styles/pages/layout.module.css';
 
-export default function Root({ children }: { children: ReactNode }) {
+export default function Root({ children }: LayoutProps<'/'>) {
   const locale = getLocale();
   return (
     // head のスクリプトが hydrate 前に dark クラスを付けるので、html の

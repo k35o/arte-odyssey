@@ -133,9 +133,9 @@ describe('a static build that cannot be written', () => {
     );
   });
 
-  it('names a pathname a schema refused in the same error as one whose page said notFound()', () => {
+  it('names a pathname a declaration refused in the same error as one whose page said notFound()', () => {
     expect(said('not-pages')).toContain(
-      'a paths.ts returned values a params schema refused: /products/x\n\na paths.ts returned values whose page called notFound(): /products/3',
+      'a paths.ts returned values a params declaration refused: /products/x\n\na paths.ts returned values whose page called notFound(): /products/3',
     );
   });
 

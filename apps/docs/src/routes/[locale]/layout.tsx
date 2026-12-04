@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { LayoutProps } from '@k8ordo/framework';
 
 import { LocaleShell } from '../../components/locale-shell';
 import { componentGroups } from '../../data/component-groups';
@@ -9,7 +9,7 @@ import { locales } from '../../i18n';
 // paths.ts が返す locales.all の分だけなので、静的化でここが拒む pathname は
 // 生成されない。
 // 受理したロケールは、フレームワークがこの描画の間の文言のロケールにする。
-export const paramsSchema = locales.params;
+export const params = locales.params;
 
 // 宣言を export するファイルは Server Component でなければならない。
 // `'use client'` のモジュールから export した値は、RSC 側には client reference
@@ -19,14 +19,11 @@ export const paramsSchema = locales.params;
 // レイアウトが受け取る params は宣言していても文字列のまま
 // （not-found の下では、宣言が拒んでも描かれるため）。
 export default function LocaleLayout({
-  params,
+  params: { locale },
   children,
-}: {
-  params: { locale: string };
-  children: ReactNode;
-}) {
+}: LayoutProps<'/:locale'>) {
   return (
-    <LocaleShell componentGroups={componentGroups} locale={params.locale}>
+    <LocaleShell componentGroups={componentGroups} locale={locale}>
       {children}
     </LocaleShell>
   );

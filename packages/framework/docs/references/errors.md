@@ -166,8 +166,16 @@ A directory that has moved keeps a `redirect.ts` instead of a `page.tsx`:
 
 ```ts
 // src/routes/old/redirect.ts
-export default '/products';
-// or: export default { to: '/:locale/new', permanent: true };
+import type { RedirectTarget } from '@k8ordo/framework';
+
+export default '/products' satisfies RedirectTarget;
+```
+
+```ts
+// src/routes/[locale]/legacy/redirect.ts
+import type { RedirectTarget } from '@k8ordo/framework';
+
+export default { to: '/:locale/new', permanent: true } satisfies RedirectTarget;
 ```
 
 The target is a pattern the matched params fill in, so `/:locale/legacy` can
@@ -175,11 +183,21 @@ send to `/:locale/new`, and `old/[...path]/redirect.ts` can send to
 `/files/:path+`, every segment the rest parameter took moved as the URL
 spelled it (server mode only, as every `[...name]` directory is). A redirect holds its place in the table as a page
 does, so a literal directory beside a `[slug]/redirect.ts` keeps its URL; a
-directory that redirects has no page to render, so it cannot hold both. The
-generated table checks the default export's shape; `RedirectTarget`, on the
-root `@k8ordo/framework` as every type a file of either mode is written
-against, is that type, for a file that wants the error where it is written
-(`export default '/products' satisfies RedirectTarget`).
+directory that redirects has no page to render, so it cannot hold both.
+
+The target is checked against the route table. `RedirectTarget`, on the root
+`@k8ordo/framework` as every type a file of either mode is written against,
+takes a path of the table — each param given a value (`/posts/1`) or named as
+the pattern the redirect answers names it (`/:locale/posts/1`) — or a URL on
+another origin, sent as written: a path the table lacks is a type error where
+`satisfies RedirectTarget` is written, which also keeps an object's `to`
+literal. The generated table then checks that every param the target names
+is a param of the pattern the redirect answers, spelled the same way, since
+that is where its value comes from:
+
+```
+Type '"/:locale/new"' does not satisfy the expected type '"redirect.ts: :locale has no value under /old"'.
+```
 
 **Under `mode: 'server'`** the answer to a `GET` or `HEAD` is a `307`, or a
 `308` when `permanent`, and any other method gets a `405`; a client

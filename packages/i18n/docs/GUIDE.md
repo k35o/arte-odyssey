@@ -61,7 +61,7 @@ export const greeting = message({
 // src/routes/[locale]/layout.tsx — a Server Component
 import { locales } from '../../i18n';
 
-export const paramsSchema = locales.params;
+export const params = locales.params;
 ```
 
 ```tsx
@@ -73,9 +73,9 @@ import { greeting, home } from '../messages/nav';
 ```
 
 That is all a working setup needs under `@k8ordo/framework`:
-`defineLocales`, `message`, and `locales.params` on the `[locale]` segment.
-Next.js takes the `[locale]` from its own root layout instead; see
-[Next.js](#nextjs).
+`defineLocales`, `message`, and `locales.params` exported as `params` on
+the `[locale]` segment. Next.js takes the `[locale]` from its own root
+layout instead; see [Next.js](#nextjs).
 
 `Register` is what holds every message to the set. Under the framework it is
 generated: when the application's `package.json` lists `@k8ordo/i18n` and

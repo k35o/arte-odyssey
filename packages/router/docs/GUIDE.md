@@ -220,7 +220,7 @@ layout, or around the lazy component itself.
 ## Links and navigation
 
 ```tsx
-import { href, useParams, usePathname, useRoute } from '@k8ordo/router';
+import { href, useParams, usePathname } from '@k8ordo/router';
 
 <a href={href('/products/:id', { id })}>…</a>;
 <a href={href('/products')}>…</a>; // no params, no second argument
@@ -229,7 +229,6 @@ navigation.navigate(href('/products/:id', { id })); // the same URL, from code
 navigation.navigate(href('/products'), { history: 'replace' });
 
 const { id } = useParams('/products/:id');
-const { pattern } = useRoute(); // untyped: the winning pattern and its params
 const pathname = usePathname(); // where the browser is, table or no table
 ```
 
@@ -264,8 +263,8 @@ as much as below it asks `useMatch('/products/*', { inclusive: true })`;
 `matchPath` takes the same options as its third argument. `useMatch` is
 built on `usePathname`, so it re-renders on the pathname and never on the
 search, and it needs no table in the browser — which is what makes it the one
-of these that also works under the framework, where `useRoute` has no match
-to read.
+of these that also works under the framework, where `useParams` has no
+match to read.
 
 `usePathname` answers in the table's terms: a `base` the application is
 served under is taken off (see _Served under a base_).
@@ -284,8 +283,8 @@ returned — it resolves when the tree is on screen (below).
 
 `usePathname` reads the platform rather than the table, which is why it is the
 one that also works under the framework, where the browser holds no table at
-all. It answers _where the URL is_; `useRoute` answers _which route won_, and
-only something holding the table can say that. The search string is
+all. It answers _where the URL is_; `useParams` answers _which route won_,
+and only something holding the table can say that. The search string is
 deliberately not on offer here: a component re-rendering on every search change
 would defeat `@k8ordo/state`'s keyed subscriptions, and the split at the `?` is
 the boundary between the two packages.
@@ -402,8 +401,12 @@ router reads it from `import.meta.env.BASE_URL` and does the rest:
 - A URL outside the base is not the application's, and `<Router>` leaves it
   to the browser whatever the table says.
 
-`withBase(pathname)` and `withoutBase(pathname)` are those two steps for code
-of your own — `withoutBase` answers `null` for a URL outside the base. Each
+A URL of the table is `href`'s whatever reads it — a link, a
+`navigation.navigate()`, a `fetch()` of a framework `route.ts`
+(`href('/posts.json')`). `withBase(pathname)` and `withoutBase(pathname)`
+are the two steps for a path outside the table — a file in `public/` — and
+for a pathname in hand, which is in the table's terms already; `withoutBase`
+answers `null` for a URL outside the base. Each
 takes the base as a second argument for code Vite does not process, which
 has no `import.meta.env` to read. A relative base (`./`) names no path, so it
 adds and removes nothing.
@@ -453,7 +456,7 @@ writing a second answer to a question already answered. Hand-write it in a clien
 that mounts `<Router>` itself.
 
 The framework's generated `Register` also carries `params`: per pattern, the
-type the route file's `paramsSchema` declaration (`field.object({ … })`)
+type the route file's `params` declaration (`field.object({ … })`)
 reads. With it, `href` takes a param as the page receives it — `{ id: 42 }`
 for a declaration that said integer — and spells it the one way the
 declaration reads back. A value with no URL spelling (an object) is refused.
@@ -532,8 +535,8 @@ tagged with `addTransitionType` — `navigation`, and one of `navigation-push`,
 in the page still on screen keeps the values its URL had as it was left,
 while the URL already names the next page; the next page renders with its
 own from its first render. `usePathname()` follows the URL all the same. A
-host of your own built on `useInterceptedNavigation` tells nothing, and a
-page state under it follows the URL.
+host of your own tells it through `TreePathname` (_A host of your own_,
+below); one that does not leaves a page state under it following the URL.
 
 **A new page starts at the top.** Once the new tree is on screen, the
 viewport goes where a document load would have put it: the top, or the
@@ -635,15 +638,22 @@ Server Component layout can render it directly.
 `@k8ordo/ui`'s stylesheet turns view-transition animations off under
 `prefers-reduced-motion`; an application without it adds that rule itself.
 
-## When a page is shown
+## Page views
+
+`usePageView` is not the DOM's `pageshow` event. A document fires
+`pageshow` for its own load and when the back/forward cache brings it back,
+and for nothing the router does: a page change rendered in place fires none.
+`usePageView` hears all three — the document's load, every page change, and
+the back/forward cache — and nothing for a navigation that keeps the
+pathname, which is what a page-view counter or an analytics tool counts.
 
 ```tsx
 'use client';
 
-import { usePageShow } from '@k8ordo/router';
+import { usePageView } from '@k8ordo/router';
 
 export function PageViews() {
-  usePageShow(({ url }) => {
+  usePageView(({ url }) => {
     gtag('event', 'page_view', {
       page_location: url.href,
       page_title: document.title,
@@ -653,16 +663,15 @@ export function PageViews() {
 }
 ```
 
-`usePageShow(callback)` calls `callback` each time the visitor is shown a page
-with the component on it — what a view counter or an analytics tool counts,
-without an effect in the application. In the root layout it hears every page;
+`usePageView(callback)` calls `callback` each time the visitor is shown a page
+with the component on it, without an effect in the application. In the root layout it hears every page;
 in a page, only the showings of that page:
 
 ```tsx
 'use client';
 
 export function ViewCounter({ slug }: { slug: string }) {
-  usePageShow(() => {
+  usePageView(() => {
     void fetch(`/api/posts/${slug}/views`, { method: 'POST', keepalive: true });
   });
   return null;
@@ -698,7 +707,7 @@ again. `callback` is read when it runs, so it sees the component's current
 props and needs no memoizing.
 
 An analytics tool's own counting of history changes counts these page changes
-again, and a search change too: turn it off. `usePageShow` needs a `<Router>`
+again, and a search change too: turn it off. `usePageView` needs a `<Router>`
 above it, or a page rendered by `@k8ordo/framework` around it, and throws
 without one.
 
@@ -744,46 +753,14 @@ afterEach(() => {
 `@k8ordo/framework` renders pages on the server, so the
 browser receives a tree rather than building one from a table — there is no
 route table in the client bundle at all, and layouts nest through `children`
-instead of `<Outlet />`. What stays is navigation: both build on
-`useInterceptedNavigation`, the primitive `<Router>` itself uses.
-
-```tsx
-const [latest, setLatest] = useState(initial);
-const { generation, shown } = useInterceptedNavigation<Value>({
-  claim: (url) => boolean, // synchronous: the only moment interception is possible
-  load: (url, signal) => Value | Promise<Value>,
-  apply: setLatest, // an ordinary update, never inside a transition
-});
-const shown = useDeferredValue(latest); // render this, not `latest`
-```
-
-A fourth, optional member, `refresh: (url) => boolean`, says whether a
-navigation that keeps the pathname on screen still has to load — the page
-showing reads what moved. Without it such a navigation is a state change and
-loads nothing; with it, it loads and applies like a page change but as a
-state change otherwise: no focus reset and no transition types, and no
-scroll but going back or forward, which returns to where that entry was left
-once the page loaded again is on screen. The framework's runtime answers it
-for a page that exports `search`.
-
-A host renders what `apply` set through `useDeferredValue`, in the same
-component that calls the hook. That is what renders the new page in the
-background and keeps the old one on screen meanwhile, and what the hook
-itself follows: `generation` and `finished` move in the same deferred commit.
-
-`generation` changes exactly when a new tree is put on screen — not when the
-URL moved — and a host provides it through `<NavigationGeneration value>` so
-the table's `error` boundaries know when to let a failure go. `shown` is which
-showing of a page is on screen: it moves with a page change's tree, not with a
-tree loaded again in place, and when the back/forward cache brings the
-document back. A host provides it through `<ShownPage value>`, so
-`usePageShow` below hears the pages it shows. `<Router>` provides both itself;
-the framework's runtime does too.
+instead of `<Outlet />`. What stays is navigation: the framework's client
+runtime is a host built on `@k8ordo/router/host`, as `<Router>` is
+(_A host of your own_, below).
 
 The table itself stays on the server, generated from `routes/`, and the
 framework walks it with `matchAll(pathname)`: every pattern that fits, in
 declaration order, where `match(pathname)` is only the first. A fit whose
-params a `paramsSchema` along its stack refused is passed over as if the
+params a `params` along its stack refused is passed over as if the
 pattern had not fit, so the walk goes on to the next pattern, the catch-all
 included.
 
@@ -801,22 +778,13 @@ Under a client `<Router>` there is no status to answer with, and `notFound()`
 is an error like any other.
 
 What carries across unchanged is everything that needs no table: `href` and
-`bindParams`, `usePathname`, `useMatch` and `matchPath`, `usePageShow`, and
+`bindParams`, `usePathname`, `useMatch` and `matchPath`, `usePageView`, and
 `normalizePathname` — an application on the framework imports them from
 `@k8ordo/framework`, which re-exports them by name, and never names this
-package. `usePathname` needs one thing on the server,
-where there is no Navigation API to read: the pathname the render is for,
-supplied by `<PathnameProvider pathname>`. `<Router>` mounts one itself and
-the framework's runtime supplies it in either mode, so an application never writes it — only a host
-building its own seam out of `useInterceptedNavigation` has to. Its
-counterpart, `<BrowserPathname>`, says a render has no pathname to give:
-below it, `usePathname` — and `useMatch`, which reads it — asks for the
-browser with `use(browser())` in a server render, so the nearest
-`<Suspense>` is left for the browser to fill. The framework's runtime wraps
-a `fallback.tsx` in it, and an application never writes it either. What does not
-carry across is `useRoute` and `useParams` —
-both read the match from context, and under the framework there is no match in
-the browser to read. A framework page receives its `params` as a prop from the
+package. `usePathname` reads the pathname the render is for on the server,
+which the framework's runtime supplies in either mode. What does not
+carry across is `useParams` — it reads the match from context, and under the
+framework there is no match in the browser to read. A framework page receives its `params` as a prop from the
 server instead, which is the only form Server Components can take them in.
 
 Those props have a type here, by the pattern the directory puts the file
@@ -829,7 +797,75 @@ under a layout whether or not its declarations accepted. In server mode the gene
 the `request`, so both types gain `request` there and a page that reads it
 fails to type-check under a build into files. The types cannot tell a route
 file that is a Client Component apart: the framework hands such a file no
-`request`, whatever its props say. A route file may equally declare
-its props inline — the generated table checks them at the import either way.
-`PageProps` takes a pattern the table has a page at, and `LayoutProps` any
-pattern, a layout's with no page of its own included.
+`request`, whatever its props say. A route file writes its props with these
+two, never inline, so the pattern is named once and the declarations say the
+rest; the generated table checks them at the import too. `PageProps` takes a
+pattern the table has a page at, and `LayoutProps` any pattern, a layout's
+with no page of its own included.
+
+## A host of your own
+
+`@k8ordo/router/host` is what a host builds a router from: `<Router>` is one
+host, and `@k8ordo/framework`'s client runtime is the other. An application
+never imports this entry — every name an application writes is in
+`@k8ordo/router` — so only code that renders trees of its own on the
+Navigation API, the way the framework renders server-produced ones, reaches
+for it.
+
+```tsx
+import {
+  NavigationGeneration,
+  PathnameProvider,
+  ShownPage,
+  TreePathname,
+  useInterceptedNavigation,
+} from '@k8ordo/router/host';
+
+const [latest, setLatest] = useState(initial);
+const { generation, shown } = useInterceptedNavigation<Value>({
+  claim: (url) => boolean, // synchronous: the only moment interception is possible
+  load: (url, signal) => Value | Promise<Value>,
+  apply: setLatest, // an ordinary update, never inside a transition
+});
+const current = useDeferredValue(latest); // render this, not `latest`
+```
+
+A fourth, optional member, `refresh: (url) => boolean`, says whether a
+navigation that keeps the pathname on screen still has to load — the page
+showing reads what moved. Without it such a navigation is a state change and
+loads nothing; with it, it loads and applies like a page change but as a
+state change otherwise: no focus reset and no transition types, and no
+scroll but going back or forward, which returns to where that entry was left
+once the page loaded again is on screen. The framework's runtime answers it
+for a page that exports `search`. The handler's type is `NavigationHandler`.
+
+A host renders what `apply` set through `useDeferredValue`, in the same
+component that calls the hook. That is what renders the new page in the
+background and keeps the old one on screen meanwhile, and what the hook
+itself follows: `generation` and `finished` move in the same deferred commit.
+
+What the host renders is provided under the entry's contexts:
+
+- `<NavigationGeneration value={generation}>` — `generation` changes exactly
+  when a new tree is put on screen, not when the URL moved, so the table's
+  `error` boundaries know when to let a failure go.
+- `<ShownPage value={shown}>` — `shown` (type `Shown`) is which showing of a
+  page is on screen: it moves with a page change's tree, not with a tree
+  loaded again in place, and when the back/forward cache brings the document
+  back. `usePageView` hears the pages a host shows through it.
+- `<TreePathname value>` — the pathname the tree on screen was applied for,
+  normalized, in the URL's terms. `@k8ordo/state` reads it to keep a page
+  state's values with the tree on screen while the URL already names the
+  next page; a host that provides nothing leaves a page state following the
+  URL.
+- `<PathnameProvider pathname>` — the pathname a render is for, which
+  `usePathname` reads on the server, where there is no Navigation API, and
+  while hydrating.
+- `<BrowserPathname>` — the opposite: below it a server render has no
+  pathname to give, and `usePathname` — and `useMatch`, which reads it —
+  asks for the browser with `use(browser())`, so the nearest `<Suspense>`
+  is left for the browser to fill. The framework's runtime wraps a
+  `fallback.tsx` in it.
+
+`<Router>` provides all but `<BrowserPathname>` itself, and the framework's
+runtime provides all of them.
