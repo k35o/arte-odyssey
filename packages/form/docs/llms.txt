@@ -97,7 +97,8 @@ the server only.
   checkbox group). A broken rule's message wins over the field's own
   refusal. Types: `ParseResult`.
 - `@k8ordo/form/i18n` — words. `registerMessages(locale, dictionary)`
-  registers the words for a BCP 47 locale (a registered dictionary wins over
+  registers the words for a BCP 47 locale, typed as one of the set
+  `@k8ordo/i18n`'s `Register` declares (a registered dictionary wins over
   a built-in one), and `en` and `ja` are the built-in dictionaries, one
   function per flag, to start from. The locale is `@k8ordo/i18n`'s current
   one when the application has it, `en` otherwise; a regional tag with no

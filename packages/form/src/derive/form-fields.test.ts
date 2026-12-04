@@ -1,7 +1,7 @@
 import { field } from '@k8ordo/field';
 import { defineLocales } from '@k8ordo/i18n';
 import { resetLocales } from '@k8ordo/i18n/testing';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
 import { en } from '../i18n/en';
 import { registerMessages } from '../i18n/index';
@@ -204,8 +204,15 @@ describe('formFields', () => {
     );
   });
 
+  it("takes only a locale of @k8ordo/i18n's registered set", () => {
+    expectTypeOf(registerMessages).toBeCallableWith('fr', en);
+    // @ts-expect-error -- de is not in the set the tests register
+    expectTypeOf(registerMessages).toBeCallableWith('de', en);
+  });
+
   it('refuses a dictionary under a tag that is not BCP 47', () => {
     expect(() => {
+      // @ts-expect-error -- a tag that is not BCP 47 is no locale of a set either; at run time it is refused by name
       registerMessages('not a tag', en);
     }).toThrow(/^registerMessages: "not a tag" is not a BCP 47 language tag$/u);
   });

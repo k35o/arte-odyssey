@@ -141,7 +141,7 @@ export default function FormReferenceServerPage() {
         params={[
           {
             name: 'locale',
-            type: 'string',
+            type: 'RegisteredLocale',
             description: t.registerMessagesLocale,
           },
           {
@@ -150,7 +150,7 @@ export default function FormReferenceServerPage() {
             description: t.registerMessagesMessages,
           },
         ]}
-        signature="registerMessages(locale: string, messages: Messages): void"
+        signature="registerMessages(locale: RegisteredLocale, messages: Messages): void"
         summary={t.registerMessagesSummary}
       />
 

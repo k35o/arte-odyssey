@@ -155,8 +155,8 @@ export const registerMessagesSummary = message({
 });
 
 export const registerMessagesLocale = message({
-  ja: 'BCP 47の言語タグ。',
-  en: 'A BCP 47 language tag.',
+  ja: '`@k8ordo/i18n`の`Register`が宣言したロケールの1つ。集合に無いロケールは型エラーになります。',
+  en: 'One of the locales `@k8ordo/i18n`’s `Register` declares. A locale outside the set is a type error.',
 });
 
 export const registerMessagesMessages = message({

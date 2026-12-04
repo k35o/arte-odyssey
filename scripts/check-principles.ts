@@ -6,7 +6,9 @@
 //    パッケージを分ける理由だから。
 // 2. どのパッケージも、optional peer にしか置いていない @k8ordo/* を import
 //    しない。協調するだけの相手は無くても動く約束で、協調は
-//    @k8ordo/contracts を通す。
+//    @k8ordo/contracts を通す。型だけの import（import type）は許す。実行時には
+//    何も読まず、アプリがその peer に登録した型（i18n の Register）に結びつく
+//    には、その peer の名前で型を引くしかないから。
 // 3. Symbol.for に渡す @k8ordo/ の名前は @k8ordo/contracts の中にだけある。
 //    2 か所で綴ると、片方だけ直したときに型もテストも通ったまま協調が壊れる。
 // 4. @k8ordo/field は @k8ordo/* を import しない。関心のパッケージも土台も
@@ -66,10 +68,20 @@ const isShipped = (file: string): boolean =>
 const IMPORT =
   /(?:\bfrom\s*|\bimport\s*\(?\s*)['"]((?:@[^/'"]+\/)?[^/'"]+)(?:\/[^'"]*)?['"]/gu;
 
-const importsOf = (file: string): string[] =>
-  [...readFileSync(file, 'utf8').matchAll(IMPORT)].flatMap((match) =>
+const TYPE_ONLY =
+  /\b(?:import|export)\s+type\s+(?:\{[^}]*\}|[\w$]+|\*\s+as\s+[\w$]+)\s*from\s*['"][^'"]+['"]/gu;
+
+const specifiersIn = (source: string): string[] =>
+  [...source.matchAll(IMPORT)].flatMap((match) =>
     match[1] === undefined ? [] : [match[1]],
   );
+
+const importsOf = (file: string): string[] =>
+  specifiersIn(readFileSync(file, 'utf8'));
+
+/** What a file imports for its values, its type-only imports and exports left out. */
+const valueImportsOf = (file: string): string[] =>
+  specifiersIn(readFileSync(file, 'utf8').replaceAll(TYPE_ONLY, ''));
 
 type Manifest = {
   name: string;
@@ -102,7 +114,8 @@ for (const { dir, name, manifest } of packages) {
     for (const foundation of FOUNDATION) refused.set(foundation, '土台');
   }
   for (const file of walk(join(dir, 'src')).filter(isShipped)) {
-    for (const specifier of importsOf(file)) {
+    const values = new Set(valueImportsOf(file));
+    for (const specifier of new Set(importsOf(file))) {
       if (name === VOCABULARY && specifier.startsWith('@k8ordo/')) {
         findings.push(
           `${relative(ROOT, file)}: ${manifest.name} が ${specifier} を import している（宣言の語彙はどのパッケージにも依らない）`,
@@ -111,6 +124,7 @@ for (const { dir, name, manifest } of packages) {
       }
       const why = refused.get(specifier);
       if (why === undefined) continue;
+      if (why === 'optional peer' && !values.has(specifier)) continue;
       findings.push(
         why === '土台'
           ? `${relative(ROOT, file)}: 関心のパッケージ ${manifest.name} が土台の ${specifier} を import している`
@@ -160,7 +174,7 @@ for (const app of applications) {
   for (const file of readdirSync(dir).map((entry) => join(dir, entry))) {
     if (!/\.[cm]?tsx?$/u.test(file)) continue;
     generated += 1;
-    for (const specifier of importsOf(file)) {
+    for (const specifier of new Set(importsOf(file))) {
       if (specifier.startsWith('.') || specifier.startsWith('virtual:')) {
         continue;
       }

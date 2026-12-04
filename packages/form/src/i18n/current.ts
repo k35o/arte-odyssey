@@ -1,4 +1,5 @@
 import { currentLocale, formMessagesSlot } from '@k8ordo/contracts';
+import type { RegisteredLocale } from '@k8ordo/i18n';
 
 import { en } from './en';
 import { ja } from './ja';
@@ -34,10 +35,15 @@ export const resetMessages = (): void => {
  * (`{ ...en, valueMissing: () => 'Required.' }`). Call it in a module both
  * the server and the browser import — next to `@k8ordo/i18n`'s
  * `defineLocales` when the application has one; the last registration for a
- * locale wins. Without `@k8ordo/i18n` a form speaks `en`. A tag that is not
- * BCP 47 is refused.
+ * locale wins. The locale is one of the set `@k8ordo/i18n`'s `Register`
+ * declares, so a tag the application does not serve is a type error; without
+ * `@k8ordo/i18n` a form speaks `en`, and any tag type-checks. A tag that is
+ * not BCP 47 is refused.
  */
-export const registerMessages = (locale: string, messages: Messages): void => {
+export const registerMessages = (
+  locale: RegisteredLocale,
+  messages: Messages,
+): void => {
   try {
     Intl.getCanonicalLocales(locale);
   } catch {

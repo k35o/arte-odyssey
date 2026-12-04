@@ -446,7 +446,9 @@ registerMessages('en', { ...en, valueMissing: () => 'Required.' });
 Call it in a module both the server and the browser import — next to
 `@k8ordo/i18n`'s `defineLocales` when the application has one. A registered
 dictionary wins over a built-in one, and the last registration for a locale
-wins. A tag that is not BCP 47 is refused
+wins. The locale is one of the set `@k8ordo/i18n`'s `Register` declares
+(`RegisteredLocale`), so registering words for a locale the application
+does not serve is a type error. A tag that is not BCP 47 is refused
 (`registerMessages: "not a tag" is not a BCP 47 language tag`), and a locale
 with no words, registered or built in, fails the first time a word is needed:
 
