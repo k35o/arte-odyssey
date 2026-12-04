@@ -101,6 +101,7 @@ const CLIENT_DEPS = [
  */
 const CLIENT_UNBUNDLED = [
   '@k8ordo/color-scheme',
+  '@k8ordo/external',
   '@k8ordo/form',
   FRAMEWORK,
   '@k8ordo/router',

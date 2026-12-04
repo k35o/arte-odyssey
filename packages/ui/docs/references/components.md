@@ -2374,9 +2374,12 @@ Props:
 
 `onClose` is called when the dialog closes while it is meant to be open —
 Escape, a click on the backdrop, the close button, a `<form method="dialog">`,
-or `<Activity>` hiding it — and never when you set `isOpen` to `false`
+`close()` on the `<dialog>` — and never when you set `isOpen` to `false`
 yourself, so a route-bound dialog that goes back in `onClose` does not go back
-twice. The children stay mounted while the dialog is closed, so an
+twice. When an `<Activity>` hides an open dialog, the dialog leaves the top
+layer, so the page is not left inert behind a dialog nobody sees. It opens
+again when the `<Activity>` shows it, without calling `onClose` or changing
+`isOpen`. The children stay mounted while the dialog is closed, so an
 uncontrolled field keeps what was typed until the next opening; render them
 under `isOpen` when they should start over. `ref` is the `<dialog>` element.
 

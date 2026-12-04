@@ -36,7 +36,7 @@ export const Drawer: FC<
       /** Drawn above the children; the only text the drawer is described by. */
       description?: ReactNode;
       defaultOpen?: boolean;
-      /** Called when the drawer closes while it is meant to be open, never when `isOpen` turns false. */
+      /** Called when the drawer closes while it is meant to be open, never when `isOpen` turns false or an `<Activity>` hides it. */
       onClose?: () => void;
       ref?: Ref<HTMLDialogElement>;
     }

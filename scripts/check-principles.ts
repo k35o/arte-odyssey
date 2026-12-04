@@ -23,7 +23,14 @@ import path, { join, relative } from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
-const CONCERNS = new Set(['state', 'i18n', 'form', 'color-scheme', 'ui']);
+const CONCERNS = new Set([
+  'state',
+  'i18n',
+  'form',
+  'color-scheme',
+  'ui',
+  'external',
+]);
 const FOUNDATION = ['@k8ordo/router', '@k8ordo/framework'];
 const CONTRACTS_SRC = join(ROOT, 'packages/contracts/src');
 
