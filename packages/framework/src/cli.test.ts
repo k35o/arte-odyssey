@@ -176,7 +176,7 @@ export default {
     const { code, stderr } = await k8ordo(root, 'generate');
 
     expect(code).toBe(1);
-    expect(stderr).toMatch(/^routes\/ is not a valid pathname space:\n/u);
+      /^framework: routes\/ is not a valid pathname space:\n/u,
     expect(stderr).toMatch(/\n {2}routes\/button\.tsx: /u);
     expect(stderr).toMatch(/\n {2}routes\/about\/helpers\.ts: /u);
     expect(await readdir(root)).not.toContain('.k8ordo');

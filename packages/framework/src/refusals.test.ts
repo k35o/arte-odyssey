@@ -123,7 +123,7 @@ describe('a static build that cannot be written', () => {
 
   it('refuses @k8ordo/framework/env in what the browser loads, naming every module that imports it', () => {
     expect(said('env-client')).toContain(
-      "@k8ordo/framework/env holds the server's environment, and a module the browser loads cannot read it — these are, and import it:\n  src/components/reads-env.tsx\n  src/lib/database.ts\npass what a client component needs as a prop, or declare a public variable in the client declaration src/env.ts exports and read it as import.meta.env",
+      "@k8ordo/framework/env: it holds the server's environment, and a module the browser loads cannot read it — these are, and import it:\n  src/components/reads-env.tsx\n  src/lib/database.ts\npass what a client component needs as a prop, or declare a public variable in the client declaration src/env.ts exports and read it as import.meta.env",
     );
   });
 
@@ -301,13 +301,13 @@ describe('vite dev in server mode', () => {
     await expect(
       transform('client', '/src/components/reads-env.tsx'),
     ).rejects.toThrow(
-      /@k8ordo\/framework\/env holds the server's environment, and a module the browser loads cannot read it[\s\S]*src\/components\/reads-env\.tsx/u,
+      /@k8ordo\/framework\/env: it holds the server's environment, and a module the browser loads cannot read it[\s\S]*src\/components\/reads-env\.tsx/u,
     );
   });
 
   it('refuses it in the HTML render of a client component too, which runs where the handler never read the environment', async () => {
     await expect(transform('ssr', '/src/lib/database.ts')).rejects.toThrow(
-      /@k8ordo\/framework\/env holds the server's environment, and a module the browser loads cannot read it[\s\S]*src\/lib\/database\.ts/u,
+      /@k8ordo\/framework\/env: it holds the server's environment, and a module the browser loads cannot read it[\s\S]*src\/lib\/database\.ts/u,
     );
   });
 

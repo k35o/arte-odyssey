@@ -877,5 +877,5 @@ The base has to be a path from the root. A relative base (`./`) or another
 origin says nothing about which URL is which page, and the build refuses it:
 
 ```
-k8ordo serves its pages under Vite's base, so base has to be a path from the root, like '/docs/' — got './'
+framework: the pages are served under Vite's base, so base has to be a path from the root, like '/docs/' — got './'
 ```

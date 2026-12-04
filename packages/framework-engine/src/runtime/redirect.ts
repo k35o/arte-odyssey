@@ -24,7 +24,7 @@ export class Redirect extends Error {
 export const redirect = (to: string): never => {
   if (currentPhase() === 'render') {
     throw new Error(
-      `redirect() ends what answers the request, and a page is a render — redirect from a guard.ts, a route.ts or a Server Action, or answer the URL with a redirect.ts (it was asked for ${to})`,
+      `redirect: it ends what answers the request, and a page is a render — redirect from a guard.ts, a route.ts or a Server Action, or answer the URL with a redirect.ts (it was asked for ${to})`,
     );
   }
   throw new Redirect(to);
@@ -113,7 +113,7 @@ const resolveTarget = (
       const value = segments[segment.slice(1)];
       if (value === undefined) {
         throw new TypeError(
-          `redirect target "${to}" needs a value for "${segment}"`,
+          `redirect.ts: the target "${to}" needs a value for "${segment}"`,
         );
       }
       // `href` encodes, because it is handed values. This is handed a

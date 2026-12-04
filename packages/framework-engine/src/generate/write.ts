@@ -40,7 +40,7 @@ export const scanRoutes = async (dir: string): Promise<string[]> => {
       (error as NodeJS.ErrnoException).path === dir
     ) {
       throw new Error(
-        `the route files live in ${ROUTES_DIR}/, and ${dir} does not exist`,
+        `framework: the route files live in ${ROUTES_DIR}/, and ${dir} does not exist`,
         { cause: error },
       );
     }
@@ -182,7 +182,7 @@ const dependsOn = async (root: string, name: string): Promise<boolean> => {
     manifest = JSON.parse(text) as typeof manifest;
   } catch (error) {
     throw new Error(
-      `${path.join(root, 'package.json')} is not JSON, so which packages the application depends on cannot be read`,
+      `framework: ${path.join(root, 'package.json')} is not JSON, so which packages the application depends on cannot be read`,
       { cause: error },
     );
   }

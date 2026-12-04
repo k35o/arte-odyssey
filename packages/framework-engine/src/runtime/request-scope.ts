@@ -292,7 +292,7 @@ export const signingNonce = (): string => {
   const scope = storage.getStore();
   if (scope === undefined) {
     throw new Error(
-      'the handler signs its scripts while a request is answered',
+      'signingNonce: the handler signs its scripts while a request is answered',
     );
   }
   return scope.nonce;

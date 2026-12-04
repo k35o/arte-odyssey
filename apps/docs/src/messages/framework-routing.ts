@@ -324,8 +324,8 @@ export const refusesTitle = message({
 });
 
 export const refusesLead = message({
-  ja: '決まりに合わないファイルやディレクトリがあると、ビルドがエラーになります。エラー文は`routes/ is not a valid pathname space:`で始まり、問題を1行ずつ並べます。最初の1つだけでなく、見つけた問題をすべて挙げます。どの行も、原因のファイルを名指しします。',
-  en: 'When a file or directory breaks the rules, the build fails. The error begins `routes/ is not a valid pathname space:` and lists one line per problem. It lists every problem it found, not just the first, and each line names the file.',
+  ja: '決まりに合わないファイルやディレクトリがあると、ビルドがエラーになります。エラー文は`framework: routes/ is not a valid pathname space:`で始まり、問題を1行ずつ並べます。最初の1つだけでなく、見つけた問題をすべて挙げます。どの行も、原因のファイルを名指しします。',
+  en: 'When a file or directory breaks the rules, the build fails. The error begins `framework: routes/ is not a valid pathname space:` and lists one line per problem. It lists every problem it found, not just the first, and each line names the file.',
 });
 
 export const refusesList = [
@@ -536,8 +536,8 @@ export const generatedRead = message({
 });
 
 export const generatedTsc = message({
-  ja: '`vite build`は型を検査しないので、`satisfies`の結果は`tsc`で確かめます。cloneした直後やCIでは、`tsc`の前に`k8ordo generate`を実行します。`k8ordo generate`は、アプリのディレクトリのViteの設定を`vite build`と同じように読み、`.k8ordo/`を書くだけでビルドしません。`paths.ts`も読まず、ページが読むデータにも触れないので、DBやsecretsの無いCIのジョブでも動きます。`routes/`の書き方や組み合わせに問題があれば（ビルドが`routes/ is not a valid pathname space:`に続けて挙げるもの）、同じエラーで失敗し、何も書きません。staticモードのビルドが断るもの（`guard.ts`、`GET`以外のメソッドをexportする`route.ts`、`search`を読むページ、`export *`、Server Action、`paths.ts`が返す値）は見ないので、成功してもビルドが通るとは限りません。',
-  en: '`vite build` does not type-check, so run `tsc` to see the `satisfies` checks. In a fresh clone or in CI, run `k8ordo generate` before `tsc`. It reads the Vite config in the application’s directory as `vite build` does, writes `.k8ordo/`, and builds nothing. It reads no `paths.ts` and touches no data a page reads, so it runs in a CI job with no database or secrets. When `routes/` has a problem the build lists under `routes/ is not a valid pathname space:`, it fails with the same error and writes nothing. What a static mode build refuses on top of that — a `guard.ts`, a `route.ts` answering more than `GET`, a page reading `search`, an `export *`, a Server Action, whatever a `paths.ts` returns — it does not check, so its success does not mean the build will succeed.',
+  ja: '`vite build`は型を検査しないので、`satisfies`の結果は`tsc`で確かめます。cloneした直後やCIでは、`tsc`の前に`k8ordo generate`を実行します。`k8ordo generate`は、アプリのディレクトリのViteの設定を`vite build`と同じように読み、`.k8ordo/`を書くだけでビルドしません。`paths.ts`も読まず、ページが読むデータにも触れないので、DBやsecretsの無いCIのジョブでも動きます。`routes/`の書き方や組み合わせに問題があれば（ビルドが`framework: routes/ is not a valid pathname space:`に続けて挙げるもの）、同じエラーで失敗し、何も書きません。staticモードのビルドが断るもの（`guard.ts`、`GET`以外のメソッドをexportする`route.ts`、`search`を読むページ、`export *`、Server Action、`paths.ts`が返す値）は見ないので、成功してもビルドが通るとは限りません。',
+  en: '`vite build` does not type-check, so run `tsc` to see the `satisfies` checks. In a fresh clone or in CI, run `k8ordo generate` before `tsc`. It reads the Vite config in the application’s directory as `vite build` does, writes `.k8ordo/`, and builds nothing. It reads no `paths.ts` and touches no data a page reads, so it runs in a CI job with no database or secrets. When `routes/` has a problem the build lists under `framework: routes/ is not a valid pathname space:`, it fails with the same error and writes nothing. What a static mode build refuses on top of that — a `guard.ts`, a `route.ts` answering more than `GET`, a page reading `search`, an `export *`, a Server Action, whatever a `paths.ts` returns — it does not check, so its success does not mean the build will succeed.',
 });
 
 export const titlesTitle = message({

@@ -56,8 +56,8 @@ export const endResponse = message({
 });
 
 export const endUrl = message({
-  ja: '`redirect()`にはURLを渡します。`redirect.ts`の行き先のようなルート表のパターンではないので、リンクと同じく`href()`で作ります。`href()`の結果にはViteの`base`が付いています。ページの描画中に`redirect()`を呼ぶと、`redirect() ends what answers the request`で始まるエラーになります。',
-  en: '`redirect()` takes a URL, not a pattern in the route table’s terms like a `redirect.ts` target, so build it with `href()`, as a link does; the result carries Vite’s `base`. Called while a page renders, `redirect()` fails with an error that starts `redirect() ends what answers the request`.',
+  ja: '`redirect()`にはURLを渡します。`redirect.ts`の行き先のようなルート表のパターンではないので、リンクと同じく`href()`で作ります。`href()`の結果にはViteの`base`が付いています。ページの描画中に`redirect()`を呼ぶと、`redirect: it ends what answers the request`で始まるエラーになります。',
+  en: '`redirect()` takes a URL, not a pattern in the route table’s terms like a `redirect.ts` target, so build it with `href()`, as a link does; the result carries Vite’s `base`. Called while a page renders, `redirect()` fails with an error that starts `redirect: it ends what answers the request`.',
 });
 
 export const endContext = message({
@@ -71,8 +71,8 @@ export const endType = message({
 });
 
 export const endOther = message({
-  ja: '`Response`でも`undefined`でもない値を返すと、エラーになります。エラー文は`a guard.ts ends the request with redirect() or notFound(), or by returning a Response, and returns nothing to let it through`です。',
-  en: 'Returning anything but a `Response` or `undefined` is an error: `a guard.ts ends the request with redirect() or notFound(), or by returning a Response, and returns nothing to let it through`.',
+  ja: '`Response`でも`undefined`でもない値を返すと、エラーになります。エラー文は`guard.ts: a guard ends the request with redirect() or notFound(), or by returning a Response, and returns nothing to let it through`です。',
+  en: 'Returning anything but a `Response` or `undefined` is an error: `guard.ts: a guard ends the request with redirect() or notFound(), or by returning a Response, and returns nothing to let it through`.',
 });
 
 export const headersTitle = message({

@@ -103,7 +103,7 @@ const checked = (options: unknown): FrameworkOptions => {
   const notOrigin = mode === 'static' ? notAnOrigin(given.site) : null;
   if (notOrigin !== null) {
     throw new Error(
-      `mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — ${notOrigin}`,
+      `framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — ${notOrigin}`,
     );
   }
   const refused = headersRefusal(given.headers);
@@ -111,7 +111,7 @@ const checked = (options: unknown): FrameworkOptions => {
   const staticOnly = STATIC_ONLY.filter((name) => given[name] !== undefined);
   if (mode === 'server' && staticOnly.length > 0) {
     throw new Error(
-      `mode: 'server' takes no ${staticOnly.join(', ')} — only mode: 'static' writes files for ${staticOnly.length === 1 ? 'it' : 'them'} to describe${
+      `framework() under mode: 'server' takes no ${staticOnly.join(', ')} — only mode: 'static' writes files for ${staticOnly.length === 1 ? 'it' : 'them'} to describe${
         staticOnly.includes('csp')
           ? "; under mode: 'server', a guard.ts writes the Content-Security-Policy header, with nonce()"
           : ''

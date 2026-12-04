@@ -633,7 +633,7 @@ describe('an application whose rsc build is a directory beside its package.json'
 
   it('stops, naming where the two builds meet', () => {
     expect(stderr).toContain(
-      'the rsc and ssr builds share ., which holds the application',
+      'framework: the rsc and ssr builds share ., which holds the application',
     );
   });
 

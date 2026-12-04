@@ -726,7 +726,7 @@ reads the Vite config in the working directory as `vite build` does, so the
 builds nothing and renders no page — no `paths.ts` is read, and nothing a
 page reads is touched. A `routes/` with the problems of
 [What the build refuses](#what-the-build-refuses) fails it as it fails the
-build, with `routes/ is not a valid pathname space:` and every problem
+build, with `framework: routes/ is not a valid pathname space:` and every problem
 named, and nothing is written. What `mode: 'static'` refuses on top of
 those — a `guard.ts`, a `route.ts` answering more than `GET`, a page
 reading `search`, an `export *`, a Server Action, whatever a `paths.ts`

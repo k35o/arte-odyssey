@@ -162,14 +162,14 @@ export const pathValues = async (
 ): Promise<{ readonly values: unknown } | null> => {
   const supply = paths[file];
   if (supply === undefined) {
-    throw new Error(`${file} is not a paths.ts of this build`);
+    throw new Error(`pathValues: ${file} is not a paths.ts of this build`);
   }
   const accepted = parseParams(supply.declarations, above);
   if (accepted === null) return null;
   const { default: values } = await supply.load();
   if (typeof values !== 'function') {
     throw new TypeError(
-      `${file} has to export default a function returning its parameter's values`,
+      `paths.ts: ${file} has to export default a function returning its parameter's values`,
     );
   }
   return {

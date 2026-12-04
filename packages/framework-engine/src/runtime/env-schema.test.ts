@@ -61,7 +61,7 @@ describe('readEnv', () => {
       readEnv('server', server, { SECRET: 's3cr3t-token', PORT: '8o' }, VITE),
     ).toStrictEqual({
       problem: [
-        'the environment does not satisfy the server declaration src/env.ts exports:',
+        'src/env.ts: the environment does not satisfy the server declaration:',
         '  DATABASE_URL: is missing',
         '  SECRET: is shorter than 32 characters',
         '  PORT: is not a number',
@@ -75,7 +75,7 @@ describe('readEnv', () => {
       readEnv('server', server, { VITE_API_KEY: 'key' }, VITE),
     ).toStrictEqual({
       problem: [
-        'the server declaration src/env.ts exports declares what it cannot read:',
+        'src/env.ts: the server declaration declares what it cannot read:',
         '  VITE_API_KEY: starts with envPrefix (VITE_), which makes it public — declare it in client and read it as import.meta.env.VITE_API_KEY',
       ].join('\n'),
     });
@@ -87,7 +87,7 @@ describe('readEnv', () => {
     });
     expect(readEnv('client', client, {}, ['VITE_', 'PUBLIC_'])).toStrictEqual({
       problem: [
-        'the client declaration src/env.ts exports declares what it cannot read:',
+        'src/env.ts: the client declaration declares what it cannot read:',
         '  API_URL: does not start with envPrefix (VITE_ or PUBLIC_), which a variable the browser reads is named with — rename it, or declare it in server',
       ].join('\n'),
     });
@@ -100,7 +100,7 @@ describe('readEnv', () => {
     });
     expect(readEnv('server', server, {}, VITE)).toStrictEqual({
       problem: [
-        'the server declaration src/env.ts exports declares what it cannot read:',
+        'src/env.ts: the server declaration declares what it cannot read:',
         '  HOSTS: is a list, and a variable holds one string',
         '  DB: is an object, and a variable holds one string',
       ].join('\n'),
@@ -115,7 +115,7 @@ describe('readEnv', () => {
     });
     expect(readEnv('server', server, {}, VITE)).toStrictEqual({
       problem: [
-        'the server declaration src/env.ts exports declares what it cannot read:',
+        'src/env.ts: the server declaration declares what it cannot read:',
         "  SECRET: is a password, which only a form's control is",
         "  UPLOAD: is a file, which only a form's control is",
         '  PORT: has messages — a refusal is worded for the log, in English',
@@ -126,11 +126,11 @@ describe('readEnv', () => {
   it('refuses an export that is not field.object', () => {
     expect(readEnv('client', { VITE_PAGE_SIZE: 20 }, {}, VITE)).toStrictEqual({
       problem:
-        "src/env.ts exports client, which is not a declaration — it takes field.object({ … }) from '@k8ordo/field'",
+        "src/env.ts: it exports client, which is not a declaration — it takes field.object({ … }) from '@k8ordo/field'",
     });
     expect(readEnv('server', field.string(), {}, VITE)).toStrictEqual({
       problem:
-        "src/env.ts exports server, which is not a declaration — it takes field.object({ … }) from '@k8ordo/field'",
+        "src/env.ts: it exports server, which is not a declaration — it takes field.object({ … }) from '@k8ordo/field'",
     });
   });
 });

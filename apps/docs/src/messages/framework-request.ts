@@ -117,8 +117,8 @@ export const optionsList = [
     en: '`secure`: `true` by default, so the cookie is sent over HTTPS only.',
   }),
   message({
-    ja: "`sameSite`：`'strict'`か`'lax'`、`'none'`のどれかです。既定は`'lax'`です。`'none'`では`localhost`でも`secure`の既定が`true`になり、`secure: false`と組み合わせると`a cookie with sameSite \"none\" has to be secure`のエラーになります。",
-    en: "`sameSite`: `'strict'`, `'lax'` or `'none'`, `'lax'` by default. With `'none'`, `secure` defaults to `true` even on `localhost`. Combining it with `secure: false` fails with `a cookie with sameSite \"none\" has to be secure`.",
+    ja: "`sameSite`：`'strict'`か`'lax'`、`'none'`のどれかです。既定は`'lax'`です。`'none'`では`localhost`でも`secure`の既定が`true`になり、`secure: false`と組み合わせると`cookies().set: a cookie with sameSite \"none\" has to be secure`のエラーになります。",
+    en: "`sameSite`: `'strict'`, `'lax'` or `'none'`, `'lax'` by default. With `'none'`, `secure` defaults to `true` even on `localhost`. Combining it with `secure: false` fails with `cookies().set: a cookie with sameSite \"none\" has to be secure`.",
   }),
 ] as const;
 

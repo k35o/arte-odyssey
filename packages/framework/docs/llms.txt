@@ -309,7 +309,7 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   no environment built, no page rendered, no `paths.ts` read — so CI
   runs it before `tsc` without the data a build reads. A `routes/` with
   the problems the build names under
-  `routes/ is not a valid pathname space:` fails it the same way (exit
+  `framework: routes/ is not a valid pathname space:` fails it the same way (exit
   code 1), with nothing written. What `mode: 'static'` refuses on top of
   those — a `[...name]` directory, a `guard.ts`, a `route.ts` answering more than `GET`, a page
   reading `search`, an `export *`, a Server Action, whatever a `paths.ts`

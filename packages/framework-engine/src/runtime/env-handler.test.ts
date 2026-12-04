@@ -60,7 +60,7 @@ describe('a server build', () => {
     vi.stubEnv('VITE_PAGE_SIZE', 'twenty');
     const failed = buildFixture('env');
     await expect(failed).rejects.toThrow(
-      'the environment does not satisfy the client declaration src/env.ts exports:\n  VITE_PAGE_SIZE: is not a number',
+      'src/env.ts: the environment does not satisfy the client declaration:\n  VITE_PAGE_SIZE: is not a number',
     );
     await rm(path.join(root, 'dist'), { recursive: true, force: true });
   }, 120_000);
@@ -103,7 +103,7 @@ describe('vite dev', () => {
         expect(answer.status).toBe(500);
         const body = await answer.text();
         expect(body).toBe(
-          'the environment does not satisfy the client declaration src/env.ts exports:\n  VITE_PAGE_SIZE: is not a number',
+          'src/env.ts: the environment does not satisfy the client declaration:\n  VITE_PAGE_SIZE: is not a number',
         );
       }
     } finally {

@@ -13,7 +13,7 @@ export type EnvSettings = {
 };
 
 const NO_SERVER_DECLARATION: EnvRead = {
-  problem: `env holds nothing: ${ENV_MODULE} exports no server declaration — declare there the variables the server reads`,
+  problem: `env: it holds nothing, since ${ENV_MODULE} exports no server declaration — declare there the variables the server reads`,
 };
 
 let read: EnvRead | undefined;
@@ -39,7 +39,7 @@ export const settleEnv = (settings: EnvSettings): string | null => {
 export const envValues = (): Readonly<Record<string, unknown>> => {
   if (read === undefined) {
     throw new Error(
-      `env is read where the request handler has not loaded ${ENV_MODULE} — read it from code the handler runs, as a page, a layout, a route.ts or a Server Action is`,
+      `env: read where the request handler has not loaded ${ENV_MODULE} — read it from code the handler runs, as a page, a layout, a route.ts or a Server Action is`,
     );
   }
   if ('problem' in read) throw new Error(read.problem);

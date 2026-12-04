@@ -188,7 +188,7 @@ export const engine = (
       // 文法は全部集めて返してくるのだから、最初の 1 件で止めずに全部見せる
       if (problems.length > 0) {
         throw new Error(
-          `routes/ is not a valid pathname space:\n${problems
+          `framework: routes/ is not a valid pathname space:\n${problems
             .map((problem) => `  routes/${problem.path}: ${problem.message}`)
             .join('\n')}`,
         );
@@ -338,7 +338,7 @@ export const engine = (
       // 相対（'./'）や別オリジンの base では、どの URL がページかが決まらない
       if (!config.base.startsWith('/') || config.base.startsWith('//')) {
         throw new Error(
-          `k8ordo serves its pages under Vite's base, so base has to be a path from the root, like '/docs/' — got '${config.base}'`,
+          `framework: the pages are served under Vite's base, so base has to be a path from the root, like '/docs/' — got '${config.base}'`,
         );
       }
       ({ root, logger } = config);
@@ -366,7 +366,9 @@ export const engine = (
         const dirOf = (name: string): string => {
           const out = builder.environments[name]?.config.build.outDir;
           if (out === undefined) {
-            throw new Error(`the build ran without the ${name} environment`);
+            throw new Error(
+              `framework: the build ran without the ${name} environment`,
+            );
           }
           return path.resolve(root, out);
         };
@@ -377,7 +379,7 @@ export const engine = (
         const toRoot = path.relative(shared, root);
         if (!toRoot.startsWith('..') && !path.isAbsolute(toRoot)) {
           throw new Error(
-            `the rsc and ssr builds share ${path.relative(root, shared) || '.'}, which holds the application, and the build writes a package.json saying type: module where they meet — put both in a directory of their own, as dist/rsc and dist/ssr`,
+            `framework: the rsc and ssr builds share ${path.relative(root, shared) || '.'}, which holds the application, and the build writes a package.json saying type: module where they meet — put both in a directory of their own, as dist/rsc and dist/ssr`,
           );
         }
         await writeFile(

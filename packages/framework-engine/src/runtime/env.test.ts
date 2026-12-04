@@ -29,7 +29,7 @@ describe('env', () => {
   it('throws, naming the handler, before the environment is read', async () => {
     const { read } = await loaded();
     expect(read).toThrow(
-      'env is read where the request handler has not loaded src/env.ts',
+      'env: read where the request handler has not loaded src/env.ts',
     );
   });
 
@@ -57,7 +57,7 @@ describe('env', () => {
   it('stops the handler loading when the environment does not satisfy the declaration', async () => {
     const { settleEnv } = await loaded();
     expect(() => settleEnv({ ...settings, server: greeting })).toThrow(
-      'the environment does not satisfy the server declaration src/env.ts exports:\n  GREETING: is missing',
+      'src/env.ts: the environment does not satisfy the server declaration:\n  GREETING: is missing',
     );
   });
 
@@ -76,7 +76,7 @@ describe('env', () => {
   it('hands the problem back under vite dev, and throws it where env is read', async () => {
     const { read, settleEnv } = await loaded();
     expect(settleEnv({ ...settings, server: greeting, lenient: true })).toBe(
-      'the environment does not satisfy the server declaration src/env.ts exports:\n  GREETING: is missing',
+      'src/env.ts: the environment does not satisfy the server declaration:\n  GREETING: is missing',
     );
     expect(read).toThrow('GREETING: is missing');
   });
@@ -85,7 +85,7 @@ describe('env', () => {
     const { read, settleEnv } = await loaded();
     expect(settleEnv(settings)).toBeNull();
     expect(read).toThrow(
-      'env holds nothing: src/env.ts exports no server declaration',
+      'env: it holds nothing, since src/env.ts exports no server declaration',
     );
   });
 });

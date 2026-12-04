@@ -46,7 +46,7 @@ whatever `server` says, and never hands `client` any other — and so is a
 `field.list()` or a `field.object()` in either:
 
 ```text
-the server declaration src/env.ts exports declares what it cannot read:
+src/env.ts: the server declaration declares what it cannot read:
   VITE_API_KEY: starts with envPrefix (VITE_), which makes it public — declare it in client and read it as import.meta.env.VITE_API_KEY
   ALLOWED_HOSTS: is a list, and a variable holds one string
 ```
@@ -82,7 +82,7 @@ module by name, in one error, and `vite dev` refuses one the moment it is
 compiled:
 
 ```text
-@k8ordo/framework/env holds the server's environment, and a module the browser loads cannot read it — these are, and import it:
+@k8ordo/framework/env: it holds the server's environment, and a module the browser loads cannot read it — these are, and import it:
   src/components/settings.tsx
   src/lib/database.ts
 pass what a client component needs as a prop, or declare a public variable in the client declaration src/env.ts exports and read it as import.meta.env
@@ -94,10 +94,10 @@ from the entry is erased and passes.
 
 Reading `env` where the handler has not read the environment — a module
 evaluated on its own, as a unit test may — throws
-`env is read where the request handler has not loaded src/env.ts`. Test such
+`env: read where the request handler has not loaded src/env.ts`. Test such
 code through the built handler ([Testing](../GUIDE.md#testing)). With no
 `server` declaration, reading it throws
-`env holds nothing: src/env.ts exports no server declaration — declare there the variables the server reads`.
+`env: it holds nothing, since src/env.ts exports no server declaration — declare there the variables the server reads`.
 
 ## Public variables
 
@@ -154,7 +154,7 @@ does not declare a type error, which holds when it declares only `server`
 too. A number, an enum, a date or a time with neither `default` nor
 `required` is typed with `undefined`. An export that is not `field.object({ … })` is a type error in
 the generated file, and throws as the environment is read:
-`src/env.ts exports client, which is not a declaration — it takes field.object({ … }) from '@k8ordo/field'`.
+`src/env.ts: it exports client, which is not a declaration — it takes field.object({ … }) from '@k8ordo/field'`.
 Without the generated `Register` — no `server` export, or `.k8ordo/` not
 written or not in `include` — every name read from `env` is a type error that
 says `no server declaration is registered`. `k8ordo generate` writes it
@@ -189,7 +189,7 @@ No message names a value, since a log is where a secret leaks. Each refusal
 says what the variable is not:
 
 ```text
-the environment does not satisfy the server declaration src/env.ts exports:
+src/env.ts: the environment does not satisfy the server declaration:
   DATABASE_URL: is missing
   SESSION_SECRET: is shorter than 32 characters
   POOL_SIZE: is not a number

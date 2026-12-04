@@ -101,12 +101,12 @@ pnpm check         # check:write to auto-fix
   are known.** `src/env.ts` exports `server` and `client`,
   `field.object({ … })` declarations (`@k8ordo/field`) told apart
   by Vite's `envPrefix`. `runtime/env-schema.ts`'s `readEnv` refuses an
-  export that is not one (`src/env.ts exports client, which is not a
-  declaration — …`), then, before reading anything, every declared name of
+  export that is not one (`src/env.ts: it exports client, which is not
+  a declaration — …`), then, before reading anything, every declared name of
   the other side, every `list` or `object` field (a variable holds one
   string), every `password` or `file` (a form's controls) and every field
   with `messages` (a refusal is worded for the log, in English), together
-  under `the <side> declaration src/env.ts exports
+  under `src/env.ts: the <side> declaration
   declares what it cannot read:`. Then it reads the declaration with
   `read` over a Proxy that hides the other side's names (Object's own
   members aside) and never lists the environment — Deno refuses a listing
@@ -114,8 +114,8 @@ pnpm check         # check:write to auto-fix
   (and, but for text, empty) is absent: `default`, else refused by
   `required`, else the kind's empty value (`undefined` for most). Each
   issue is worded by `@k8ordo/field`'s `explain`, which never holds the
-  value (`  DATABASE_URL: is missing`), under `the environment does not
-  satisfy the <side> declaration src/env.ts exports:`. A declaration only
+  value (`  DATABASE_URL: is missing`), under `src/env.ts: the environment does
+  not satisfy the <side> declaration:`. A declaration only
   produces strings, finite numbers, booleans and `undefined`, so there is
   no check for an asynchronous reader, a non-object output, a message
   quoting the value, or a client value JSON cannot write. The public
@@ -145,7 +145,7 @@ pnpm check         # check:write to auto-fix
   `settleEnv` hands the problem back and `respond` answers every request
   with a `500` saying it. `env` is a Proxy over what `settleEnv` kept: it
   throws before the handler read the environment, with no `server`
-  declaration (`env holds nothing: src/env.ts exports no server declaration
+  declaration (`env: it holds nothing, since src/env.ts exports no server declaration
   — …`), and under `vite dev` while a problem stands, and refuses writes.
   `resolveId` refuses `@k8ordo/framework/env` in every environment but
   `rsc` — the browser's, and the SSR render of client components, which

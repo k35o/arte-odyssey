@@ -61,7 +61,7 @@ describe('framework', () => {
       // @ts-expect-error a build into files asks for its pages under site
       framework({ mode: 'static' }),
     ).toThrow(
-      "mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and got none",
+      "framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and got none",
     );
   });
 
@@ -76,7 +76,7 @@ describe('framework', () => {
     ['https://example.com/#top', 'has a fragment, #top'],
   ])('says what keeps %s from being an origin', (site, reason) => {
     expect(() => framework({ mode: 'static', site })).toThrow(
-      `mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and '${site}' ${reason}`,
+      `framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and '${site}' ${reason}`,
     );
   });
 
@@ -91,7 +91,7 @@ describe('framework', () => {
     (site) => {
       expect(() => framework({ mode: 'static', site })).toThrow(
         new Error(
-          "mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and the site has an @, which no origin has (a username or a password comes before one, so the value is left out)",
+          "framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and the site has an @, which no origin has (a username or a password comes before one, so the value is left out)",
         ),
       );
     },
@@ -107,7 +107,7 @@ describe('framework', () => {
       // @ts-expect-error site is the origin as a string
       framework({ mode: 'static', site }),
     ).toThrow(
-      `mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and the value is not a string but ${kind}`,
+      `framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and the value is not a string but ${kind}`,
     );
   });
 
@@ -135,7 +135,7 @@ describe('framework', () => {
       // @ts-expect-error a server renders whatever pathname it is asked for
       framework({ mode: 'server', site: 'https://example.test' }),
     ).toThrow(
-      "mode: 'server' takes no site — only mode: 'static' writes files for it to describe",
+      "framework() under mode: 'server' takes no site — only mode: 'static' writes files for it to describe",
     );
   });
 
@@ -144,7 +144,7 @@ describe('framework', () => {
       // @ts-expect-error a server signs a page's scripts with nonce() instead
       framework({ mode: 'server', csp: { 'script-src': ["'self'"] } }),
     ).toThrow(
-      "mode: 'server' takes no csp — only mode: 'static' writes files for it to describe; under mode: 'server', a guard.ts writes the Content-Security-Policy header, with nonce()",
+      "framework() under mode: 'server' takes no csp — only mode: 'static' writes files for it to describe; under mode: 'server', a guard.ts writes the Content-Security-Policy header, with nonce()",
     );
   });
 

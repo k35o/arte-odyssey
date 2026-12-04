@@ -32,7 +32,7 @@ export const database = createClient({
   authToken: env.DATABASE_TOKEN,
 });`;
 
-const REFUSED = `@k8ordo/framework/env holds the server's environment, and a module the browser loads cannot read it — these are, and import it:
+const REFUSED = `@k8ordo/framework/env: it holds the server's environment, and a module the browser loads cannot read it — these are, and import it:
   src/components/settings.tsx
   src/lib/database.ts`;
 

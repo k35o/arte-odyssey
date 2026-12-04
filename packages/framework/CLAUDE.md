@@ -195,7 +195,7 @@ pnpm check         # check:write to auto-fix
   reading it again from a flag would be a second place for it to disagree. No environment is built, so no `paths.ts` is read and the
   data a page reads is never touched: a CI job with no database writes `.k8ordo/` for
   `tsc`. A config without `framework()` and a `routes/` with the problems
-  the build names under `routes/ is not a valid pathname space:` both exit
+  the build names under `framework: routes/ is not a valid pathname space:` both exit
   with `1`, the second with the build's message and nothing written. What
   `mode: 'static'` refuses on top of those — `k8ordo:static-refuses`
   (a `[...name]` directory, `guard.ts`, a `route.ts` answering more than

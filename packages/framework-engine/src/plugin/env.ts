@@ -148,7 +148,7 @@ export const envModuleSource = (options: EnvModuleSource): string =>
  * every importer at once, as the static build's refusals do.
  */
 export const envImportRefusal = (files: readonly string[]): string =>
-  `${ENV_ENTRY} holds the server's environment, and a module the browser loads cannot read it — ${files.length === 1 ? 'this is one, and imports' : 'these are, and import'} it:\n${files
+  `${ENV_ENTRY}: it holds the server's environment, and a module the browser loads cannot read it — ${files.length === 1 ? 'this is one, and imports' : 'these are, and import'} it:\n${files
     .map((file) => `  ${file}`)
     .join(
       '\n',
