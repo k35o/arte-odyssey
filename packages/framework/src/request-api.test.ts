@@ -22,11 +22,12 @@ describe('the request API an application imports, in vite dev', () => {
 
   // 最初のリクエストが rsc と ssr のグラフをまとめて変換する。CI の負荷の
   // 下ではそれだけで 5 秒を超える
-  it('reads and writes the request the handler is answering, and keeps work for after it with no host to tell', async () => {
+  it('reads and writes the request the handler is answering, from a guard and a page, and keeps work for after it with no host to tell', async () => {
     const response = await fetch(new URL('/', origin), {
-      headers: { cookie: 'visits=3' },
+      headers: { cookie: 'visits=3', 'accept-language': 'ja' },
     });
     expect(response.status).toBe(200);
     expect(response.headers.get('x-visits')).toBe('3');
+    expect(await response.text()).toContain('home visits:3 language:ja');
   }, 30_000);
 });

@@ -40,8 +40,7 @@ Towards `mode: 'static'`:
   and, for values the build cannot know, put a `fallback.tsx` beside the
   page
   ([Values the build did not write](references/params.md#values-the-build-did-not-write)),
-- remove what static mode refuses (below), and every read of the `request`
-  prop.
+- remove what static mode refuses (below).
 
 |                                 | `mode: 'static'`                                 | `mode: 'server'`                        |
 | ------------------------------- | ------------------------------------------------ | --------------------------------------- |
@@ -53,7 +52,7 @@ Towards `mode: 'static'`:
 | `route.ts`                      | written as the file its `GET` answers            | answers every method it exports         |
 | Server Actions (`'use server'`) | refused                                          | a form posts to one                     |
 | `guard.ts`                      | refused                                          | runs before a request is answered       |
-| The `request` prop              | not in the types, and refused when read          | the headers and cookies, read-only      |
+| Reading the request             | refused, with `@k8ordo/framework/server`         | `cookies()` and `requestHeaders()`      |
 | A page exporting `search`       | refused                                          | receives the search, parsed             |
 | `@k8ordo/framework/server`      | refused                                          | `cookies()`, `redirect()`, `nonce()`, … |
 | Content Security Policy         | the `csp` option, inline scripts allowed by hash | a header a guard writes, with `nonce()` |
@@ -98,10 +97,7 @@ external — one installed in `node_modules` — is not compiled, so its import
 of `@k8ordo/framework/server` is not seen; what is refused there is the call
 — `cookies()`, `requestHeaders()`, `responseHeaders()`, `nonce()`,
 `waitUntil()` — and the
-page or `route.ts` that made it fails to build. A page reading the `request`
-prop fails the same way, with the same last line — a Server Component one:
-a route file that is a Client Component is handed no `request` in either
-mode ([Reading the request](references/guards.md#reading-the-request)).
+page or `route.ts` that made it fails to build.
 
 A `route.ts` or a page that re-exports with `export * from` is refused as
 well: the build reads a route's methods and a page's `search` by name, and
@@ -282,9 +278,11 @@ The package is split by where the code runs.
   ([Content Security Policy](references/csp.md#static-mode-hashes-in-a-meta)).
   For `vite.config.ts` only: it loads Vite.
 - `@k8ordo/framework/server` — server mode only. What code inside the
-  request handler imports: `cookies()`, `responseHeaders()`,
-  `requestHeaders()`, `redirect()`, `nonce()`, `waitUntil()`, and the types
-  `Guard`, `GuardContext`, `RouteRequest` and `HandlerContext`.
+  request handler imports: `cookies()` and `requestHeaders()`, which every
+  route file and Server Action reads the request through, `responseHeaders()`,
+  `redirect()`, `nonce()`, `waitUntil()`, and the types `Guard`,
+  `GuardContext`, `Cookies`, `CookieOptions`, `CookieScope` and
+  `HandlerContext`.
 - `@k8ordo/framework/env` — `env`, the server's environment as the
   `server` declaration in `src/env.ts` read it, in either mode. Code the
   request handler runs reads it; a module the browser loads importing it is
@@ -373,7 +371,7 @@ three cases, and each has one place:
   and the Server Action receiving that form can write a cookie, not
   localStorage. Keep it in a cookie with `defineCookieState`, under
   `mode: 'server'`. A render
-  reads it with `def.parseCookies(request.cookies)` and hands that to
+  reads it with `def.parseCookies(cookies())` and hands that to
   `useAppState` as `initialCookie`, so the default never flashes; a guard,
   a `route.ts` or a Server Action reads `def.parseCookies(cookies())` and
   writes `cookies().set(...def.cookie(patch, cookies()))`; the browser
@@ -457,7 +455,7 @@ Each topic has a reference of its own. Read the one the task needs:
   before JavaScript, and ending with `redirect()`.
 - [Guards, cookies and the request](references/guards.md): server mode
   only. `guard.ts`, `responseHeaders()`, `cookies()`, `waitUntil()` for
-  work after the answer, and the `request` a page reads.
+  work after the answer, and reading the request from a page.
 - [Content Security Policy](references/csp.md): `nonce()` under server
   mode, the `csp` option and hashes under static mode, and an application's
   own script that runs before the first paint, under both.

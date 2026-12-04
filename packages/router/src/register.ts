@@ -124,22 +124,6 @@ export type RegisteredPageParams<P extends string> = Register extends {
   : ParamsOf<P>;
 
 /**
- * The request a route file receives — under the framework's server mode only, where the
- * generated `Register` says so. A build into files has none, and a page that
- * reads it fails to type-check there rather than at run time.
- */
-type RequestProps = Register extends { request: infer R }
-  ? {
-      /**
-       * The request, for a route file that is a Server Component. One that
-       * is a Client Component is handed none, whatever this type says: its
-       * props are written into the page.
-       */
-      readonly request: R;
-    }
-  : object;
-
-/**
  * The search a page receives — only a page that declared what it reads, by
  * exporting `search` (the generated `Register` says which, and what it
  * reads into). Every other page never sees the search.
@@ -153,16 +137,15 @@ type RegisteredSearch = Register extends { search: infer M } ? M : object;
 /**
  * The props a `page.tsx` receives under the framework, by the pattern its
  * directory puts it under: `params` typed by the declarations along its stack,
- * the `pathname` this render is for, in server mode the `request`,
- * and for a page that exports `search`, the `search` it reads. It is how a
+ * the `pathname` this render is for, and for a page that exports `search`,
+ * the `search` it reads. It is how a
  * page writes its props: the pattern is named once and the declarations say
  * the rest. The generated table checks the same thing at the import.
  */
 export type PageProps<P extends RegisteredPattern> = {
   readonly params: RegisteredPageParams<P>;
   readonly pathname: string;
-} & RequestProps &
-  SearchProps<P>;
+} & SearchProps<P>;
 
 /**
  * The props a `layout.tsx` receives, by the prefix every route below it
@@ -176,7 +159,7 @@ export type LayoutProps<P extends string> = {
   readonly params: ParamsOf<P>;
   readonly pathname: string;
   readonly children: ReactNode;
-} & RequestProps;
+};
 
 /**
  * What a `route.ts` method export receives under the framework, by the

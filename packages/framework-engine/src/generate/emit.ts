@@ -196,7 +196,7 @@ export const unreachableRoutes = (tree: RouteDir): Problem[] => {
 export type EmitOptions = {
   /** Import specifier prefix for the route files, e.g. `./routes`. */
   readonly importPrefix: string;
-  /** Whether a page receives the request: only a running server has one. */
+  /** Whether the shells and paths.ts files are compiled in: a build into files. */
   readonly mode?: Mode;
   /** Route files (relative to the routes root) that export a `params` declaration. */
   readonly withParams?: ReadonlySet<string>;
@@ -211,7 +211,6 @@ const ANSWERED = 'answered';
  * the application installs the router, but only ever names the framework.
  */
 const GENERATED_FROM = `${FRAMEWORK}/generated`;
-const ROUTE_REQUEST_FROM = `${FRAMEWORK}/server`;
 
 const I18N = '@k8ordo/i18n';
 
@@ -654,11 +653,6 @@ export const emitRoutesModule = (
     );
   const hasRoutes = routeFiles.length > 0;
   const hasError = [...asserted.values()].includes('ErrorComponent');
-  // Under a running server a page also receives the request; a build into
-  // files has no request to hand over, so the field is absent — a page that
-  // reads it fails to type-check under mode: 'static' rather than at run time.
-  const withRequest = options.mode === 'server';
-  const requestLine = withRequest ? ['  request: RouteRequest;'] : [];
   const specifier = (file: string): string =>
     `'${options.importPrefix}/${file.replace(/\.[jt]sx?$/u, '')}'`;
   const importLines = [...namer.names]
@@ -700,13 +694,6 @@ export const emitRoutesModule = (
     `import type { ComponentType${hasLayout ? ', ReactNode' : ''} } from 'react';`,
     '',
     ...(importLines.length > 0 ? [...importLines, ''] : []),
-    ...(withRequest
-      ? [
-          '// What a page may read of the request, under a running server only.',
-          `import type { RouteRequest } from '${ROUTE_REQUEST_FROM}';`,
-          '',
-        ]
-      : []),
     ...(loaderLines.length > 0
       ? [
           '// The files a request reaches one at a time, read when it does: what',
@@ -728,7 +715,6 @@ export const emitRoutesModule = (
     '  {',
     '    params: ParsedParams<P, S>;',
     '    pathname: string;',
-    ...requestLine.map((line) => `  ${line}`),
     '  } & Q',
     '>;',
     ...(hasLayout
@@ -736,7 +722,6 @@ export const emitRoutesModule = (
           'type Layout<P extends string> = ComponentType<{',
           '  params: ParamsOf<P>;',
           '  pathname: string;',
-          ...requestLine,
           '  children: ReactNode;',
           '}>;',
         ]
@@ -966,8 +951,6 @@ export type RegisterOptions = {
     readonly server: boolean;
     readonly client: boolean;
   } | null;
-  /** Whether a route file receives the request: only a running server has one. */
-  readonly mode?: Mode;
 };
 
 const ENV_ENTRY = `${FRAMEWORK}/env`;
@@ -1020,11 +1003,6 @@ const envLines = (env: NonNullable<RegisterOptions['envModule']>): string[] => [
 export const emitRegisterModule = (options: RegisterOptions): string => {
   const localesModule = options.localesModule ?? null;
   const envModule = options.envModule ?? null;
-  // Under a running server a route file also receives the request, and
-  // `PageProps` / `LayoutProps` from the router learn it from here — so a
-  // page that reads it compiles under mode: 'server' and not under a build
-  // into files.
-  const withRequest = options.mode === 'server';
   const lines = [
     bannerFrom(
       'routes/',
@@ -1033,9 +1011,6 @@ export const emitRegisterModule = (options: RegisterOptions): string => {
     ),
     '',
     `import type { ParsedParamsMap } from '${GENERATED_FROM}';`,
-    ...(withRequest
-      ? [`import type { RouteRequest } from '${ROUTE_REQUEST_FROM}';`]
-      : []),
     ...(localesModule === null
       ? []
       : [`import type { LocaleOf } from '${I18N}';`]),
@@ -1061,12 +1036,6 @@ export const emitRegisterModule = (options: RegisterOptions): string => {
     '    pathsParams: ParsedParamsMap<PathsDeclarations>;',
     '    // A page that exports `search` receives what it reads.',
     '    search: SearchReads;',
-    ...(withRequest
-      ? [
-          '    // A route file receives the request: this is a running server.',
-          '    request: RouteRequest;',
-        ]
-      : []),
     '  }',
     '}',
   ];

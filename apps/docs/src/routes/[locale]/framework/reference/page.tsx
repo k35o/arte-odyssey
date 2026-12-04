@@ -100,17 +100,17 @@ const FILES: readonly RouteFile[] = [
   {
     id: 'page-tsx',
     name: 'page.tsx',
-    items: [t.pageDefault, t.pageRequest, t.pageSchema, t.pageSearch],
+    items: [t.pageDefault, t.pageSchema, t.pageSearch],
   },
   {
     id: 'layout-tsx',
     name: 'layout.tsx',
-    items: [t.layoutDefault, t.pageRequest, t.layoutSchema],
+    items: [t.layoutDefault, t.layoutSchema],
   },
   {
     id: 'not-found-tsx',
     name: 'not-found.tsx',
-    items: [t.notFoundDefault, t.pageRequest, t.notFoundNote],
+    items: [t.notFoundDefault, t.notFoundNote],
   },
   {
     id: 'error-tsx',
@@ -423,29 +423,6 @@ type RedirectTo =
   context: GuardContext<P>,
 ) => Response | void | Promise<Response | void>;`}
         summary={t.guardSummary}
-      />
-
-      <ApiEntry
-        fields={[
-          {
-            name: 'headers',
-            type: 'Headers',
-            description: t.routeRequestHeaders,
-          },
-          {
-            name: 'cookies',
-            type: 'ReadonlyMap<string, string>',
-            description: t.routeRequestCookies,
-          },
-        ]}
-        from={SERVER}
-        id="route-request"
-        name="RouteRequest"
-        signature={`type RouteRequest = {
-  readonly headers: Headers;
-  readonly cookies: ReadonlyMap<string, string>;
-};`}
-        summary={t.routeRequestSummary}
       />
 
       <ApiEntry

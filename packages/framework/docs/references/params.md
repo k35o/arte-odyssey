@@ -37,7 +37,7 @@ are read before the page renders. Each reads the strings the pathname carried,
 not what a declaration before it read, and what it read replaces them, so of
 two that declare one param the later one's value is what the page receives.
 `PageProps<'/products/:id'>` is those props by the pattern — `params` typed by
-the declarations, and `pathname`, plus `request` under `mode: 'server'` — read
+the declarations, and `pathname` — read
 from the generated `Register`, and the one way a route file's props are
 written; `LayoutProps` is a layout's, and the generated table checks both
 where it uses the component. A param the pattern names is never

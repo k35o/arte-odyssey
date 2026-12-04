@@ -1,13 +1,12 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 
-import { createCookies } from './cookies';
+import { createCookies, parseCookies } from './cookies';
 import type { Cookies } from './cookies';
-import { parseCookies } from './request';
 
 /**
  * What is running for the request: a `guard.ts`, a `route.ts`, a Server
- * Action, or the render. Only what answers the request may read and write
- * through the response API; a page is a render, and a render that wrote the
+ * Action, or the render. Every phase reads the request; only what answers
+ * it writes the response. A page is a render, and a render that wrote the
  * response would be a second handler.
  */
 export type Phase = 'guard' | 'route' | 'action' | 'render';
@@ -34,7 +33,8 @@ type Scope = {
   readonly host: HandlerContext;
   readonly phase: Phase;
   readonly cookies: Cookies;
-  readonly currentCookies: () => ReadonlyMap<string, string>;
+  /** The same cookies, as the render reads them: writing refuses by name. */
+  readonly renderCookies: Cookies;
   readonly outgoing: Outgoing;
   /** What this answer's inline scripts are signed with. */
   readonly nonce: string;
@@ -47,6 +47,15 @@ const storage = new AsyncLocalStorage<Scope>();
 // CSP は nonce に 128 ビット以上の乱数を求める
 const freshNonce = (): string =>
   btoa(String.fromCodePoint(...crypto.getRandomValues(new Uint8Array(16))));
+
+// 描画は応答を書かない。読むことはできるので、書いたときだけ名前つきで断る
+const refuseInRender =
+  (method: 'set' | 'delete') =>
+  (name: string): never => {
+    throw new Error(
+      `cookies().${method}: a page is a render, and a render does not write the response — ${method} the cookie ${JSON.stringify(name)} from a guard.ts, a route.ts or a Server Action`,
+    );
+  };
 
 /**
  * Runs `fn` as the handling of `request`, starting in the render, with what
@@ -67,26 +76,17 @@ export const withRequest = <T>(
       host,
       phase: 'render',
       cookies: jar.cookies,
-      currentCookies: jar.current,
+      renderCookies: {
+        get: jar.cookies.get,
+        has: jar.cookies.has,
+        set: refuseInRender('set'),
+        delete: refuseInRender('delete'),
+      },
       outgoing: { headers: new Headers(), cookies: jar.lines },
       nonce: freshNonce(),
     },
     fn,
   );
-};
-
-/**
- * The cookies of the request in progress as the render reads them: what it
- * carried, with what a guard or a Server Action set or deleted before.
- */
-export const currentCookies = (): ReadonlyMap<string, string> => {
-  const scope = storage.getStore();
-  if (scope === undefined) {
-    throw new Error(
-      'currentCookies() needs a request — the handler reads it while one is answered, before the render',
-    );
-  }
-  return scope.currentCookies();
 };
 
 /** The phase of the request in progress; `undefined` outside one. */
@@ -146,20 +146,29 @@ export const answer = (response: Response): Response => {
 };
 
 /**
- * Where the response API is allowed: the request in progress, while
- * something that answers it runs.
+ * Where the request is read: the request in progress, in any phase, the
+ * render included.
  */
-const answering = (caller: string): Scope => {
+const reading = (caller: string): Scope => {
   const scope = storage.getStore();
   if (scope === undefined) {
     throw new Error(
-      `${caller} needs a request — call it from a guard.ts, a route.ts or a Server Action, while the request is being answered`,
+      `${caller} needs a request — call it while one is answered: from a guard.ts, a route.ts, a Server Action, or a layout or page`,
     );
   }
   if (scope.file === true) throw fileRefusal(caller);
+  return scope;
+};
+
+/**
+ * Where the response is written: the request in progress, while something
+ * that answers it runs.
+ */
+const answering = (caller: string): Scope => {
+  const scope = reading(caller);
   if (scope.phase === 'render') {
     throw new Error(
-      `${caller} belongs to what answers the request, and a page is a render — call it from a guard.ts, a route.ts or a Server Action; a page reads the request from its props`,
+      `${caller} belongs to what answers the request, and a page is a render — call it from a guard.ts, a route.ts or a Server Action`,
     );
   }
   return scope;
@@ -176,26 +185,30 @@ export const responseHeaders = (): Headers =>
   answering('responseHeaders()').outgoing.headers;
 
 /**
- * The request's cookies, to read and to write: what the request carried,
- * with what this answer set or deleted since, and every write said as a
- * `Set-Cookie` on the answer. From a `guard.ts`, a `route.ts` or a Server
- * Action; a page
- * reads `request.cookies` from its props.
+ * The request's cookies: what the request carried, with what this answer
+ * set or deleted since. A `guard.ts`, a `route.ts` or a Server Action also
+ * writes through it, each write said as a `Set-Cookie` on the answer; a
+ * layout or a page reads it, after the guards and the Server Action wrote,
+ * and `set` or `delete` there throws by name, since a render does not
+ * write the response.
  */
-export const cookies = (): Cookies => answering('cookies()').cookies;
+export const cookies = (): Cookies => {
+  const scope = reading('cookies()');
+  return scope.phase === 'render' ? scope.renderCookies : scope.cookies;
+};
 
 /**
- * The headers the request arrived with — for a Server Action, which is
- * handed its arguments rather than the request. Read them; they are the
- * request's own.
+ * The headers the request arrived with, wherever the request is answered:
+ * a `guard.ts`, a `route.ts`, a Server Action, a layout or a page. Read
+ * them; they are the request's own.
  */
 export const requestHeaders = (): Headers =>
-  answering('requestHeaders()').request.headers;
+  reading('requestHeaders()').request.headers;
 
 /**
  * The nonce this answer's inline scripts carry: the framework's own — the
  * payload written into the HTML, React's — and any the application signs
- * with it, as `<ColorSchemeScript nonce={nonce()} />`. A new one per
+ * with it. A new one per
  * request. Readable wherever the request is in progress, the render
  * included: signing a script is not writing the response. A guard names it
  * in the `Content-Security-Policy` it writes; a build into files turns what

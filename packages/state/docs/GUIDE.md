@@ -258,7 +258,7 @@ shared    definePageState / defineLocalState / defineSessionState
           defineCookieState / defineMemoryState — no 'use client'
             ↓ import                              ↓ import
 server    listState.parseUrl(searchParams)     client    useAppState(def, ['q', 'page'])
-          density.parseCookies(request.cookies)          → [state, update]
+          density.parseCookies(cookies())                → [state, update]
           listState.href('/products', {...})
           RSC, Server Action
 ```
@@ -349,8 +349,8 @@ What it is handed is the URL the router built, not a path of its own — see
 
 localStorage never reaches the server, so a preference kept there renders its
 default on the server and flips to the real value after hydration. A cookie
-goes with every request: where the page receives the request's cookies —
-`request.cookies` in `@k8ordo/framework`'s server mode — `parseCookies` reads
+goes with every request: where the page reads the request's cookies —
+`cookies()` in `@k8ordo/framework`'s server mode — `parseCookies` reads
 the values
 and `initialCookie` seeds the server render and the hydration render with
 them, so the default never flashes. Which preference belongs in a cookie,
@@ -361,15 +361,14 @@ in `@k8ordo/framework`'s guide
 ```tsx
 // src/routes/layout.tsx — server mode
 import type { LayoutProps } from '@k8ordo/framework';
+import { cookies } from '@k8ordo/framework/server';
 
 import { Shell } from '../components/shell';
 import { density } from '../state';
 
-export default function Layout({ request, children }: LayoutProps<'/'>) {
+export default function Layout({ children }: LayoutProps<'/'>) {
   return (
-    <Shell initialCookie={density.parseCookies(request.cookies)}>
-      {children}
-    </Shell>
+    <Shell initialCookie={density.parseCookies(cookies())}>{children}</Shell>
   );
 }
 ```
@@ -397,17 +396,16 @@ export function Shell({ initialCookie, children }: ShellProps) {
 - **One cookie per definition.** The values are one cookie named
   `k8ordo-state.<key>` (`cookieName`), holding the percent-encoded JSON of the
   declared fields. `parseCookies(cookies)` takes anything whose `get(name)`
-  returns a cookie's percent-decoded value — `request.cookies` in a page,
-  and in server mode `cookies()` in a guard, a route.ts or a Server Action
-  too — and salvages field by field like every other read: absent, corrupt
+  returns a cookie's percent-decoded value — in `@k8ordo/framework`'s
+  server mode, its `cookies()` — and salvages field by field like every other read: absent, corrupt
   or refused values land on their defaults. Next.js's `cookies()` gets a
   `{ name, value }` object, so hand it over as
   `density.parseCookies({ get: (name) => store.get(name)?.value })`, where
   `store` is `await cookies()`.
 - **Seed every renderer.** Like `initialUrl`, `initialCookie` seeds only the
   `useAppState` call it is passed to: a component that renders on the server
-  without it shows the defaults there. Read the cookie once, high up — a
-  layout receives `request` too — and pass the result down.
+  without it shows the defaults there. Read the cookie once, high up — in
+  the root layout — and pass the result down.
 - **Without the request, it is local state.** In static mode there is no
   request: the server render shows the defaults and hydration takes the
   cookie over, exactly as localStorage does.
@@ -843,7 +841,7 @@ in static mode — the url slot renders its defaults and the live URL
 takes over on hydration.
 
 **SSR sees real cookie values when the page receives the request.** Pass what
-`parseCookies(request.cookies)` returned as `initialCookie` — in
+`parseCookies(cookies())` returned as `initialCookie` — in
 `@k8ordo/framework`'s server mode, say — and neither render shows the
 defaults. Without a request (static mode), the cookie takes over on
 hydration. Either option may be `undefined`, which is the same as leaving

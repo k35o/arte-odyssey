@@ -204,7 +204,8 @@ header. Where the choice comes from is the application's: a cookie the
 language switcher wrote, read with `@k8ordo/framework`'s `cookies().get()`,
 or the language of a signed-in visitor's profile. The package reads no
 cookie itself. `request` is anything with the request's `headers`: a
-`Request`, or the `request` prop a page receives.
+`Request`, or `{ headers: requestHeaders() }` in a page under
+`@k8ordo/framework`'s server mode.
 
 ```ts
 // the language switcher, in the browser

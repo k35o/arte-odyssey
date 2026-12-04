@@ -325,7 +325,6 @@ export const generate = async (
           client: envModule.client,
         }
       : null,
-    mode: options.mode,
   });
 
   await mkdir(options.outDir, { recursive: true });

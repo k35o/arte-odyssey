@@ -32,8 +32,8 @@ export type CookieState<Fields extends StoredFields = StoredFields> = {
   /**
    * Reads the values out of a request's cookies on the server — anything
    * whose `get(name)` gives a cookie's percent-decoded value:
-   * `request.cookies` in a page and `cookies()` in a guard, a route.ts or a
-   * Server Action under `@k8ordo/framework`'s server mode,
+   * `cookies()` in a page, a guard, a route.ts or a Server Action under
+   * `@k8ordo/framework`'s server mode,
    * `{ get: (name) => store.get(name)?.value }` over Next.js's
    * `cookies()`. Absent, corrupt, or rejected fields get their defaults.
    */

@@ -136,8 +136,8 @@ pnpm check         # check:write to auto-fix
   `navigator.languages`, so both sides order the list one way. Do not bring
   back a cookie name option or a `Cookie` header parser: it fixed the
   cookie's format (a raw tag), which no other tool of the family writes.
-  `negotiateRequest` reads only `request.headers`, so a `Request` and the
-  framework's `request` prop both fit.
+  `negotiateRequest` reads only `request.headers`, so a `Request` and
+  `{ headers: requestHeaders() }` under the framework both fit.
 - **`delocalize` says `null`, never the default.** It reports what a
   pathname spells and nothing else. The fallback is `getLocale()`'s, and
   that is what the docs have the root layout's `<html lang dir>` read: the

@@ -307,11 +307,11 @@ pnpm check         # check:write to auto-fix
   run time from the pattern string. The docs' rule is: a page change is
   `navigation.navigate(href(…))`, a state change is `@k8ordo/state`'s
   `update()`.
-- **`PageProps` reads `Register`, never the mode.** `request` appears only
-  because the generator wrote it into `Register` in server mode; the type
-  has no idea which mode did. Nor which kind of component a route file is:
-  the framework hands a Client Component no `request`, and the type shows
-  the field all the same, which the member's own doc says.
+- **`PageProps` reads `Register`, never the mode.** What it carries — the
+  params the declarations read, the `search` a page reads — the generator
+  wrote into `Register`; the type has no idea which mode did. The request
+  is not among it: a framework route file reads it through
+  `@k8ordo/framework/server`'s `cookies()` and `requestHeaders()`.
 - **`.` is what an application writes; `./host` is what a host builds
   from.** `useInterceptedNavigation`, the contexts a host provides
   (`NavigationGeneration`, `ShownPage`, `TreePathname`) and the pathname

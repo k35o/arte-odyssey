@@ -1,10 +1,8 @@
 import type { Match, RouteNode, Routes } from '@k8ordo/router';
 import type { ComponentType, ReactNode } from 'react';
 
-import { isClientReference } from './client-reference';
 import { FallbackBoundary } from './fallback-boundary';
 import { PageBoundary } from './page-boundary';
-import type { RouteRequest } from './request';
 
 export type PageProps = {
   /**
@@ -20,11 +18,6 @@ export type PageProps = {
    * from the locale segment is the case that asked for it.
    */
   readonly pathname: string;
-  /**
-   * The request under mode: 'server'; under a build into files, one that
-   * refuses to be read.
-   */
-  readonly request?: RouteRequest;
   /** What of the search a page that exports `search` reads — that page only. */
   readonly search?: unknown;
   readonly children?: ReactNode;
@@ -35,7 +28,6 @@ export type Rendering = {
   readonly pathname: string;
   /** The page's params; the strings the pathname carried when not given. */
   readonly params?: Readonly<Record<string, unknown>>;
-  readonly request?: RouteRequest;
   /** Renders in the leaf's place — the page, watched. */
   readonly page?: ComponentType<never>;
   /** The page's search, when it declared what it reads. */
@@ -47,20 +39,6 @@ export type Rendering = {
    */
   readonly shell?: boolean;
 };
-
-/**
- * The request as a route file's prop, for a Server Component alone. A Client
- * Component's props are written into the payload for the browser to render
- * it with, and what the request carried is not the browser's to read: a
- * cookie kept from scripts, a header a proxy added. Under a build into files
- * it would be `fileRequest`, whose getters React's development build reports
- * as an object it cannot pass.
- */
-const requestFor = (
-  component: unknown,
-  request: RouteRequest | undefined,
-): { readonly request?: RouteRequest | undefined } =>
-  isClientReference(component) ? {} : { request };
 
 /**
  * Nests the matched stack the way Server Components require: a layout
@@ -85,14 +63,7 @@ const requestFor = (
  */
 export const renderMatch = (
   match: Match,
-  {
-    pathname,
-    params = match.params,
-    request,
-    page,
-    search,
-    shell = false,
-  }: Rendering,
+  { pathname, params = match.params, page, search, shell = false }: Rendering,
 ): ReactNode => {
   let node: ReactNode = null;
   for (let index = match.stack.length - 1; index >= 0; index -= 1) {
@@ -115,7 +86,6 @@ export const renderMatch = (
       <Component
         params={leaf ? params : match.params}
         pathname={pathname}
-        {...requestFor(Component, request)}
         {...(leaf && search !== undefined ? { search } : {})}
       >
         {node}
@@ -147,11 +117,7 @@ const rootLayoutOf = (routes: Routes): ComponentType<PageProps> | null => {
  * visitor keeps the site's frame, its `<html lang>`, its stylesheets, and a
  * way back. With no root layout either, a document of its own.
  */
-export const renderNotFound = (
-  routes: Routes,
-  pathname: string,
-  request?: RouteRequest,
-): ReactNode => {
+export const renderNotFound = (routes: Routes, pathname: string): ReactNode => {
   const Layout = rootLayoutOf(routes);
   if (Layout === null) {
     return (
@@ -163,7 +129,7 @@ export const renderNotFound = (
     );
   }
   return (
-    <Layout params={{}} pathname={pathname} {...requestFor(Layout, request)}>
+    <Layout params={{}} pathname={pathname}>
       <NotFoundBody />
     </Layout>
   );

@@ -38,6 +38,34 @@ export type Cookies = {
   readonly delete: (name: string, scope?: CookieScope) => void;
 };
 
+/**
+ * The `Cookie` header as names and values: the first of a name kept, a
+ * quoted value unquoted, and a value decoded where it decodes.
+ */
+export const parseCookies = (
+  header: string | null,
+): ReadonlyMap<string, string> => {
+  const cookies = new Map<string, string>();
+  if (header === null) return cookies;
+  for (const part of header.split(';')) {
+    const at = part.indexOf('=');
+    if (at === -1) continue;
+    const name = part.slice(0, at).trim();
+    if (name === '' || cookies.has(name)) continue;
+    let value = part.slice(at + 1).trim();
+    if (value.startsWith('"') && value.endsWith('"') && value.length >= 2) {
+      value = value.slice(1, -1);
+    }
+    try {
+      value = decodeURIComponent(value);
+    } catch {
+      // 復号できない値は書かれたまま渡す
+    }
+    cookies.set(name, value);
+  }
+  return cookies;
+};
+
 /** RFC 6265's token: what a cookie name may be spelled with. */
 const TOKEN = /^[!#$%&'*+\-.^`|~\w]+$/u;
 
@@ -123,8 +151,6 @@ export const createCookies = (
 ): {
   readonly cookies: Cookies;
   readonly lines: () => string[];
-  /** The cookies as they stand: what the request carried, written over. */
-  readonly current: () => ReadonlyMap<string, string>;
 } => {
   const secureByDefault = securesByDefault(url);
   const values = new Map(incoming);
@@ -160,9 +186,5 @@ export const createCookies = (
       );
     },
   };
-  return {
-    cookies,
-    lines: () => [...lines.values()],
-    current: () => new Map(values),
-  };
+  return { cookies, lines: () => [...lines.values()] };
 };

@@ -838,17 +838,19 @@ pnpm check         # check:write to auto-fix
   matched — the nearest not-found, under 404, with no page and no action
   run — and anything else thrown on. A `route.ts` ends the same ways. The request in progress lives in
   an `AsyncLocalStorage` (`runtime/request-scope.ts`). Its phase
-  says what is running — `guard`, `action`, or the `render` — and the
-  response API (`cookies()`, `responseHeaders()`, `requestHeaders()`) throws
-  in the render and outside a request, because a page is a render. What a
+  says what is running — `guard`, `action`, or the `render`. The request
+  is read in every phase (`cookies()`, `requestHeaders()`); the response is
+  written only by what answers it — `responseHeaders()` throws in the render,
+  and so do `cookies()`'s `set` and `delete` there (`renderCookies`, the
+  same jar with its writes refused by name), because a page is a render.
+  Every one of them throws outside a request. What a
   guard or an action adds goes onto whatever the handler answers
   (`answer()`, a new `Response`, since a redirect's headers cannot be
   written); the cookie jar (`runtime/cookies.ts`) is one per request, so a
   guard's write is what an action after it reads, and what the render
-  reads too: the page's `request.cookies` is the jar as the guards and the
-  action left it (`currentCookies`), its `headers` the request's as they
-  arrived — the answer to a form posted without JavaScript draws what the
-  action wrote. Each write is one
+  reads too: a page's `cookies()` is the jar as the guards and the action
+  left it, its `requestHeaders()` the request's as they arrived — the
+  answer to a form posted without JavaScript draws what the action wrote. Each write is one
   `Set-Cookie` line, the last one per name, path and domain. Static mode refuses
   `guard.ts` (by name at build, per module in `vite dev`), reading the slot
   through `slotOf`.
@@ -959,28 +961,20 @@ pnpm check         # check:write to auto-fix
   answer inside `writingFile`, where the public `nonce()` and the response
   API refuse — that is what catches a dependency's call, which the build
   never compiles and so cannot name.
-- **The request reaches a page only under a server.** `K8ORDO_MODE` is
-  defined by the host; the handler attaches `request` (headers, cookies) only
-  under `'server'`, and the generator emits the field only there; under
-  `'static'` a page gets `fileRequest`, whose non-enumerable getters refuse,
-  so a page read past the types names the mode. In either mode it reaches a
-  Server Component alone: `renderMatch` and `renderNotFound` hand `request`
-  to no route file that is a client reference (`isClientReference`,
-  `runtime/client-reference.ts`, read off the component, so a file that
-  re-exports a client component counts). A client component's props are
-  written into the payload, and React writes `Headers` there as its entries
-  and the cookies as a `Map`: handed on, every header and cookie of the
-  request was in the HTML and the payload of a `'use client'` page, layout
-  or not-found, with nothing reported. Under `'static'` it was `fileRequest`
-  that crossed, as `{}`, and React's development build reported its getters
-  (`Only plain objects can be passed to Client Components`) on every such
-  page under `vite dev`. The generated types cannot tell such a file apart
-  and still carry the field; the docs say it finds `undefined`.
-  `runtime/render.test.ts` holds both renderers, and
+- **No route file is handed the request.** A page, a layout and a
+  not-found read it through `cookies()` and `requestHeaders()`, as a guard
+  and a Server Action do, so `renderMatch` and `renderNotFound` pass
+  `params`, `pathname` and a page's `search` and nothing else. A prop
+  would cross into the payload when the route file is a client reference —
+  React writes `Headers` there as its entries and the cookies as a `Map` —
+  and a client component imports neither function, so what the request
+  carried never reaches a `'use client'` route file.
+  `runtime/render.test.ts` holds the props, and
   `runtime/client-routes.test.ts` builds `fixtures/client-routes/` in both
   modes — the server one in production, since React's development build
   writes a Server Component's props into the payload for DevTools — and
-  serves it under `vite dev`. Under
+  serves it under `vite dev`.
+- **A static page that fails to render stops the build.** Under
   `'static'` the handler also buffers the HTML and answers 500 with the
   thrown message when a page failed to render, so the build stops naming the
   page instead of writing it. A throw inside a Suspense boundary leaves the
@@ -1136,10 +1130,9 @@ src/
   runtime/pathname.ts        decodePathname, before a pathname may name a file
   runtime/redirect.ts        redirect(), what a guard, a route.ts or a Server Action throws; where a redirect.ts sends a pathname the table matched to it
   runtime/ended.ts           what a guard or a route.ts that threw ended the request with: a 303, or the not-found
-  runtime/request.ts         the read-only request a page receives
-  runtime/request-scope.ts   the request in progress: phases, cookies() / responseHeaders() / requestHeaders(), nonce(), answer(); waitUntil() and the host it hands promises to (HandlerContext), readInRequest
+  runtime/request-scope.ts   the request in progress: phases, cookies() / requestHeaders() read in every phase, responseHeaders() and cookie writes in what answers, nonce(), answer(); waitUntil() and the host it hands promises to (HandlerContext), readInRequest
   runtime/server.ts          the request API, which is @k8ordo/framework/server: the framework points that entry here
-  runtime/cookies.ts         the per-request cookie jar and its Set-Cookie lines
+  runtime/cookies.ts         the Cookie header parsed, the per-request cookie jar and its Set-Cookie lines
   runtime/guard.ts           Guard / GuardContext, runGuards (outer first, the first that ends it ends it)
   runtime/route.ts           ROUTE_METHODS, which export answers a method, 405, running it in the route phase, its body read inside the request
   runtime/render.tsx         the matched stack, nested through children; the framework's own not-found, inside the root layout

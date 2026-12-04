@@ -54,8 +54,8 @@ src/lib/                every other module, flat
   cannot read context, so nesting is by prop. Both also receive `pathname` —
   the URL this render is for, which is how a component above a parameter can
   see the value that parameter names (above a `fallback.tsx`, the shell's
-  own, `/posts/!fallback`). Under `mode: 'server'` both also
-  receive `request`, unless the file is a Client Component
+  own, `/posts/!fallback`). Under `mode: 'server'` both read the
+  request with `cookies()` and `requestHeaders()`
   ([Reading the request](guards.md#reading-the-request)).
 - A parameter's values arrive with the request under `mode: 'server'`, and
   need no list. Under `mode: 'static'` the build has no request to take them
@@ -81,8 +81,7 @@ export default async function ProductPage({
 `PageProps<P>` takes a pattern the table has a page at. `LayoutProps<P>`
 takes any pattern, so a layout whose directory holds no `page.tsx` of its
 own — `blog/[slug]/` with only `comments/page.tsx` below it — names its own
-pattern all the same. Its params are strings, and under `mode: 'server'` it
-receives `request` too:
+pattern all the same. Its params are strings:
 
 ```tsx
 // src/routes/blog/[slug]/layout.tsx
@@ -642,9 +641,7 @@ puts it under — a type check, so `tsc` reports a mismatch and `vite build`,
 which does not type-check, passes. A page and a not-found stand in `routes`
 as `lazy()` over what imports them: `pageModules` lists, per pattern, what
 imports the page or the not-found that answers it, and the handler renders
-what it imported in that place. Under `mode: 'server'` the `Page` and
-`Layout` types also carry `request`, typed by `RouteRequest` from
-`@k8ordo/framework/server`. `redirects` is where each `redirect.ts`
+what it imported in that place. `redirects` is where each `redirect.ts`
 sends the visitor once the walk of `routes` reaches its pattern,
 `paramDeclarations` holds, per page pattern, the declarations it reads when the walk
 reaches that pattern, before the page renders — a page's own read off the
@@ -663,10 +660,7 @@ because no route file declares any.
 
 `.k8ordo/register.gen.ts` registers that table with the framework, so typed
 links work everywhere without a line of ceremony — a page state's link too,
-since it is built on what `href` returns. It also says what the mode hands a
-route file: under `mode: 'server'` it registers the `request`, which is how
-`PageProps` and `LayoutProps` gain that field there and not under
-`mode: 'static'`:
+since it is built on what `href` returns:
 
 ```tsx
 import { href } from '@k8ordo/framework';
@@ -740,12 +734,14 @@ database behind a `paths.ts`, say — has the types:
 - run: pnpm exec tsc --noEmit
 ```
 
-Without the files, `tsc` checks against no table: `href` takes any string,
-params typed by a `params` are strings, a message missing a locale
-compiles, and under `mode: 'server'` the
-`request` and `search` props are not in `PageProps` or `LayoutProps`, so a
-page that reads them fails with `Property 'request' does not exist`. That is
-the error static mode gives on purpose, but here the mode is not the cause.
+Without the files, `tsc` checks against no table, and says so where the
+table is needed: every pattern given to `href` is a type error naming the
+reason, `no route table is registered`, as is every message, with `no
+locale set is registered`, and every name read from `env`, with `no server
+declaration is registered`. A page that exports `search` finds no `search`
+in `PageProps`, so reading it fails with `Property 'search' does not
+exist`. None of these is the application's mistake: run `k8ordo generate`,
+and include `.k8ordo/` in the tsconfig.
 
 ## Titles and metadata
 

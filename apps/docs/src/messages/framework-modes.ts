@@ -88,8 +88,8 @@ export const differencesList = [
     en: 'Content-Security-Policy: in static mode the `csp` option writes it into a `<meta>`, in server mode a `guard.ts` writes it as a header.',
   }),
   message({
-    ja: 'ページの`request`：staticモードでは型に無く、読むと型エラーになります。型チェックを通さずに読んでも、ビルドがエラーになります。serverモードではヘッダーとCookieを読めます。',
-    en: 'A page’s `request`: not in the types in static mode, and reading it is a type error. Read without a type check, it fails the build. In server mode it holds the headers and cookies.',
+    ja: 'リクエストの読み取り：staticモードでは、`cookies()`と`requestHeaders()`を持つ`@k8ordo/framework/server`のimportをビルドがエラーにします。serverモードでは、ページでもヘッダーとCookieを読めます。',
+    en: 'Reading the request: in static mode the build refuses importing `@k8ordo/framework/server`, where `cookies()` and `requestHeaders()` are. In server mode a page reads the headers and cookies through them.',
   }),
 ] as const;
 
@@ -109,8 +109,8 @@ export const switchOptions = message({
 });
 
 export const switchToStatic = message({
-  ja: 'staticモードへ移るときは、`site`にサイトの配信元を渡し、パラメータのディレクトリに`paths.ts`を置いて値を返すか、ページの横に`fallback.tsx`を置きます。下の拒まれる書き方と、ページの`request`を読むコードも消します。',
-  en: 'When moving to static mode, give `site` the origin the site is served from, and give each parameter’s directory a `paths.ts` that returns its values, or give the page a `fallback.tsx`. Remove the refused code below too, and any read of a page’s `request`.',
+  ja: 'staticモードへ移るときは、`site`にサイトの配信元を渡し、パラメータのディレクトリに`paths.ts`を置いて値を返すか、ページの横に`fallback.tsx`を置きます。下の拒まれる書き方も消します。',
+  en: 'When moving to static mode, give `site` the origin the site is served from, and give each parameter’s directory a `paths.ts` that returns its values, or give the page a `fallback.tsx`. Remove the refused code below too.',
 });
 
 export const switchDeploy = message({

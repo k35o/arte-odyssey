@@ -9,10 +9,10 @@
 > there; the policy becomes a header a `guard.ts` writes) and run
 > `dist/server.js` or hand the handler to a host; towards static, add
 > `site`, give every parameter's directory a `paths.ts` (or its page a
-> `fallback.tsx`), and remove what static mode refuses and every read of the
-> `request` prop — a layout's `nonce()` from `/server` included. The
+> `fallback.tsx`), and remove what static mode refuses — every import of
+> `/server`, a layout's `cookies()` and `nonce()` included. The
 > route grammar, the boundaries and the handler stay the same. Pick `server` when the application needs the request — Server
-> Actions, `guard.ts`, the `request` prop, cookies, a page that exports
+> Actions, `guard.ts`, reading the request's cookies and headers, a page that exports
 > `search`, parameter values with no list rendered on the server (static
 > mode has only a `fallback.tsx`'s shell for those, drawn in the browser), a
 > `[...name]` directory — and `static` otherwise; static mode refuses all of those by name, in the
@@ -37,8 +37,10 @@
 > method it exports; static: written as the file its `GET` answers). Under
 > server mode a Server Action, a `guard.ts` and a `route.ts` end the request
 > with `redirect(href(…))` (a `303` from a guard or a `route.ts`) or, the
-> last two, `notFound()`, a `guard.ts` runs before whatever answers below it, `cookies()` reads and writes cookies, and a page
-> receives `request`. Under static mode a parameter's values come from a
+> last two, `notFound()`, a `guard.ts` runs before whatever answers below it, `cookies()` and `requestHeaders()` read the
+> request wherever it is answered — a page and a layout included — and
+> `cookies()` writes cookies from a guard, a `route.ts` or a Server Action
+> (a page that writes one is refused by name). Under static mode a parameter's values come from a
 > `paths.ts` in its directory (a function returning them, typed `Paths`,
 > run with the pages' own modules, applied to every route below it) —
 > beside a `fallback.tsx`, the values it does not return get a shell: the
@@ -147,9 +149,9 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   `Response` — a `401` — as it is),
   `responseHeaders()`, `cookies()` and its defaults, `waitUntil(promise)`
   for work that goes on after the answer (what it means, where it may be
-  called, a rejection logged once), and the read-only `request` a page
-  receives — a Server Component one: a route file that is a Client
-  Component is handed none.
+  called, a rejection logged once), and a page reading the request with
+  `cookies()` and `requestHeaders()` — refused by name when it writes a
+  cookie.
 - [Content Security Policy](references/csp.md): `nonce()` in a header a
   guard writes under server mode, in `style-src` too for the framework's
   one `<style>`; the `csp` option, `scriptHash()` and
@@ -250,7 +252,7 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   the second argument the built handler takes from a runtime that calls it;
   `Guard<P>` is the type of what a `guard.ts` default-exports
   (`({ request, params }) => Response | void`) and `GuardContext<P>` its
-  argument; `RouteRequest` is the type of the `request` prop.
+  argument.
 - `@k8ordo/framework/env` — `env`, the server's environment: what the
   `server` declaration `src/env.ts` exports read, read once as the request
   handler loads (`vite dev` and a static build read `.env` files too; a

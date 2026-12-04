@@ -149,11 +149,6 @@ export const pageDefault = message({
   en: 'Default export: the page component for the directory’s URL. It receives `params` and `pathname`.',
 });
 
-export const pageRequest = message({
-  ja: "serverモードでは`request`（`RouteRequest`）も受け取ります。`'use client'`のファイルは受け取りません。",
-  en: "In server mode, it also receives `request`, a `RouteRequest`. A `'use client'` file does not.",
-});
-
 export const pageSchema = message({
   ja: '`params`：パラメータを読む宣言です。`field.object({ … })`を渡します。省略できます。',
   en: '`params`: the declaration that reads the parameters, a `field.object({ … })`. Optional.',
@@ -275,8 +270,8 @@ export const rootLinkTail = message({
 });
 
 export const cookiesSummary = message({
-  ja: 'serverモードだけ。リクエストのCookieを読み書きします。`guard.ts`と`route.ts`、Server Actionの中で呼びます。',
-  en: 'Server mode only. Reads and writes the request’s cookies. Call it from a `guard.ts`, a `route.ts` or a Server Action.',
+  ja: 'serverモードだけ。リクエストのCookieを読み書きします。ページとレイアウトでは読むだけで、書くのは`guard.ts`と`route.ts`、Server Actionの中です。',
+  en: 'Server mode only. Reads and writes the request’s cookies. A page and a layout read them; a `guard.ts`, a `route.ts` and a Server Action write them too.',
 });
 
 export const cookiesGet = message({
@@ -309,8 +304,8 @@ export const cookiesCaveats = [
     en: 'Every write goes to the browser as a `Set-Cookie` on the response, whatever the response is.',
   }),
   message({
-    ja: 'ページの描画の中で呼ぶと、`cookies() belongs to what answers the request`のエラーになります。ページは`request.cookies`を読みます。',
-    en: 'Called while a page renders, it fails with `cookies() belongs to what answers the request`. A page reads `request.cookies` instead.',
+    ja: 'ページの描画の中で`set`や`delete`を呼ぶと、`cookies().set: a page is a render`で始まるエラーになります。',
+    en: 'Calling `set` or `delete` while a page renders fails with an error that starts `cookies().set: a page is a render`.',
   }),
 ] as const;
 
@@ -371,14 +366,14 @@ export const responseHeadersCaveats = [
 ] as const;
 
 export const requestHeadersSummary = message({
-  ja: 'serverモードだけ。リクエストのヘッダーを返します。`guard.ts`と`route.ts`、Server Actionの中で呼びます。引数しか受け取らないServer Actionで、ヘッダーを読むのに使います。',
-  en: 'Server mode only. Returns the headers the request arrived with. Call it from a `guard.ts`, a `route.ts` or a Server Action. It is how a Server Action, which receives only its arguments, reads the headers.',
+  ja: 'serverモードだけ。リクエストのヘッダーを返します。ページとレイアウト、`guard.ts`、`route.ts`、Server Actionの中で呼びます。',
+  en: 'Server mode only. Returns the headers the request arrived with. Call it from a page, a layout, a `guard.ts`, a `route.ts` or a Server Action.',
 });
 
 export const requestHeadersCaveats = [
   message({
-    ja: 'リクエストの外で呼ぶと`requestHeaders() needs a request`、ページの描画の中で呼ぶと`requestHeaders() belongs to what answers the request`のエラーになります。',
-    en: 'Outside a request it fails with `requestHeaders() needs a request`, and inside a page render with `requestHeaders() belongs to what answers the request`.',
+    ja: 'リクエストの外で呼ぶと`requestHeaders() needs a request`のエラーになります。',
+    en: 'Outside a request it fails with `requestHeaders() needs a request`.',
   }),
 ] as const;
 
@@ -480,21 +475,6 @@ export const guardRequest = message({
 export const guardParams = message({
   ja: 'そのディレクトリのパターンのパラメータで、URLの文字列のままです。`guard.ts`はどのレイアウトよりも上で動くので、宣言の型は付きません。',
   en: 'The parameters of the directory’s pattern, as the URL’s strings: a `guard.ts` runs above every layout, where no declaration has typed them.',
-});
-
-export const routeRequestSummary = message({
-  ja: 'serverモードだけ。ページとレイアウト、`not-found.tsx`が受け取る`request`の型です。どちらのフィールドも読むだけです。',
-  en: 'Server mode only. The type of the `request` a page, a layout and a `not-found.tsx` receive. Both fields are read-only.',
-});
-
-export const routeRequestHeaders = message({
-  ja: 'リクエストのヘッダーです。',
-  en: 'The request’s headers.',
-});
-
-export const routeRequestCookies = message({
-  ja: '`Cookie`ヘッダーを名前ごとに読み取ったMapです。同じ名前が2回あれば、最初の値を使います。',
-  en: 'The `Cookie` header parsed by name. When a name appears twice, the first value is used.',
 });
 
 export const redirectTargetSummary = message({

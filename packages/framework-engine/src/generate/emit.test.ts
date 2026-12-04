@@ -163,35 +163,15 @@ describe('the emitted register', () => {
     expect(source).not.toContain('@k8ordo/router');
   });
 
-  it('hands route files the request under a running server only', () => {
-    const server = emitRegisterModule({
-      routesModule: './routes.gen',
-      mode: 'server',
-    });
-    expect(server).toContain(
-      "import type { RouteRequest } from '@k8ordo/framework/server';",
+  it('types what each paths.ts receives, the same under both modes', () => {
+    const source = emitRegisterModule({ routesModule: './routes.gen' });
+    expect(source).toContain(
+      "import type { ParamDeclarations, PathsDeclarations, routes, SearchReads } from './routes.gen';",
     );
-    expect(server).toContain('request: RouteRequest;');
-
-    const files = emitRegisterModule({
-      routesModule: './routes.gen',
-      mode: 'static',
-    });
-    expect(files).not.toContain('request');
+    expect(source).toContain(
+      'pathsParams: ParsedParamsMap<PathsDeclarations>;',
+    );
   });
-
-  it.each(['static', 'server'] as const)(
-    'types what each paths.ts receives under mode: %s, so a paths.ts checks the same under both',
-    (mode) => {
-      const source = emitRegisterModule({ routesModule: './routes.gen', mode });
-      expect(source).toContain(
-        "import type { ParamDeclarations, PathsDeclarations, routes, SearchReads } from './routes.gen';",
-      );
-      expect(source).toContain(
-        'pathsParams: ParsedParamsMap<PathsDeclarations>;',
-      );
-    },
-  );
 
   it('holds every message to the locale set the application declares', () => {
     const source = emitRegisterModule({
@@ -509,28 +489,19 @@ describe('redirect.ts in the emitted table', () => {
   });
 });
 
-describe('the request a page receives', () => {
-  it('is part of the props under a running server', () => {
-    const { tree } = parseRouteTree(['layout.tsx', 'page.tsx']);
-    const source = emitRoutesModule(tree, {
-      importPrefix: './routes',
-      mode: 'server',
-    });
-    expect(source).toContain(
-      "import type { RouteRequest } from '@k8ordo/framework/server';",
-    );
-    expect(source).toMatch(/type Page<[\s\S]*?request: RouteRequest;/u);
-    expect(source).toMatch(/type Layout<[\s\S]*?request: RouteRequest;/u);
-  });
-
-  it('is absent under a build into files, where there is none', () => {
-    const { tree } = parseRouteTree(['page.tsx']);
-    const source = emitRoutesModule(tree, {
-      importPrefix: './routes',
-      mode: 'static',
-    });
-    expect(source).not.toContain('RouteRequest');
-  });
+describe('the request', () => {
+  it.each(['static', 'server'] as const)(
+    'is in no route file props under mode: %s, which read it through cookies() and requestHeaders()',
+    (mode) => {
+      const { tree } = parseRouteTree(['layout.tsx', 'page.tsx']);
+      const source = emitRoutesModule(tree, { importPrefix: './routes', mode });
+      expect(source).not.toMatch(/\brequest:/u);
+      expect(source).not.toContain('RouteRequest');
+      expect(
+        emitRegisterModule({ routesModule: './routes.gen' }),
+      ).not.toContain('request');
+    },
+  );
 });
 
 const guardMap = (text: string): string => {

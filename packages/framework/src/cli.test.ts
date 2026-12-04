@@ -113,7 +113,7 @@ export default {
     );
   });
 
-  it("registers the request a page receives when vite.config.ts says mode: 'server'", async () => {
+  it("registers no request for a page when vite.config.ts says mode: 'server', since a page reads it through cookies() and requestHeaders()", async () => {
     const root = await app(
       `import { framework } from '@k8ordo/framework/vite';
 
@@ -125,9 +125,7 @@ export default { plugins: [framework({ mode: 'server' })] };
     const { code } = await k8ordo(root, 'generate');
 
     expect(code).toBe(0);
-    expect(await generated(root, 'register.gen.ts')).toContain(
-      '    request: RouteRequest;\n',
-    );
+    expect(await generated(root, 'register.gen.ts')).not.toContain('request');
   });
 
   it('writes the types src/env.ts declares without the environment a build reads', async () => {
@@ -176,7 +174,9 @@ export default {
     const { code, stderr } = await k8ordo(root, 'generate');
 
     expect(code).toBe(1);
+    expect(stderr).toMatch(
       /^framework: routes\/ is not a valid pathname space:\n/u,
+    );
     expect(stderr).toMatch(/\n {2}routes\/button\.tsx: /u);
     expect(stderr).toMatch(/\n {2}routes\/about\/helpers\.ts: /u);
     expect(await readdir(root)).not.toContain('.k8ordo');

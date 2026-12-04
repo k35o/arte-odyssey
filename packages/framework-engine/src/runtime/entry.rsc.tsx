@@ -61,10 +61,8 @@ import type { ClientDeps, Payload } from './payload';
 import { isPayloadPath, pagePathFor } from './payload-path';
 import { Redirect, redirectResponse, resolveRedirects } from './redirect';
 import { renderMatch, renderNotFound } from './render';
-import { fileRequest, routeRequestOf } from './request';
 import {
   answer,
-  currentCookies,
   inPhase,
   signingNonce,
   withRequest,
@@ -537,10 +535,6 @@ const respond = async (request: Request): Promise<Response> => {
       headers: { 'content-type': contentType },
     });
   }
-  const routeRequest =
-    import.meta.env.K8ORDO_MODE === 'server'
-      ? routeRequestOf(request, currentCookies())
-      : fileRequest;
   const ssr = await import.meta.viteRsc.loadModule<typeof SsrEntry>(
     'ssr',
     'index',
@@ -567,11 +561,10 @@ const respond = async (request: Request): Promise<Response> => {
     return {
       tree:
         nearest.match === null
-          ? renderNotFound(routes, pathname, routeRequest)
+          ? renderNotFound(routes, pathname)
           : renderMatch(await withNotFound(nearest.match), {
               pathname,
               params: nearest.parsed.params,
-              request: routeRequest,
             }),
       enter: nearest.parsed.enter,
     };
@@ -619,7 +612,7 @@ const respond = async (request: Request): Promise<Response> => {
     disownedBy === null
       ? action.redirect === undefined
         ? match === null
-          ? renderNotFound(routes, pathname, routeRequest)
+          ? renderNotFound(routes, pathname)
           : renderMatch(
               // A catch-all renders its not-found, read. A shell's layouts
               // receive the params it fills, and nothing for the ones it
@@ -632,7 +625,6 @@ const respond = async (request: Request): Promise<Response> => {
               {
                 pathname,
                 params: parsed.params,
-                request: routeRequest,
                 page: page?.Page,
                 search,
                 shell: shell !== undefined,

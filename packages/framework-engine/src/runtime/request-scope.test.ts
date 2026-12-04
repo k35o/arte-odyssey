@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vite-plus/test';
 import {
   answer,
   cookies,
-  currentCookies,
   inPhase,
   nonce,
   requestHeaders,
@@ -23,14 +22,8 @@ describe.each([
 ])('%s', (name, api) => {
   it('refuses outside a request, naming where it belongs', () => {
     expect(() => api()).toThrow(
-      `${name} needs a request — call it from a guard.ts, a route.ts or a Server Action`,
+      `${name} needs a request — call it while one is answered: from a guard.ts, a route.ts, a Server Action, or a layout or page`,
     );
-  });
-
-  it('refuses while a page renders, since a render does not answer the request', () => {
-    withRequest(request, () => {
-      expect(() => api()).toThrow(/a page is a render/u);
-    });
   });
 
   it.each(['guard', 'route', 'action'] as const)('works in a %s', (phase) => {
@@ -38,6 +31,27 @@ describe.each([
       inPhase(phase, () => {
         expect(() => api()).not.toThrow();
       });
+    });
+  });
+});
+
+describe.each([
+  ['cookies()', cookies],
+  ['requestHeaders()', requestHeaders],
+])('%s while a page renders', (_name, api) => {
+  it('reads the request, as a guard and a Server Action do', () => {
+    withRequest(request, () => {
+      expect(() => api()).not.toThrow();
+    });
+  });
+});
+
+describe('responseHeaders() while a page renders', () => {
+  it('refuses, since a render does not answer the request', () => {
+    withRequest(request, () => {
+      expect(() => responseHeaders()).toThrow(
+        'responseHeaders() belongs to what answers the request, and a page is a render — call it from a guard.ts, a route.ts or a Server Action',
+      );
     });
   });
 });
@@ -89,14 +103,30 @@ describe('cookies()', () => {
       inPhase('action', () => {
         cookies().set('visitor', 'someone');
       });
-      expect([...currentCookies()]).toStrictEqual([['visitor', 'someone']]);
+      expect(cookies().get('visitor')).toBe('someone');
+      expect(cookies().has('theme')).toBe(false);
     });
   });
 
-  it('refuses to read them outside a request, rather than rendering with none', () => {
-    expect(() => currentCookies()).toThrow(
-      'currentCookies() needs a request — the handler reads it while one is answered, before the render',
-    );
+  it.each(['set', 'delete'] as const)(
+    'refuses to %s one while a page renders, naming where it belongs',
+    (method) => {
+      withRequest(withCookie, () => {
+        expect(() => cookies()[method]('visitor', '')).toThrow(
+          `cookies().${method}: a page is a render, and a render does not write the response — ${method} the cookie "visitor" from a guard.ts, a route.ts or a Server Action`,
+        );
+      });
+    },
+  );
+
+  it('says nothing on the answer for a write the render was refused', () => {
+    const answered = withRequest(withCookie, () => {
+      expect(() => cookies().set('visitor', 'someone')).toThrow(
+        'cookies().set: a page is a render',
+      );
+      return answer(new Response(null));
+    });
+    expect(answered.headers.getSetCookie()).toStrictEqual([]);
   });
 
   it('says every write as a Set-Cookie on the answer', () => {
@@ -115,16 +145,19 @@ describe('cookies()', () => {
 });
 
 describe('requestHeaders()', () => {
-  it('is the headers the request arrived with', () => {
-    const asked = new Request('https://example.test/', {
-      headers: { 'accept-language': 'ja' },
-    });
-    withRequest(asked, () => {
-      inPhase('action', () => {
-        expect(requestHeaders().get('accept-language')).toBe('ja');
+  it.each(['action', 'render'] as const)(
+    'is the headers the request arrived with, in the %s',
+    (phase) => {
+      const asked = new Request('https://example.test/', {
+        headers: { 'accept-language': 'ja' },
       });
-    });
-  });
+      withRequest(asked, () => {
+        inPhase(phase, () => {
+          expect(requestHeaders().get('accept-language')).toBe('ja');
+        });
+      });
+    },
+  );
 });
 
 describe('answer()', () => {
