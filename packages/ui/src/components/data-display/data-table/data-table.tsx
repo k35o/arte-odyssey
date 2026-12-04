@@ -74,7 +74,7 @@ const SortButton = <Row,>({
     <button
       className={clsx(
         styles.sortButton,
-        column.align === 'right' && styles.alignRight,
+        column.align === 'end' && styles.alignEnd,
         focusRing.ringNoBorder,
       )}
       onClick={() => {

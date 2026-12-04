@@ -10,6 +10,7 @@ import type { Badge } from '../components/data-display/badge';
 import type { Card } from '../components/data-display/card';
 import type { Carousel } from '../components/data-display/carousel';
 import type { Heading } from '../components/data-display/heading';
+import type { CellAlign } from '../components/data-display/table';
 import type { Alert } from '../components/feedback/alert';
 import type { Callout } from '../components/feedback/callout';
 import type { EmptyState } from '../components/feedback/empty-state';
@@ -300,7 +301,7 @@ type TableIntegrationProps = {
   caption?: string;
   columns: ReadonlyArray<{
     label: string;
-    align?: 'left' | 'center' | 'right';
+    align?: CellAlign;
   }>;
   rows: readonly string[][];
 };
@@ -311,7 +312,7 @@ export const tableProps = z
       .array(
         z.strictObject({
           label: z.string(),
-          align: z.enum(['left', 'center', 'right']).optional(),
+          align: z.enum(['start', 'center', 'end']).optional(),
         }),
       )
       .min(1),
@@ -331,7 +332,7 @@ type DataTableIntegrationProps = {
   label: string;
   columns: ReadonlyArray<{
     label: string;
-    align?: 'left' | 'center' | 'right';
+    align?: CellAlign;
     sortable?: boolean;
   }>;
   rows: readonly string[][];
@@ -344,7 +345,7 @@ export const dataTableProps = z
       .array(
         z.strictObject({
           label: z.string(),
-          align: z.enum(['left', 'center', 'right']).optional(),
+          align: z.enum(['start', 'center', 'end']).optional(),
           sortable: z.boolean().optional(),
         }),
       )

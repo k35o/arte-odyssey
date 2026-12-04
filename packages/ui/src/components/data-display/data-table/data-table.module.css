@@ -46,7 +46,7 @@
   }
 }
 
-.alignRight {
+.alignEnd {
   flex-direction: row-reverse;
 }
 

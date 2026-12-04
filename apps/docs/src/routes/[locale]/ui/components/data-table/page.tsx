@@ -28,7 +28,7 @@ const [hiddenColumnIds, setHiddenColumnIds] = useState<string[]>([]);
       id: 'projects',
       header: 'Projects',
       cell: (m) => m.projects,
-      align: 'right',
+      align: 'end',
       sortable: true,
     },
   ]}

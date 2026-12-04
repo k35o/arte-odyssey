@@ -1848,7 +1848,8 @@ Props:
 
 A data table, as a compound component. `Table.EmptyState` is the row to put in
 `Table.Body` when there are no rows: it spans `colSpan` columns and draws an
-`EmptyState` with the rest of its props.
+`EmptyState` with the rest of its props. A cell's `align` is logical, like
+`Stack`'s: `start` and `end` follow the text direction.
 
 ```tsx
 import { Table } from '@k8ordo/ui';
@@ -1857,13 +1858,13 @@ import { Table } from '@k8ordo/ui';
   <Table.Head>
     <Table.Row>
       <Table.HeaderCell>Name</Table.HeaderCell>
-      <Table.HeaderCell align="right">Amount</Table.HeaderCell>
+      <Table.HeaderCell align="end">Amount</Table.HeaderCell>
     </Table.Row>
   </Table.Head>
   <Table.Body>
     <Table.Row interactive>
       <Table.Cell>Product A</Table.Cell>
-      <Table.Cell align="right">¥1,000</Table.Cell>
+      <Table.Cell align="end">¥1,000</Table.Cell>
     </Table.Row>
   </Table.Body>
 </Table.Root>;
@@ -1881,7 +1882,7 @@ Props (Table.Caption):
 
 Props (Table.Cell):
 
-- `align`: `CellAlign` (default: `'left'`)
+- `align`: `CellAlign` (default: `'start'`)
 - `children`: `ReactNode`
 - `color`: `'base'` | `'mute'` (default: `'base'`)
 - Other props are forwarded to `TdHTMLAttributes<HTMLTableCellElement>`, except `className` / `style`.
@@ -1902,7 +1903,7 @@ Props (Table.Head):
 
 Props (Table.HeaderCell):
 
-- `align`: `CellAlign` (default: `'left'`)
+- `align`: `CellAlign` (default: `'start'`)
 - `children`: `ReactNode`
 - `scope`: `'col'` | `'row'` | `'colgroup'` | `'rowgroup'` (default: `'col'`)
 - Other props are forwarded to `ThHTMLAttributes<HTMLTableCellElement>`, except `className` / `style`.

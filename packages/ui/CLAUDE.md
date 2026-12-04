@@ -91,6 +91,7 @@ For example: `Dialog`, `Drawer`, and `CommandPalette` take `isOpen?` + `defaultO
 | `role`      | Which ARIA role to use                              | `dialog` / `alertdialog`                                                                 |
 | `side`      | Placement against a viewport edge                   | `center` / `bottom` / `right` / `left`                                                   |
 | `placement` | Placement relative to an anchor (`Placement`)       | `bottom-start`, …                                                                        |
+| `align`     | Alignment, in logical directions                    | `start` / `center` / `end` (`Table.Cell`; `Stack` adds `stretch`)                        |
 | `action`    | Work a press runs in a transition, shown as pending | `() => void \| Promise<void>` (`Button` / `IconButton` / `Card` / `Message.Action`)      |
 | `onAction`  | Activating an item (no event arg), called as is     | `() => void` (`DropdownMenu.Item` / `ContextMenu.Item` / `CommandPaletteItem`)           |
 

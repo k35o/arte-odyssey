@@ -24,7 +24,7 @@ type RowProps = PropsWithChildren<
   } & Omit<HTMLAttributes<HTMLTableRowElement>, 'className' | 'style'>
 >;
 
-export type CellAlign = 'left' | 'center' | 'right';
+export type CellAlign = 'start' | 'center' | 'end';
 
 type HeaderCellProps = PropsWithChildren<
   {
@@ -59,9 +59,9 @@ type EmptyRowProps = {
 } & ComponentProps<typeof EmptyState>;
 
 const ALIGN = {
-  left: undefined,
+  start: undefined,
   center: styles.center,
-  right: styles.right,
+  end: styles.end,
 } as const;
 
 const COLOR = { base: styles.base, mute: styles.mute } as const;
@@ -105,7 +105,7 @@ const Row: FC<RowProps> = ({
 );
 
 const HeaderCell: FC<HeaderCellProps> = ({
-  align = 'left',
+  align = 'start',
   children,
   scope = 'col',
   ...rest
@@ -116,7 +116,7 @@ const HeaderCell: FC<HeaderCellProps> = ({
 );
 
 const Cell: FC<CellProps> = ({
-  align = 'left',
+  align = 'start',
   children,
   color = 'base',
   ...rest

@@ -95,5 +95,5 @@ code around it:
 | `ComboboxSearch`                              | `Combobox`'s `search`: `(query, { signal }) => Promise<readonly Option[]>`                                  |
 | `CheckboxCardOption` / `RadioCardOption`      | A choice in `CheckboxCard` / `RadioCard`: `value` and `label`, plus `description`, `visual`, `disabled`     |
 | `StepperStep`                                 | A step in `Stepper`: `label`, plus `description`                                                            |
-| `CellAlign`                                   | A table cell's `align`: `'left'`, `'center'`, or `'right'`                                                  |
+| `CellAlign`                                   | A table cell's `align`: `'start'`, `'center'`, or `'end'`                                                   |
 | `BaseIconProps` / `IconRenderProps`           | An icon's `size`, and the props an icon puts on its `<svg>`                                                 |

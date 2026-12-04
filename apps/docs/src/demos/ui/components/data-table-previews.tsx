@@ -34,7 +34,7 @@ const COLUMNS: Array<DataTableColumn<Member>> = [
     id: 'projects',
     header: 'Projects',
     cell: (member) => member.projects,
-    align: 'right',
+    align: 'end',
     sortable: true,
   },
 ];

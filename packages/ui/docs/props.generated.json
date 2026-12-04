@@ -4989,7 +4989,7 @@
         {
           "name": "align",
           "types": ["CellAlign"],
-          "defaultValue": "'left'",
+          "defaultValue": "'start'",
           "required": false
         },
         {
@@ -5067,7 +5067,7 @@
         {
           "name": "align",
           "types": ["CellAlign"],
-          "defaultValue": "'left'",
+          "defaultValue": "'start'",
           "required": false
         },
         {
