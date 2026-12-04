@@ -105,6 +105,15 @@ minimumReleaseAgeExclude:
   - storybook@11.0.0
   - storybook-addon-mock-date@4.0.0
 
+# 全体設定で trustPolicy: no-downgrade を有効にしていると、trust の格下げとして拒まれるもの
+trustPolicyExclude:
+  # Vercel は非公開リポジトリから公開するようになり、provenance が付かない。
+  # どの版も格下げと判定され、上げても解消しないので名前で外す
+  - '@vercel/cli-config'
+  - '@vercel/cli-exec'
+  - '@vercel/functions'
+  - '@vercel/oidc'
+
 verifyDepsBeforeRun: install
 
 versioning:
