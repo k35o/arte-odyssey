@@ -31,7 +31,7 @@ const CONCERNS = new Set([
   'form',
   'color-scheme',
   'ui',
-  'external',
+  'effects',
 ]);
 const FOUNDATION = ['@k8ordo/router', '@k8ordo/framework'];
 const VOCABULARY = 'field';
