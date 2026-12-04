@@ -6,8 +6,13 @@ export const introduction = message({
 });
 
 export const defineTitle = message({
-  ja: '定義と読み取り',
-  en: 'Defining and reading',
+  ja: '定義',
+  en: 'Defining',
+});
+
+export const readTitle = message({
+  ja: '読み取り',
+  en: 'Reading',
 });
 
 export const defineReadCallout = message({
@@ -26,8 +31,18 @@ export const defineFallbackCallout = message({
 });
 
 export const defineWhat = message({
-  ja: '`defineResource({ load })`は、ブラウザで読み込む値を定義します。`useResource(resource, key)`は、その値を`use()`で読みます。',
-  en: '`defineResource({ load })` defines a value that loads in the browser, and `useResource(resource, key)` reads it with `use()`.',
+  ja: '`defineResource({ load })`は、ブラウザで読み込む値を定義します。',
+  en: '`defineResource({ load })` defines a value that loads in the browser.',
+});
+
+export const defineModule = message({
+  ja: "`defineResource`はフックではないので、`'use client'`の無いモジュールに置けます。Server Componentのモジュールからも、同じ定義をimportできます。",
+  en: "`defineResource` is not a hook, so it goes in a module without `'use client'`, and a Server Component’s module can import the same definition.",
+});
+
+export const readWhat = message({
+  ja: '`useResource(resource, key)`は、定義した値を`use()`で読みます。Client Componentから呼びます。',
+  en: '`useResource(resource, key)` reads the value with `use()`, from a Client Component.',
 });
 
 export const defineSuspend = message({

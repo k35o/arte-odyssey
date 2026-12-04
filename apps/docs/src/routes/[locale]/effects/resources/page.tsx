@@ -6,20 +6,25 @@ import * as m from '../../../../messages';
 
 const t = m.effectsResources;
 
-const CODE = `'use client';
+const DEFINE = `import { defineResource } from '@k8ordo/effects';
 
-import { defineResource, useResource } from '@k8ordo/effects';
-import { Suspense, useDeferredValue } from 'react';
+export type Source = { code: string; lang: string };
 
-type Source = { code: string; lang: string };
-
-const highlighted = defineResource({
+export const highlighted = defineResource({
   load: async ({ code, lang }: Source) => {
     const query = new URLSearchParams({ code, lang });
     const response = await fetch(\`/api/highlight?\${query}\`);
     return (await response.json()) as HighlightedCode;
   },
-});
+});`;
+
+const READ = `'use client';
+
+import { useResource } from '@k8ordo/effects';
+import { Suspense, useDeferredValue } from 'react';
+
+import { highlighted } from '../lib/highlighted';
+import type { Source } from '../lib/highlighted';
 
 function Highlighted({ code, lang }: Source) {
   const tokens = useResource(highlighted, { code, lang });
@@ -65,23 +70,37 @@ export default function EffectsResourcesPage() {
     <DocPage introduction={t.introduction} path="/:locale/effects/resources">
       <DocSection id="define" title={t.defineTitle}>
         <CodeBlock
+          code={DEFINE}
+          lang="ts"
+          marks={{ 5: 'highlight' }}
+          title="src/lib/highlighted.ts"
+        />
+        <p>
+          <Rich>{t.defineWhat()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.defineModule()}</Rich>
+        </p>
+      </DocSection>
+
+      <DocSection id="read" title={t.readTitle}>
+        <CodeBlock
           callouts={{
-            17: t.defineReadCallout(),
-            22: t.defineDeferredCallout(),
-            24: t.defineFallbackCallout(),
+            10: t.defineReadCallout(),
+            15: t.defineDeferredCallout(),
+            17: t.defineFallbackCallout(),
           }}
-          code={CODE}
+          code={READ}
           lang="tsx"
           marks={{
-            8: 'highlight',
+            10: 'highlight',
+            15: 'highlight',
             17: 'highlight',
-            22: 'highlight',
-            24: 'highlight',
           }}
           title="src/components/code.tsx"
         />
         <p>
-          <Rich>{t.defineWhat()}</Rich>
+          <Rich>{t.readWhat()}</Rich>
         </p>
         <p>
           <Rich>{t.defineSuspend()}</Rich>

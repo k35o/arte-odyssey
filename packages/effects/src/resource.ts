@@ -1,8 +1,3 @@
-'use client';
-
-import { use, useLayoutEffect, useReducer } from 'react';
-import { browser } from 'react-dom';
-
 /**
  * What a resource is keyed by: anything JSON can write. Two keys that write
  * the same JSON read the same entry.
@@ -34,7 +29,7 @@ type Cache<K extends ResourceKey, T> = {
   ) => () => void;
 };
 
-const cacheOf: unique symbol = Symbol('k8ordo.effects.resource');
+export const cacheOf: unique symbol = Symbol('k8ordo.effects.resource');
 
 export type Resource<K extends ResourceKey, T> = {
   /**
@@ -54,6 +49,9 @@ const resetters = new Set<() => void>();
  * key loads once and is kept for the life of the page, so every component
  * that reads it — and every render of one — gets the same promise, which is
  * what `use()` needs.
+ *
+ * It is not a hook, so it can be called in any module, including one a
+ * Server Component imports; only `useResource` runs in a Client Component.
  */
 export const defineResource = <K extends ResourceKey, T>({
   load,
@@ -89,39 +87,6 @@ export const defineResource = <K extends ResourceKey, T>({
       },
     },
   };
-};
-
-/**
- * Reads `resource` for `key` with `use()`: the component suspends until the
- * value arrives, and a rejection goes to the nearest error boundary. Needs a
- * `<Suspense>` above it.
- *
- * The server renders that `<Suspense>`'s fallback and leaves the rest to the
- * browser (`browser()` from `react-dom`), so a load never runs on the server,
- * where one cache would be shared by every request. To keep the current value
- * on screen while a new key loads, pass a key from `useDeferredValue`.
- */
-export const useResource = <K extends ResourceKey, T>(
-  resource: Resource<K, T>,
-  key: K,
-): T => {
-  use(
-    browser(
-      'useResource: a resource loads in the browser only, so the server renders the nearest <Suspense> fallback',
-    ),
-  );
-  const cache = resource[cacheOf];
-  const id = JSON.stringify(key);
-  const [, rerender] = useReducer((count: number) => count + 1, 0);
-  const promise = cache.read(key, id);
-  // passive effect は値を画面に出した後の別のタスクで走り、その間の refresh を取りこぼす。
-  // 取りこぼした分の再描画は refresh を呼んだ transition の外になり、fallback に戻る。
-  // 購読はコミットと同じタスクで張る
-  useLayoutEffect(
-    () => cache.listen(id, promise, rerender),
-    [cache, id, promise],
-  );
-  return use(promise);
 };
 
 /**

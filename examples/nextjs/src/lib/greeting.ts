@@ -1,5 +1,8 @@
 import { defineResource } from '@k8ordo/effects';
 
+export const greetingPath = (name: string): string =>
+  `/api/greeting?${new URLSearchParams({ name }).toString()}`;
+
 const greetingOf = (body: unknown): string => {
   if (
     typeof body === 'object' &&
@@ -14,8 +17,7 @@ const greetingOf = (body: unknown): string => {
 
 export const greeting = defineResource({
   load: async (name: string) => {
-    const query = new URLSearchParams({ name }).toString();
-    const response = await fetch(`/api/greeting?${query}`);
+    const response = await fetch(greetingPath(name));
     return greetingOf(await response.json());
   },
 });

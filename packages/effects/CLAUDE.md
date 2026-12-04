@@ -53,6 +53,11 @@ pnpm check         # check:write to auto-fix
 - **A resource never loads on the server.** `useResource` calls
   `use(browser())` first: a module-level cache on the server would be shared
   by every request.
+- **Only a hook's module is `'use client'`.** `defineResource` lives in a
+  module without the directive, so a definition can be imported from a
+  Server Component's module; otherwise the server would call a client
+  reference and the build would fail. `examples/nextjs`'s `/effects` page
+  imports one.
 - **Errors start with the hook's name** and say what was given.
 
 ## Layout
@@ -66,7 +71,8 @@ src/
   broadcast-channel.ts useBroadcastChannel
   timers.ts            useInterval, useTimeout, useAnimationFrame
   polling.ts           usePolling
-  resource.ts          defineResource, useResource, resetResources
+  resource.ts          defineResource, resetResources (no 'use client')
+  use-resource.ts      useResource
   testing.ts           resetResources (./testing): every resource's cache emptied
   index.ts
   test-support.tsx     Boundary and serverThenHydrate, for the tests only

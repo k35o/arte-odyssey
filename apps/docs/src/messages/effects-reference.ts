@@ -227,6 +227,10 @@ export const defineReturns = message({
 
 export const defineCaveats = [
   message({
+    ja: "フックではなく、`'use client'`の無いモジュールからexportしています。Server Componentのモジュールからも定義をimportできます。",
+    en: "It is not a hook, and its module has no `'use client'`, so a Server Component’s module can import a definition too.",
+  }),
+  message({
     ja: '`load`には読み取りだけを書きます。Server Functionは呼びません。',
     en: '`load` only reads. It never calls a Server Function.',
   }),

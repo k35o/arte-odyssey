@@ -93,8 +93,9 @@ Nothing here is a React state helper either (`useToggle`, `useDebounce`,
 | A server, again     | `usePolling(key, poll)`                                                                                     | nothing runs                      |
 | A browser-only read | `defineResource({ load })`, `useResource(resource, key)`                                                    | the nearest `<Suspense>` fallback |
 
-Every export is a client hook (each module is `'use client'`), so call them
-from Client Components. A hook that reads returns the value; one that also
+Every hook is a client hook (its module is `'use client'`), so call them from
+Client Components. `defineResource` is not a hook and has no directive, so a
+resource can be defined in any module. A hook that reads returns the value; one that also
 writes returns `[value, update]`, as `useState` does. Every callback a hook
 takes — a handler, `onMessage`, a timer's callback, `poll` — is the latest
 render's when it runs, so it reads current props and state and never
@@ -311,13 +312,11 @@ while something is about to finish, is a return value.
 
 ## Reading in the browser
 
-```tsx
-'use client';
+```ts
+// lib/highlighted.ts — no 'use client'
+import { defineResource } from '@k8ordo/effects';
 
-import { defineResource, useResource } from '@k8ordo/effects';
-import { Suspense, useDeferredValue } from 'react';
-
-const highlighted = defineResource({
+export const highlighted = defineResource({
   load: async ({ code, lang }: { code: string; lang: string }) => {
     const response = await fetch(
       `/api/highlight?${new URLSearchParams({ code, lang })}`,
@@ -325,6 +324,16 @@ const highlighted = defineResource({
     return (await response.json()) as HighlightedCode;
   },
 });
+```
+
+```tsx
+// components/code.tsx
+'use client';
+
+import { useResource } from '@k8ordo/effects';
+import { Suspense, useDeferredValue } from 'react';
+
+import { highlighted } from '../lib/highlighted';
 
 function Highlighted({ code, lang }) {
   return <Tokens tokens={useResource(highlighted, { code, lang })} />;
@@ -340,10 +349,13 @@ export function Code({ code, lang }) {
 }
 ```
 
-`defineResource({ load })` defines a value that loads in the browser.
-`useResource(resource, key)` reads it with `use()`: the component suspends
-until the value arrives, and a rejection goes to the nearest error boundary.
-It needs a `<Suspense>` above it.
+`defineResource({ load })` defines a value that loads in the browser. It is
+not a hook and its module carries no `'use client'`, so a definition goes in
+any module — one a Server Component imports included, say to `preload` what
+`load` will fetch. `useResource(resource, key)` reads it with `use()` in a
+Client Component: the component suspends until the value arrives, and a
+rejection goes to the nearest error boundary. It needs a `<Suspense>` above
+it.
 
 - **Each key loads once.** Every component that reads a key — and every
   render of one — gets the same promise, which is what `use()` needs: a

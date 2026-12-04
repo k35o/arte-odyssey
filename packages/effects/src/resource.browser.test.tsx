@@ -8,9 +8,10 @@ import {
 } from 'vite-plus/test';
 import { render } from 'vitest-browser-react';
 
-import { defineResource, resetResources, useResource } from './resource';
+import { defineResource, resetResources } from './resource';
 import type { Resource, ResourceKey } from './resource';
 import { Boundary, serverThenHydrate } from './test-support';
+import { useResource } from './use-resource';
 
 afterEach(() => {
   resetResources();

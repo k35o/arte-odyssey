@@ -5,7 +5,7 @@ export { useFullscreen } from './fullscreen';
 export { useOnline } from './online';
 export { usePolling } from './polling';
 export type { PollingKey } from './polling';
-export { defineResource, useResource } from './resource';
+export { defineResource } from './resource';
 export type { Resource, ResourceKey, ResourceOptions } from './resource';
 export { useScrollDirection } from './scroll-direction';
 export type {
@@ -13,3 +13,4 @@ export type {
   ScrollDirectionOptions,
 } from './scroll-direction';
 export { useAnimationFrame, useInterval, useTimeout } from './timers';
+export { useResource } from './use-resource';

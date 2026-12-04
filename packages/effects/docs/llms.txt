@@ -44,8 +44,10 @@ When installed via npm, these docs live under `node_modules/@k8ordo/effects/docs
   `useAnimationFrame(running, callback)` calls back every frame.
   `usePolling(key | null, (key, signal) => Promise<ms | null>)`, where `key`
   is a string, number or boolean. `defineResource({ load })` returns a resource with
-  `refresh(key)`; `useResource(resource, key)` reads it with `use()` under a
-  `<Suspense>` and leaves the server's HTML to the fallback. Types:
+  `refresh(key)`, and is not a client module, so any module can define one —
+  one a Server Component imports included; `useResource(resource, key)` reads
+  it with `use()` under a `<Suspense>` in a Client Component and leaves the
+  server's HTML to the fallback. Types:
   `BroadcastChannelOptions`, `PollingKey`, `Resource`, `ResourceKey`,
   `ResourceOptions`, `ScrollDirection`, `ScrollDirectionOptions`.
 - `@k8ordo/effects/testing` — `resetResources()` empties every resource's

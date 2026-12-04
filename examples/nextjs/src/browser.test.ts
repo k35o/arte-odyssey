@@ -393,6 +393,16 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
     await context.close();
   });
 
+  it('lets a Server Component import the module that defines a resource', async () => {
+    const context = await newContext();
+    const html = await (await context.request.get(`${origin}/effects`)).text();
+
+    expect(html).toContain(
+      '<link rel="preload" href="/api/greeting?name=k8o" as="fetch" crossorigin=""/>',
+    );
+    await context.close();
+  });
+
   it('leaves a resource to the browser: the server’s HTML holds the fallback, and the browser loads it', async () => {
     const context = await newContext();
     const html = await (await context.request.get(`${origin}/effects`)).text();
