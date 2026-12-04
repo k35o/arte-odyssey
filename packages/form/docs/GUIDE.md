@@ -35,7 +35,8 @@ declaration, cheap enough to repeat on every render.
 
 ```ts
 // src/lib/talk-form.ts
-import { defineForm, field } from '@k8ordo/form';
+import { field } from '@k8ordo/field';
+import { defineForm } from '@k8ordo/form';
 
 export const talkForm = defineForm({
   fields: {
@@ -46,12 +47,18 @@ export const talkForm = defineForm({
 });
 ```
 
-`field` builds each declaration, and `defineForm` takes them together with the
-form's [rules](#checks-html-has-no-attribute-for). A declaration is plain,
-frozen data, and a builder refuses one that contradicts itself where it is
-written: an option its kind does not take, `min` above `max`, an enum with no
-values or a repeated one, a `pattern` the `v` flag rejects, a `default` the
-field's own constraints refuse — each as `field.<kind>: …`.
+`field`, from `@k8ordo/field` (this package exports none), builds each
+declaration, and `defineForm` takes them together with the form's
+[rules](#checks-html-has-no-attribute-for). A declaration is plain, frozen
+data, and a builder refuses one that contradicts itself where it is written
+— `@k8ordo/field`'s guide lists every kind and option. A form takes every
+kind and option, `password`, `file`, `required` and `messages` included,
+with one exception: a `boolean` that defaults to `true`. An unchecked box
+submits nothing, which reads as the default, so such a field could never be
+sent as `false`; it is a type error where written literally, and
+`defineForm` throws naming the field
+(`defineForm: field "open" is a boolean that defaults to true — …`), as it
+does for a shape no control can submit ([below](#nested-objects-and-repeated-rows)).
 
 Each kind derives the control that submits what it reads:
 
@@ -565,13 +572,13 @@ way by `row.field(key)`.
 ## A filter over a page state's URL
 
 A GET form that writes a page state's URL takes that state's url declaration
-as its fields. A declaration is the same data whichever package built it, so
-the form reads the state's:
+as its fields. A declaration is plain data, so the form reads the state's:
 
 ```ts
 // src/lib/product-list.ts
+import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
-import { definePageState, field } from '@k8ordo/state';
+import { definePageState } from '@k8ordo/state';
 
 export const listState = definePageState('product-list', {
   url: {
@@ -589,7 +596,9 @@ export const listForm = defineForm({ fields: listState.url });
 with no state. The form submits the names and spellings the state reads back:
 a text param as typed, a checked box as `true`, a checkbox group as a repeated
 param, and a blank number as an empty param, which reads as its `default`. A
-state declares no `messages`, so the form speaks the built-in words.
+url field's `messages` are the words the form shows for it, and one without
+speaks the built-in words. A state takes a `boolean` that defaults to `true`,
+which this form refuses, as above.
 
 ## Checkbox groups
 

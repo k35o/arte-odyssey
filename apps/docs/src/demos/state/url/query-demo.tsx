@@ -1,6 +1,7 @@
 'use client';
 
-import { definePageState, field } from '@k8ordo/state';
+import { field } from '@k8ordo/field';
+import { definePageState } from '@k8ordo/state';
 import { Code, FormControl, TextField } from '@k8ordo/ui';
 import { useState } from 'react';
 

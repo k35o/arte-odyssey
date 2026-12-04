@@ -111,6 +111,7 @@ versioning:
   fixed:
     - - '@k8ordo/color-scheme'
       - '@k8ordo/effects'
+      - '@k8ordo/field'
       - '@k8ordo/form'
       - '@k8ordo/framework'
       - '@k8ordo/i18n'

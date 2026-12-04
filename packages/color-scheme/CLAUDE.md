@@ -110,7 +110,8 @@ pnpm check         # check:write to auto-fix
   (`color-scheme`); the localStorage key it derives
   (`k8ordo-state:color-scheme`, `storageKey`) and `inlineRead()` are read
   from it, so nothing here spells the localStorage key or the row's JSON by
-  hand.
+  hand. Its one field is declared with `field` from `@k8ordo/field`, a
+  required peer beside `@k8ordo/state`, since state exports no builder.
 
 ## Layout
 

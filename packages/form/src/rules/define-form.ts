@@ -1,10 +1,27 @@
-import type { Field } from '@k8ordo/field';
+import type {
+  BooleanData,
+  Field,
+  FieldData,
+  ListData,
+  ObjectData,
+} from '@k8ordo/field';
 
 import { declaredOf } from '../declared';
 import type { FieldPathsOf } from '../paths';
 import type { Rule } from './rules';
 
-export type FormFieldsDeclaration = Readonly<Record<string, Field>>;
+// 既定 true の boolean は型で拒む。チェックの外れた箱は何も送らず、既定に読まれる
+type Submittable =
+  | Field<unknown, Exclude<FieldData, BooleanData | ListData | ObjectData>>
+  | Field<unknown, BooleanData & { readonly default?: false }>
+  | Field<unknown, ListData & { readonly item: Submittable }>
+  | Field<unknown, ObjectData & { readonly fields: FormFieldsDeclaration }>;
+
+/**
+ * The fields a form takes: declarations of `@k8ordo/field`, every kind, but
+ * no `boolean` that defaults to `true`.
+ */
+export type FormFieldsDeclaration = Readonly<Record<string, Submittable>>;
 
 /**
  * A form: its fields, and the checks HTML has no attribute for. `formFields`
@@ -21,8 +38,8 @@ export type FormDefinition<
 };
 
 /**
- * Defines a form from its fields — `field` from `@k8ordo/form`, or a page
- * state's url declaration for a GET form (`defineForm({ fields:
+ * Defines a form from its fields — built with `field` from `@k8ordo/field`,
+ * or a page state's url declaration for a GET form (`defineForm({ fields:
  * listState.url })`) — and its rules. A shape no control can submit is
  * refused here, by name.
  */

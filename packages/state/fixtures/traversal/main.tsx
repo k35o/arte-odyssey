@@ -1,7 +1,7 @@
+import { field } from '@k8ordo/field';
 import type { FC } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { field } from '../../src/fields';
 import { definePageState } from '../../src/page-state';
 import { useAppState } from '../../src/use-app-state';
 

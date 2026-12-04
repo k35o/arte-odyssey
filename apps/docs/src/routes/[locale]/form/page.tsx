@@ -59,7 +59,7 @@ export default function FormPage() {
           </>
         }
         directory="form"
-        install="@k8ordo/form"
+        install="@k8ordo/form @k8ordo/field"
         name="@k8ordo/form"
         tagline={m.form.tagline}
       />
