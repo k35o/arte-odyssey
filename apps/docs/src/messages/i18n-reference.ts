@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: '`@k8ordo/i18n`がexportする関数と型の一覧です。入口は1つで、Server ComponentとClient Componentのどちらからもimportできます。',
-  en: 'The functions and types `@k8ordo/i18n` exports, all from one entry point that Server Components and Client Components both import.',
+  ja: '`@k8ordo/i18n`がexportする関数と型の一覧です。`@k8ordo/i18n`はServer ComponentとClient Componentのどちらからもimportできます。Next.js向けの部品は`@k8ordo/i18n/next`からimportします。',
+  en: 'The functions and types `@k8ordo/i18n` exports. `@k8ordo/i18n` itself is imported from Server Components and Client Components alike; the parts for Next.js come from `@k8ordo/i18n/next`.',
 });
 
 export const defineLocalesSummary = message({
@@ -10,14 +10,9 @@ export const defineLocalesSummary = message({
   en: 'Defines the app’s locale set. Everything that needs the list of locales reads it from this value.',
 });
 
-export const defineLocalesDefinitions = message({
-  ja: 'ロケールのタグをキーに、そのロケールの`timeZone`と`dir`を値にしたオブジェクト。タグはBCP 47で書きます。書いた順が`all`の順になります。',
-  en: 'An object keyed by locale tag. Each value holds that locale’s `timeZone` and `dir`. Tags are BCP 47, and the order written is the order of `all`.',
-});
-
 export const defineLocalesOptions = message({
-  ja: '既定のロケールを選ぶオプション。`LocalesOptions`を見てください。',
-  en: 'The option that picks the default locale. See `LocalesOptions`.',
+  ja: 'ロケールの一覧`locales`と、既定のロケール`default`を持つオブジェクト。`LocalesOptions`を見てください。',
+  en: 'An object with the list of locales, `locales`, and the default locale, `default`. See `LocalesOptions`.',
 });
 
 export const defineLocalesReturns = message({
@@ -35,8 +30,8 @@ export const defineLocalesCaveats = [
     en: 'The set is registered on `globalThis`, and `message` reads the default locale from there. The set defined last wins, so call it once per app.',
   }),
   message({
-    ja: 'キーはリテラル型のまま推論されます。`as const`は要りません。',
-    en: 'The keys are inferred as literal types. No `as const` is needed.',
+    ja: '`locales`のキーはリテラル型のまま推論されます。`as const`は要りません。',
+    en: 'The keys of `locales` are inferred as literal types. No `as const` is needed.',
   }),
 ] as const;
 
@@ -71,8 +66,8 @@ export const localesNegotiate = message({
 });
 
 export const localesNegotiateRequest = message({
-  ja: 'リクエストのヘッダーからロケールを選びます。`options.chosen`の値を先に使い、次に`Accept-Language`を読みます。`Request`のほか、`headers`を持つオブジェクトを渡せます。',
-  en: 'Picks a locale from a request’s headers: the value of `options.chosen` first, then `Accept-Language`. It takes a `Request`, or any object with `headers`.',
+  ja: 'リクエストのヘッダーからロケールを選びます。`options.chosen`の値を先に使い、次に`Accept-Language`のタグを重みの大きい順に読みます。`Request`のほか、`headers`を持つオブジェクトを渡せます。',
+  en: 'Picks a locale from a request’s headers: the value of `options.chosen` first, then the tags of `Accept-Language`, highest weight first. It takes a `Request`, or any object with `headers`.',
 });
 
 export const localesLocalize = message({
@@ -85,14 +80,14 @@ export const localesDelocalize = message({
   en: 'Takes the leading locale segment off and returns a `Delocalized`.',
 });
 
-export const localesParamsSchema = message({
+export const localesParams = message({
   ja: '`[locale]`の区間の宣言。`field.object({ locale: field.enum(all, { required: true }) })`で、集合に無いロケールを拒みます。データなので、それ自体はロケールを設定しません。',
   en: 'The `[locale]` segment’s declaration, `field.object({ locale: field.enum(all, { required: true }) })`, which refuses a locale outside the set. It is data, and sets no locale itself.',
 });
 
 export const localesGetLocale = message({
-  ja: '今のロケール。ブラウザではURLの先頭の区間、サーバーでは`[locale]`のルートが受け付けたか`run`に渡したロケールです。どちらも無ければ既定のロケールです。',
-  en: 'The current locale: in the browser, the first segment of the URL; on the server, the locale a `[locale]` route accepted or `run` was given. When neither names one, the default.',
+  ja: '今のロケール。ブラウザではURLの先頭の区間、サーバーでは`[locale]`のルートが受け付けたか`run`に渡したロケールです。Next.jsでは最上位のレイアウトの`[locale]`です。どれも無ければ既定のロケールです。',
+  en: 'The current locale: in the browser, the first segment of the URL; on the server, the locale a `[locale]` route accepted or `run` was given. Under Next.js, the root layout’s `[locale]`. When none names one, the default.',
 });
 
 export const localesRun = message({
@@ -182,8 +177,8 @@ export const messageCaveats = [
     en: 'Once `Register` carries the locale type, a declaration missing a locale is a type error. A missing locale the types did not catch throws a `TypeError` such as `message: no text for "en" in ["ja"]` where the message is read.',
   }),
   message({
-    ja: 'どこにもロケールが指定されていないときは、既定のロケールの文を返します。集合が定義されていないところで呼ぶと、`message: no locale set is defined here`のエラーになります。',
-    en: 'When nothing names a locale, it returns the default locale’s text. Called where no set is defined, it throws `message: no locale set is defined here`.',
+    ja: 'どこにもロケールが指定されていないときは、既定のロケールの文を返します。集合が定義されていないところで呼ぶと、`message: no locale set is defined in this browser`（サーバーでは`on this server`）のエラーになります。エラー文は、集合を定義するモジュールをどこでimportするかを案内します。',
+    en: 'When nothing names a locale, it returns the default locale’s text. Called where no set is defined, it throws `message: no locale set is defined in this browser` (`on this server` on a server), naming where to import the module that defines the set.',
   }),
   message({
     ja: '引数の型は、型注釈を書いたロケールの関数から推論されます。どこにも書かないと`unknown`になります。少なくとも1つに書くか、`message<[name: string]>({ … })`のように型引数で渡します。',
@@ -214,53 +209,6 @@ export const messageTypeCaveats = [
   message({
     ja: '関数なので、Server ComponentからClient Componentへpropsで渡せません。Server Componentで呼び、結果の文字列を渡します。',
     en: 'It is a function, so it cannot be passed as a prop from a Server Component to a Client Component. Call it in the Server Component and pass the string.',
-  }),
-] as const;
-
-export const parseSummary = message({
-  ja: '`Accept-Language`ヘッダーを、`negotiate`に渡せるタグの並びにします。',
-  en: 'Turns an `Accept-Language` header into a list of tags for `negotiate`.',
-});
-
-export const parseHeader = message({
-  ja: "ヘッダーの値。`request.headers.get('accept-language')`をそのまま渡せます。",
-  en: "The header’s value. `request.headers.get('accept-language')` can be passed as it is.",
-});
-
-export const parseReturns = message({
-  ja: '重みの大きい順に並べたタグ。ヘッダーが無いか空白だけなら空の配列。',
-  en: 'The tags, highest weight first. An empty array for a missing or blank header.',
-});
-
-export const parseCaveats = [
-  message({
-    ja: '重みが同じタグは、ヘッダーの順を保ちます。重みが0以下のタグと`*`は除きます。',
-    en: 'Tags of equal weight keep the header’s order. Tags weighted 0 or less, and `*`, are dropped.',
-  }),
-  message({
-    ja: 'タグそのものは確かめません。BCP 47ではないタグは`negotiate`が読み飛ばします。',
-    en: 'The tags themselves are not checked. `negotiate` skips a tag that is not BCP 47.',
-  }),
-] as const;
-
-export const currentSummary = message({
-  ja: '`defineLocales`で定義した集合から、今のロケールを返します。アプリの集合をimportできないライブラリが使います。',
-  en: 'Returns the current locale from the set `defineLocales` defined. It is for a library that cannot import the app’s set.',
-});
-
-export const currentReturns = message({
-  ja: '指定されたロケール。無ければ集合の既定のロケール。集合が定義されていない環境では`null`。',
-  en: 'The locale named, or else the set’s default. `null` in an environment where no set has been defined.',
-});
-
-export const currentCaveats = [
-  message({
-    ja: '`@k8ordo/ui`のコンポーネントは、自分が表示する文言のロケールをこれで決めます。',
-    en: '`@k8ordo/ui` picks the locale of its built-in text with this.',
-  }),
-  message({
-    ja: 'アプリのコードでは、集合の型が付く`locales.getLocale()`を使います。',
-    en: 'App code uses `locales.getLocale()`, which is typed by the set.',
   }),
 ] as const;
 
@@ -302,24 +250,29 @@ export const localeOfSummary = message({
   en: 'The union of a set’s tags. It is also what `Register`’s `locale` is set to.',
 });
 
-export const localeDefinitionSummary = message({
+export const localeSettingsSummary = message({
   ja: 'ロケールごとに書く情報の型です。どちらも実行環境からは導かず、アプリが書きます。',
   en: 'What the app states for each locale. Neither value is derived from the runtime.',
 });
 
-export const localeDefinitionTimeZone = message({
+export const localeSettingsTimeZone = message({
   ja: 'そのロケールの日付を表示するIANAのタイムゾーン。サーバーでもブラウザでも同じタイムゾーンで表示するので、日付がずれません。',
   en: 'The IANA time zone the locale’s dates are shown in. The server and every browser use the same one, so a date reads the same on both.',
 });
 
-export const localeDefinitionDir = message({
+export const localeSettingsDir = message({
   ja: 'そのロケールの文字の向き。`<html dir>`に使います。',
   en: 'The direction the locale’s text runs in, for `<html dir>`.',
 });
 
 export const localesOptionsSummary = message({
-  ja: '`defineLocales`の2つ目の引数の型です。',
-  en: 'The type of `defineLocales`’ second argument.',
+  ja: '`defineLocales`に渡すオブジェクトの型です。',
+  en: 'The type of the object `defineLocales` takes.',
+});
+
+export const localesOptionsLocales = message({
+  ja: 'ロケールのタグをキーに、そのロケールの`timeZone`と`dir`を値にしたオブジェクト。タグはBCP 47で書きます。書いた順が`all`の順になります。',
+  en: 'An object keyed by locale tag. Each value holds that locale’s `timeZone` and `dir`. Tags are BCP 47, and the order written is the order of `all`.',
 });
 
 export const localesOptionsDefault = message({
@@ -363,3 +316,40 @@ export const dateTimeOptionsCaveats = [
     en: 'A `timeZone` forced through with `as` is overridden by the locale’s.',
   }),
 ] as const;
+
+export const acceptSummary = message({
+  ja: '最上位のレイアウトの`[locale]`を、このリクエストの残りのために読みます。asyncのServer Componentと`generateMetadata`は、最初にこれを待ちます。',
+  en: 'Reads the root layout’s `[locale]` for the rest of the request. An async Server Component and `generateMetadata` await it first.',
+});
+
+export const acceptCaveats = [
+  message({
+    ja: '待たずに`await`の後で文言を読むと、`@k8ordo/i18n/next: text was read after an await`で始まるエラーになります。',
+    en: 'Text read after an `await` without it throws an error starting `@k8ordo/i18n/next: text was read after an await`.',
+  }),
+  message({
+    ja: 'Server ActionとRoute Handlerの中で呼ぶと、`accept: not inside a Server Component render`で始まるエラーになります。そこでは`locales.run`を使います。',
+    en: 'Called in a Server Action or a Route Handler, it throws an error starting `accept: not inside a Server Component render`. Use `locales.run` there.',
+  }),
+  message({
+    ja: '集合に無い`[locale]`は`notFound()`になります。',
+    en: 'A `[locale]` outside the set is `notFound()`.',
+  }),
+] as const;
+
+export const localeProviderSummary = message({
+  ja: '最上位のレイアウトの`[locale]`を、その下のClient Componentに渡します。`app/[locale]/layout.tsx`で、`<body>`の中を1回だけ包みます。',
+  en: 'Hands the root layout’s `[locale]` to the Client Components below it. Placed once, around `<body>`’s children in `app/[locale]/layout.tsx`.',
+});
+
+export const localeProviderCaveats = [
+  message({
+    ja: 'ブラウザのClient Componentは、URLではなく`LocaleProvider`が最後に描いたロケールを読みます。Next.jsはソフトナビゲーションで次のページを描く間も、URLを前のページのままにするからです。',
+    en: 'A Client Component in the browser reads the locale `LocaleProvider` last rendered, not the URL: Next.js keeps the URL on the page being left while it renders the next one in a soft navigation.',
+  }),
+] as const;
+
+export const resetLocalesSummary = message({
+  ja: '`defineLocales`が`globalThis`に登録した集合と、サーバーでロケールを持つストレージを消します。後に動くものは、集合を定義していないアプリとして読みます。',
+  en: 'Forgets the set `defineLocales` registered on `globalThis` and the server’s storage of the locale, so what runs next reads as an app that defines no set.',
+});

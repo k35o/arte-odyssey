@@ -93,6 +93,7 @@ export * as i18nGetStarted from './i18n-get-started';
 export * as i18nLocales from './i18n-locales';
 export * as i18nMessages from './i18n-messages';
 export * as i18nFormatting from './i18n-formatting';
+export * as i18nNextjs from './i18n-nextjs';
 export * as i18nRouting from './i18n-routing';
 export * as i18nSwitch from './i18n-switch';
 export * as i18nNegotiate from './i18n-negotiate';

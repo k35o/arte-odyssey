@@ -81,8 +81,8 @@ export const serverCall = message({
 });
 
 export const serverSet = message({
-  ja: 'ロケールを設定するのは`locales.run`と`locales.paramsSchema`です。使い方は',
-  en: '`locales.run` and `locales.paramsSchema` set it. How to use them is covered in ',
+  ja: 'ロケールを設定するのは`locales.run`と`locales.params`です。使い方は',
+  en: '`locales.run` and `locales.params` set it. How to use them is covered in ',
 });
 
 export const serverFramework = message({
@@ -101,8 +101,8 @@ export const clientCallout = message({
 });
 
 export const clientSame = message({
-  ja: 'Client Componentでも書き方は同じです。ブラウザではURLの先頭の区間を読むので、プロバイダでロケールを渡す必要も、フックで読み出す必要もありません。',
-  en: 'A Client Component calls it the same way. In the browser a message reads the first segment of the URL, so there is no provider to pass the locale down and no hook to read it with.',
+  ja: 'Client Componentでも書き方は同じです。ブラウザではURLの先頭の区間を読むので、プロバイダでロケールを渡す必要も、フックで読み出す必要もありません。Next.jsだけは、レイアウトに`LocaleProvider`を1つ置きます。',
+  en: 'A Client Component calls it the same way. In the browser a message reads the first segment of the URL, so there is no provider to pass the locale down and no hook to read it with. Next.js alone takes one `LocaleProvider` in its layout.',
 });
 
 export const clientBoundary = message({

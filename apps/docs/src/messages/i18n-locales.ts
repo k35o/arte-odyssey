@@ -218,8 +218,8 @@ export const membersLocalize = message({
 });
 
 export const membersParams = message({
-  ja: '`paramsSchema`と`run`、`getLocale`：`[locale]`の宣言と、今のロケールを設定して読むためのもの。詳しくは',
-  en: '`paramsSchema`, `run` and `getLocale`: the `[locale]` declaration, and setting and reading the current locale. See ',
+  ja: '`params`と`run`、`getLocale`：`[locale]`の宣言と、今のロケールを設定して読むためのもの。詳しくは',
+  en: '`params`, `run` and `getLocale`: the `[locale]` declaration, and setting and reading the current locale. See ',
 });
 
 export const membersStatic = message({

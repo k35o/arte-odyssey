@@ -9,14 +9,16 @@ import styles from '../../../../styles/pages/i18n/reference.module.css';
 
 const t = m.i18nReference;
 const FROM = '@k8ordo/i18n';
+const FROM_NEXT = '@k8ordo/i18n/next';
+const FROM_TESTING = '@k8ordo/i18n/testing';
 
-const DEFINE_EXAMPLE = `export const locales = defineLocales(
-  {
+const DEFINE_EXAMPLE = `export const locales = defineLocales({
+  locales: {
     ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
     en: { timeZone: 'America/New_York', dir: 'ltr' },
   },
-  { default: 'en' },
-);`;
+  default: 'en',
+});`;
 
 const MESSAGE_EXAMPLE = `export const home = message({ ja: 'ホーム', en: 'Home' });
 
@@ -25,8 +27,17 @@ export const greeting = message({
   en: (name) => \`Hello, \${name}\`,
 });`;
 
-const PARSE_EXAMPLE = `parseAcceptLanguage('en-US;q=0.8, ja, en;q=0.9');
-// ['ja', 'en', 'en-US']`;
+const ACCEPT_EXAMPLE = `export default async function NewsPage() {
+  await accept();
+  const news = await loadNews();
+  return <h1>{title()}</h1>;
+}`;
+
+const PROVIDER_EXAMPLE = `<html dir={locales.definitions[locale].dir} lang={locale}>
+  <body>
+    <LocaleProvider>{children}</LocaleProvider>
+  </body>
+</html>`;
 
 export default function I18nReferencePage() {
   return (
@@ -38,13 +49,8 @@ export default function I18nReferencePage() {
         name="defineLocales"
         params={[
           {
-            name: 'definitions',
-            type: 'Record<string, LocaleDefinition>',
-            description: t.defineLocalesDefinitions,
-          },
-          {
             name: 'options',
-            type: 'LocalesOptions<D>',
+            type: 'LocalesOptions<S, D>',
             description: t.defineLocalesOptions,
           },
         ]}
@@ -53,9 +59,8 @@ export default function I18nReferencePage() {
           description: t.defineLocalesReturns,
         }}
         signature={`defineLocales(
-  definitions: Record<string, LocaleDefinition>,
-  options?: LocalesOptions<D>,
-): Locales<L, D>`}
+  options: LocalesOptions<S, D>,
+): Locales<keyof S & string, D>`}
         summary={t.defineLocalesSummary}
       >
         <CodeBlock code={DEFINE_EXAMPLE} lang="ts" title="src/i18n.ts" />
@@ -67,7 +72,7 @@ export default function I18nReferencePage() {
           { name: 'all', type: 'readonly L[]', description: t.localesAll },
           {
             name: 'definitions',
-            type: 'Readonly<Record<L, LocaleDefinition>>',
+            type: 'Readonly<Record<L, LocaleSettings>>',
             description: t.localesDefinitions,
           },
           { name: 'default', type: 'D', description: t.localesDefault },
@@ -97,9 +102,9 @@ export default function I18nReferencePage() {
             description: t.localesDelocalize,
           },
           {
-            name: 'paramsSchema',
+            name: 'params',
             type: 'Field<{ locale: L }, ObjectData>',
-            description: t.localesParamsSchema,
+            description: t.localesParams,
           },
           {
             name: 'getLocale',
@@ -123,7 +128,7 @@ export default function I18nReferencePage() {
         signature={`type Locales<L extends string, D extends L> =
   IntlFormats & {
     all: readonly L[];
-    definitions: Readonly<Record<L, LocaleDefinition>>;
+    definitions: Readonly<Record<L, LocaleSettings>>;
     default: D;
     is: (value: unknown) => value is L;
     negotiate: (
@@ -135,7 +140,7 @@ export default function I18nReferencePage() {
     ) => L;
     localize: (pathname: string, locale: L) => string;
     delocalize: (pathname: string) => Delocalized<L>;
-    paramsSchema: Field<{ locale: L }, ObjectData>;
+    params: Field<{ locale: L }, ObjectData>;
     getLocale: () => L;
     run: <T>(locale: L, fn: () => T) => T;
   };`}
@@ -237,38 +242,6 @@ function message<A extends readonly unknown[]>(
       />
 
       <ApiEntry
-        caveats={t.parseCaveats}
-        from={FROM}
-        id="parse-accept-language"
-        name="parseAcceptLanguage"
-        params={[
-          {
-            name: 'header',
-            type: 'string | null',
-            description: t.parseHeader,
-          },
-        ]}
-        returns={{ type: 'string[]', description: t.parseReturns }}
-        signature="parseAcceptLanguage(header: string | null): string[]"
-        summary={t.parseSummary}
-      >
-        <CodeBlock code={PARSE_EXAMPLE} lang="ts" />
-      </ApiEntry>
-
-      <ApiEntry
-        caveats={t.currentCaveats}
-        from={FROM}
-        id="current-locale"
-        name="currentLocale"
-        returns={{
-          type: 'RegisteredLocale | null',
-          description: t.currentReturns,
-        }}
-        signature="currentLocale(): RegisteredLocale | null"
-        summary={t.currentSummary}
-      />
-
-      <ApiEntry
         caveats={t.registerCaveats}
         from={FROM}
         id="register"
@@ -316,32 +289,36 @@ function message<A extends readonly unknown[]>(
           {
             name: 'timeZone',
             type: 'string',
-            description: t.localeDefinitionTimeZone,
+            description: t.localeSettingsTimeZone,
           },
           {
             name: 'dir',
             type: "'ltr' | 'rtl'",
-            description: t.localeDefinitionDir,
+            description: t.localeSettingsDir,
           },
         ]}
         from={FROM}
-        id="locale-definition"
-        name="LocaleDefinition"
-        signature={`type LocaleDefinition = {
+        id="locale-settings"
+        name="LocaleSettings"
+        signature={`type LocaleSettings = {
   timeZone: string;
   dir: 'ltr' | 'rtl';
 };`}
-        summary={t.localeDefinitionSummary}
+        summary={t.localeSettingsSummary}
       />
 
       <ApiEntry
         fields={[
+          { name: 'locales', type: 'S', description: t.localesOptionsLocales },
           { name: 'default', type: 'D', description: t.localesOptionsDefault },
         ]}
         from={FROM}
         id="locales-options"
         name="LocalesOptions"
-        signature="type LocalesOptions<D extends string> = { default?: D };"
+        signature={`type LocalesOptions<
+  S extends Readonly<Record<string, LocaleSettings>>,
+  D extends keyof S & string,
+> = { locales: S; default?: D };`}
         summary={t.localesOptionsSummary}
       />
 
@@ -394,6 +371,44 @@ function message<A extends readonly unknown[]>(
   timeZone?: never;
 };`}
         summary={t.dateTimeOptionsSummary}
+      />
+
+      <ApiEntry
+        caveats={t.acceptCaveats}
+        from={FROM_NEXT}
+        id="accept"
+        name="accept"
+        signature="accept(): Promise<void>"
+        summary={t.acceptSummary}
+      >
+        <CodeBlock
+          code={ACCEPT_EXAMPLE}
+          lang="tsx"
+          title="src/app/[locale]/news/page.tsx"
+        />
+      </ApiEntry>
+
+      <ApiEntry
+        caveats={t.localeProviderCaveats}
+        from={FROM_NEXT}
+        id="locale-provider"
+        name="LocaleProvider"
+        signature="function LocaleProvider(props: { children: ReactNode }): Promise<ReactNode>"
+        summary={t.localeProviderSummary}
+      >
+        <CodeBlock
+          code={PROVIDER_EXAMPLE}
+          lang="tsx"
+          title="src/app/[locale]/layout.tsx"
+        />
+      </ApiEntry>
+
+      <ApiEntry
+        from={FROM_TESTING}
+        id="reset-locales"
+        name="resetLocales"
+        signature="resetLocales(): void"
+        summary={t.resetLocalesSummary}
       />
     </DocPage>
   );

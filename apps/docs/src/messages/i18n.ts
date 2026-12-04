@@ -93,6 +93,11 @@ export const navNegotiate = message({
   en: 'Negotiation',
 });
 
+export const navNextjs = message({
+  ja: 'Next.js',
+  en: 'Next.js',
+});
+
 export const navTesting = message({
   ja: 'テスト',
   en: 'Testing',

@@ -44,14 +44,16 @@ const MESSAGE_ROWS: readonly MessageRow[] = generated.messages.map(
 const LOCALES = `import { defineLocales } from '@k8ordo/i18n';
 
 export const locales = defineLocales({
-  ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
-  en: { timeZone: 'UTC', dir: 'ltr' },
+  locales: {
+    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+    en: { timeZone: 'UTC', dir: 'ltr' },
+  },
 });`;
 
 const JAPANESE_ONLY = `import { defineLocales } from '@k8ordo/i18n';
 
 export const locales = defineLocales({
-  ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+  locales: { ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' } },
 });`;
 
 const FRENCH = `import type { Messages } from '@k8ordo/ui/i18n';
@@ -69,8 +71,10 @@ import { registerMessages } from '@k8ordo/ui/i18n';
 import { fr } from './messages/ui-fr';
 
 export const locales = defineLocales({
-  ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
-  fr: { timeZone: 'Europe/Paris', dir: 'ltr' },
+  locales: {
+    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+    fr: { timeZone: 'Europe/Paris', dir: 'ltr' },
+  },
 });
 
 registerMessages('fr', fr);`;
@@ -132,7 +136,7 @@ export default function UiI18nPage() {
         <CodeBlock
           code={REGISTER}
           lang="ts"
-          marks={{ 11: 'highlight' }}
+          marks={{ 13: 'highlight' }}
           title="src/i18n.ts"
         />
         <p>

@@ -42,8 +42,10 @@ const REGISTER = `import { en, registerMessages } from '@k8ordo/form/i18n';
 import { defineLocales } from '@k8ordo/i18n';
 
 export const locales = defineLocales({
-  ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
-  en: { timeZone: 'UTC', dir: 'ltr' },
+  locales: {
+    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+    en: { timeZone: 'UTC', dir: 'ltr' },
+  },
 });
 
 registerMessages('en', { ...en, valueMissing: () => 'Required.' });`;
@@ -139,7 +141,7 @@ export default function FormErrorsPage() {
         <CodeBlock
           code={REGISTER}
           lang="ts"
-          marks={{ 9: 'highlight' }}
+          marks={{ 11: 'highlight' }}
           title="src/i18n.ts"
         />
         <p>
