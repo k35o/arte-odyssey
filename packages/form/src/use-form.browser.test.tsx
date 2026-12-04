@@ -1515,6 +1515,32 @@ describe('useForm in a browser', () => {
     ]);
   });
 
+  it('empties a control whose value a later render leaves out', async () => {
+    const screen = await render(
+      <StartedFilter
+        values={{
+          q: 'shoes',
+          page: 2,
+          inStock: true,
+          sort: 'old',
+          tags: ['sale'],
+        }}
+      />,
+    );
+
+    await screen.rerender(
+      <StartedFilter
+        values={{ q: '', page: 1, inStock: false, sort: undefined, tags: [] }}
+      />,
+    );
+
+    await expect.poll(() => valueOf('q')).toBe('');
+    expect(valueOf('page')).toBe('1');
+    expect(checkedOf('in stock')).toBe(false);
+    expect(valueOf('sort')).toBe('');
+    expect(checkedOf('sale')).toBe(false);
+  });
+
   it('keeps what the person typed when a later render starts from the same values', async () => {
     const values: FilterValues = {
       q: 'shoes',

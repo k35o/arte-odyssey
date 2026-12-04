@@ -459,8 +459,13 @@ export const useForm = <Inputs, Arrays>(
   // 書いた既定値に追従する。layout effect なのは、描画と、reset の 1 タスク後に
   // isDirty を DOM から読み直すのより先に済ませるため
   useLayoutEffect(() => {
-    writeEchoToSelects(formRef.current, lookup, values);
-  }, [lookup, values]);
+    writeEchoToSelects(
+      formRef.current,
+      lookup,
+      values,
+      state.values !== undefined,
+    );
+  }, [lookup, values, state.values]);
 
   // 始める値が変わったら、フォームをその値に戻す。React は描画で input と
   // checkbox の既定値を書き換え、select の既定値は上で書いたので、reset が
@@ -1031,6 +1036,7 @@ const writeEchoToSelects = (
   form: HTMLFormElement | null,
   fields: Fields,
   values: FormState['values'],
+  echoed: boolean,
 ): void => {
   if (form === null || values === undefined) {
     return;
@@ -1046,16 +1052,17 @@ const writeEchoToSelects = (
     }
     // disabled の select（fieldset ごと disabled なものも）は何も送っていないが、
     // チェックボックス群の欄は送らなくても [] で返り、エコーからは見分けられない。
-    // 未選択と読むと既定値を消してしまう
-    if (element.matches(':disabled')) {
+    // 未選択と読むと既定値を消してしまう。始める値は全部の欄の値なので見分けは要らない
+    if (echoed && element.matches(':disabled')) {
       continue;
     }
-    // エコーに無いのは送信時に無かった select で、これも何も送っていない
-    const echoed = values[element.name];
-    if (echoed === undefined) {
+    // エコーに無いのは送信時に無かった select で、これも何も送っていない。
+    // 始める値に無いのは、選んでいない select
+    const value = values[element.name];
+    if (echoed && value === undefined) {
       continue;
     }
-    const chosen = new Set([echoed].flat());
+    const chosen = new Set(value === undefined ? [] : [value].flat());
     for (const option of element.options) {
       option.defaultSelected = chosen.has(option.value);
     }
