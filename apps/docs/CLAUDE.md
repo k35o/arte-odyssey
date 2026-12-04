@@ -326,7 +326,7 @@ export default function RouterLinksPage() {
   `DocSection`, `DocSubsection`, `Playground` and `ApiEntry` children.
 - A package's guide documents that package alone. What it does together with
   another package of the family — `@k8ordo/framework` handing a page its
-  `search` or `request.cookies`, say — belongs in that other package's guide,
+  `search` or seeding its states, say — belongs in that other package's guide,
   not here; a page here may name it in one sentence. A framework outside the
   family has no guide here to host it, so wiring the package into one gets a
   page of the package's own (`/state/nextjs`). A `get-started` page is
