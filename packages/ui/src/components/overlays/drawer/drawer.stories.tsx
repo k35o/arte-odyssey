@@ -97,6 +97,31 @@ export const Description = meta.story({
   },
 });
 
+// 見出しを描かないときは label が名前になる。閉じるボタンも無く、Escape と
+// 枠外で閉じる
+export const Labelled = meta.story({
+  args: {
+    defaultOpen: true,
+    label: 'メニュー',
+    children: (
+      <nav className={styles.nav}>
+        <a className={styles.link} href="/">
+          ホーム
+        </a>
+      </nav>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('dialog', { name: 'メニュー' }),
+    ).toBeInTheDocument();
+    await expect(canvas.queryByRole('heading')).not.toBeInTheDocument();
+    await expect(
+      canvas.queryByRole('button', { name: '閉じる' }),
+    ).not.toBeInTheDocument();
+  },
+});
+
 export const Uncontrolled = meta.story({
   play: async ({ canvas }) => {
     await waitFor(() => {

@@ -1926,12 +1926,6 @@
       "category": "overlays",
       "props": [
         {
-          "name": "title",
-          "types": ["ReactNode"],
-          "defaultValue": null,
-          "required": true
-        },
-        {
           "name": "children",
           "types": ["ReactNode"],
           "defaultValue": null,
@@ -1952,6 +1946,12 @@
         {
           "name": "isOpen",
           "types": ["boolean"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
+          "name": "label",
+          "types": ["string"],
           "defaultValue": null,
           "required": false
         },
@@ -1977,6 +1977,12 @@
           "name": "side",
           "types": ["DrawerSide"],
           "defaultValue": "'right'",
+          "required": false
+        },
+        {
+          "name": "title",
+          "types": ["ReactNode"],
+          "defaultValue": null,
           "required": false
         }
       ],

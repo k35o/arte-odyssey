@@ -2444,13 +2444,14 @@ Props:
 
 A panel that slides in from the left or right edge of the screen, in a
 `<dialog>` like `Dialog`. `title` is drawn as an `h2` heading with a close
-button and names the drawer, and `description`, drawn above the children, is
-the only text it is described by. The body scrolls on its own below the
-heading. Opening and closing follow `Dialog`'s rules: `renderTrigger` draws a
-button that opens it without JavaScript, or `isOpen` opens it from state;
-`onChange` reports a close the drawer made itself and an open its trigger
-made, never a change of `isOpen`, and the children stay mounted while it is
-closed.
+button and names the drawer; a drawer that draws no heading is named by
+`label` instead (one or the other, never both). `description`, drawn above
+the children, is the only text it is described by. The body scrolls on its own
+below the heading. Opening and closing follow `Dialog`'s rules: `renderTrigger`
+draws a button that opens it without JavaScript, or `isOpen` opens it from
+state; `onChange` reports a close the drawer made itself and an open its
+trigger made, never a change of `isOpen`, and the children stay mounted while
+it is closed.
 
 ```tsx
 import { Button, Drawer } from '@k8ordo/ui';
@@ -2466,19 +2467,24 @@ import { Button, Drawer } from '@k8ordo/ui';
 <Drawer isOpen={open} onChange={setOpen} side="left" title="Menu">
   Content
 </Drawer>;
+
+<Drawer isOpen={open} label="Filters" onChange={setOpen}>
+  Content
+</Drawer>;
 ```
 
 Props:
 
-- `title`: `ReactNode` (required)
 - `children`: `ReactNode`
 - `defaultOpen`: `boolean`
 - `description`: `ReactNode`
 - `isOpen`: `boolean`
+- `label`: `string`
 - `onChange`: `(isOpen: boolean) => void`
 - `ref`: `Ref<HTMLDialogElement>`
 - `renderTrigger`: `(props: DrawerTriggerProps) => ReactNode`
 - `side`: `DrawerSide` (default: `'right'`)
+- `title`: `ReactNode`
 
 ### Popover
 

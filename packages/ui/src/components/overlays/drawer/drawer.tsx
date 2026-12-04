@@ -16,38 +16,49 @@ export const Drawer: FC<
   PropsWithChildren<
     (
       | {
-          isOpen: boolean;
-          renderTrigger?: never;
+          /** The heading (`h2`) drawn with a close button. It names the drawer. */
+          title: ReactNode;
+          label?: never;
         }
       | {
-          isOpen?: undefined;
-          /**
-           * The button that opens the drawer, drawn just before it. Spread the
-           * props onto a `<button>` (or `Button`): they open the drawer with
-           * `command="show-modal"`, so it opens before hydration and without
-           * JavaScript. Not with `isOpen`, which only its owner changes.
-           */
-          renderTrigger?: (props: DrawerTriggerProps) => ReactNode;
+          /** The drawer's name when it draws no heading. */
+          label: string;
+          title?: never;
         }
-    ) & {
-      /** The heading (`h2`) drawn with a close button. It names the drawer. */
-      title: ReactNode;
-      side?: DrawerSide;
-      /** Drawn above the children; the only text the drawer is described by. */
-      description?: ReactNode;
-      defaultOpen?: boolean;
-      /**
-       * Called with `false` when the drawer closes while it is meant to be open
-       * (Escape, the close button, a press outside it), and with `true` when
-       * its trigger or `showModal()` opens it while uncontrolled. Never called
-       * when `isOpen` changes or an `<Activity>` hides it.
-       */
-      onChange?: (isOpen: boolean) => void;
-      ref?: Ref<HTMLDialogElement>;
-    }
+    ) &
+      (
+        | {
+            isOpen: boolean;
+            renderTrigger?: never;
+          }
+        | {
+            isOpen?: undefined;
+            /**
+             * The button that opens the drawer, drawn just before it. Spread the
+             * props onto a `<button>` (or `Button`): they open the drawer with
+             * `command="show-modal"`, so it opens before hydration and without
+             * JavaScript. Not with `isOpen`, which only its owner changes.
+             */
+            renderTrigger?: (props: DrawerTriggerProps) => ReactNode;
+          }
+      ) & {
+        side?: DrawerSide;
+        /** Drawn above the children; the only text the drawer is described by. */
+        description?: ReactNode;
+        defaultOpen?: boolean;
+        /**
+         * Called with `false` when the drawer closes while it is meant to be open
+         * (Escape, the close button, a press outside it), and with `true` when
+         * its trigger or `showModal()` opens it while uncontrolled. Never called
+         * when `isOpen` changes or an `<Activity>` hides it.
+         */
+        onChange?: (isOpen: boolean) => void;
+        ref?: Ref<HTMLDialogElement>;
+      }
   >
 > = ({
   title,
+  label,
   side = 'right',
   description,
   isOpen,
@@ -67,21 +78,24 @@ export const Drawer: FC<
       {renderTrigger?.({ command: 'show-modal', commandfor: dialogId })}
       <Modal
         aria-describedby={description === undefined ? undefined : descriptionId}
-        aria-labelledby={titleId}
+        aria-labelledby={title === undefined ? undefined : titleId}
         defaultOpen={defaultOpen}
         id={dialogId}
         isOpen={isOpen}
+        label={label}
         onChange={onChange}
         ref={ref}
         side={side}
       >
         <div className={styles.root}>
-          <ModalHeader
-            closeSide={side}
-            dialogId={dialogId}
-            title={title}
-            titleId={titleId}
-          />
+          {title === undefined ? null : (
+            <ModalHeader
+              closeSide={side}
+              dialogId={dialogId}
+              title={title}
+              titleId={titleId}
+            />
+          )}
           <div className={styles.content}>
             {description === undefined ? null : (
               <div className={styles.description} id={descriptionId}>
