@@ -4,7 +4,6 @@ import type { FC } from 'react';
 import { describe, expect, it, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-react';
 
-import { useAsyncCheck } from './async-check';
 import { formFields } from './derive/form-fields';
 import { HiddenValue } from './hidden-value';
 import { parseForm } from './parse/parse-form';
@@ -362,18 +361,69 @@ const AsyncSlug: FC<{
   check?: (value: string) => Promise<string | undefined>;
 }> = ({ check = checkTaken }) => {
   const form = useForm(asyncFields, NO_STATE);
-  const slug = form.field('slug');
-  const taken = useAsyncCheck(check, form.revalidate);
+  const slug = form.field('slug', { check });
 
   return (
     <form {...form.props}>
-      <input aria-label="slug" {...slug.input} {...taken.props} />
+      <input aria-label="slug" {...slug.input} />
       <p data-testid="slug-error">{slug.error ?? ''}</p>
-      <p data-testid="slug-checking">{String(taken.isChecking)}</p>
+      <p data-testid="slug-checking">{String(slug.isChecking)}</p>
       <button type="button">away</button>
     </form>
   );
 };
+
+const filterForm = defineForm({
+  fields: {
+    q: field.string(),
+    page: field.integer({ min: 1, default: 1 }),
+    inStock: field.boolean(),
+    sort: field.enum(['new', 'old']),
+    tags: field.list(field.enum(['sale', 'used'])),
+  },
+});
+
+type FilterValues = {
+  q: string;
+  page: number;
+  inStock: boolean;
+  sort: 'new' | 'old' | undefined;
+  tags: Array<'sale' | 'used'>;
+};
+
+const StartedFilter: FC<{ values: FilterValues }> = ({ values }) => {
+  const form = useForm(formFields(filterForm, { values }));
+  const tags = form.field('tags');
+  return (
+    <form {...form.props}>
+      <input aria-label="q" {...form.field('q').input} />
+      <input aria-label="page" {...form.field('page').input} />
+      <input aria-label="in stock" {...form.field('inStock').input} />
+      <select aria-label="sort" {...form.field('sort').input}>
+        <option value="">any</option>
+        <option value="new">new</option>
+        <option value="old">old</option>
+      </select>
+      {(['sale', 'used'] as const).map((tag) => (
+        <input
+          aria-label={tag}
+          defaultChecked={tags.input.defaultValue?.includes(tag)}
+          key={tag}
+          name={tags.input.name}
+          type="checkbox"
+          value={tag}
+        />
+      ))}
+      <p data-testid="filter-dirty">{String(form.isDirty)}</p>
+    </form>
+  );
+};
+
+const valueOf = (label: string): string =>
+  (document.querySelector(`[aria-label="${label}"]`) as HTMLInputElement).value;
+const checkedOf = (label: string): boolean =>
+  (document.querySelector(`[aria-label="${label}"]`) as HTMLInputElement)
+    .checked;
 
 const editorFields = formFields(
   defineForm({ fields: { body: field.string() } }),
@@ -385,7 +435,7 @@ const Editor: FC = () => {
 
   return (
     <form {...form.props}>
-      <HiddenValue name="body" value={body} />
+      <HiddenValue {...form.field('body').hidden} value={body} />
       <button
         onClick={() => {
           setBody('推敲済み');
@@ -595,7 +645,7 @@ const Draft: FC = () => {
   return (
     <form {...form.props}>
       <input aria-label="title" {...form.field('title').input} />
-      <HiddenValue name="body" value={body} />
+      <HiddenValue {...form.field('body').hidden} value={body} />
       <button
         onClick={() => {
           setBody('推敲済み');
@@ -1242,6 +1292,13 @@ describe('useForm in a browser', () => {
     await expect.element(screen.getByTestId('dirty')).toHaveTextContent('true');
   });
 
+  it('submits a HiddenValue under the name its field submits under', async () => {
+    await render(<Editor />);
+
+    const form = document.querySelector('form') as HTMLFormElement;
+    expect([...new FormData(form)]).toStrictEqual([['body', '初稿']]);
+  });
+
   it('turns native validation off with JavaScript, never in the markup', async () => {
     const screen = await render(<Signup />);
     await expect.element(screen.getByLabelText('email')).toBeVisible();
@@ -1404,6 +1461,105 @@ describe('useForm in a browser', () => {
     expect(action).not.toHaveBeenCalled();
   });
 
+  it('starts every control from the values formFields was handed', async () => {
+    await render(
+      <StartedFilter
+        values={{
+          q: 'shoes',
+          page: 1,
+          inStock: true,
+          sort: 'old',
+          tags: ['used'],
+        }}
+      />,
+    );
+
+    expect(valueOf('q')).toBe('shoes');
+    // 宣言の既定値と同じ値も、入力欄には書く
+    expect(valueOf('page')).toBe('1');
+    expect(checkedOf('in stock')).toBe(true);
+    expect(valueOf('sort')).toBe('old');
+    expect([checkedOf('sale'), checkedOf('used')]).toStrictEqual([false, true]);
+  });
+
+  it('puts the form back to the values a later render starts it from, edits and all', async () => {
+    const first: FilterValues = {
+      q: 'shoes',
+      page: 2,
+      inStock: true,
+      sort: 'old',
+      tags: ['used'],
+    };
+    const screen = await render(<StartedFilter values={first} />);
+    await screen.getByLabelText('q').fill('boots');
+    await expect
+      .element(screen.getByTestId('filter-dirty'))
+      .toHaveTextContent('true');
+
+    await screen.rerender(
+      <StartedFilter
+        values={{ q: 'hats', page: 3, inStock: false, sort: 'new', tags: [] }}
+      />,
+    );
+
+    await expect
+      .element(screen.getByTestId('filter-dirty'))
+      .toHaveTextContent('false');
+    expect(valueOf('q')).toBe('hats');
+    expect(valueOf('page')).toBe('3');
+    expect(checkedOf('in stock')).toBe(false);
+    expect(valueOf('sort')).toBe('new');
+    expect([checkedOf('sale'), checkedOf('used')]).toStrictEqual([
+      false,
+      false,
+    ]);
+  });
+
+  it('empties a control whose value a later render leaves out', async () => {
+    const screen = await render(
+      <StartedFilter
+        values={{
+          q: 'shoes',
+          page: 2,
+          inStock: true,
+          sort: 'old',
+          tags: ['sale'],
+        }}
+      />,
+    );
+
+    await screen.rerender(
+      <StartedFilter
+        values={{ q: '', page: 1, inStock: false, sort: undefined, tags: [] }}
+      />,
+    );
+
+    await expect.poll(() => valueOf('q')).toBe('');
+    expect(valueOf('page')).toBe('1');
+    expect(checkedOf('in stock')).toBe(false);
+    expect(valueOf('sort')).toBe('');
+    expect(checkedOf('sale')).toBe(false);
+  });
+
+  it('keeps what the person typed when a later render starts from the same values', async () => {
+    const values: FilterValues = {
+      q: 'shoes',
+      page: 1,
+      inStock: false,
+      sort: undefined,
+      tags: [],
+    };
+    const screen = await render(<StartedFilter values={values} />);
+    await screen.getByLabelText('q').fill('boots');
+
+    await screen.rerender(<StartedFilter values={{ ...values }} />);
+
+    expect(valueOf('q')).toBe('boots');
+    await expect
+      .element(screen.getByTestId('filter-dirty'))
+      .toHaveTextContent('true');
+  });
+
   // The async checks are last on purpose: their answers land from plain
   // promises, outside act(), and the act bookkeeping they trip must not poison
   // a later render.
@@ -1452,6 +1608,28 @@ describe('useForm in a browser', () => {
     await expect
       .element(screen.getByTestId('slug-error'))
       .toHaveTextContent('');
+  });
+
+  it('says the field is being checked until its answer lands', async () => {
+    const { answers, check } = checkByHand();
+    const screen = await render(<AsyncSlug check={check} />);
+
+    await expect
+      .element(screen.getByTestId('slug-checking'))
+      .toHaveTextContent('false');
+    await screen.getByLabelText('slug').fill('taken');
+    await screen.getByRole('button', { name: 'away' }).click();
+    await expect
+      .element(screen.getByTestId('slug-checking'))
+      .toHaveTextContent('true');
+
+    answers[0]?.resolve('使われています');
+    await expect
+      .element(screen.getByTestId('slug-checking'))
+      .toHaveTextContent('false');
+    await expect
+      .element(screen.getByTestId('slug-error'))
+      .toHaveTextContent('使われています');
   });
 
   it('shows an answer without telling the form of a blur that never happened', async () => {

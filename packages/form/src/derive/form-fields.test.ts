@@ -1,17 +1,21 @@
-import { formMessagesSlot, localeSetSlot } from '@k8ordo/contracts';
 import { field } from '@k8ordo/field';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { defineLocales } from '@k8ordo/i18n';
+import { resetLocales } from '@k8ordo/i18n/testing';
+import { afterEach, describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
 import { en } from '../i18n/en';
 import { registerMessages } from '../i18n/index';
 import { defineForm } from '../rules/define-form';
 import { sameAs } from '../rules/rules';
+import { resetMessages } from '../testing';
 import { formFields } from './form-fields';
 
 afterEach(() => {
-  localeSetSlot.set(undefined);
-  formMessagesSlot().set(undefined);
+  resetLocales();
+  resetMessages();
 });
+
+const tokyo = { timeZone: 'Asia/Tokyo', dir: 'ltr' } as const;
 
 describe('formFields', () => {
   it('derives the attributes HTML spells each kind with', () => {
@@ -169,7 +173,7 @@ describe('formFields', () => {
   });
 
   it('words a refusal in the current locale of @k8ordo/i18n', () => {
-    localeSetSlot.set({ default: 'ja', is: (value) => value === 'ja' });
+    defineLocales({ locales: { ja: tokyo } });
     const { fields } = formFields(
       defineForm({ fields: { title: field.string({ required: true }) } }),
     );
@@ -187,7 +191,9 @@ describe('formFields', () => {
   });
 
   it('refuses a locale with no words, naming where to register them', () => {
-    localeSetSlot.set({ default: 'fr', is: (value) => value === 'fr' });
+    defineLocales({
+      locales: { fr: { timeZone: 'Europe/Paris', dir: 'ltr' } },
+    });
     expect(() =>
       formFields(defineForm({ fields: { title: field.string() } })),
     ).not.toThrow();
@@ -200,10 +206,84 @@ describe('formFields', () => {
     );
   });
 
+  it("takes only a locale of @k8ordo/i18n's registered set", () => {
+    expectTypeOf(registerMessages).toBeCallableWith('fr', en);
+    // @ts-expect-error -- de is not in the set the tests register
+    expectTypeOf(registerMessages).toBeCallableWith('de', en);
+  });
+
   it('refuses a dictionary under a tag that is not BCP 47', () => {
     expect(() => {
+      // @ts-expect-error -- a tag that is not BCP 47 is no locale of a set either; at run time it is refused by name
       registerMessages('not a tag', en);
     }).toThrow(/^registerMessages: "not a tag" is not a BCP 47 language tag$/u);
+  });
+
+  it('spells the values a form starts from as a submission echoes them', () => {
+    const { initial } = formFields(
+      defineForm({
+        fields: {
+          title: field.string(),
+          count: field.integer({ default: 1 }),
+          open: field.boolean(),
+          closed: field.boolean(),
+          topics: field.list(field.enum(['a', 'b'])),
+          author: field.object({ email: field.email() }),
+          items: field.list(field.object({ name: field.string() })),
+          notes: field.string(),
+        },
+      }),
+      {
+        values: {
+          title: 'Talk',
+          count: 1,
+          open: true,
+          closed: false,
+          topics: ['b'],
+          author: { email: 'k8o@example.com' },
+          items: [{ name: 'one' }, { name: 'two' }],
+        },
+      },
+    );
+    expect(initial).toStrictEqual({
+      values: {
+        title: 'Talk',
+        count: '1',
+        open: 'true',
+        topics: ['b'],
+        'author.email': 'k8o@example.com',
+        'items[0].name': 'one',
+        'items[1].name': 'two',
+      },
+      rows: { items: 2 },
+    });
+  });
+
+  it('derives no values to start from when it is handed none', () => {
+    expect(
+      formFields(defineForm({ fields: { title: field.string() } })),
+    ).not.toHaveProperty('initial');
+  });
+
+  it('refuses a value for a password, which a page never carries back', () => {
+    expect(() =>
+      formFields(defineForm({ fields: { secret: field.password() } }), {
+        values: { secret: 'hunter2' },
+      }),
+    ).toThrow(
+      /^formFields: values hold "secret", a password field, which a page never carries a value back into$/u,
+    );
+  });
+
+  it('names a field and the value it cannot spell', () => {
+    expect(() =>
+      formFields(defineForm({ fields: { count: field.integer() } }), {
+        // @ts-expect-error past the types, a string for an integer
+        values: { count: 'many' },
+      }),
+    ).toThrow(
+      /^formFields: values hold "many" for "count", which field.integer\(\) cannot spell$/u,
+    );
   });
 
   it('names nested fields with their path', () => {

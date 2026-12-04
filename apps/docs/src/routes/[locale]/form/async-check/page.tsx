@@ -19,12 +19,11 @@ export async function checkHandle(handle: string) {
     : undefined;
 }`;
 
-const ATTACH = `const handle = form.field('handle');
-const taken = useAsyncCheck(checkHandle, form.revalidate);
+const ATTACH = `const handle = form.field('handle', { check: checkHandle });
 
-<input {...handle.input} {...taken.props} />
+<input {...handle.input} />
 {handle.error !== undefined && <p>{handle.error}</p>}
-<button disabled={taken.isChecking} type="submit">
+<button disabled={handle.isChecking} type="submit">
   Sign up
 </button>`;
 
@@ -39,7 +38,7 @@ export default function FormAsyncCheckPage() {
         <CodeBlock
           code={ATTACH}
           lang="tsx"
-          marks={{ 2: 'highlight', 4: 'highlight' }}
+          marks={{ 1: 'highlight', 3: 'highlight' }}
           title="signup-form.tsx"
         />
         <p>

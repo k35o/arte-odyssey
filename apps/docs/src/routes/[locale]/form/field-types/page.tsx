@@ -63,7 +63,7 @@ const RADIO = `const format = form.field('format');
 {['talk', 'workshop'].map((option) => (
   <label key={option}>
     <input
-      defaultChecked={state.values?.format === option}
+      defaultChecked={format.input.defaultValue === option}
       name={format.input.name}
       required={format.input.required}
       type="radio"

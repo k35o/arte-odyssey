@@ -11,12 +11,9 @@ import type { talkForm } from './talk-definition';
 import styles from './edit-demo.module.css';
 
 type Props = {
-  /** ページの Server Component が `formFields(talkForm)` で導いたもの。 */
+  /** ページの Server Component が `formFields(talkForm, { values })` で導いたもの。 */
   fields: FormFields<typeof talkForm>;
 };
-
-// 編集する前の値。実際のアプリならデータベースから読んだ 1 件にあたる
-const TALK = { title: 'Navigation API入門', public: true };
 
 export function EditDemo({ fields }: Props) {
   const form = useForm(fields);
@@ -49,16 +46,10 @@ export function EditDemo({ fields }: Props) {
       <FormControl
         errorText={title.error}
         label={m.formEdit.demoLabelTitle()}
-        renderInput={(props) => (
-          <TextField {...props} defaultValue={TALK.title} {...title.input} />
-        )}
+        renderInput={(props) => <TextField {...props} {...title.input} />}
         required={title.required}
       />
-      <Checkbox
-        defaultChecked={TALK.public}
-        {...isPublic.input}
-        label={m.formEdit.demoLabelPublic()}
-      />
+      <Checkbox {...isPublic.input} label={m.formEdit.demoLabelPublic()} />
       <div className={styles.actions}>
         <Button type="submit" variant="solid">
           {m.formEdit.demoSave()}

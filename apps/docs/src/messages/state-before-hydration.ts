@@ -21,13 +21,13 @@ export const whyDrift = message({
 });
 
 export const whyCookie = message({
-  ja: '`inlineRead()`があるのは、localStorageとsessionStorageの定義だけです。Cookieの状態は、`@k8ordo/framework`のserverモードならサーバーが`parseCookies`で読み、最初の描画から保存した値を表示できます。',
-  en: 'Only local and session definitions have `inlineRead()`. In `@k8ordo/framework`’s server mode, the server reads a cookie state with `parseCookies`, so the stored value shows from the first render.',
+  ja: '`inlineRead()`があるのは、localStorageとsessionStorageの定義だけです。Cookieの状態は、`@k8ordo/framework`のserverモードならフレームワークがリクエストから読み、最初の描画から保存した値を表示できます。',
+  en: 'Only local and session definitions have `inlineRead()`. In `@k8ordo/framework`’s server mode, the framework reads a cookie state from the request, so the stored value shows from the first render.',
 });
 
 export const whyCookieSee = message({
-  ja: '書き方は',
-  en: ' For the setup, see ',
+  ja: '詳しくは',
+  en: ' See ',
 });
 
 export const see = message({

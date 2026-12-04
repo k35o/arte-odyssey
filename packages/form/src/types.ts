@@ -5,12 +5,6 @@ import type { FormDefinition } from './rules/define-form';
 import type { DerivedRule } from './rules/rules';
 
 /**
- * A refusal a derived field carries words for: a `ValidityState` flag, or
- * `tooFew` / `tooMany` for a list's count — a checkbox group's or its rows'.
- */
-export type ValidityFlag = Flag;
-
-/**
  * Attributes spread onto the input element itself, for a field whose
  * control the declaration does not settle: text (`type` is `email`,
  * `url`, `tel`, `password`, `date`, `time` or `datetime-local`, and
@@ -89,7 +83,7 @@ export type AnyFieldInput = Omit<FieldInput, 'defaultValue'> & {
 export type DerivedField<Input = FieldInput> = {
   input: Input;
   /** Words per refusal: the field's own `messages`, else the built-in ones in the current locale. */
-  messages: Partial<Record<ValidityFlag, string>>;
+  messages: Partial<Record<Flag, string>>;
   /** True when the input must not be echoed back after a failed submit. */
   secret: boolean;
   /**
@@ -156,6 +150,17 @@ export type FieldsBy<Inputs, Arrays> = {
    * sides. A function message has already been called.
    */
   rules: DerivedRule[];
+  /** What `formFields` was handed as `values`, when it was. */
+  initial?: InitialValues;
+};
+
+/**
+ * The values `formFields(definition, { values })` starts a form from, spelled
+ * as a submission echoes them, and the rows each list starts with.
+ */
+export type InitialValues = {
+  values: Record<string, string | string[]>;
+  rows: Record<string, number>;
 };
 
 /**

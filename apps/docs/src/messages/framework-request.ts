@@ -173,18 +173,18 @@ export const stateTitle = message({
 });
 
 export const stateReadCallout = message({
-  ja: '宣言で読んだ値を1回だけ読む',
-  en: 'Reads the values through the declaration, once',
+  ja: 'サーバーでの描画から訪問者の値を返す',
+  en: 'Returns the visitor’s values from the server render on',
 });
 
 export const stateRead = message({
-  ja: '`@k8ordo/state`のCookieの状態は、定義の`parseCookies`に`request.cookies`を渡して読みます。`useAppState`に`initialCookie`として渡すと、サーバーでの描画からその値を使います。',
-  en: 'Cookie state from `@k8ordo/state` is read by passing `request.cookies` to the definition’s `parseCookies`. Pass the result to `useAppState` as `initialCookie`, and the server render already uses them.',
+  ja: 'フレームワークは、リクエストのCookieのうち`@k8ordo/state`のCookieの状態が書いたものを、どのページの状態にも渡します。そのため`useAppState(density)`は、サーバーでの描画から訪問者の値を返します。レイアウトで読んでpropsで渡す必要はありません。セッションのようなほかのCookieは、ページに含まれません。',
+  en: 'The framework seeds every page’s states with the request’s cookies that a `@k8ordo/state` cookie state wrote, so `useAppState(density)` returns the visitor’s values from the server render on, with nothing read in a layout and passed down as a prop. Other cookies, such as a session, never go into the page.',
 });
 
 export const stateOnce = message({
-  ja: '`initialCookie`が効くのは、渡した`useAppState`だけです。レイアウトで1回読み、Client Componentへpropsで渡します。定義の仕方は',
-  en: '`initialCookie` seeds only the `useAppState` call it is passed to. Read the cookie once in a layout, and pass the result down to the Client Component as a prop. Defining the state is described on ',
+  ja: 'サーバーで値を読むときは、定義の`parseCookies`を使います。ページなら`request.cookies`を、`guard.ts`と`route.ts`、Server Actionなら`cookies()`を渡します。定義の仕方は',
+  en: 'To read the values on the server, use the definition’s `parseCookies`: pass it `request.cookies` in a page, and `cookies()` in a `guard.ts`, a `route.ts` or a Server Action. Defining the state is described on ',
 });
 
 export const stateWriteCallout = message({

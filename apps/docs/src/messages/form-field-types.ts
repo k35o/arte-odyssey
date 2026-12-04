@@ -111,8 +111,8 @@ export const radioTitle = message({
 });
 
 export const radio = message({
-  ja: 'ラジオボタンには、`input`の`name`と`required`を渡します。前回の選択は`state.values`を見て、選択肢ごとに`defaultChecked`で戻します。',
-  en: 'Give a radio button the `name` and `required` from `input`. Restore the previous choice per option with `defaultChecked` from `state.values`.',
+  ja: 'ラジオボタンには、`input`の`name`と`required`を渡します。前回の選択と`formFields`の`values`は`input`の`defaultValue`にあるので、選択肢ごとに`defaultChecked`で戻します。',
+  en: 'Give a radio button the `name` and `required` from `input`. The previous choice, or the one `formFields` was handed in `values`, is in `input`’s `defaultValue`; restore it per option with `defaultChecked`.',
 });
 
 export const radioPitfall = message({

@@ -1,3 +1,5 @@
+import type { RequestSeed } from '@k8ordo/contracts';
+
 import type { StateValues } from '../values';
 import type { Store } from './core';
 
@@ -5,11 +7,8 @@ import type { Store } from './core';
 export type Kind = {
   /** The definition's store in the browser, made the first time it is read. */
   readonly store: () => Store;
-  /** What the server render and the hydration render show. */
-  readonly initial: (options: {
-    readonly initialUrl?: Readonly<StateValues> | undefined;
-    readonly initialCookie?: Readonly<StateValues> | undefined;
-  }) => StateValues;
+  /** What the server render and the hydration render show, from the request when seeded. */
+  readonly initial: (seed: RequestSeed | null) => StateValues;
 };
 
 const DEFINERS = {
