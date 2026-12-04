@@ -3,7 +3,7 @@
 Declare state by where it lives. A definition names a place — the URL, the
 history entry, localStorage, sessionStorage, a cookie, memory — and each
 boundary place (URL, entry, Web Storage, cookie) declares its fields once,
-with the `field` builders; that declaration derives everything else: the
+with `@k8ordo/field`'s `field`; that declaration derives everything else: the
 server-side read, canonical link building, salvage of stale data, and a
 client subscription with exact per-key change detection. Memory never
 crosses a boundary, so it is a typed box with no fields.
@@ -38,13 +38,13 @@ carries the cookie, so the server renders the real value instead of the
 default.
 
 ```ts
+import { field } from '@k8ordo/field';
 import {
   defineCookieState,
   defineLocalState,
   defineMemoryState,
   definePageState,
   defineSessionState,
-  field,
 } from '@k8ordo/state';
 
 // Page state: colocate with the feature that owns it.
@@ -107,28 +107,26 @@ and cookie state, one stored row). Different kinds never collide: a local and
 a session definition under the same key are two places. The module system
 cannot enforce this, so treat the key like a global name.
 
-**Each builder declares one kind of value.**
+**Fields are `@k8ordo/field` declarations.** `field` is imported from
+`@k8ordo/field` (this package exports none), and that package's guide lists
+every kind, its options and how a value is read: the way an `<input>` of its
+kind reads it, a date as its string, no transform, no union, no `null` and no
+check across two fields. A state takes every kind but the two only a form's
+controls hold, and none of a form's options:
 
-| builder                                                         | reads as                                                                         | options                                        |
-| --------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `field.string()`, `field.email()`, `field.url()`, `field.tel()` | `string`                                                                         | `default`, `minLength`, `maxLength`, `pattern` |
-| `field.number()`, `field.integer()`                             | `number`                                                                         | `default`, `min`, `max`, `step`                |
-| `field.boolean()`                                               | `boolean`                                                                        | `default`                                      |
-| `field.enum(values)`                                            | one of `values`                                                                  | `default`                                      |
-| `field.date()`, `field.time()`, `field.datetime()`              | the string `YYYY-MM-DD`, `HH:MM`, `YYYY-MM-DDTHH:MM` (a time's seconds optional) | `default`, `min`, `max`                        |
-| `field.list(item)`                                              | an array of the item's values                                                    | `default`, `min`, `max` (a count of items)     |
-| `field.object(fields)`                                          | an object of its fields' values                                                  | —                                              |
+- `field.password()` and `field.file()` are refused, in every place.
+- `required` is refused: a state reads an absent value as its default and
+  never refuses one.
+- `messages` is taken in `url` only, where a GET form whose fields are the url
+  declaration shows them (see GET forms with @k8ordo/form below). Anywhere
+  else nothing shows a visitor a refusal, so it is refused.
 
-A value is read the way an `<input>` of its kind reads it: a number only in
-HTML's valid floating-point spelling — `0x10`, `' 2'` and `Infinity` are
-refused — a boolean only as `true` or `false`, an email address by HTML's
-own pattern, a URL by `URL.canParse`, and a `pattern` against the whole
-value with the `v` flag. A date stays its string, never a `Date`, so JSON
-keeps it as it is. An option the kind does not take is a type error, and a
-declaration that contradicts itself — `min` above `max`, a `default` its own
-constraints refuse — throws as `field.<kind>: …` where it is built. A field
-says what one value is and nothing more: there is no transform, no union, no
-`null`, and no check across two fields.
+Each is a type error where the declaration is written literally, and throws
+when the definition is made, naming the place and the field:
+
+```
+definePageState: url field "secret" is a password, which a state never holds
+```
 
 **A declaration reads back what it writes.** `update()` reads the merged
 values through the fields before anything is written: a value its field
@@ -379,8 +377,8 @@ export default function Layout({ request, children }: LayoutProps<'/'>) {
 ```tsx
 // src/components/shell.tsx
 'use client';
+import type { ValuesOf } from '@k8ordo/field';
 import { useAppState } from '@k8ordo/state';
-import type { ValuesOf } from '@k8ordo/state';
 import type { ReactNode } from 'react';
 
 import { density } from '../state';
@@ -863,9 +861,12 @@ fields — `defineForm({ fields: listState.url })`, then
 `formFields(searchForm)` on the server — as its guide sets out
 (`node_modules/@k8ordo/form/docs/GUIDE.md`).
 
-A boolean is read from `true` and `false` only, so a checkbox whose `value`
-is `true` submits `inStock=true` — what `update()` writes — and an unchecked
-one submits nothing, which reads as the default. The form submits as GET,
+A url field's `messages` are the words the form shows for its refusals;
+the state itself never shows them. A boolean is read from `true` and `false`
+only, so a checkbox whose `value` is `true` submits `inStock=true` — what
+`update()` writes — and an unchecked one submits nothing, which reads as the
+default; a form therefore refuses a boolean that defaults to `true`, which a
+state takes. The form submits as GET,
 which writes the URL with or without JavaScript.
 Where the router hands the page its search, the RSC reads it back with
 `parseUrl` and the whole loop works before JavaScript loads — in

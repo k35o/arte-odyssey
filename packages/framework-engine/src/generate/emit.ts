@@ -973,10 +973,12 @@ export type RegisterOptions = {
 const ENV_ENTRY = `${FRAMEWORK}/env`;
 
 // アプリが書くのは宣言で、値の型はそれが読む値。field.object の形で制約するので、
-// 宣言でないものを export すると生成したファイルが型エラーになる
+// 宣言でないものを export すると生成したファイルが型エラーになる。変数は文字 1 つ
+// なので、list と object、フォームの入力欄の種類、訪問者に見せる messages も拒む
 const PRODUCED = [
-  '// What a declaration in src/env.ts reads.',
-  "type Produced<Declaration extends { readonly '~kind': 'object'; readonly '~types'?: { readonly value: unknown } }> =",
+  '// What a declaration in src/env.ts reads: one string per variable.',
+  "type Variable = { readonly '~kind': 'string' | 'email' | 'url' | 'tel' | 'number' | 'integer' | 'boolean' | 'enum' | 'date' | 'time' | 'datetime'; readonly messages?: never };",
+  "type Produced<Declaration extends { readonly '~kind': 'object'; readonly fields: { readonly [name: string]: Variable }; readonly '~types'?: { readonly value: unknown } }> =",
   "  NonNullable<Declaration['~types']>['value'];",
 ];
 

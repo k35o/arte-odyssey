@@ -1,8 +1,9 @@
 # Agent guide — packages/form
 
 `@k8ordo/form` — one definition, `defineForm({ fields, rules })` with its
-fields built by `field`, drives the HTML constraint attributes, the words for
-each refusal, and the server's reading of a submission. The shared discipline
+fields built by `@k8ordo/field`'s `field`, drives the HTML constraint
+attributes, the words for each refusal, and the server's reading of a
+submission. The shared discipline
 (React 19 / RSC assumed, Baseline newly available only, no polyfills) and how
 a new package joins are in the repository root's [`CLAUDE.md`](../../CLAUDE.md).
 
@@ -38,7 +39,6 @@ re-renders on every keystroke is not.
 
 ```
 src/
-  fields.ts           field: @k8ordo/field's builders, typed as a form's (FormBuilders)
   declared.ts         a definition's fields → controls and rows by name, and the shapes refused
   derive/
     input.ts          a declaration → input attributes, and the flags it can be refused for
@@ -60,28 +60,30 @@ src/
   hidden-value.tsx    HiddenValue: a value from a component with no input
   paths.ts            FieldInputsOf / ArrayInputsOf: paths and input types from the declaration's type
   types.ts            the serializable shapes that cross to the client
-  index.ts            client entry: the hooks, field, defineForm and the rules
+  index.ts            client entry: the hooks, defineForm and the rules
   server.ts           server entry: formFields and parseForm
 ```
 
 ## Declarations come from `@k8ordo/field`
 
 The kinds of value, their builders and their reading are written once, in
-the private `@k8ordo/field`, which `@k8ordo/state` shares. This package owns
-only what is particular to a form: the control a
-kind derives, the words a visitor is shown, and the layout of a FormData.
+`@k8ordo/field`, which `@k8ordo/state` and `@k8ordo/framework` read too. This
+package owns only what is particular to a form: the control a kind derives,
+the words a visitor is shown, and the layout of a FormData.
 
-- **Bundled, never a dependency.** `@k8ordo/field` and `@k8ordo/contracts`
-  are private; `vite.config.ts` bundles both into `dist`
-  (`deps.alwaysBundle`), so they stay `devDependencies`. Every declaration
-  type an inferred definition can name (`Field`, `FieldData`, `TextData`, …)
-  is re-exported from `index.ts`: without that, a consumer's `.d.ts` would
-  point into the bundled copy and could not be written.
-- **A declaration is data, not identity.** `@k8ordo/state` bundles its own
-  copy of `@k8ordo/field`, and a GET form's fields are a state's url
-  declaration (`defineForm({ fields: listState.url })`). Read a declaration
-  by its `~kind`, never by `instanceof` or a reference shared with another
-  package.
+- **A required peer, never bundled, and never re-exported.** The application
+  imports `field` and the declaration types from `@k8ordo/field`; this
+  package exports neither, so there is one way to write a declaration.
+  `@k8ordo/contracts` stays private and bundled (`deps.alwaysBundle`).
+- **A declaration is data, not identity.** A GET form's fields are a state's
+  url declaration (`defineForm({ fields: listState.url })`), its `messages`
+  included. Read a declaration by its `~kind`, never by `instanceof` or a
+  reference.
+- **What a form refuses of the vocabulary.** Everything `field` builds is
+  a form's, but a `boolean` that defaults to `true`: an unchecked box submits
+  nothing, which reads as the default. `FormFieldsDeclaration` refuses it by
+  type (the `default: true` mark `@k8ordo/field` keeps on the builder's
+  return type, through objects and lists), and `declaredOf` by name.
 - **The checks live in `read`.** `parseForm` only lays the FormData out —
   names into nested objects and rows, a checkbox group's entries into an
   array, a missing name into a throw — and hands the result to `read` as one

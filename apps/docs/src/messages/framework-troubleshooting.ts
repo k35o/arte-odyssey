@@ -641,8 +641,8 @@ export const paramsKindCause = message({
 });
 
 export const paramsKindFix = message({
-  ja: '`@k8ordo/framework`の`field`で宣言を書き直します。読んだ値の変換や、データがあるかどうかの確認は宣言に書けないので、ページで行い、合わなければ`notFound()`を呼びます。',
-  en: 'Rewrite the declaration with `field` from `@k8ordo/framework`. A transform, or a check that the data exists, has no place in a declaration: make it in the page, and call `notFound()` when it fails.',
+  ja: '`@k8ordo/field`の`field`で宣言を書き直します。読んだ値の変換や、データがあるかどうかの確認は宣言に書けないので、ページで行い、合わなければ`notFound()`を呼びます。',
+  en: 'Rewrite the declaration with `field` from `@k8ordo/field`. A transform, or a check that the data exists, has no place in a declaration: make it in the page, and call `notFound()` when it fails.',
 });
 
 export const serverOnlyTitle = message({

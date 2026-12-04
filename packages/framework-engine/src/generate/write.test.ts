@@ -442,7 +442,7 @@ describe('generate, for an application with a locale set', () => {
 
 describe('generate, for an application declaring its environment', () => {
   const DECLARATIONS = [
-    "import { field } from '@k8ordo/framework';",
+    "import { field } from '@k8ordo/field';",
     'export const server = field.object({ DATABASE_URL: field.url() });',
     'export const client = field.object({ VITE_PAGE_SIZE: field.integer() });',
   ].join('\n');

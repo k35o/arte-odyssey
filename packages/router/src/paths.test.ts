@@ -1,7 +1,8 @@
+import { field } from '@k8ordo/field';
 import type { Field, ObjectData } from '@k8ordo/field';
-import { describe, expectTypeOf, it } from 'vite-plus/test';
+import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
-import type { ParsedParams } from './paths';
+import type { ParamsDeclarationFor, ParsedParams } from './paths';
 
 type LocaleLayout = Field<
   { locale: 'en' | 'ja' | undefined; year: number | undefined },
@@ -32,5 +33,25 @@ describe('ParsedParams', () => {
   it('leaves a param no declaration names a string', () => {
     expectTypeOf<Archive['slug']>().toEqualTypeOf<string>();
     expectTypeOf<keyof Archive>().toEqualTypeOf<'locale' | 'year' | 'slug'>();
+  });
+});
+
+describe('ParamsDeclarationFor', () => {
+  it('takes what a segment spells, and refuses a form control or words of its own', () => {
+    const id: ParamsDeclarationFor<'/posts/:id'> = field.object({
+      id: field.integer({ min: 1 }),
+    });
+    const path: ParamsDeclarationFor<'/files/:path+'> = field.object({
+      path: field.list(field.string()),
+    });
+    // @ts-expect-error a param is a segment, never a password
+    const secret: ParamsDeclarationFor<'/posts/:id'> = field.object({
+      id: field.password(),
+    });
+    // @ts-expect-error a refused param is a 404, which shows no words
+    const worded: ParamsDeclarationFor<'/posts/:id'> = field.object({
+      id: field.integer({ messages: { badInput: 'A number' } }),
+    });
+    expect([id, path, secret, worded]).toHaveLength(4);
   });
 });

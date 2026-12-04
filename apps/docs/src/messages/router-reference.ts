@@ -765,6 +765,6 @@ export const generatedTypesNote = message({
 });
 
 export const declarationTypesNote = message({
-  ja: '`ValueOf`と`Field`、`ObjectData`は宣言の型で、`@k8ordo/framework`がexportします。',
-  en: '`ValueOf`, `Field` and `ObjectData` are the declaration types `@k8ordo/framework` exports.',
+  ja: '`ValueOf`と`Field`、`ObjectData`は宣言の型で、`@k8ordo/field`がexportします。',
+  en: '`ValueOf`, `Field` and `ObjectData` are the declaration types `@k8ordo/field` exports.',
 });

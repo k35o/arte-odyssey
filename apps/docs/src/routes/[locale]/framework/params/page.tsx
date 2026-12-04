@@ -21,7 +21,7 @@ export default function ProductPage({
   return <h1>{params.id.toUpperCase()}</h1>;
 }`;
 
-const SCHEMA = `import { field } from '@k8ordo/framework';
+const SCHEMA = `import { field } from '@k8ordo/field';
 import type { PageProps } from '@k8ordo/framework';
 
 export const params = field.object({
@@ -46,7 +46,7 @@ export default function LocaleLayout({
   return children;
 }`;
 
-const STACK_PAGE = `import { field } from '@k8ordo/framework';
+const STACK_PAGE = `import { field } from '@k8ordo/field';
 import type { PageProps } from '@k8ordo/framework';
 
 export const params = field.object({
@@ -59,7 +59,8 @@ export default function ProductPage({
   return <h1 lang={locale}>{id.toFixed(0)}</h1>;
 }`;
 
-const EXIST = `import { field, notFound } from '@k8ordo/framework';
+const EXIST = `import { field } from '@k8ordo/field';
+import { notFound } from '@k8ordo/framework';
 import type { PageProps } from '@k8ordo/framework';
 
 import { findProduct } from '../../../lib/catalog.server';
@@ -92,7 +93,7 @@ export default function ProductsPage() {
   );
 }`;
 
-const REST = `import { field } from '@k8ordo/framework';
+const REST = `import { field } from '@k8ordo/field';
 import type { PageProps } from '@k8ordo/framework';
 
 export const params = field.object({

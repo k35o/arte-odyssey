@@ -27,7 +27,7 @@
 > be a route; components live outside it in `src/components/` and every
 > other module in `src/lib/`); a page or layout may
 > `export const params = field.object({ id: field.integer({ min: 1 }) })`
-> (`field` from `@k8ordo/framework`; plain data, no transforms) to type its
+> (`field` from `@k8ordo/field`; plain data, no transforms) to type its
 > parameters — a refused value makes the pattern not answer, so the walk goes
 > on to `not-found.tsx` — a page that says `notFound()` is answered by the
 > nearest `not-found.tsx`, an `error.tsx` shows in place of what throws below
@@ -160,7 +160,8 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
 - [Environment variables](references/env.md): `src/env.ts` exporting
   `server` and `client`, `field.object({ … })` declarations told apart by
   Vite's `envPrefix` (`VITE_`) — a name of the other side, a
-  `field.list()` or a `field.object()` refused before anything is read, an
+  `field.list()`, a `field.object()`, a `password`, a `file` or `messages`
+  refused before anything is read, an
   unset variable read as its `default`, refused when `required`: `env` from
   `@k8ordo/framework/env` holds what the `server` declaration read, for
   code the request handler runs only (a module the browser loads importing
@@ -203,12 +204,11 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   `MatchOptions` and the `Registered*` types; and two
   types of its own, `Paths<Pattern>`, what a `paths.ts` exports by default,
   and `RedirectTarget`, what a `redirect.ts` does.
-  Not `useParams`: a page receives `params` as a prop. Also
-  `field`, the builders of a route's `params` and of `src/env.ts`'s
-  `server` and `client` (`string`, `email`, `url`, `tel`, `number`,
-  `integer`, `boolean`, `enum`, `date`, `time`, `datetime`, `list`,
-  `object`; options `default`, `required` and each kind's constraints), and
-  the declaration types (`Field`, `ValueOf`, `ObjectData`, …).
+  Not `useParams`: a page receives `params` as a prop. No
+  `field`: a route's `params` and `src/env.ts`'s `server` and `client`
+  are built with `field` from `@k8ordo/field`, a required peer, of any kind
+  a string spells (a rest param's `list` too), with `default`, `required`
+  and each kind's constraints — never `password`, `file` or `messages`.
 - `@k8ordo/framework/vite` — `framework(options)` returns the Vite plugins;
   `options.mode` (`'static' | 'server'`) is required; the route files
   always live in `src/routes/`, and a key the mode does not take throws

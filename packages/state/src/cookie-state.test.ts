@@ -1,8 +1,7 @@
-import { field as formField } from '@k8ordo/field';
+import { field } from '@k8ordo/field';
 import { describe, expect, it } from 'vite-plus/test';
 
 import { defineCookieState } from './cookie-state';
-import { field } from './fields';
 
 const density = defineCookieState('density', {
   fields: {
@@ -17,7 +16,8 @@ describe('defineCookieState', () => {
   it('refuses a field a state never holds, naming it', () => {
     expect(() =>
       defineCookieState('strict-cookie', {
-        fields: { view: formField.string({ required: true }) },
+        // @ts-expect-error a state never requires a value
+        fields: { view: field.string({ required: true }) },
       }),
     ).toThrow(
       /^defineCookieState: cookie field "view" is required — a state reads an absent value as its default$/u,

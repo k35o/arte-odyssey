@@ -1,4 +1,12 @@
-import type { Field, ObjectData, ValueOf } from '@k8ordo/field';
+import type {
+  Field,
+  ListData,
+  ObjectData,
+  ScalarData,
+  TextData,
+  TextKind,
+  ValueOf,
+} from '@k8ordo/field';
 
 /**
  * The type half of the route table: everything here is derived from the
@@ -27,15 +35,33 @@ export type ParamsOf<Pattern extends string> = Pattern extends `/${infer Rest}`
   ? SegListParams<Rest>
   : object;
 
+// param は文字（rest param はその並び）なので、フォームの入力欄の種類（password、
+// file）と、訪問者に見せる messages の印を型で拒む
+type ParamScalar = Field<
+  unknown,
+  (
+    | Exclude<ScalarData, TextData>
+    | (TextData & { readonly '~kind': Exclude<TextKind, 'password'> })
+  ) & { readonly messages?: never }
+>;
+
+type ParamField =
+  | ParamScalar
+  | Field<
+      unknown,
+      ListData & { readonly item: ParamScalar; readonly messages?: never }
+    >;
+
 /**
  * The declaration a route file may export as `params` for the params its
  * pattern names — `field.object({ id: field.integer({ min: 1 }) })`: its
  * value is an object whose keys are a subset of those params — a key the
- * pattern does not name has nothing to read.
+ * pattern does not name has nothing to read — and each a param's string, or a
+ * rest param's list of them.
  */
 export type ParamsDeclarationFor<Pattern extends string> = Field<
   Partial<Record<keyof ParamsOf<Pattern> & string, unknown>>,
-  ObjectData
+  ObjectData & { readonly fields: Readonly<Record<string, ParamField>> }
 >;
 
 type MergedOutput<Declarations extends readonly unknown[]> =

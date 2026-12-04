@@ -1,4 +1,5 @@
-import { definePageState, field } from '@k8ordo/state';
+import { field } from '@k8ordo/field';
+import { definePageState } from '@k8ordo/state';
 import { describe, expect, it } from 'vite-plus/test';
 
 import { formFields } from './derive/form-fields';
@@ -57,5 +58,31 @@ describe('a GET form over a @k8ordo/state url declaration', () => {
         listState.parseUrl(new URLSearchParams(query)),
       );
     }
+  });
+});
+
+describe('a url declaration’s own words', () => {
+  it('are the words the GET form shows for a refusal', () => {
+    const pagedState = definePageState('paged-list', {
+      url: {
+        page: field.integer({
+          min: 1,
+          default: 1,
+          messages: { rangeUnderflow: 'Page 1 or later' },
+        }),
+      },
+    });
+    const { fields } = formFields(defineForm({ fields: pagedState.url }));
+    expect(fields.page.messages.rangeUnderflow).toBe('Page 1 or later');
+  });
+
+  it('refuse a boolean that defaults to true, by type and by name', () => {
+    const openState = definePageState('open-list', {
+      url: { open: field.boolean({ default: true }) },
+    });
+    // @ts-expect-error an unchecked box reads as the default, so a true one could never be false
+    expect(() => defineForm({ fields: openState.url })).toThrow(
+      /^defineForm: field "open" is a boolean that defaults to true/u,
+    );
   });
 });

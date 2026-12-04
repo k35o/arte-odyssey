@@ -1,4 +1,4 @@
-import { field } from '@k8ordo/framework';
+import { field } from '@k8ordo/field';
 
 // サーバーだけが読む変数。@k8ordo/framework/env の env から、宣言が読んだ値を読む
 export const server = field.object({

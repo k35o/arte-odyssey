@@ -272,12 +272,11 @@ The package is split by where the code runs.
   either mode is written against: `Paths` (a `paths.ts`) and
   `RedirectTarget` (a `redirect.ts`). `useParams` is not among them: it
   reads a `<Router>` the framework never renders, and a page receives
-  `params` as a prop instead. And `field`, the builders of what an
-  application declares to the framework — a route file's `params`
+  `params` as a prop instead. What an application declares to the framework
+  — a route file's `params`
   ([Parameters](references/params.md#parameters-with-a-declaration)) and the
-  `server` and `client` that `src/env.ts` exports — with the types of a
-  declaration (`Field`, `ValueOf`, `ObjectData`, …), so one inferred from
-  `field` can be named.
+  `server` and `client` that `src/env.ts` exports — is built with `field`
+  from `@k8ordo/field`, a required peer; this package exports no `field`.
 - `@k8ordo/framework/vite` — `framework()`, and `scriptHash()`, the hash
   of an inline script of the application's for the `csp` option
   ([Content Security Policy](references/csp.md#static-mode-hashes-in-a-meta)).

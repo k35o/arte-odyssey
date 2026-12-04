@@ -6,7 +6,8 @@ import * as m from '../../../../messages';
 
 const t = m.stateNextjs;
 
-const STATE = `import { definePageState, field } from '@k8ordo/state';
+const STATE = `import { field } from '@k8ordo/field';
+import { definePageState } from '@k8ordo/state';
 
 export const listState = definePageState('product-list', {
   url: {
@@ -42,7 +43,7 @@ export default async function Page({
 const FILTERS = `'use client';
 
 import { useAppState } from '@k8ordo/state';
-import type { ValuesOf } from '@k8ordo/state';
+import type { ValuesOf } from '@k8ordo/field';
 
 import { listState } from './state';
 
