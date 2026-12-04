@@ -27,12 +27,12 @@
   "devDependencies": {
     "@k8o/oxc-config": "1.1.1",
     "@types/node": "catalog:",
+    "cf": "1.0.0-rc.6",
     "oxlint-tailwindcss": "1.17.2",
     "playwright": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:",
-    "vite-plus-inspector": "1.0.1",
-    "wrangler": "4.168.0"
+    "vite-plus-inspector": "1.0.1"
   },
   "engines": {
     "node": ">=26.13.1"
