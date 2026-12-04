@@ -2396,12 +2396,15 @@ Props:
 - `side`: `DialogSide` (default: `'center'`)
 - `title`: `ReactNode`
 
-`onChange` is called with `false` when the dialog closes while it is meant to
-be open — Escape, a click on the backdrop, the close button, a
-`<form method="dialog">`, `close()` on the `<dialog>` — and with `true` when
-an uncontrolled dialog is opened by its trigger or by `showModal()` on the
-`<dialog>`. It is never called when you change `isOpen` yourself, so a
-route-bound dialog that goes back in `onChange` does not go back twice. When an
+Whether the dialog is open is the `<dialog>`'s own state: without `isOpen`
+nothing in React keeps a copy of it. `onChange` reports what the browser did,
+as it does it: `false` when the dialog closes — Escape, a click on the
+backdrop, the close button, a `<form method="dialog">`, `close()` on the
+`<dialog>` — and `true` when its trigger or `showModal()` on the `<dialog>`
+opens it. It is never called when you change `isOpen` yourself, so a
+route-bound dialog that goes back in `onChange` does not go back twice. With
+`isOpen`, the dialog follows it: a change `onChange` reported that `isOpen`
+does not take up is undone once the browser has finished it. When an
 `<Activity>` hides an open dialog, the dialog leaves the top layer, so the page
 is not left inert behind a dialog nobody sees. It opens again when the
 `<Activity>` shows it, without calling `onChange` or changing `isOpen`. The
@@ -2515,7 +2518,10 @@ Props:
 A panel that opens next to its trigger, placed with CSS Anchor Positioning, as
 a compound component. It is always a dialog: `Popover.Content` renders
 `role="dialog"` named by `label`, opening moves focus into it, and a click
-outside, Escape, or tabbing out closes it. The content draws the surface — the
+outside, Escape, or tabbing out closes it. It is an `auto` popover, so the
+browser does the opening and closing — the trigger's `popovertarget`, the
+light dismiss of a click outside, the close watcher of Escape — and opening
+one closes another that is not its ancestor. The content draws the surface — the
 raised ground, the corners, the shadow, and an outline under high contrast —
 and no padding, so the padding comes from what you put inside.
 
@@ -2544,10 +2550,17 @@ its own.
 
 The trigger's props carry `popoverTarget`, so a server-rendered popover opens
 and closes from its trigger before hydration and without JavaScript, placed by
-the same implicit anchor. Until JavaScript runs, only the trigger closes it:
-Escape, a click outside, and tabbing out are handled once it hydrates, and a
-popover opened before then closes as it hydrates. Spread every prop onto a
-`<button>`, which is what `popovertarget` works on.
+the same implicit anchor, and Escape and a click outside close it then too;
+tabbing out closes it once it hydrates, and an uncontrolled popover opened
+before then stays open. Spread every prop onto a `<button>`, which is what `popovertarget` works
+on. The browser also tells assistive technology from `popovertarget` whether
+the popover is open, so the trigger carries no `aria-expanded`.
+
+Whether it is open is the popover's own state (`:popover-open`): without
+`isOpen` nothing in React keeps a copy of it. `onChange` reports what the
+browser did, as it does it, and is never called when you change `isOpen`
+yourself. With `isOpen`, the popover follows it: a change `onChange` reported
+that `isOpen` does not take up is undone once the browser has finished it.
 
 Props (Root):
 
@@ -2571,7 +2584,12 @@ Props (Popover.Trigger):
 
 ### Tooltip
 
-A tooltip, as a compound component.
+A tooltip, as a compound component. It opens while its trigger is hovered or
+has keyboard focus, and Escape closes it without closing a menu or dialog
+around it. It is a `manual` popover, since opening an `auto` one would close
+the menus and popovers that are open (`popover="hint"` and `interestfor` are
+not Baseline). The trigger is described by the content (`aria-describedby`)
+whether it is open or not.
 
 ```tsx
 import { Tooltip } from '@k8ordo/ui';
@@ -2671,7 +2689,7 @@ Props (DropdownMenu.Item):
 - `onAction`: `() => void`
 - `renderAnchor`: `(props: RenderItemAnchorProps<T>) => ReactNode` (default: `defaultRenderAnchor`)
 
-`DropdownMenu.SubMenu` is a nested menu. Hovering the `label` row, or opening it from the keyboard, opens the child menu to the right.
+`DropdownMenu.SubMenu` is a nested menu. Hovering or clicking the `label` row, or opening it from the keyboard, opens the child menu to the right; it is a popover nested in the menu's, so closing the menu closes it too.
 
 Props (DropdownMenu.SubMenu):
 
@@ -2693,7 +2711,10 @@ Shift+F10) on an area, shown at the pointer. The inside is `DropdownMenu`'s —
 and `ContextMenu.SubMenu` behave exactly like theirs — and only how it opens and
 where differ. When it closes from inside (an item, Escape), focus returns to
 the element that had it before it opened; closing by clicking elsewhere leaves
-focus where the click put it.
+focus where the click put it. It is a `manual` popover that handles the click
+outside and Escape itself: on macOS and Linux the context menu opens as the
+right button goes down, and Firefox and WebKit would close an `auto` one as it
+comes up.
 
 `ContextMenu.Trigger` fills a slot: `renderItem` receives `onContextMenu` to
 put on the area. To open it from the keyboard, the area (or something in it)

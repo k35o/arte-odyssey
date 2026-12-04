@@ -4,6 +4,7 @@ import { clsx } from 'clsx';
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 
+import { useHydrated } from '../../../hooks/hydrated';
 import { getMessages } from '../../../i18n/current';
 import { Button } from '../../buttons/button';
 import { Checkbox } from '../../form/checkbox';
@@ -109,6 +110,7 @@ const ColumnMenu = <Row,>({
 }) => {
   const messages = getMessages();
   const titleId = useId();
+  const hydrated = useHydrated();
   const hideable = columns.filter((column) => column.hideable !== false);
   const visible = hideable
     .filter((column) => !hiddenColumnIds.includes(column.id))
@@ -122,7 +124,7 @@ const ColumnMenu = <Row,>({
           <Button
             {...props}
             color="base"
-            popoverTarget={undefined}
+            popoverTarget={hydrated ? props.popoverTarget : undefined}
             size="sm"
             type="button"
             variant="outline"

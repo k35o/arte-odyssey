@@ -1,39 +1,46 @@
 'use client';
 
 /**
- * 開いているポップオーバーのレイヤースタック。
+ * 開いている manual のポップオーバーのレイヤースタック。
  *
- * APG に合わせ、Escape は最も内側（最後に開かれた）1 枚だけを閉じる。
- * 各 Popover が window にリスナを張ると画面上の枚数だけ発火してしまうため、
- * リスナはモジュール全体で 1 つだけ持ち、スタック最上位へディスパッチする。
+ * auto のポップオーバーはブラウザの close watcher が Escape で最も内側の 1 枚を
+ * 閉じるが、manual（Tooltip と ContextMenu）には close watcher が無い。APG に
+ * 合わせて最も内側（最後に開いた）1 枚だけを閉じるため、リスナはモジュール全体で
+ * 1 つだけ持ち、スタック最上位へディスパッチする。
  */
-const layers: Array<() => void> = [];
+type Layer = {
+  element: HTMLElement;
+  close: () => void;
+};
+
+const layers: Layer[] = [];
 
 const handleKeyDown = (event: KeyboardEvent) => {
   if (event.key !== 'Escape' || event.defaultPrevented) {
     return;
   }
   const top = layers.at(-1);
-  if (!top) {
+  // 中で auto のポップオーバー（ContextMenu のサブメニュー）が開いていれば、
+  // それを閉じるのはブラウザの close watcher に任せる
+  const nestedOpen = top?.element.querySelector(':popover-open');
+  if (!top || nestedOpen !== null) {
     return;
   }
-  // ネイティブ modal dialog の close request（Modal の中で開いた場合）や
-  // 外側レイヤーの Escape 処理へ届かせないため preventDefault は必須。
+  // 外側の auto のポップオーバーや modal dialog の close watcher に Escape を
+  // 届かせないため preventDefault は必須。keydown を止めると close request は
+  // 起きない
   event.preventDefault();
-  top();
+  top.close();
 };
 
-/**
- * ポップオーバーを最上位レイヤーとして積む。戻り値を呼ぶと取り除かれる。
- */
-export const pushEscapeLayer = (close: () => void): (() => void) => {
+export const pushEscapeLayer = (
+  element: HTMLElement,
+  close: () => void,
+): (() => void) => {
   if (layers.length === 0) {
     window.addEventListener('keydown', handleKeyDown);
   }
-  // 同じ close 関数を共有する複数レイヤーでも取り除く 1 枚を特定できるよう包む
-  const layer = () => {
-    close();
-  };
+  const layer = { element, close };
   layers.push(layer);
 
   return () => {

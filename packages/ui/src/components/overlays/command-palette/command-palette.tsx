@@ -28,10 +28,10 @@ type Props = {
   isOpen?: boolean;
   defaultOpen?: boolean;
   /**
-   * Called with `false` when the palette closes while it is meant to be open
-   * (Escape, a run item, a press outside it), and with `true` when
-   * `showModal()` opens it while uncontrolled. Never called when `isOpen`
-   * changes or an `<Activity>` hides it.
+   * Called with what the browser did: `false` when the palette closes
+   * (Escape, a run item, a press outside it), `true` when `showModal()`
+   * opens it. Never called when `isOpen` changes or an `<Activity>` hides
+   * it. With `isOpen`, a change it does not take up is undone.
    */
   onChange?: (isOpen: boolean) => void;
   placeholder?: string;

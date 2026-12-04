@@ -22,9 +22,9 @@ pnpm test --project=forced-colors            # Screenshot comparisons under forc
 pnpm test --project=print                    # Tokens and color-scheme under print media (src/styles/print.test.tsx)
 pnpm test --project=print-contrast-more      # The same under prefers-contrast: more
 pnpm test --project=tokens-css               # The built tokens.css alone on a page, with the OS set to dark (src/styles/tokens-css.test.tsx)
-pnpm test --project=form                     # Checks a story's play cannot make (real input, real :hover), FormValue included (Playwright)
+pnpm test --project=form                     # Checks a story's play cannot make (real input, real :hover, the browser's Escape and light dismiss), FormValue included (Playwright)
 pnpm test --project=no-js                    # Server-rendered markup left unhydrated: what opens and closes before JavaScript runs (Playwright)
-pnpm test --project=hooks src/internal/focus-trap.test.tsx # Single test file (needs its project)
+pnpm test --project=hooks src/internal/popover-focus.test.tsx # Single test file (needs its project)
 TEST_BROWSER=webkit pnpm test --project=hooks # One engine only (chromium / firefox / webkit)
 pnpm build                                   # vp pack + the DTCG tokens
 pnpm typecheck                               # Type check (no emit)
@@ -67,7 +67,17 @@ A story that needs layout of its own puts it in `<name>.stories.module.css`.
 
 A component that owns state such as open/closed or a selection supports both
 controlled and uncontrolled use, and names those props the same way across the
-library. Reuse `useControllableState`.
+library. Reuse `useControllableState` for state the component keeps itself.
+
+Open state the browser keeps — a popover, a `<dialog>`, a `<details>` — is
+never copied into React state. Uncontrolled, the element alone holds it. With
+`isOpen`, the component drives the element (`showPopover()` /
+`hidePopover()`, `showModal()` / `close()`, a `<details>`'s `open`), and
+`onChange` reports what the browser did, from `beforetoggle` (`toggle` on a
+`<details>`, which has no `beforetoggle`). A popover or `<dialog>` change
+`isOpen` does not take up is undone once the browser has finished it; a
+controlled `<details>`'s summary does not toggle it at all. A copy is kept only where an attribute must say it and the
+browser does not: `ListBox`'s `role="combobox"` takes `aria-expanded`.
 
 - **State (controlled)**: `isOpen` for open/closed; a meaningful name such as `selectedId` or `value` for a selection.
 - **Initial value (uncontrolled)**: `defaultOpen` / `defaultValue` / `defaultSelectedId`.

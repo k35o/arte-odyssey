@@ -4,6 +4,7 @@ import { clsx } from 'clsx';
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useId,
   useLayoutEffect,
   useRef,
@@ -17,9 +18,9 @@ import type {
   ReactNode,
 } from 'react';
 
-import { readWritingMode, useControllableState } from '../../../hooks';
+import { readWritingMode } from '../../../hooks';
 import type { WritingMode } from '../../../hooks';
-import { useFocusTrap } from '../../../internal/focus-trap';
+import { usePopoverFocus } from '../../../internal/popover-focus';
 import type { Placement } from '../../../types/variables';
 import { getContentAnchorStyle } from './anchor-positioning';
 import { pushEscapeLayer } from './escape-stack';
@@ -35,15 +36,15 @@ import type { PopoverContentProps, PopoverTriggerProps } from './hooks';
 import highContrast from '../../_internal/high-contrast.module.css';
 import styles from './popover.module.css';
 
-export { useOpenContext, type PopoverTriggerProps } from './hooks';
+export type { PopoverTriggerProps } from './hooks';
 
 export const Root: FC<
   PropsWithChildren<{
     placement?: Placement;
     role?: 'dialog' | 'menu' | 'listbox';
     flipDisabled?: boolean;
-    closeOnClickAway?: boolean;
-    trapFocus?: boolean;
+    popover?: 'auto' | 'manual';
+    moveFocus?: boolean;
     isOpen?: boolean;
     defaultOpen?: boolean;
     onChange?: (isOpen: boolean) => void;
@@ -53,57 +54,54 @@ export const Root: FC<
   role = 'menu',
   placement = 'bottom-start',
   flipDisabled = false,
-  closeOnClickAway = true,
-  trapFocus = true,
-  isOpen: isOpenProp,
+  popover = 'auto',
+  moveFocus = true,
+  isOpen,
   defaultOpen = false,
   onChange,
 }) => {
   const id = useId();
-  const [isOpen, setIsOpen] = useControllableState({
-    value: isOpenProp,
-    defaultValue: defaultOpen,
-    onChange,
-  });
-
-  const open = useCallback(() => {
-    setIsOpen(true);
-  }, [setIsOpen]);
-  const close = useCallback(() => {
-    setIsOpen(false);
-  }, [setIsOpen]);
-  const toggle = useCallback(() => {
-    setIsOpen((prev) => !prev);
-  }, [setIsOpen]);
-
+  const popoverRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const setTriggerRef = useCallback((node: HTMLElement | null) => {
     triggerRef.current = node;
   }, []);
 
-  // 開いている間だけレイヤースタックに積む。Escape は最上位の 1 枚だけが消費する。
-  useEffect(() => {
-    if (!isOpen) {
-      return undefined;
+  // 現在の表示状態を :popover-open で確かめてから呼ぶ。showPopover /
+  // hidePopover は既にその状態のときに InvalidStateError を投げる。
+  // source に trigger を渡すと、trigger が content の暗黙のアンカーになる。
+  // trigger に anchor-name を書き込まないので、同じ要素を trigger にする
+  // 別の Popover や Tooltip、利用者の anchor-name と取り合わない。
+  const show = useCallback(() => {
+    const element = popoverRef.current;
+    if (element && !element.matches(':popover-open')) {
+      element.showPopover({ source: triggerRef.current ?? undefined });
     }
-    return pushEscapeLayer(close);
-  }, [isOpen, close]);
+  }, []);
+  const hide = useCallback(() => {
+    const element = popoverRef.current;
+    if (element?.matches(':popover-open') === true) {
+      element.hidePopover();
+    }
+  }, []);
 
   return (
     <PopoverProvider
       value={{
         rootId: id,
         role,
-        closeOnClickAway,
-        trapFocus,
+        popover,
+        moveFocus,
         isOpen,
-        toggleOpen: toggle,
-        onOpen: open,
-        onClose: close,
+        defaultOpen,
+        onChange,
         placement,
         flipDisabled,
+        popoverRef,
         triggerRef,
         setTriggerRef,
+        show,
+        hide,
       }}
     >
       {children}
@@ -119,64 +117,164 @@ export const Content: FC<{
   // 継ぐ疑似要素（Tooltip のブリッジ）を描くためにだけ使う。
   anchoredClassName?: string;
 }> = ({ renderItem, animation = 'scale', anchoredClassName }) => {
-  const { isOpen, trapFocus, placement, flipDisabled, itemProps } =
-    usePopoverContent();
-  const { rootId, triggerRef, onClose } = usePopoverContext();
+  const {
+    rootId,
+    popover,
+    moveFocus,
+    isOpen,
+    defaultOpen,
+    onChange,
+    placement,
+    flipDisabled,
+    popoverRef,
+    triggerRef,
+    show,
+    hide,
+  } = usePopoverContext();
+  const itemProps = usePopoverContent();
 
   // content は popover で top-layer に出すため、trigger 側の writing-mode を
   // 継承しない。中の部品は親の --writing を style クエリで読むので、縦書きなら
   // .writing-v を付けて writing-mode と --writing を渡す。trigger は中身に合わせて縮むことが多く、書字方向が
   // 切り替わってもサイズの変化では検出できないので、開く瞬間に読む。
   const [writingMode, setWritingMode] = useState<WritingMode>('horizontal');
-  useLayoutEffect(() => {
-    const trigger = triggerRef.current;
-    if (isOpen && trigger) {
-      setWritingMode(readWritingMode(trigger));
-    }
-  }, [isOpen, triggerRef]);
   const writingClass = writingMode === 'vertical' ? 'writing-v' : undefined;
 
-  const contentWrapperRef = useRef<HTMLDivElement>(null);
+  // 開け閉めの途中（beforetoggle から toggle まで）は、ブラウザが向かっている
+  // 状態。beforetoggle で知らせた onChange で isOpen を変えると、その描画が
+  // beforetoggle の中で走り、開け閉めの途中の popover をもう一度開け閉めしようと
+  // して InvalidStateError になる。途中は手を出さず、toggle で isOpen に合わせ直す
+  const headingRef = useRef<'open' | 'closed' | null>(null);
+  // isOpen に合わせたときと <Activity> で隠れたときは、自分で開け閉めしたので
+  // onChange で知らせない。知らせるのはブラウザで起きた開閉だけ
+  const quietRef = useRef(false);
+  const drive = useCallback(
+    (open: boolean) => {
+      if (
+        headingRef.current !== null ||
+        popoverRef.current?.matches(':popover-open') === open
+      ) {
+        return;
+      }
+      quietRef.current = true;
+      try {
+        if (open) {
+          show();
+        } else {
+          hide();
+        }
+      } finally {
+        quietRef.current = false;
+      }
+    },
+    [popoverRef, show, hide],
+  );
 
-  // Popover API の top-layer 表示・非表示を isOpen に同期する（FloatingPortal の置換）。
-  // manual: native の light-dismiss は使わず、外側クリック / Escape は従来どおり
-  // JS（useClickAway / window keydown）で扱い、trigger との二重トグルを避ける。
-  // 要素は常時マウントし、開くときのアニメは CSS（base.css の :popover-open）で行う。
-  useEffect(() => {
-    const el = contentWrapperRef.current;
-    if (!el) {
+  // manual の popover には close watcher が無いので、Escape は自分で受ける。
+  // 開いた直後の Escape にも間に合うよう、toggle ではなく beforetoggle で積む
+  const popEscapeLayerRef = useRef<(() => void) | null>(null);
+  const popEscapeLayer = useCallback(() => {
+    popEscapeLayerRef.current?.();
+    popEscapeLayerRef.current = null;
+  }, []);
+
+  // 閉じたことは beforetoggle のその場で知らせる。後のタスクで届く toggle を
+  // 待つと、閉じた直後に <Activity> で隠れたときに知らせが届かない
+  const handleBeforeToggle = useEffectEvent((event: ToggleEvent) => {
+    const element = popoverRef.current;
+    if (!element) {
       return;
     }
-    // 現在の表示状態を :popover-open で確かめてから呼ぶ。showPopover /
-    // hidePopover は既にその状態のときに InvalidStateError を投げる。
-    // source に trigger を渡すと、trigger が content の暗黙のアンカーになる。
-    // trigger に anchor-name を書き込まないので、同じ要素を trigger にする
-    // 別の Popover や Tooltip、利用者の anchor-name と取り合わない。
-    if (isOpen && !el.matches(':popover-open')) {
-      el.showPopover({ source: triggerRef.current ?? undefined });
-    } else if (!isOpen && el.matches(':popover-open')) {
-      el.hidePopover();
+    headingRef.current = event.newState === 'open' ? 'open' : 'closed';
+    if (event.newState === 'open') {
+      const trigger = triggerRef.current;
+      if (trigger) {
+        setWritingMode(readWritingMode(trigger));
+      }
+      if (popover === 'manual') {
+        popEscapeLayer();
+        popEscapeLayerRef.current = pushEscapeLayer(element, hide);
+      }
+    } else if (popover === 'manual') {
+      popEscapeLayer();
+      // manual の popover は、中で開いた auto の popover（サブメニュー）を
+      // 道連れに閉じない
+      for (const nested of element.querySelectorAll<HTMLElement>(
+        ':popover-open',
+      )) {
+        nested.hidePopover();
+      }
     }
-  }, [isOpen, triggerRef]);
+    if (!quietRef.current) {
+      onChange?.(event.newState === 'open');
+    }
+  });
 
-  useFocusTrap(contentWrapperRef, triggerRef, isOpen && trapFocus);
+  const handleToggle = useEffectEvent(() => {
+    headingRef.current = null;
+    if (isOpen !== undefined) {
+      drive(isOpen);
+    }
+  });
 
-  // Tab でメニュー外へ抜けたら閉じる。
-  // trapFocus で絞るのは、focus 管理を使わない Tooltip の hover 挙動に干渉しないため。
-  // relatedTarget が null のケース（外側クリックや hidePopover で焦点が body へ落ちる）
-  // は Tab 移動と区別できないので閉じず、外側クリックは useClickAway に任せる。
+  // 非制御の開閉はブラウザだけが持つ。<Activity> で隠れると後始末で閉じるので、
+  // 表示し直したときに開き直せるよう、閉じる直前の状態だけを覚えておく
+  const reopenRef = useRef(defaultOpen);
+  const reopen = useEffectEvent(() => {
+    if (isOpen === undefined && reopenRef.current) {
+      drive(true);
+    }
+  });
+  // 描いた直後のイベント（ContextMenu を開く右クリック）で開いても beforetoggle を
+  // 聞き逃さないよう、commit と同時に付ける
+  useLayoutEffect(() => {
+    const element = popoverRef.current;
+    if (!element) {
+      return undefined;
+    }
+    const beforeToggle = (event: ToggleEvent) => {
+      handleBeforeToggle(event);
+    };
+    const toggle = () => {
+      handleToggle();
+    };
+    element.addEventListener('beforetoggle', beforeToggle);
+    element.addEventListener('toggle', toggle);
+    reopen();
+    return () => {
+      element.removeEventListener('beforetoggle', beforeToggle);
+      element.removeEventListener('toggle', toggle);
+      headingRef.current = null;
+      popEscapeLayer();
+      reopenRef.current = element.matches(':popover-open');
+      if (reopenRef.current) {
+        element.hidePopover();
+      }
+    };
+  }, [popoverRef, popEscapeLayer]);
+
+  useEffect(() => {
+    if (isOpen !== undefined) {
+      drive(isOpen);
+    }
+  }, [isOpen, drive]);
+
+  usePopoverFocus(popoverRef, triggerRef, moveFocus);
+
+  // Tab でメニュー外へ抜けたら閉じる。ブラウザはフォーカスが外れても popover を
+  // 閉じない。relatedTarget が null のケース（外側クリックや hidePopover で焦点が
+  // body へ落ちる）は Tab 移動と区別できないので閉じず、外側クリックは
+  // light dismiss（manual では使う側）に任せる。
   const handleFocusOut = (event: FocusEvent<HTMLDivElement>) => {
     const next = event.relatedTarget;
     if (
-      !isOpen ||
-      !trapFocus ||
       next === null ||
       event.currentTarget.contains(next) ||
       triggerRef.current?.contains(next) === true
     ) {
       return;
     }
-    onClose();
+    hide();
   };
 
   return (
@@ -188,9 +286,9 @@ export const Content: FC<{
         anchoredClassName,
       )}
       id={popoverIdOf(rootId)}
-      onBlur={handleFocusOut}
-      popover="manual"
-      ref={contentWrapperRef}
+      onBlur={moveFocus ? handleFocusOut : undefined}
+      popover={popover}
+      ref={popoverRef}
       style={getContentAnchorStyle(placement, flipDisabled)}
     >
       {renderItem(itemProps)}
@@ -236,12 +334,11 @@ export const PublicContent: FC<{
   children: ReactNode;
 }> = ({ label, children }) => (
   <Content
-    renderItem={({ id, ref }) => (
+    renderItem={({ id }) => (
       <div
         aria-label={label}
         className={clsx(styles.surface, highContrast.edge)}
         id={id}
-        ref={ref}
         role="dialog"
       >
         {children}
