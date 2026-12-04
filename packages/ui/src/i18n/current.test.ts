@@ -1,5 +1,5 @@
 import { defineLocales } from '@k8ordo/i18n';
-import { resetLocaleRegistry } from '@k8ordo/i18n/testing';
+import { resetLocales } from '@k8ordo/i18n/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { resetMessageRegistry } from '../testing';
@@ -10,7 +10,7 @@ import { ja } from './ja';
 // @k8ordo/i18n の集合も ui の辞書も globalThis に登録されるので、テストの
 // 前後でどちらも消す
 const reset = (): void => {
-  resetLocaleRegistry();
+  resetLocales();
   resetMessageRegistry();
 };
 beforeEach(reset);

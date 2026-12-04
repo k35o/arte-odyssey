@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { defineLocales } from './locales';
 import { message } from './message';
-import { resetLocaleRegistry } from './testing';
+import { resetLocales } from './testing';
 
 declare module './register' {
   // oxlint-disable-next-line typescript/consistent-type-definitions -- augmentation needs a merge-open interface
@@ -16,16 +16,16 @@ const tokyo = { timeZone: 'Asia/Tokyo', dir: 'ltr' } as const;
 const utc = { timeZone: 'UTC', dir: 'ltr' } as const;
 
 afterEach(() => {
-  resetLocaleRegistry();
+  resetLocales();
 });
 
-describe('resetLocaleRegistry', () => {
+describe('resetLocales', () => {
   it('leaves no locale set, so a message refuses and a library reads no locale', () => {
     defineLocales({ locales: { ja: tokyo, en: utc } });
     const home = message({ ja: 'ホーム', en: 'Home' });
     expect(home()).toBe('ホーム');
 
-    resetLocaleRegistry();
+    resetLocales();
 
     expect(currentLocale()).toBeNull();
     expect(() => home()).toThrow(/no locale set is defined here/u);
@@ -36,7 +36,7 @@ describe('resetLocaleRegistry', () => {
     acceptLocale({ locale: 'en' });
     expect(currentLocale()).toBe('en');
 
-    resetLocaleRegistry();
+    resetLocales();
     defineLocales({ locales: { ja: tokyo, en: utc } });
 
     expect(currentLocale()).toBe('ja');
