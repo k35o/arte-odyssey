@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
-import { localeSetSlot, localeStorageSlot } from './globals';
-import { acceptLocale, currentLocale, localeStorage } from './locale';
+import { localeSetSlot, localeSourcesSlot, localeStorageSlot } from './globals';
+import {
+  acceptLocale,
+  currentLocale,
+  localeStorage,
+  namedLocale,
+  plugLocaleSource,
+} from './locale';
 
 afterEach(() => {
   localeSetSlot.set(undefined);
@@ -57,12 +63,43 @@ describe('acceptLocale', () => {
       localeStorageSlot.set(undefined);
       Object.assign(process, { getBuiltinModule: undefined });
       expect(() => acceptLocale({ locale: 'en' })).toThrow(
-        /^acceptLocale: this runtime has no AsyncLocalStorage/u,
+        /^locales\.params: this runtime has no AsyncLocalStorage/u,
       );
       expect(() => acceptLocale({ locale: 'fr' })).not.toThrow();
     } finally {
       Object.assign(process, { getBuiltinModule });
       localeStorageSlot.set(saved);
     }
+  });
+});
+
+describe('plugLocaleSource', () => {
+  afterEach(() => {
+    localeSourcesSlot.set(undefined);
+  });
+
+  it('names the current locale from the plugged source, ahead of LocaleStorage', () => {
+    localeSetSlot.set(set);
+    plugLocaleSource(() => 'en');
+    expect(
+      inScope(() => {
+        acceptLocale({ locale: 'ja' });
+        return currentLocale();
+      }),
+    ).toBe('en');
+  });
+
+  it('leaves the locale to LocaleStorage where the source names none, and checks what it names against the set', () => {
+    localeSetSlot.set(set);
+    plugLocaleSource(() => undefined);
+    expect(
+      inScope(() => {
+        acceptLocale({ locale: 'en' });
+        return currentLocale();
+      }),
+    ).toBe('en');
+    plugLocaleSource(() => 'fr');
+    expect(currentLocale()).toBe('ja');
+    expect(namedLocale()).toBe('fr');
   });
 });

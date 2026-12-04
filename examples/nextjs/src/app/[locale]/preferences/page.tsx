@@ -1,13 +1,15 @@
+import { accept } from '@k8ordo/i18n/next';
 import { Button, Heading, Stack } from '@k8ordo/ui';
 import { cookies } from 'next/headers';
 
-import { DensityToggle } from '../../components/density-toggle';
-import { VisitCounter } from '../../components/visit-counter';
-import { compact } from '../../lib/density-actions';
-import { compactOnServer, title } from '../../messages/preferences';
-import { densityState } from '../../state';
+import { DensityToggle } from '../../../components/density-toggle';
+import { VisitCounter } from '../../../components/visit-counter';
+import { compact } from '../../../lib/density-actions';
+import { compactOnServer, title } from '../../../messages/preferences';
+import { densityState } from '../../../state';
 
 export default async function PreferencesPage() {
+  await accept();
   const store = await cookies();
   const initialCookie = densityState.parseCookies({
     get: (name) => store.get(name)?.value,

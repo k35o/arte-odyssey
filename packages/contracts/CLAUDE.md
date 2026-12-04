@@ -41,9 +41,15 @@ pnpm check         # check:write to auto-fix
   server, if the registered set has it (`enterWith`, in whatever async
   context the caller runs — the framework's `parseParams` calls it in each
   pattern's own; nothing in the browser, where the URL is the locale; a
-  throw on a server with no `AsyncLocalStorage`), and `currentLocale`,
+  throw on a server with no `AsyncLocalStorage`, named `locales.params:`
+  after the API the application wrote), and `currentLocale`, `namedLocale`,
   `browserPathname` read it back (i18n's `getLocale()`, the framework's
-  hydration, and the components' built-in wording). Plus every name the family keeps on `globalThis`, even
+  hydration, and the components' built-in wording). An environment that
+  keeps the locale its own way plugs a source in with `plugLocaleSource`
+  (`@k8ordo/i18n/next`), one per React module graph, keyed by that graph's
+  `use` from `react` — the one object every copy in a graph sees, while RSC,
+  SSR and the browser are separate graphs; a source that names nothing
+  leaves the question to the URL and the storage. Plus every name the family keeps on `globalThis`, even
   one only its owner reads (`uiMessagesSlot`, `formMessagesSlot`,
   `envSourcesSlot`), so the
   list is whole. Anything else stays in its package.

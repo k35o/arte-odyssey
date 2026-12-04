@@ -5,16 +5,18 @@ import type { FormFields } from '@k8ordo/form';
 import { Alert, Button, FormControl, TextField, Textarea } from '@k8ordo/ui';
 import { useActionState } from 'react';
 
-import { sendContact } from '../lib/contact-actions';
+import type { ContactState } from '../lib/contact-actions';
 import type { contactForm } from '../lib/contact-definition';
 import { body, email, name, send, sent } from '../messages/contact';
 
 export function ContactForm({
+  action,
   fields,
 }: {
+  action: (previous: ContactState, formData: FormData) => Promise<ContactState>;
   fields: FormFields<typeof contactForm>;
 }) {
-  const [state, formAction] = useActionState(sendContact, {});
+  const [state, formAction] = useActionState(action, {});
   const form = useForm(fields, state);
   const nameField = form.field('name');
   const emailField = form.field('email');

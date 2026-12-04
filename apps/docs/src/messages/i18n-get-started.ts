@@ -81,13 +81,13 @@ export const serverCall = message({
 });
 
 export const serverSet = message({
-  ja: 'ロケールを設定するのは`locales.run`と`locales.paramsSchema`です。使い方は',
-  en: '`locales.run` and `locales.paramsSchema` set it. How to use them is covered in ',
+  ja: 'ロケールを設定するのは`locales.run`と`locales.params`です。使い方は',
+  en: '`locales.run` and `locales.params` set it. How to use them is covered in ',
 });
 
 export const serverFramework = message({
-  ja: '`@k8ordo/framework`では、`[locale]`のレイアウトから`locales.paramsSchema`を`params`としてexportすると、`/en/…`のページが英語で描画されます。詳しくは`@k8ordo/framework`の',
-  en: 'Under `@k8ordo/framework`, exporting `locales.paramsSchema` as `params` from the `[locale]` layout renders the pages under `/en/…` in English. See `@k8ordo/framework`’s ',
+  ja: '`@k8ordo/framework`では、`[locale]`のレイアウトから`locales.params`を`params`としてexportすると、`/en/…`のページが英語で描画されます。詳しくは`@k8ordo/framework`の',
+  en: 'Under `@k8ordo/framework`, exporting `locales.params` as `params` from the `[locale]` layout renders the pages under `/en/…` in English. See `@k8ordo/framework`’s ',
 });
 
 export const clientTitle = message({
@@ -101,8 +101,8 @@ export const clientCallout = message({
 });
 
 export const clientSame = message({
-  ja: 'Client Componentでも書き方は同じです。ブラウザではURLの先頭の区間を読むので、プロバイダでロケールを渡す必要も、フックで読み出す必要もありません。',
-  en: 'A Client Component calls it the same way. In the browser a message reads the first segment of the URL, so there is no provider to pass the locale down and no hook to read it with.',
+  ja: 'Client Componentでも書き方は同じです。ブラウザではURLの先頭の区間を読むので、プロバイダでロケールを渡す必要も、フックで読み出す必要もありません。Next.jsだけは、レイアウトに`LocaleProvider`を1つ置きます。',
+  en: 'A Client Component calls it the same way. In the browser a message reads the first segment of the URL, so there is no provider to pass the locale down and no hook to read it with. Next.js alone takes one `LocaleProvider` in its layout.',
 });
 
 export const clientBoundary = message({

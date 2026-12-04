@@ -23,4 +23,4 @@ export default function ProductPage({
 - 生成する`.k8ordo/routes.gen.ts`の`paramSchemas`、`ParamSchemas`、`catchAllSchemas`、`PathsSchemas`、`SchemaChecks`は、`paramDeclarations`、`ParamDeclarations`、`catchAllDeclarations`、`PathsDeclarations`、`ParamsChecks`になりました。
 - 静的ビルドのエラー文の`a params schema`は、`a params declaration`になりました。
 
-移行: `export const paramsSchema = …`を`export const params = …`に書き換えます。`[locale]`のレイアウトは`export const params = locales.paramsSchema;`です。
+移行: `export const paramsSchema = …`を`export const params = …`に書き換えます。`[locale]`のレイアウトは`export const { params } = locales;`です。

@@ -2,8 +2,10 @@ import { defineLocales } from '@k8ordo/i18n';
 import type { LocaleOf } from '@k8ordo/i18n';
 
 export const locales = defineLocales({
-  ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
-  en: { timeZone: 'UTC', dir: 'ltr' },
+  locales: {
+    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+    en: { timeZone: 'UTC', dir: 'ltr' },
+  },
 });
 
 // @k8ordo/framework の外なので、Register は生成されない。集合の隣に書く

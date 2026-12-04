@@ -7,8 +7,10 @@ import styles from '../../../styles/pages/i18n.module.css';
 const HERO_LOCALES = `import { defineLocales } from '@k8ordo/i18n';
 
 export const locales = defineLocales({
-  ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
-  en: { timeZone: 'UTC', dir: 'ltr' },
+  locales: {
+    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+    en: { timeZone: 'UTC', dir: 'ltr' },
+  },
 });`;
 
 const HERO_MESSAGE = `import { message } from '@k8ordo/i18n';

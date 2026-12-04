@@ -31,8 +31,8 @@ export const serverGlobal = message({
 });
 
 export const serverScope = message({
-  ja: '`run`は、`fn`とそこから始まる処理だけにロケールを設定します。`locales.paramsSchema`はデータで、それ自体はロケールを設定しません。ルートのパラメータを読んで、受け付けたロケールを今のロケールにするのは`@k8ordo/framework`です。どの描画がそのロケールで動くかは、`@k8ordo/framework`の',
-  en: '`run` sets the locale for `fn` and whatever it starts, and nothing else. `locales.paramsSchema` is data and sets nothing itself: `@k8ordo/framework` reads a route’s params and makes the locale accepted there the current one. For which renders run in that locale, see `@k8ordo/framework`’s ',
+  ja: '`run`は、`fn`とそこから始まる処理だけにロケールを設定します。`locales.params`はデータで、それ自体はロケールを設定しません。ルートのパラメータを読んで、受け付けたロケールを今のロケールにするのは`@k8ordo/framework`です。どの描画がそのロケールで動くかは、`@k8ordo/framework`の',
+  en: '`run` sets the locale for `fn` and whatever it starts, and nothing else. `locales.params` is data and sets nothing itself: `@k8ordo/framework` reads a route’s params and makes the locale accepted there the current one. For which renders run in that locale, see `@k8ordo/framework`’s ',
 });
 
 export const browserTitle = message({
@@ -56,8 +56,8 @@ export const lastRegister = message({
 });
 
 export const lastNoSet = message({
-  ja: '集合が登録される前に文言を呼ぶと、`message: no locale set is defined here`のエラーになります。区間がロケールかどうかも、既定のロケールも、集合が無いと決まらないからです。`@k8ordo/framework`は、ブラウザでもサーバーでも、どのルートのファイルよりも先に`src/i18n.ts`を読みます。',
-  en: 'A message called before any set is registered throws `message: no locale set is defined here`. Without the set, neither whether a segment is a locale nor the default is known. `@k8ordo/framework` loads `src/i18n.ts` before any route file, in the browser and on the server.',
+  ja: '集合が登録される前に文言を呼ぶと、`message: no locale set is defined in this browser`（サーバーでは`on this server`）のエラーになります。区間がロケールかどうかも、既定のロケールも、集合が無いと決まらないからです。`@k8ordo/framework`は、ブラウザでもサーバーでも、どのルートのファイルよりも先に`src/i18n.ts`を読みます。',
+  en: 'A message called before any set is registered throws `message: no locale set is defined in this browser` (`on this server` on a server). Without the set, neither whether a segment is a locale nor the default is known. `@k8ordo/framework` loads `src/i18n.ts` before any route file, in the browser and on the server.',
 });
 
 export const lastWins = message({
@@ -117,8 +117,8 @@ export const guaranteesTitle = message({
 
 export const guarantees = [
   message({
-    ja: '一覧に無いロケールは、`paramsSchema`が受け付けません。ブラウザでは、URLの先頭の区間が一覧に無ければ、文言と`getLocale()`は既定のロケールを使います。',
-    en: '`paramsSchema` refuses a locale outside the list. In the browser, messages and `getLocale()` use the default locale when the first segment of the URL is outside the list.',
+    ja: '一覧に無いロケールは、`locales.params`が受け付けません。ブラウザでは、URLの先頭の区間が一覧に無ければ、文言と`getLocale()`は既定のロケールを使います。',
+    en: '`locales.params` refuses a locale outside the list. In the browser, messages and `getLocale()` use the default locale when the first segment of the URL is outside the list.',
   }),
   message({
     ja: '集合が無いところで呼んだ文言はエラーになります。どれかのロケールの文を推して返すことはありません。',
@@ -169,8 +169,8 @@ export const nonGuarantees = [
     en: 'On the server, a message called where neither a `[locale]` route nor `run` has set a locale returns the default locale’s text. It does not read the request’s URL or headers.',
   }),
   message({
-    ja: '`locales.paramsSchema`は、読んでもロケールを設定しません。`@k8ordo/framework`の外で`[locale]`のルートを作るときは、`run`でロケールを設定します。',
-    en: '`locales.paramsSchema` sets no locale when it is read. A `[locale]` route made outside `@k8ordo/framework` sets its locale with `run`.',
+    ja: '`locales.params`は、読んでもロケールを設定しません。`@k8ordo/framework`の外で`[locale]`のルートを作るときは、`run`でロケールを設定します。',
+    en: '`locales.params` sets no locale when it is read. A `[locale]` route made outside `@k8ordo/framework` sets its locale with `run`.',
   }),
   message({
     ja: 'Client Componentが使う文言は、すべてのロケールの文を持ってブラウザのバンドルに入ります。ロケールごとにバンドルを分けません。',

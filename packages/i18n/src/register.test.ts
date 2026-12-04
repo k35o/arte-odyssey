@@ -72,19 +72,19 @@ const NOT_LITERAL =
   '"@k8ordo/i18n: Register.locale is not a literal union; register LocaleOf<typeof locales>"';
 
 describe('an application that registers no locale', () => {
-  it('is told why at a message and at the current locale', async () => {
+  it('is told why at a message and where a locale is compared', async () => {
     const output = await diagnosticsOf(`
-import { currentLocale, message } from '@k8ordo/i18n';
+import { message } from '@k8ordo/i18n';
+import type { RegisteredLocale } from '@k8ordo/i18n';
 
 export const home = message({ ja: 'ホーム', en: 'Home' });
-export const locale: 'ja' | 'en' | null = currentLocale();
+export const isJa = (locale: RegisteredLocale): boolean => locale === 'ja';
 `);
     expect(output).toStrictEqual([
-      `app.ts(4,31): error TS2769: No overload matches this call.`,
+      `app.ts(5,31): error TS2769: No overload matches this call.`,
       `  The last overload gave the following error.`,
       `    Object literal may only specify known properties, and 'ja' does not exist in type 'Readonly<Record<${UNREGISTERED}, (...args: readonly unknown[]) => string>>'.`,
-      `app.ts(5,14): error TS2322: Type '${UNREGISTERED} | null' is not assignable to type '"en" | "ja" | null'.`,
-      `  Type '${UNREGISTERED}' is not assignable to type '"en" | "ja" | null'.`,
+      `app.ts(6,60): error TS2367: This comparison appears to be unintentional because the types '${UNREGISTERED}' and '"ja"' have no overlap.`,
     ]);
   }, 60_000);
 });

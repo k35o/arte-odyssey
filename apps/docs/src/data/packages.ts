@@ -300,6 +300,7 @@ export const PACKAGES: PackageEntry[] = [
           { path: '/:locale/i18n/routing', label: m.i18n.navRouting },
           { path: '/:locale/i18n/switch', label: m.i18n.navSwitch },
           { path: '/:locale/i18n/negotiate', label: m.i18n.navNegotiate },
+          { path: '/:locale/i18n/nextjs', label: m.i18n.navNextjs },
           { path: '/:locale/i18n/testing', label: m.i18n.navTesting },
         ],
       },

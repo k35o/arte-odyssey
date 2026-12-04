@@ -5,6 +5,11 @@ export const title = message({
   en: 'k8ordo × Next.js',
 });
 
+export const documentTitle = message({
+  ja: 'ホーム｜k8ordo × Next.js',
+  en: 'Home | k8ordo × Next.js',
+});
+
 export const lead = message({
   ja: 'このページはServer Componentです。部品はそのまま描けます。',
   en: 'This page is a Server Component, and draws the components as they are.',

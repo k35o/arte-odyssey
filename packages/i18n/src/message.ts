@@ -1,4 +1,5 @@
-import { currentLocale } from './current';
+import { currentLocale, inBrowser } from '@k8ordo/contracts';
+
 import type { RegisteredLocale } from './register';
 
 /**
@@ -28,8 +29,9 @@ export type Variants<V> = Readonly<Record<RegisteredLocale, V>>;
  * When nothing names a locale, the text is the default locale's — the one
  * `defineLocales` registered. Called where no set is defined, it throws:
  * the module that calls `defineLocales` has to run first, on every side
- * (`@k8ordo/framework` runs `src/i18n.ts` before anything else; a test or a
- * Storybook preview imports it).
+ * (`@k8ordo/framework` runs `src/i18n.ts` before anything else; under
+ * Next.js the root layout imports it on the server and the client providers
+ * in the browser; a test or a Storybook preview imports it).
  */
 export function message(variants: Variants<string>): Message;
 export function message<A extends readonly unknown[]>(
@@ -42,10 +44,12 @@ export function message<A extends readonly unknown[]>(
   // し得る呼び出しはバンドラに副作用と見なされ、使われない文言が消えなく
   // なる。欠けは描画で言う。
   return (...args: A): string => {
-    const locale = currentLocale();
+    const locale = currentLocale() as RegisteredLocale | null;
     if (locale === null) {
       throw new TypeError(
-        'message: no locale set is defined here — the module that calls defineLocales has to run before any message, in the browser too (under @k8ordo/framework, export it as locales from src/i18n.ts; a test imports that file from its setupFiles, and Storybook from .storybook/preview.tsx)',
+        inBrowser
+          ? "message: no locale set is defined in this browser — import the module that calls defineLocales from a client module that loads before any message: a Client Component the root layout renders (with Next.js, the client providers), a test's setupFiles, or .storybook/preview.tsx. Under @k8ordo/framework, export the set as locales from src/i18n.ts"
+          : "message: no locale set is defined on this server — import the module that calls defineLocales from the root layout, or from a test's setupFiles. Under @k8ordo/framework, export the set as locales from src/i18n.ts",
       );
     }
     const variant = variants[locale];

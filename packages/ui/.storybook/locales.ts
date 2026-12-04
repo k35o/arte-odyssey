@@ -12,8 +12,8 @@ export const definitions = {
  * preview の集合に戻す。
  */
 export const inEnglish = (): (() => void) => {
-  defineLocales(definitions, { default: 'en' });
+  defineLocales({ locales: definitions, default: 'en' });
   return () => {
-    defineLocales(definitions);
+    defineLocales({ locales: definitions });
   };
 };

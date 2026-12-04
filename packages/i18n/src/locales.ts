@@ -1,8 +1,8 @@
 import {
-  browserPathname,
   inBrowser,
   localeSetSlot,
   localeStorage,
+  namedLocale,
 } from '@k8ordo/contracts';
 import type { LocaleStorage } from '@k8ordo/contracts';
 import { field } from '@k8ordo/field';
@@ -25,7 +25,7 @@ export type Delocalized<L extends string> = {
  * visitor's browser, and `Intl.Locale#getTextInfo` has not reached every
  * browser.
  */
-export type LocaleDefinition = {
+export type LocaleSettings = {
   /**
    * The IANA time zone this locale's dates are shown in (`'Asia/Tokyo'`) —
    * the same one on the server and in every browser, so a date renders the
@@ -46,20 +46,19 @@ export type Locales<
 > = IntlFormats & {
   /** Every locale, in the order defined; the first is the default unless told otherwise. */
   readonly all: readonly L[];
-  /** Each locale's definition, as given: `definitions[locale].dir` for `<html dir>`. */
-  readonly definitions: Readonly<Record<L, LocaleDefinition>>;
+  /** Each locale's settings, as given: `definitions[locale].dir` for `<html dir>`. */
+  readonly definitions: Readonly<Record<L, LocaleSettings>>;
   /** The locale used when negotiation finds nothing better, and when nothing names one. */
   readonly default: D;
   /** Membership, as a type guard — the check `params.locale` and a pathname segment go through. */
   readonly is: (value: unknown) => value is L;
   /**
    * The best supported locale for a preference list — `navigator.languages`
-   * in the browser, `parseAcceptLanguage(header)` on a server. Each requested
-   * tag is tried in order — the exact tag, then the first supported locale
-   * that speaks its language — and nothing matching is the default. A tag
-   * that is not BCP 47 is skipped, not thrown on: the list is user input.
-   * So are `null` and `undefined`, a choice not made yet:
-   * `negotiate([saved?.value, ...navigator.languages])`.
+   * in the browser. Each requested tag is tried in order — the exact tag,
+   * then the first supported locale that speaks its language — and nothing
+   * matching is the default. A tag that is not BCP 47 is skipped, not thrown
+   * on: the list is user input. So are `null` and `undefined`, a choice not
+   * made yet: `negotiate([saved?.value, ...navigator.languages])`.
    */
   readonly negotiate: (requested: Iterable<string | null | undefined>) => L;
   /**
@@ -88,12 +87,12 @@ export type Locales<
   readonly delocalize: (pathname: string) => Delocalized<L>;
   /**
    * The params declaration of a `[locale]` route segment, for
-   * `@k8ordo/framework`: `export const params = locales.paramsSchema`
-   * makes `/fr/…` a pathname the pattern does not answer. On a server, the
+   * `@k8ordo/framework`: exported from the segment's layout, it makes
+   * `/fr/…` a pathname the pattern does not answer. On a server, the
    * framework makes the locale it accepted the current one for the render of
    * the page that accepted it, which is how `getLocale()` knows it there.
    */
-  readonly paramsSchema: Field<
+  readonly params: Field<
     { locale: L },
     Omit<ObjectData, 'fields'> & {
       readonly fields: {
@@ -107,15 +106,17 @@ export type Locales<
   /**
    * The locale of the render in progress. In the browser it is the first
    * segment of `location.pathname` below Vite's `base`; on the server it is the locale a
-   * `[locale]` route accepted for this request, or what `run` set. Neither names one → the
-   * default. Not a hook: call it anywhere, including inside a message.
+   * `[locale]` route accepted for this request, or what `run` set. Under
+   * Next.js it is the root layout's `[locale]`, through `@k8ordo/i18n/next`.
+   * Neither names one → the default. Not a hook: call it anywhere, including
+   * inside a message.
    */
   readonly getLocale: () => L;
   /**
    * Runs `fn` with `locale` as the current one for everything it starts —
-   * a test, a job, code outside a `[locale]` route. A Server Action posted
-   * from a `[locale]` page already runs in that page's locale under the
-   * framework. Server only: in the browser the URL is the locale.
+   * a test, a job, a Server Action outside `@k8ordo/framework`. A Server
+   * Action posted from a `[locale]` page already runs in that page's locale
+   * under the framework. Server only: in the browser the URL is the locale.
    */
   readonly run: <T>(locale: L, fn: () => T) => T;
 };
@@ -131,8 +132,14 @@ export type NegotiateRequestOptions = {
   readonly chosen?: string | null | undefined;
 };
 
-export type LocalesOptions<D extends string> = {
-  /** The default locale. Must be one of the list; the first entry when omitted. */
+/** What `defineLocales` takes. */
+export type LocalesOptions<
+  S extends Readonly<Record<string, LocaleSettings>>,
+  D extends keyof S & string,
+> = {
+  /** Each locale's settings, keyed by its BCP 47 tag, in the order they are listed. */
+  readonly locales: S;
+  /** The default locale. Must be one of `locales`; the first one when omitted. */
   readonly default?: D;
 };
 
@@ -190,28 +197,37 @@ const resolveTimeZone = (value: unknown): string | null => {
 
 /**
  * Declares the locale set once. Everything that needs to know which locales
- * exist — the params schema of the `[locale]` segment, the static build's
- * path expansion, the language switcher, negotiation for a `/` redirect,
- * every message — reads this value, so the list is spelled in one place.
+ * exist — the params declaration of the `[locale]` segment, the static
+ * build's path expansion, the language switcher, negotiation for a `/`
+ * redirect, every message — reads this value, so the list is spelled in one
+ * place.
  *
  * ```ts
  * export const locales = defineLocales({
- *   ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
- *   en: { timeZone: 'America/New_York', dir: 'ltr' },
+ *   locales: {
+ *     ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+ *     en: { timeZone: 'America/New_York', dir: 'ltr' },
+ *   },
  * });
  * ```
  */
 export const defineLocales = <
-  const Definitions extends Readonly<Record<string, LocaleDefinition>>,
-  D extends keyof Definitions & string = keyof Definitions & string,
+  const S extends Readonly<Record<string, LocaleSettings>>,
+  D extends keyof S & string = keyof S & string,
 >(
-  definitions: Definitions,
-  options?: LocalesOptions<D>,
-): Locales<keyof Definitions & string, D> => {
-  type L = keyof Definitions & string;
+  options: LocalesOptions<S, D>,
+): Locales<keyof S & string, D> => {
+  type L = keyof S & string;
+  // 型は { locales } を求めるが、JS からの呼び出しや `as` で通した値は通り抜ける
+  // oxlint-disable-next-line typescript/no-unnecessary-condition -- 上のとおり型に反して来うる
+  if (typeof options?.locales !== 'object' || options.locales === null) {
+    throw new TypeError(
+      'defineLocales: no locales — list them as { locales: { ja: { timeZone, dir }, … } }',
+    );
+  }
   // BCP 47 のタグは英字で始まるので、整数に見えるキーは無く、オブジェクトの
   // キーは書いた順に並ぶ。
-  const byTag: Readonly<Record<L, LocaleDefinition>> = definitions;
+  const byTag: Readonly<Record<L, LocaleSettings>> = options.locales;
   const list = Object.keys(byTag) as L[];
   if (list.length === 0) {
     throw new TypeError('defineLocales: no locale is defined');
@@ -219,7 +235,7 @@ export const defineLocales = <
   // 型は既定値が一覧に含まれることを保証するが、`as` で通した値や JS からの
   // 呼び出しは通り抜ける。ここで確かめておけば negotiate が既定値を返した
   // 瞬間に「一覧に無いロケール」が漏れることはない。
-  const fallback = (options?.default ?? list[0]) as D;
+  const fallback = (options.default ?? list[0]) as D;
   if (!list.includes(fallback)) {
     throw new TypeError(
       `defineLocales: the default ${JSON.stringify(fallback)} is not in ${JSON.stringify(list)}`,
@@ -288,7 +304,7 @@ export const defineLocales = <
   const localize = (pathname: string, locale: L): string => {
     if (pathname !== '' && !pathname.startsWith('/')) {
       throw new TypeError(
-        `localize: ${JSON.stringify(pathname)} is not a pathname — it does not start with "/"`,
+        `locales.localize: ${JSON.stringify(pathname)} is not a pathname — it does not start with "/"`,
       );
     }
     const rest = delocalize(pathname === '' ? '/' : pathname).pathname;
@@ -296,15 +312,12 @@ export const defineLocales = <
   };
 
   const getLocale = (): L => {
-    if (inBrowser) {
-      return delocalize(browserPathname()).locale ?? fallback;
-    }
-    const current = localeStorage()?.getStore();
-    return is(current) ? current : fallback;
+    const named = namedLocale();
+    return is(named) ? named : fallback;
   };
 
   // 件数は上で確かめた
-  const paramsSchema = field.object({
+  const params = field.object({
     locale: field.enum(list as [L, ...L[]], { required: true }),
   });
 
@@ -321,7 +334,7 @@ export const defineLocales = <
     negotiateRequest,
     localize,
     delocalize,
-    paramsSchema,
+    params,
     getLocale,
     run,
     ...intlFormats(getLocale, byTag),

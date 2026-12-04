@@ -193,9 +193,11 @@ export const WithMinAndMax = meta.story({
 
 export const WeekStartFollowsTheLocale = meta.story({
   beforeEach: () => {
-    defineLocales({ 'en-GB': { timeZone: 'Europe/London', dir: 'ltr' } });
+    defineLocales({
+      locales: { 'en-GB': { timeZone: 'Europe/London', dir: 'ltr' } },
+    });
     return () => {
-      defineLocales(definitions);
+      defineLocales({ locales: definitions });
     };
   },
   play: async ({ canvas }) => {

@@ -26,18 +26,18 @@ export const missingFix = message({
 });
 
 export const noSetTitle = message({
-  ja: '`message: no locale set is defined here`',
-  en: '`message: no locale set is defined here`',
+  ja: '`message: no locale set is defined in this browser`',
+  en: '`message: no locale set is defined in this browser`',
 });
 
 export const noSetCause = message({
-  ja: '集合を定義するモジュールが読み込まれる前に、文言を呼んでいます。`@k8ordo/framework`のアプリでは、`src/i18n.ts`が無いか、集合を別のモジュールで定義しています。テストやStorybookでは、`src/i18n.ts`を読み込んでいません。',
-  en: 'A message is called before the module defining the set has loaded. In an `@k8ordo/framework` app, there is no `src/i18n.ts`, or the set is defined in another module. In a test or in Storybook, `src/i18n.ts` was never imported.',
+  ja: '集合を定義するモジュールが読み込まれる前に、文言を呼んでいます。サーバーで起きたときは、文の`in this browser`が`on this server`になります。`@k8ordo/framework`のアプリでは、`src/i18n.ts`が無いか、集合を別のモジュールで定義しています。Next.jsのアプリでは、ブラウザで`src/i18n.ts`を読み込んでいません。テストやStorybookでは、`src/i18n.ts`を読み込んでいません。',
+  en: 'A message is called before the module defining the set has loaded. On a server the message says `on this server` instead of `in this browser`. In an `@k8ordo/framework` app, there is no `src/i18n.ts`, or the set is defined in another module. In a Next.js app, the browser never imported `src/i18n.ts`. In a test or in Storybook, `src/i18n.ts` was never imported.',
 });
 
 export const noSetFix = message({
-  ja: '`@k8ordo/framework`のアプリでは、集合を`src/i18n.ts`から`locales`という名前でexportします。テストとStorybookでは、セットアップファイルと`.storybook/preview.tsx`で`src/i18n.ts`をimportします。書き方は',
-  en: 'In an `@k8ordo/framework` app, export the set from `src/i18n.ts` as `locales`. In tests and Storybook, import `src/i18n.ts` from a setup file and from `.storybook/preview.tsx`. For how, see ',
+  ja: '`@k8ordo/framework`のアプリでは、集合を`src/i18n.ts`から`locales`という名前でexportします。Next.jsでは、レイアウトが描くClient Component（クライアントのProviderなど）で`src/i18n.ts`をimportします。テストとStorybookでは、セットアップファイルと`.storybook/preview.tsx`で`src/i18n.ts`をimportします。書き方は',
+  en: 'In an `@k8ordo/framework` app, export the set from `src/i18n.ts` as `locales`. Under Next.js, import `src/i18n.ts` from a Client Component the layout renders, such as the client providers. In tests and Storybook, import `src/i18n.ts` from a setup file and from `.storybook/preview.tsx`. For how, see ',
 });
 
 export const unregisteredTitle = message({
@@ -111,8 +111,8 @@ export const schemaCause = message({
 });
 
 export const schemaFix = message({
-  ja: '文言を呼ぶ処理を`locales.run`で囲みます。`@k8ordo/framework`では、`[locale]`のレイアウトから`locales.paramsSchema`を`params`としてexportします。受け付けたロケールは、フレームワークが今のロケールにします。詳しくは`@k8ordo/framework`の',
-  en: 'Wrap the code that calls messages in `locales.run`. In `@k8ordo/framework`, export `locales.paramsSchema` as `params` from the `[locale]` layout, and the framework makes the locale it accepted the current one. See `@k8ordo/framework`’s ',
+  ja: '文言を呼ぶ処理を`locales.run`で囲みます。`@k8ordo/framework`では、`[locale]`のレイアウトから`locales.params`を`params`としてexportします。受け付けたロケールは、フレームワークが今のロケールにします。詳しくは`@k8ordo/framework`の',
+  en: 'Wrap the code that calls messages in `locales.run`. In `@k8ordo/framework`, export `locales.params` as `params` from the `[locale]` layout, and the framework makes the locale it accepted the current one. See `@k8ordo/framework`’s ',
 });
 
 export const storageTitle = message({
@@ -228,4 +228,34 @@ export const causeLabel = message({
 export const fixLabel = message({
   ja: '直し方',
   en: 'Fix',
+});
+
+export const afterAwaitTitle = message({
+  ja: '`@k8ordo/i18n/next: text was read after an await`',
+  en: '`@k8ordo/i18n/next: text was read after an await`',
+});
+
+export const afterAwaitCause = message({
+  ja: 'Next.jsで、asyncのServer Componentか`generateMetadata`が、`accept()`を待たずに`await`の後で文言を読んでいます。',
+  en: 'Under Next.js, an async Server Component or `generateMetadata` reads a message after an `await` without awaiting `accept()`.',
+});
+
+export const afterAwaitFix = message({
+  ja: '関数の最初に`await accept()`を書きます。ほかの`await`より前に置きます。最初の`await`より前に文言を読むと、エラーも出ずに応答が止まることがあるからです。',
+  en: 'Write `await accept()` first in the function, before any other `await`: a message read before the first `await` can stop the response with no error at all.',
+});
+
+export const acceptOutsideTitle = message({
+  ja: '`accept: not inside a Server Component render`',
+  en: '`accept: not inside a Server Component render`',
+});
+
+export const acceptOutsideCause = message({
+  ja: 'Server ActionかRoute Handlerの中で`accept()`を呼んでいます。Next.jsは、描画の外にroot paramsを渡しません。',
+  en: '`accept()` is called in a Server Action or a Route Handler. Next.js gives no root params outside a render.',
+});
+
+export const acceptOutsideFix = message({
+  ja: 'ページがロケールを`bind`でアクションに渡し、アクションは`locales.run`の中で文言を呼びます。',
+  en: 'Have the page bind its locale to the action, and call the messages inside `locales.run` there.',
 });

@@ -32,6 +32,11 @@
       "types": "./dist/index.d.mts",
       "default": "./dist/index.mjs"
     },
+    "./next": {
+      "types": "./dist/next/server.d.mts",
+      "react-server": "./dist/next/server.mjs",
+      "default": "./dist/next/index.mjs"
+    },
     "./testing": {
       "types": "./dist/testing.d.mts",
       "default": "./dist/testing.mjs"
@@ -54,8 +59,14 @@
     "@arethetypeswrong/cli": "catalog:",
     "@k8ordo/contracts": "workspace:^",
     "@k8ordo/field": "workspace:^",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-rsc": "0.5.39",
     "@vitest/browser-playwright": "catalog:",
+    "next": "16.4.6",
     "publint": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",
@@ -63,9 +74,18 @@
   },
   "peerDependencies": {
     "@k8ordo/field": "workspace:^",
+    "@types/react": ">=19.3.0",
+    "next": ">=16.3.0",
+    "react": ">=19.3.0",
     "typescript": ">=7.0.0"
   },
   "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
+    "next": {
+      "optional": true
+    },
     "typescript": {
       "optional": true
     }

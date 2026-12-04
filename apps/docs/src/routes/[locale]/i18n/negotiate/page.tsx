@@ -23,10 +23,12 @@ locales.negotiate(['ja-JP', 'en']); // 'ja'
 locales.negotiate(['***', 'en']); // 'en'
 locales.negotiate(['fr', 'de']); // 'ja'`;
 
-const HEADER = `import { parseAcceptLanguage } from '@k8ordo/i18n';
+const HEADER = `const request = new Request('https://example.com/', {
+  headers: { 'accept-language': 'en-US;q=0.8, ja, en;q=0.9' },
+});
 
-parseAcceptLanguage('en-US;q=0.8, ja, en;q=0.9');
-// ['ja', 'en', 'en-US']`;
+// 読む順は ja、en、en-US
+locales.negotiateRequest(request); // 'ja'`;
 
 const REQUEST = `locales.negotiateRequest(request, {
   chosen: cookies().get('locale'),

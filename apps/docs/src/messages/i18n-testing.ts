@@ -11,8 +11,8 @@ export const loadTitle = message({
 });
 
 export const loadNoEntry = message({
-  ja: 'テストランナーとStorybookは、`@k8ordo/framework`の入口を通りません。集合を定義するモジュールを読み込まないまま文言を呼ぶと、`message: no locale set is defined here`のエラーになります。',
-  en: 'A test runner and Storybook do not go through `@k8ordo/framework`’s entries. A message called before the module defining the set has loaded throws `message: no locale set is defined here`.',
+  ja: 'テストランナーとStorybookは、`@k8ordo/framework`の入口を通りません。集合を定義するモジュールを読み込まないまま文言を呼ぶと、`message: no locale set is defined in this browser`（Node.jsでは`on this server`）のエラーになります。',
+  en: 'A test runner and Storybook do not go through `@k8ordo/framework`’s entries. A message called before the module defining the set has loaded throws `message: no locale set is defined in this browser` (`on this server` under Node.js).',
 });
 
 export const loadWhere = message({
@@ -41,8 +41,8 @@ export const schemaTitle = message({
 });
 
 export const schemaContext = message({
-  ja: '`locales.paramsSchema`は`field.object({ … })`のデータで、読んでもロケールは設定されません。受け付けたロケールを今のロケールにするのは、ルートのパラメータを読む`@k8ordo/framework`です。',
-  en: '`locales.paramsSchema` is a `field.object({ … })` declaration: data, which sets no locale when it is read. What makes an accepted locale the current one is `@k8ordo/framework`, as it reads a route’s params.',
+  ja: '`locales.params`は`field.object({ … })`のデータで、読んでもロケールは設定されません。受け付けたロケールを今のロケールにするのは、ルートのパラメータを読む`@k8ordo/framework`です。',
+  en: '`locales.params` is a `field.object({ … })` declaration: data, which sets no locale when it is read. What makes an accepted locale the current one is `@k8ordo/framework`, as it reads a route’s params.',
 });
 
 export const schemaRun = message({

@@ -7,8 +7,9 @@ or `Accept-Language`, and the static build's path list. Each message is a
 function — `message({ ja: 'ホーム', en: 'Home' })` — that reads the locale
 where it is called: the request on the server, the URL in the browser. So the
 same line renders in a Server Component and in a Client Component, there is
-no provider and no hook, and a bundler keeps only the messages a client module
-names. No message grammar: interpolation is a template literal, and plurals,
+no hook, and a bundler keeps only the messages a client module names. Under
+Next.js's App Router, `@k8ordo/i18n/next` reads the `[locale]` of
+`app/[locale]/layout.tsx`, with one `LocaleProvider` there. No message grammar: interpolation is a template literal, and plurals,
 dates and numbers are `Intl`, drawn for the current locale by the set
 (`locales.pluralRules()`, `locales.dateTimeFormat()`, …) — a date always in
 that locale's time zone, so the server's HTML and the browser agree.
@@ -32,15 +33,21 @@ pnpm add @k8ordo/i18n
 
 <!-- peers -->
 
-| Package         | Version | Required | Needed for                                                |
-| --------------- | ------- | -------- | --------------------------------------------------------- |
-| `@k8ordo/field` | ^5.0.0  | yes      | the `[locale]` params declaration, `locales.paramsSchema` |
-| `typescript`    | ≥7.0.0  | optional | the shipped type declarations                             |
+| Package         | Version | Required | Needed for                                          |
+| --------------- | ------- | -------- | --------------------------------------------------- |
+| `@k8ordo/field` | ^5.0.0  | yes      | the `[locale]` params declaration, `locales.params` |
+| `react`         | ≥19.3.0 | yes      | reading the current locale                          |
+| `next`          | ≥16.3.0 | optional | `@k8ordo/i18n/next`                                 |
+| `@types/react`  | ≥19.3.0 | optional | the shipped type declarations                       |
+| `typescript`    | ≥7.0.0  | optional | the shipped type declarations                       |
 
 <!-- /peers -->
 
-No React import and no schema library: a message is a plain function, and a
-locale set is a list that checks membership itself. `locales.paramsSchema`
+No schema library: a message is a plain function, and a locale set is a
+list that checks membership itself. React is a peer because the current
+locale is read where React renders: Next.js's `LocaleProvider` is a
+component, and every environment's locale is looked up per React module
+graph. `locales.params`
 is plain data — the `field.object({ … })` declaration `@k8ordo/framework`
 reads a route's params with, the locale one of the set's — and the framework
 makes the locale it accepted the current one. On a server the current locale
@@ -59,8 +66,10 @@ are shown in and the direction its text runs in:
 import { defineLocales } from '@k8ordo/i18n';
 
 export const locales = defineLocales({
-  ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
-  en: { timeZone: 'UTC', dir: 'ltr' },
+  locales: {
+    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+    en: { timeZone: 'UTC', dir: 'ltr' },
+  },
 });
 ```
 
@@ -100,7 +109,7 @@ locale it accepts the locale of that render:
 // src/routes/[locale]/layout.tsx
 import { locales } from '../../i18n';
 
-export const params = locales.paramsSchema; // /fr/… is a 404
+export const { params } = locales; // /fr/… is a 404
 ```
 
 And a message is called the same way everywhere:
@@ -132,6 +141,25 @@ the message and passes the string: a function does not cross that boundary.
 stay the router's: `bindParams(() => ({ locale: locales.getLocale() }))`
 (imported from `@k8ordo/framework` in a framework application) gives an `href` that spells `/:locale/…` patterns without the locale.
 
+### Next.js
+
+The root layout is `app/[locale]/layout.tsx`. It puts one `LocaleProvider`
+from `@k8ordo/i18n/next` around `<body>`'s children; an async Server
+Component and `generateMetadata` `await accept()` first, before anything
+else; a Server Action runs its text inside `locales.run` with the locale the
+page bound to it. The guide's "Next.js" section has the whole setup.
+
+```tsx
+// src/app/[locale]/news/page.tsx
+import { accept } from '@k8ordo/i18n/next';
+
+export default async function NewsPage() {
+  await accept();
+  const news = await loadNews();
+  return <h1>{title()}</h1>;
+}
+```
+
 ## AI Agent Documentation
 
 The docs ship **inside the package**, so an agent always reads the exact
@@ -147,8 +175,10 @@ The locale set is declared once with `defineLocales` as the `locales` export
 of `src/i18n.ts`, and registered through `Register` — generated under
 `@k8ordo/framework`, so never write it there; written once beside the set
 elsewhere. Each message is a `message({ ja, en })` export, called where it
-renders — the same call in a Server and a Client Component. There is no
-provider, no hook and no message grammar: never pass the locale down as a
+renders — the same call in a Server and a Client Component. Under Next.js,
+an async Server Component and generateMetadata `await accept()` from
+`@k8ordo/i18n/next` first. There is no hook and no message grammar, and no
+provider but Next.js's one `LocaleProvider`: never pass the locale down as a
 prop, interpolate inside the message's own function, format dates and numbers
 with `locales.dateTimeFormat()` / `numberFormat()` / `pluralRules()` (never a
 bare `Intl.DateTimeFormat` without the locale's time zone), and from a Server

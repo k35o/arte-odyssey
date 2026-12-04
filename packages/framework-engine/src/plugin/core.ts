@@ -103,6 +103,7 @@ const CLIENT_UNBUNDLED = [
   '@k8ordo/color-scheme',
   '@k8ordo/effects',
   '@k8ordo/form',
+  '@k8ordo/i18n',
   FRAMEWORK,
   '@k8ordo/router',
   '@k8ordo/state',

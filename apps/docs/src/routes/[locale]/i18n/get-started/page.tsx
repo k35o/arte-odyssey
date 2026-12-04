@@ -11,8 +11,10 @@ const LOCALES = `import { defineLocales } from '@k8ordo/i18n';
 import type { LocaleOf } from '@k8ordo/i18n';
 
 export const locales = defineLocales({
-  ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
-  en: { timeZone: 'UTC', dir: 'ltr' },
+  locales: {
+    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+    en: { timeZone: 'UTC', dir: 'ltr' },
+  },
 });
 
 declare module '@k8ordo/i18n' {
@@ -81,10 +83,10 @@ export default function I18nGetStartedPage() {
 
       <DocSection id="locales" title={t.localesTitle}>
         <CodeBlock
-          callouts={{ 5: t.localesDefaultCallout() }}
+          callouts={{ 6: t.localesDefaultCallout() }}
           code={LOCALES}
           lang="ts"
-          marks={{ 5: 'highlight', 6: 'highlight', 11: 'highlight' }}
+          marks={{ 6: 'highlight', 7: 'highlight', 13: 'highlight' }}
           title="src/i18n.ts"
         />
         <p>

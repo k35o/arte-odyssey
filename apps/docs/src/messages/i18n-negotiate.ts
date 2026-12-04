@@ -92,8 +92,8 @@ export const demoBrowser = message({
 });
 
 export const demoParsed = message({
-  ja: '`parseAcceptLanguage`が返す並び',
-  en: 'The list `parseAcceptLanguage` returns',
+  ja: '`negotiateRequest`が読むタグの並び',
+  en: 'The tags `negotiateRequest` reads, in order',
 });
 
 export const demoEmpty = message({
@@ -142,8 +142,8 @@ export const headerTitle = message({
 });
 
 export const headerIntro = message({
-  ja: 'サーバーでは、リクエストの`Accept-Language`ヘッダーが訪問者の希望です。`parseAcceptLanguage`は、このヘッダーを`negotiate`に渡せる配列に変換します。',
-  en: 'On a server, the request’s `Accept-Language` header is what the visitor asks for. `parseAcceptLanguage` turns it into an array `negotiate` accepts.',
+  ja: 'サーバーでは、リクエストの`Accept-Language`ヘッダーが訪問者の希望です。`negotiateRequest`は、ヘッダーのタグを次の規則で並べてから`negotiate`と同じ順に試します。',
+  en: 'On a server, the request’s `Accept-Language` header is what the visitor asks for. `negotiateRequest` orders the header’s tags by these rules, then tries them as `negotiate` does.',
 });
 
 export const headerRules = [
@@ -164,8 +164,8 @@ export const headerRules = [
     en: 'A `q` that is not a number is ignored, and the tag keeps a weight of 1.',
   }),
   message({
-    ja: 'ヘッダーが無い（`null`）ときと空白だけのときは、空の配列を返します。',
-    en: 'A missing header (`null`) or a blank one gives an empty array.',
+    ja: 'ヘッダーが無いときと空白だけのときは、タグが1つも無いものとして扱います。',
+    en: 'A missing header or a blank one counts as no tags at all.',
   }),
 ] as const;
 
