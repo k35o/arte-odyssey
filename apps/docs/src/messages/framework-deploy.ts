@@ -187,13 +187,13 @@ export const cloudflareTitle = message({
 });
 
 export const cloudflareWorkers = message({
-  ja: 'Workersの静的アセットで配信するときは、`html_handling`を既定の`auto-trailing-slash`か`force-trailing-slash`にします。シェルのルールは、スラッシュで終わるディレクトリのURLへ書き換えるためです。`drop-trailing-slash`ではリダイレクトがループし、`none`では404になります。またCloudflareでは、ビルドしていない値の`/posts/3/`のように末尾にスラッシュがあるとシェルのルールが当たらず、404になります。',
-  en: 'On Workers static assets, keep `html_handling` at the default `auto-trailing-slash`, or set `force-trailing-slash`: the shell rules rewrite to a directory URL that ends in a slash. Under `drop-trailing-slash` the redirects loop, and under `none` the shell is a 404. Cloudflare also tells a trailing slash apart: a value the build did not write, asked for as `/posts/3/`, matches no shell rule and gets a 404, where other hosts answer it with the shell.',
+  ja: 'Workersの静的アセットで配信するときは、`cloudflare.config.ts`の`assets.htmlHandling`を既定の`auto-trailing-slash`か`force-trailing-slash`にします。シェルのルールは、スラッシュで終わるディレクトリのURLへ書き換えるためです。`drop-trailing-slash`ではリダイレクトがループし、`none`では404になります。またCloudflareでは、ビルドしていない値の`/posts/3/`のように末尾にスラッシュがあるとシェルのルールが当たらず、404になります。',
+  en: 'On Workers static assets, keep `assets.htmlHandling` in `cloudflare.config.ts` at the default `auto-trailing-slash`, or set `force-trailing-slash`: the shell rules rewrite to a directory URL that ends in a slash. Under `drop-trailing-slash` the redirects loop, and under `none` the shell is a 404. Cloudflare also tells a trailing slash apart: a value the build did not write, asked for as `/posts/3/`, matches no shell rule and gets a 404, where other hosts answer it with the shell.',
 });
 
 export const cloudflareNotFound = message({
-  ja: '`404.html`を返すには、`not_found_handling`を`"404-page"`にします。ファイルより先に動くWorkerのスクリプトがあると、`_redirects`は読まれません。Pagesのスラッシュの扱いは`auto-trailing-slash`と同じで、変える設定はありません。',
-  en: 'To serve `404.html`, set `not_found_handling` to `"404-page"`. A Worker script that runs before the files bypasses `_redirects`. Pages handles slashes as `auto-trailing-slash` does, with no setting to change it.',
+  ja: '`404.html`を返すには、`assets.notFoundHandling`を`"404-page"`にします。ファイルより先に動くWorkerのスクリプトがあると、`_redirects`は読まれません。Pagesのスラッシュの扱いは`auto-trailing-slash`と同じで、変える設定はありません。',
+  en: 'To serve `404.html`, set `assets.notFoundHandling` to `"404-page"`. A Worker script that runs before the files bypasses `_redirects`. Pages handles slashes as `auto-trailing-slash` does, with no setting to change it.',
 });
 
 export const cloudflareLimits = message({
@@ -551,8 +551,8 @@ export const handlerContext = message({
 });
 
 export const handlerFiles = message({
-  ja: 'ハンドラはファイルを配信しません。ハンドラの前で`dist/client/`を配信し、どのファイルにも一致しないリクエストだけをハンドラに渡します。Workersでは、`wrangler.jsonc`の`assets.directory`に`dist/client`を指定します。',
-  en: 'The handler serves no files. Serve `dist/client/` in front of it, and pass it only the requests that match no file. On Workers, set `assets.directory` in `wrangler.jsonc` to `dist/client`.',
+  ja: 'ハンドラはファイルを配信しません。ハンドラの前で`dist/client/`を配信し、どのファイルにも一致しないリクエストだけをハンドラに渡します。Workersでは、`cloudflare.config.ts`でWorkerを宣言し、`wrangler.config.ts`の`assetsDirectory`に`dist/client`を指定します。`cf deploy`は、コードのあるWorkerをWranglerでバンドルします。',
+  en: 'The handler serves no files. Serve `dist/client/` in front of it, and pass it only the requests that match no file. On Workers, declare the Worker in `cloudflare.config.ts` and set `assetsDirectory` in `wrangler.config.ts` to `dist/client`. `cf deploy` bundles a Worker with code through Wrangler.',
 });
 
 export const handlerNode = message({

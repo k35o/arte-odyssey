@@ -175,7 +175,7 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
 - [Running and deploying](references/deploy.md): a static build's
   `dist/client/` (HTML, `index.rsc` payloads, shells, `404.html`,
   `client-files.json`, `sitemap.xml`, `_redirects`), the rewrites that reach a shell on Netlify,
-  Cloudflare Workers static assets (`html_handling`, the 2,000/100 rule
+  Cloudflare Workers static assets (`htmlHandling`, the 2,000/100 rule
   limits) and Pages, Vercel and any other host, and `serve` and
   `vite preview` serving a static build as a static host; `headers`, the
   headers every response carries in either mode (`vite dev`,

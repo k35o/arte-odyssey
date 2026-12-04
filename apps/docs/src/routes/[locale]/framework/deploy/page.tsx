@@ -194,11 +194,22 @@ export default {
   fetch: (request, env, ctx) => handler(request, ctx),
 };`;
 
-const WRANGLER = `{
-  "main": "worker.js",
-  "compatibility_flags": ["nodejs_compat"],
-  "assets": { "directory": "dist/client" }
-}`;
+const CLOUDFLARE_CONFIG = `import { defineConfig } from 'cf/config';
+
+export default defineConfig({
+  worker: {
+    name: 'my-app',
+    compatibilityDate: '2026-12-04',
+    compatibilityFlags: ['nodejs_compat'],
+    entrypoint: 'worker.js',
+  },
+});`;
+
+const WRANGLER_CONFIG = `import { defineWranglerConfig } from 'wrangler/experimental-config';
+
+export default defineWranglerConfig({
+  assetsDirectory: 'dist/client',
+});`;
 
 const VERCEL = `import { framework } from '@k8ordo/framework/vite';
 import { vercel } from '@k8ordo/framework/vercel';
@@ -494,7 +505,16 @@ export default function FrameworkDeployPage() {
           <p>
             <Rich>{t.handlerContext()}</Rich>
           </p>
-          <CodeBlock code={WRANGLER} lang="json" title="wrangler.jsonc" />
+          <CodeBlock
+            code={CLOUDFLARE_CONFIG}
+            lang="ts"
+            title="cloudflare.config.ts"
+          />
+          <CodeBlock
+            code={WRANGLER_CONFIG}
+            lang="ts"
+            title="wrangler.config.ts"
+          />
           <p>
             <Rich>{t.handlerFiles()}</Rich>
           </p>
