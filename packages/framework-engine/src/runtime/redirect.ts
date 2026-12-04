@@ -35,27 +35,34 @@ export const redirectResponse = (to: string, status: number): Response =>
   new Response(null, { status, headers: { location: to } });
 
 /**
- * Where a `redirect.ts` sends the visitor: a path of the registered route
- * table — written from the root as its patterns are, a param given a value
+ * Where a `redirect.ts` sends the visitor, among the table's `Pattern`s: a
+ * path written from the root as the patterns are, a param given a value
  * (`/posts/1`) or named as the pattern answering the redirect names it
- * (`/:locale/posts/1`) — or a URL on another origin, sent as written.
+ * (`/:locale/posts/1`), or a URL on another origin, sent as written.
  */
-type RedirectTo =
-  | PathFor<RegisteredNavigablePattern>
+// 型引数で受けるのは、登録の無い engine 自身の型検査で PathFor が never に
+// なり、和の中の never として lint に拒まれるのを避けるため
+type RedirectTo<Pattern extends string> =
+  | PathFor<Pattern>
   | `https://${string}`
   | `http://${string}`;
 
+type TargetTo<To extends string> =
+  | To
+  | { readonly to: To; readonly permanent?: boolean };
+
 /**
  * What a `redirect.ts` route file default-exports: where it sends the
- * visitor, or `{ to, permanent }`. Write it `satisfies RedirectTarget`, so
- * the target is checked against the table where it is written and an
- * object's `to` keeps its literal type for the generated table's check.
- * Without a registered table it is the string that names the cause.
+ * visitor, or `{ to, permanent }` — a path of the registered route table or
+ * a URL on another origin. Write it `satisfies RedirectTarget`, so the
+ * target is checked against the table where it is written and an object's
+ * `to` keeps its literal type for the generated table's check. Without a
+ * registered table it is the string that names the cause.
  */
 // 登録が無いときは理由の文そのものにする。別名の和のままだと、エラー文に
 // 出るのが RedirectTarget という名前だけになり、理由が読めない
 export type RedirectTarget = RegisteredNavigablePattern extends `/${string}`
-  ? RedirectTo | { readonly to: RedirectTo; readonly permanent?: boolean }
+  ? TargetTo<RedirectTo<RegisteredNavigablePattern>>
   : RegisteredNavigablePattern;
 
 type ParamSegments<Path extends string> =
