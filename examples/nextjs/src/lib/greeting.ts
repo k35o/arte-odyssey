@@ -1,4 +1,4 @@
-import { defineResource } from '@k8ordo/external';
+import { defineResource } from '@k8ordo/effects';
 
 const greetingOf = (body: unknown): string => {
   if (

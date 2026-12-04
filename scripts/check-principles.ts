@@ -29,7 +29,7 @@ const CONCERNS = new Set([
   'form',
   'color-scheme',
   'ui',
-  'external',
+  'effects',
 ]);
 const FOUNDATION = ['@k8ordo/router', '@k8ordo/framework'];
 const CONTRACTS_SRC = join(ROOT, 'packages/contracts/src');
