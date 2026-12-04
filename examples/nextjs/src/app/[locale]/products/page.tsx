@@ -26,21 +26,21 @@ export default async function ProductsPage({
       <Stack direction="column" gap="lg">
         <Heading level="h1">{title()}</Heading>
         <ProductFilter fields={formFields(productsForm, { values: url })} />
-      <ul data-testid="products">
-        {products.map((product) => (
-          <li key={product.id}>{product.name}</li>
-        ))}
-      </ul>
-      <nav className="flex gap-4">
-        <Link
-          href={productsState.href(`/${locale}/products`, { inStock: true })}
-        >
-          {showInStock()}
-        </Link>
-        <Link href={productsState.href(`/${locale}/products`, {})}>
-          {showAll()}
-        </Link>
-      </nav>
+        <ul data-testid="products">
+          {products.map((product) => (
+            <li key={product.id}>{product.name}</li>
+          ))}
+        </ul>
+        <nav className="flex gap-4">
+          <Link
+            href={productsState.href(`/${locale}/products`, { inStock: true })}
+          >
+            {showInStock()}
+          </Link>
+          <Link href={productsState.href(`/${locale}/products`, {})}>
+            {showAll()}
+          </Link>
+        </nav>
       </Stack>
     </StateSeed>
   );
