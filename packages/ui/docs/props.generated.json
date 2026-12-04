@@ -639,12 +639,6 @@
           "required": false
         },
         {
-          "name": "fullWidth",
-          "types": ["boolean"],
-          "defaultValue": "false",
-          "required": false
-        },
-        {
           "name": "href",
           "types": ["T"],
           "defaultValue": null,
@@ -678,6 +672,12 @@
           "name": "variant",
           "types": ["'solid'", "'outline'", "'skeleton'"],
           "defaultValue": "'solid'",
+          "required": false
+        },
+        {
+          "name": "width",
+          "types": ["'fit'", "'full'"],
+          "defaultValue": "'fit'",
           "required": false
         }
       ],

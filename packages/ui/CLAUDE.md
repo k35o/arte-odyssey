@@ -60,7 +60,7 @@ A story that needs layout of its own puts it in `<name>.stories.module.css`.
 ### Boolean Props
 
 - **A boolean that describes state** → prefix with `is`: `isOpen`, `isStreaming`
-- **A boolean that selects a mode or variant** → no prefix: `interactive`, `animate`, `current`, `fullWidth`, `multiple`
+- **A boolean that selects a mode or variant** → no prefix: `interactive`, `animate`, `current`, `openInNewTab`, `multiple`
 - **A boolean that maps 1:1 onto a native HTML attribute or ARIA state** → keep the native name: `disabled`, `checked`, `required`, `invalid` (it is forwarded straight to `aria-invalid`, so no `is` prefix)
 
 ### Controllable Props (open/closed, selection, and similar state)
@@ -86,6 +86,7 @@ For example: `Dialog`, `Drawer`, and `CommandPalette` take `isOpen?` + `defaultO
 | `color`     | Which color-token family to use                     | Accents: `primary` / `secondary` / `base`; monochrome weight: `base` / `mute` / `subtle` |
 | `tone`      | Status semantics (this prop only)                   | `neutral` / `info` / `success` / `warning` / `error`                                     |
 | `size`      | Size                                                | `sm` / `md` / `lg`                                                                       |
+| `width`     | Inline size against its container                   | `fit` / `full` (`Button` / `Card`)                                                       |
 | `label`     | Visible text or accessible name                     | —                                                                                        |
 | `role`      | Which ARIA role to use                              | `dialog` / `alertdialog`                                                                 |
 | `side`      | Placement against a viewport edge                   | `center` / `bottom` / `right` / `left`                                                   |

@@ -72,7 +72,7 @@ export const OutlineBase = meta.story({
 
 export const FullWidth = meta.story({
   args: {
-    fullWidth: true,
+    width: 'full',
   },
 });
 

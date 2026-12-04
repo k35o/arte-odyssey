@@ -91,7 +91,7 @@ import { Button } from '@k8ordo/ui';
   color="primary" | "secondary" | "base"
   variant="solid" | "outline" | "skeleton"
   type="button" | "submit" | "reset"
-  fullWidth={false}
+  width="fit" | "full"
   startIcon={<Icon />}
   endIcon={<Icon />}
   disabled={false}
@@ -108,13 +108,13 @@ Props:
 - `color`: `'primary'` | `'secondary'` | `'base'` (default: `'primary'`)
 - `disabled`: `boolean` (default: `false`)
 - `endIcon`: `ReactNode`
-- `fullWidth`: `boolean` (default: `false`)
 - `href`: `T`
 - `renderAnchor`: `(props: RenderAnchorProps<T>) => ReactNode`
 - `size`: `'sm'` | `'md'` | `'lg'` (default: `'md'`)
 - `startIcon`: `ReactNode`
 - `type`: `'button'` | `'submit'` | `'reset'` (default: `'button'`)
 - `variant`: `'solid'` | `'outline'` | `'skeleton'` (default: `'solid'`)
+- `width`: `'fit'` | `'full'` (default: `'fit'`)
 - Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `aria-disabled`.
 
 `action` runs inside a transition. While the promise it returns is pending —
@@ -153,6 +153,9 @@ kept in the bag, so a typed route stays typed.
   Settings
 </Button>
 ```
+
+`width="full"` stretches the button across its container, as `Card`'s does;
+the default, `fit`, wraps the content.
 
 ### IconButton
 

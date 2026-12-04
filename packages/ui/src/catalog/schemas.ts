@@ -105,7 +105,7 @@ type ButtonIntegrationProps = {
   variant?: ComponentProps<typeof Button>['variant'];
   color?: ComponentProps<typeof Button>['color'];
   size?: ComponentProps<typeof Button>['size'];
-  fullWidth?: ComponentProps<typeof Button>['fullWidth'];
+  width?: ComponentProps<typeof Button>['width'];
   href?: string;
 };
 export const buttonProps = z.object({
@@ -113,7 +113,7 @@ export const buttonProps = z.object({
   variant: z.enum(['solid', 'outline', 'skeleton']).optional(),
   color: z.enum(['primary', 'secondary', 'base']).optional(),
   size: z.enum(['sm', 'md', 'lg']).optional(),
-  fullWidth: z.boolean().optional(),
+  width: z.enum(['fit', 'full']).optional(),
   href: safeUrl.optional(),
 }) satisfies z.ZodType<ButtonIntegrationProps>;
 

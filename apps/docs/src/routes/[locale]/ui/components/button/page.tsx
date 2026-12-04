@@ -127,9 +127,9 @@ export default function ButtonPage() {
           <Heading level="h3">
             <Rich>{m.components.button.fullWidthTitle()}</Rich>
           </Heading>
-          <ComponentPreview code="<Button fullWidth>Full Width Button</Button>">
+          <ComponentPreview code='<Button width="full">Full Width Button</Button>'>
             <div className={styles.frame}>
-              <Button fullWidth>Full Width Button</Button>
+              <Button width="full">Full Width Button</Button>
             </div>
           </ComponentPreview>
         </div>

@@ -202,7 +202,7 @@ const Trigger: FC<{
             aria-labelledby={labelledBy}
             color="base"
             endIcon={<ChevronIcon direction="down" />}
-            fullWidth
+            width="full"
             size={size}
             type="button"
             variant="solid"

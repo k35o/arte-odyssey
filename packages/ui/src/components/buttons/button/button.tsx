@@ -32,7 +32,8 @@ type Look = {
   size?: 'sm' | 'md' | 'lg';
   color?: 'primary' | 'secondary' | 'base';
   variant?: 'solid' | 'outline' | 'skeleton';
-  fullWidth?: boolean;
+  /** `full` fills the inline size of its container; `fit` (the default) wraps the content. */
+  width?: 'fit' | 'full';
   startIcon?: ReactNode;
   endIcon?: ReactNode;
   children?: ReactNode;
@@ -98,6 +99,8 @@ const VARIANT = {
 
 const SIZE = { sm: styles.sm, md: styles.md, lg: styles.lg } as const;
 
+const WIDTH = { fit: undefined, full: styles.fullWidth } as const;
+
 // Stable module-level reference so it is not re-created on every render
 // (default prop function expressions break referential equality).
 const defaultRenderAnchor = ({
@@ -109,7 +112,7 @@ export const Button: ButtonComponent = <T extends string>({
   size = 'md',
   color = 'primary',
   variant = 'solid',
-  fullWidth = false,
+  width = 'fit',
   disabled = false,
   startIcon,
   endIcon,
@@ -137,7 +140,7 @@ export const Button: ButtonComponent = <T extends string>({
     variant === 'skeleton' ? styles.skeleton : VARIANT[variant][color],
     focusRing.ring,
     SIZE[size],
-    fullWidth && styles.fullWidth,
+    WIDTH[width],
     (hasStartIcon || hasEndIcon) && styles.withIcons,
     hasStartIcon && !hasEndIcon && variant !== 'skeleton'
       ? styles.iconsCentered

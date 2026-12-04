@@ -348,7 +348,7 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 
 ### Buttons
 
-- **Button** — \`size: 'sm'|'md'|'lg'\`, \`color: 'primary'|'secondary'|'base'\`, \`variant: 'solid'|'outline'|'skeleton'\`, \`fullWidth\`, \`startIcon\`, \`endIcon\`, \`disabled\`
+- **Button** — \`size: 'sm'|'md'|'lg'\`, \`color: 'primary'|'secondary'|'base'\`, \`variant: 'solid'|'outline'|'skeleton'\`, \`width: 'fit'|'full'\`, \`startIcon\`, \`endIcon\`, \`disabled\`
 - **IconButton** — \`label\`（必須・aria-label。ツールチップにもなる）, \`variant: 'skeleton'|'solid'\`（既定は skeleton。地を塗らない）, \`color: 'primary'|'secondary'|'base'\`（solid の地の色）, \`size\`
 - **CopyButton** — \`value\`（文字列、または押したときに呼ぶ関数。Promise も可）, \`label\`, \`iconOnly\`, \`size\`。押すとアイコンがチェックに変わり、結果を読み上げる。コピーは IconButton と自前のクリップボード処理ではなくこれを使う
 - リンクとして描画するときは Button / IconButton に \`href\` を渡すと \`<a>\` を描く。Next.js の \`Link\` などのリンク部品は \`renderAnchor\` で受け取った props を展開して描く

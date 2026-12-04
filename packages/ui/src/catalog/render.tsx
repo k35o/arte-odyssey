@@ -359,7 +359,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
   Button: ({ props, on }) => {
     const look = {
       color: props.color,
-      fullWidth: props.fullWidth,
+      width: props.width,
       size: props.size,
       variant: props.variant,
     };
