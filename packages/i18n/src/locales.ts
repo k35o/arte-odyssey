@@ -96,15 +96,17 @@ export type Locales<
   /**
    * The locale of the render in progress. In the browser it is the first
    * segment of `location.pathname` below Vite's `base`; on the server it is the locale a
-   * `[locale]` route accepted for this request, or what `run` set. Neither names one → the
-   * default. Not a hook: call it anywhere, including inside a message.
+   * `[locale]` route accepted for this request, or what `run` set. Under
+   * Next.js it is the root layout's `[locale]`, through `@k8ordo/i18n/next`.
+   * Neither names one → the default. Not a hook: call it anywhere, including
+   * inside a message.
    */
   readonly getLocale: () => L;
   /**
    * Runs `fn` with `locale` as the current one for everything it starts —
-   * a test, a job, code outside a `[locale]` route. A Server Action posted
-   * from a `[locale]` page already runs in that page's locale under the
-   * framework. Server only: in the browser the URL is the locale.
+   * a test, a job, a Server Action outside `@k8ordo/framework`. A Server
+   * Action posted from a `[locale]` page already runs in that page's locale
+   * under the framework. Server only: in the browser the URL is the locale.
    */
   readonly run: <T>(locale: L, fn: () => T) => T;
 };
