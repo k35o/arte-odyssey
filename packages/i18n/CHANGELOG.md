@@ -1,5 +1,198 @@
 # @k8ordo/i18n
 
+## 5.0.0
+
+### Major Changes
+
+- 値の宣言を`@k8ordo/field`として公開しました。`field`のimport元は、どのファイルでも`@k8ordo/field`の1つです。`@k8ordo/state`、`@k8ordo/form`、`@k8ordo/framework`は`field`を出さず、宣言を受け取るだけになりました。
+
+  ```ts
+  import { field } from '@k8ordo/field';
+  import type { ValuesOf } from '@k8ordo/field';
+  import { defineForm } from '@k8ordo/form';
+  import { definePageState } from '@k8ordo/state';
+
+  export const listState = definePageState('list', {
+    url: {
+      q: field.string({ maxLength: 100 }),
+      page: field.integer({ min: 1, default: 1, messages: { rangeUnderflow: '1以上' } }),
+    },
+  });
+  export const listForm = defineForm({ fields: listState.url });
+  export type List = ValuesOf<typeof listState.url>;
+  ```
+
+  - `field`は、`password`、`file`、`required`、`messages`を含むすべての種類とオプションを持つ1つのビルダーです。
+  - 受け取るパッケージは、その置き場所に置けない宣言を、定義の時点で名前を挙げて拒みます。書いたとおりの宣言なら型エラーにもなります。stateは`password`と`file`と`required`を、urlのほかでは`messages`を拒みます。formは既定値が`true`の`boolean`を拒みます。frameworkのparamと環境変数は`password`と`file`と`messages`を拒みます。
+  - urlの宣言に書いた`messages`は、その宣言を欄にしたGETフォームが出します。
+  - `@k8ordo/field`は、`@k8ordo/state`、`@k8ordo/form`、`@k8ordo/framework`、`@k8ordo/router`、`@k8ordo/i18n`、`@k8ordo/color-scheme`の必須のpeerです。各パッケージに同梱していた写しはなくなりました。
+  - 宣言を自分で読む`read`、URLに書く文字列を作る`write`、拒んだ理由を値を書かずに英語で説明する`explain`も、`@k8ordo/field`から出します。
+  - 文言の型`Message`（文字列か、文字列を返す関数）は公開の型から外しました。`@k8ordo/i18n`の`Message`と名前がぶつかるためです。欄ごとの文言の型は`FieldMessages`です。
+
+  移行:
+
+  - `field`と宣言の型（`ValuesOf`、`ValueOf`、`Field`など）を、`@k8ordo/state`、`@k8ordo/form`、`@k8ordo/framework`からではなく`@k8ordo/field`からimportします。
+  - `@k8ordo/field`をインストールします。
+  - `StateBuilders`、`FormBuilders`、`TextBuilders`はなくなりました。`field`の型は`Builders`です。
+
+- ルートの`paramsSchema`（名前は`params`に変わりました）と`src/env.ts`の宣言を、Standard Schema（zodなど）から`@k8ordo/field`の`field`に替えました。`@k8ordo/state`と`@k8ordo/form`と同じ`field`で、値の種類と制約を書きます。`@k8ordo/field`は`@k8ordo/framework`と`@k8ordo/router`、`@k8ordo/i18n`の必須のpeerになり、`@k8ordo/framework`は`field`も宣言の型もexportしません。
+
+  ```ts
+  // src/routes/products/[id]/page.tsx
+  import { field } from '@k8ordo/field';
+
+  export const params = field.object({ id: field.integer({ min: 1 }) });
+  ```
+
+  ```ts
+  // src/env.ts
+  import { field } from '@k8ordo/field';
+
+  export const server = field.object({
+    DATABASE_URL: field.url({ required: true }),
+    POOL_SIZE: field.integer({ min: 1, default: 10 }),
+  });
+  export const client = field.object({
+    VITE_PAGE_SIZE: field.integer({ default: 20 }),
+  });
+  ```
+
+  - `params`は`field.object(…)`だけを受け取ります。それ以外をexportすると、読む時に`params: …`で投げます。
+  - 並んだ宣言は、どれもパス名の文字を読みます。前の宣言の出力は読みません。2つが同じparamを宣言したときは、後の宣言の値がページに届きます。
+  - パターンのparamは空にならないので、宣言したparamの型から`undefined`が外れます。
+  - `[...path]`は`field.list(field.integer())`のように、区間の並びとして読みます。1つでも読めない区間があれば、そのパターンは答えません。
+  - paramは区間の文字なので、`field.password()`と`field.file()`、`messages`を受け付けません。生成した表で型エラーになり、読む時に`params: param "id" …`で投げます。
+  - `src/env.ts`では、相手側の名前の宣言と、`list`や`object`、`password`、`file`、`messages`の宣言を、読む前に拒みます。生成した型でもエラーになります。拒んだ理由の文に値は入りません。
+  - `@k8ordo/i18n`の`[locale]`の宣言（`locales.params`）は、`field.object({ locale: field.enum(…) })`のデータになりました。受け付けたロケールを今のロケールにするのはフレームワークです。
+  - 型の`StandardSchemaLike`（router）と`LocaleParamsSchema`（i18n）はなくなりました。
+
+  zodでできた次のことは、宣言ではできません。
+
+  - 値の変換（大文字にする、`Date`にする）
+  - 関数による検査
+  - 非同期の検査
+
+  日付は`'YYYY-MM-DD'`の文字のまま読みます。`fallback.tsx`の殻ではページの`params`が走りません。ブラウザでURLの値を確かめるときは、同じスキーマで読み直す代わりに、記事をURLの綴りで引きます。
+
+  移行:
+
+  - `z.object({ id: z.coerce.number().int().positive() })`は`field.object({ id: field.integer({ min: 1 }) })`です。
+  - 環境変数が無いときは`default`を、無ければ種類の空の値（文字は`''`、真偽は`false`、ほかは`undefined`）を読みます。止めたいときは`required: true`を付けます。
+  - 文字の種類（`string`、`url`など）では、空の変数（`NAME=`）を空の文字として読みます。空を拒むのは`required: true`だけで、`minLength`は空の文字を拒みません（HTMLの`minlength`と同じです）。数や真偽の種類では、空の変数は無いものとして読みます。
+  - `[locale]`のレイアウトの`export const { paramsSchema } = locales`は、`export const { params } = locales`と書きます。
+
+- `defineLocales`は、ロケールの一覧と既定のロケールを1つのオブジェクトで受け取るようにしました。ほかのパッケージの`defineX({ … })`と同じ形です。1つのロケールの設定の型は、`LocaleDefinition`から`LocaleSettings`に名前を変えました。
+
+  前の形で呼ぶと、`defineLocales: no locales — list them as { locales: { ja: { timeZone, dir }, … } }`のエラーになります。
+
+  移行: ロケールの一覧を`locales`の下に移し、既定のロケールを同じオブジェクトの`default`に書きます。
+
+  ```ts
+  // 前
+  export const locales = defineLocales(
+    {
+      ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+      en: { timeZone: 'UTC', dir: 'ltr' },
+    },
+    { default: 'en' },
+  );
+
+  // 後
+  export const locales = defineLocales({
+    locales: {
+      ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+      en: { timeZone: 'UTC', dir: 'ltr' },
+    },
+    default: 'en',
+  });
+  ```
+
+- エラー文を、拒んだAPIの名前で始めるようにしました。
+
+  - `locales.localize`に`/`で始まらない値を渡したときの文は、`localize:`ではなく`locales.localize:`で始まります。
+  - `AsyncLocalStorage`の無いサーバーで`[locale]`のロケールを受け付けたときの文は、`acceptLocale:`ではなく`locales.params:`で始まります。`acceptLocale`はアプリが呼ばない内部の名前でした。
+
+- 集合を定義していないところで文言を呼んだときのエラー文が、集合を定義するモジュールをどこでimportするかを案内するようにしました。これまでは`message: no locale set is defined here`で、どこに書けばよいかが分かりませんでした。
+
+  - ブラウザでは`message: no locale set is defined in this browser — …`です。最上位のレイアウトが描くClient Component（Next.jsではクライアントのProvider）、テストの`setupFiles`、`.storybook/preview.tsx`を挙げます。
+  - サーバーでは`message: no locale set is defined on this server — …`です。最上位のレイアウトと、テストの`setupFiles`を挙げます。
+
+- Next.jsのApp Routerのための入口`@k8ordo/i18n/next`を足しました。最上位のレイアウトを`app/[locale]/layout.tsx`に置くと、Server ComponentとClient Componentの文言が、URLの`[locale]`で描かれます。`@k8ordo/ui`と`@k8ordo/form`の組み込みの文言も同じです。ロケールは、Next.js 16.3以降の`next/root-params`から読みます。
+
+  ```tsx
+  // app/[locale]/layout.tsx
+  <html dir={locales.definitions[locale].dir} lang={locale}>
+    <body>
+      <LocaleProvider>{children}</LocaleProvider>
+    </body>
+  </html>
+
+  // app/[locale]/news/page.tsx
+  export default async function NewsPage() {
+    await accept();
+    const news = await loadNews();
+    return <h1>{title()}</h1>;
+  }
+  ```
+
+  - `LocaleProvider`は、`<body>`の中に1つだけ置きます。その下のClient Componentにロケールを渡します。
+  - asyncでないServer ComponentとClient Componentは、何も書きません。ページは静的なままです。
+  - asyncのServer Componentと`generateMetadata`は、最初に`await accept()`を書きます。書き忘れて`await`の後で文言を読むと、`@k8ordo/i18n/next: text was read after an await — …`のエラーになります。
+  - Server ActionとRoute Handlerには、Next.jsがroot paramsを渡しません。ページが`bind`でロケールを渡し、アクションは`locales.run`の中で文言を呼びます。ここで`accept()`を呼ぶと、`accept: not inside a Server Component render — …`のエラーになります。
+  - 集合に無い`[locale]`は`notFound()`になります。
+  - ブラウザの文言は、URLではなく`LocaleProvider`が最後に描いたロケールを読みます。`next/link`で別のロケールへ移っても、文言はすべて新しいロケールで描かれます。
+
+  `react`を必須のpeerにしました。`next`は、`@k8ordo/i18n/next`を使うときだけ要る任意のpeerです。
+
+- `locales.paramsSchema`を`locales.params`に名前を変えました。中身は`field.object({ locale: field.enum(…) })`の宣言のままです。宣言はもうスキーマではないので、名前から外しました。
+
+  移行: `[locale]`のレイアウトの`export const { paramsSchema } = locales;`は、`export const { params } = locales;`と書きます。
+
+- `currentLocale()`と`parseAcceptLanguage()`を公開から外しました。どちらも、同じことをする別の書き方があったためです。
+
+  移行:
+
+  - `currentLocale()`は、アプリの集合の`locales.getLocale()`で読みます。集合の型が付き、`null`になりません。集合を定義していない環境で`null`を返す読み方は、`@k8ordo/ui`と`@k8ordo/form`が内部で使うだけになりました。
+  - `parseAcceptLanguage(request.headers.get('accept-language'))`を`negotiate`に渡していたところは、`locales.negotiateRequest(request)`で選びます。ヘッダーの読み方は同じで、訪問者が前に選んだロケールは`chosen`で先に試せます。
+
+### Minor Changes
+
+- ロケールの型を`Register`に登録していないとき、`RegisteredLocale`を理由を書いた型にしました。これまでは`string`に戻り、`message`がどのロケールの組み合わせでも通っていました。`@k8ordo/framework`で`.k8ordo/`を生成し忘れたときや、tsconfigの`include`から漏れたときも、ロケールの欠けが型エラーにならないまま型検査が通っていました。
+
+  いまは、すべての`message`が次の型エラーになります。`RegisteredLocale`も同じ型になるので、ロケールと比べたところも型エラーになります。
+
+  ```
+  Object literal may only specify known properties, and 'ja' does not exist in type 'Readonly<Record<"@k8ordo/i18n: no locale set is registered; declare Register.locale, or under @k8ordo/framework generate .k8ordo/ and include it in tsconfig", …>>'.
+  ```
+
+  `locale: string`のように、リテラルの和集合でない型を登録したときも、`Register.locale is not a literal union`の型エラーになります。検査を外して広い型で使う方法はありません。
+
+  移行: `Register`を拡張していなかったアプリは、ロケールの集合を定義するモジュールで登録します。
+
+  ```ts
+  declare module '@k8ordo/i18n' {
+    interface Register {
+      locale: LocaleOf<typeof locales>;
+    }
+  }
+  ```
+
+  `@k8ordo/framework`のアプリは、`k8ordo generate`か`vite dev`、ビルドで`.k8ordo/`を生成し、tsconfigの`include`に`.k8ordo/**/*.ts`を書きます。未登録のまま`message`を呼んでいたテストは、テストが使うロケールの和集合を登録します。
+
+- テスト用の入口`@k8ordo/i18n/testing`を足しました。`resetLocales()`は、`defineLocales`が`globalThis`に登録したロケールの一覧と、サーバーで現在のロケールを持つストレージを消します。続くコードは一覧を定義していないアプリと同じになり、`message()`はエラーになって、`@k8ordo/ui`と`@k8ordo/form`は英語で表示します。ルートのparamsで入ったロケールもストレージごと消えます。
+
+### Patch Changes
+
+- パッケージ同士の約束を1か所にまとめました。`globalThis`に置く名前、ページの木のpathnameを配るcontext、pathnameの正規化、routerが横取りするナビゲーションの条件、現在のロケールの読み方です。これまでは2つのパッケージがそれぞれ同じ名前や同じ処理を書いていました。今はリポジトリの中の公開しないパッケージに1回だけ書き、各パッケージがビルド時に同梱します。公開APIは変わりません。
+
+  挙動が変わるのは次の2点です。
+
+  - `@k8ordo/state/testing`の`mountPageUrl`は、`@k8ordo/router`と同じ条件でナビゲーションを横取りします。再読み込み、JavaScriptなしのフォーム送信、ダウンロードはブラウザに任せます。これまではページ内のfragmentへの移動だけを任せていました。
+  - `notFound()`が投げる値の目印を`Symbol.for('@k8ordo/router/not-found')`に変えました。ほかの`@k8ordo/*`の名前と綴りを揃えたためです。`isNotFound()`は同じ版の`@k8ordo/router`が投げた値を見分けます。
+
+- Updated dependencies:
+  - @k8ordo/field@5.0.0
+
 ## 4.0.0
 
 ### Major Changes
