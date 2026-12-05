@@ -7,6 +7,10 @@ import { expect, fn, waitFor } from 'storybook/test';
 
 import { ActionForm } from '../../../../.storybook/action-form';
 import {
+  changeUntilFinished,
+  finishChange,
+} from '../../../../.storybook/pending-change';
+import {
   finishPending,
   PendingForm,
 } from '../../../../.storybook/pending-form';
@@ -32,10 +36,10 @@ const DefaultRender = (props: ComponentProps<typeof Checkbox>) => {
     <Checkbox
       checked={checked}
       disabled={props.disabled}
-      label={props.label}
-      onChange={(next) => {
+      changeAction={(next) => {
         setChecked(next);
       }}
+      label={props.label}
     />
   );
 };
@@ -53,9 +57,9 @@ export const Default = meta.story({
   },
 });
 
-// controlled では checked が唯一の入力。onChange を握り潰したら切り替わらない
+// controlled では checked が唯一の入力。changeAction が値を変えなければ切り替わらない
 const PinnedRender = (props: ComponentProps<typeof Checkbox>) => (
-  <Checkbox checked label={props.label} onChange={() => undefined} />
+  <Checkbox changeAction={() => undefined} checked label={props.label} />
 );
 
 export const Checked = meta.story({
@@ -70,7 +74,9 @@ export const Checked = meta.story({
 
     await userEvent.click(checkbox);
 
-    await expect(checkbox).toBeChecked();
+    await waitFor(async () => {
+      await expect(checkbox).toBeChecked();
+    });
   },
 });
 
@@ -85,10 +91,10 @@ export const Disabled = meta.story({
 // 送信中もフォーカスを持ち続け、押しても値は変えない。Enter で送ると
 // チェックボックスにフォーカスがあるまま送信中になる
 export const PendingKeepsFocus = meta.story({
-  args: { onChange: fn() },
-  render: ({ label, onChange }) => (
+  args: { changeAction: fn() },
+  render: ({ label, changeAction }) => (
     <PendingForm>
-      <Checkbox label={label} name="agree" onChange={onChange} />
+      <Checkbox changeAction={changeAction} label={label} name="agree" />
     </PendingForm>
   ),
   play: async ({ args, canvas, userEvent }) => {
@@ -114,12 +120,46 @@ export const PendingKeepsFocus = meta.story({
     await waitFor(async () => {
       await expect(checkbox).not.toHaveAttribute('aria-disabled');
     });
-    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(args.changeAction).not.toHaveBeenCalled();
 
     // 送信中に押したぶんを覚えていると、次に本当に切り替えても知らせない
     await userEvent.click(checkbox);
-    await expect(args.onChange).toHaveBeenCalledOnce();
-    await expect(args.onChange).toHaveBeenCalledWith(true, expect.anything());
+    await expect(args.changeAction).toHaveBeenCalledOnce();
+    await expect(args.changeAction).toHaveBeenCalledWith(true);
+  },
+});
+
+/**
+ * `changeAction` が返した Promise を待つ間、箱は付けた印を見せ、`aria-busy`
+ * を立てて、続けて押されても何もしない。
+ */
+export const ChangeActionPending = meta.story({
+  args: { changeAction: fn(changeUntilFinished) },
+  render: ({ label, changeAction }) => (
+    <Checkbox changeAction={changeAction} label={label} />
+  ),
+  play: async ({ args, canvas, userEvent }) => {
+    const checkbox = canvas.getByRole('checkbox', { name: 'checkbox' });
+
+    try {
+      await userEvent.click(checkbox);
+      await waitFor(async () => {
+        await expect(checkbox).toHaveAttribute('aria-busy', 'true');
+      });
+      await expect(checkbox).toBeChecked();
+      await expect(checkbox).toHaveAttribute('aria-disabled', 'true');
+
+      await userEvent.click(checkbox);
+      await expect(checkbox).toBeChecked();
+      await expect(args.changeAction).toHaveBeenCalledOnce();
+      await expect(args.changeAction).toHaveBeenCalledWith(true);
+    } finally {
+      finishChange();
+    }
+    await waitFor(async () => {
+      await expect(checkbox).not.toHaveAttribute('aria-busy');
+    });
+    await expect(checkbox).toBeChecked();
   },
 });
 
@@ -277,10 +317,10 @@ export const HelpText = meta.story({
 export const Indeterminate = meta.story({
   render: () => (
     <Checkbox
+      changeAction={() => undefined}
       checked={false}
       indeterminate
       label="すべて選択"
-      onChange={() => undefined}
     />
   ),
   play: async ({ canvas }) => {

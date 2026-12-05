@@ -85,7 +85,7 @@ export default function DatePickerPage() {
           <ComponentPreview
             code={`const [value, setValue] = useState('2026-09-25');
 
-<DatePicker aria-label="Check-in" onChange={setValue} value={value} />`}
+<DatePicker aria-label="Check-in" changeAction={setValue} value={value} />`}
           >
             <DatePickerControlledPreview />
           </ComponentPreview>

@@ -138,6 +138,7 @@ export default defineConfig({
       'src/**/*.{ts,tsx}',
       '!src/**/*.stories.tsx',
       '!src/**/*.test.{ts,tsx}',
+      '!src/test-locales.d.ts',
     ],
     format: 'esm',
     // 型の宣言は entry ではなく tsconfig のプログラム全体から出す。配らない

@@ -269,6 +269,12 @@
           "required": true
         },
         {
+          "name": "changeAction",
+          "types": ["(value: string[]) => void | Promise<void>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "defaultValue",
           "types": ["readonly string[]"],
           "defaultValue": null,
@@ -278,12 +284,6 @@
           "name": "invalid",
           "types": ["boolean"],
           "defaultValue": "false",
-          "required": false
-        },
-        {
-          "name": "onChange",
-          "types": ["(value: string[]) => void"],
-          "defaultValue": null,
           "required": false
         },
         {
@@ -305,6 +305,7 @@
         "role",
         "className",
         "style",
+        "onChange",
         "children",
         "autoComplete",
         "aria-autocomplete",
@@ -675,6 +676,12 @@
       "category": "form",
       "props": [
         {
+          "name": "changeAction",
+          "types": ["(value: string) => void | Promise<void>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "defaultValue",
           "types": ["string"],
           "defaultValue": null,
@@ -689,12 +696,6 @@
         {
           "name": "min",
           "types": ["string"],
-          "defaultValue": null,
-          "required": false
-        },
-        {
-          "name": "onChange",
-          "types": ["(value: string) => void"],
           "defaultValue": null,
           "required": false
         },
@@ -861,6 +862,12 @@
           "required": true
         },
         {
+          "name": "changeAction",
+          "types": ["(checked: boolean) => void | Promise<void>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "checked",
           "types": ["boolean"],
           "defaultValue": null,
@@ -887,26 +894,18 @@
         {
           "name": "indeterminate",
           "types": ["boolean"],
-          "defaultValue": "false",
+          "defaultValue": null,
           "required": false
         },
         {
           "name": "invalid",
           "types": ["boolean"],
-          "defaultValue": "false",
+          "defaultValue": null,
           "required": false
         },
         {
           "name": "labelHidden",
           "types": ["boolean"],
-          "defaultValue": "false",
-          "required": false
-        },
-        {
-          "name": "onChange",
-          "types": [
-            "(checked: boolean, event: ChangeEvent<HTMLInputElement>) => void"
-          ],
           "defaultValue": null,
           "required": false
         },
@@ -924,7 +923,7 @@
         }
       ],
       "inherits": "InputHTMLAttributes<HTMLInputElement>",
-      "omitted": ["type", "className", "style", "children"]
+      "omitted": ["type", "className", "style", "onChange", "children"]
     },
     {
       "name": "CheckboxCard",
@@ -943,6 +942,12 @@
           "required": true
         },
         {
+          "name": "changeAction",
+          "types": ["(value: string[]) => void | Promise<void>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "defaultValue",
           "types": ["readonly string[]"],
           "defaultValue": null,
@@ -952,12 +957,6 @@
           "name": "invalid",
           "types": ["boolean"],
           "defaultValue": "false",
-          "required": false
-        },
-        {
-          "name": "onChange",
-          "types": ["(value: string[]) => void"],
-          "defaultValue": null,
           "required": false
         },
         {
@@ -980,7 +979,7 @@
         }
       ],
       "inherits": "FieldsetHTMLAttributes<HTMLFieldSetElement>",
-      "omitted": ["className", "style", "children", "role"]
+      "omitted": ["className", "style", "children", "onChange", "role"]
     },
     {
       "name": "CheckboxGroup",
@@ -997,6 +996,12 @@
           "types": ["readonly Option[]"],
           "defaultValue": null,
           "required": true
+        },
+        {
+          "name": "changeAction",
+          "types": ["(value: string[]) => void | Promise<void>"],
+          "defaultValue": null,
+          "required": false
         },
         {
           "name": "defaultValue",
@@ -1023,12 +1028,6 @@
           "required": false
         },
         {
-          "name": "onChange",
-          "types": ["(value: string[]) => void"],
-          "defaultValue": null,
-          "required": false
-        },
-        {
           "name": "ref",
           "types": ["Ref<HTMLFieldSetElement>"],
           "defaultValue": null,
@@ -1048,7 +1047,7 @@
         }
       ],
       "inherits": "FieldsetHTMLAttributes<HTMLFieldSetElement>",
-      "omitted": ["className", "style", "children", "role"]
+      "omitted": ["className", "style", "children", "onChange", "role"]
     },
     {
       "name": "CheckIcon",
@@ -1347,6 +1346,12 @@
       "category": "form",
       "props": [
         {
+          "name": "changeAction",
+          "types": ["(value: string) => void | Promise<void>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "defaultValue",
           "types": ["string"],
           "defaultValue": null,
@@ -1356,12 +1361,6 @@
           "name": "invalid",
           "types": ["boolean"],
           "defaultValue": "false",
-          "required": false
-        },
-        {
-          "name": "onChange",
-          "types": ["(value: string) => void"],
-          "defaultValue": null,
           "required": false
         },
         {
@@ -1395,6 +1394,7 @@
         "role",
         "className",
         "style",
+        "onChange",
         "children",
         "autoComplete",
         "aria-autocomplete",
@@ -1734,27 +1734,27 @@
           "required": false
         },
         {
-          "name": "onSelectedIdsChange",
-          "types": ["(ids: string[]) => void"],
-          "defaultValue": null,
-          "required": false
-        },
-        {
-          "name": "onSortChange",
-          "types": ["(sort: DataTableSort | null) => void"],
-          "defaultValue": null,
-          "required": false
-        },
-        {
           "name": "selectedIds",
           "types": ["readonly string[]"],
           "defaultValue": "NONE",
           "required": false
         },
         {
+          "name": "selectedIdsChangeAction",
+          "types": ["(ids: string[]) => void | Promise<void>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "sort",
           "types": ["DataTableSort", "null"],
           "defaultValue": "null",
+          "required": false
+        },
+        {
+          "name": "sortChangeAction",
+          "types": ["(sort: DataTableSort | null) => void | Promise<void>"],
+          "defaultValue": null,
           "required": false
         }
       ],
@@ -1766,6 +1766,12 @@
       "category": "form",
       "props": [
         {
+          "name": "changeAction",
+          "types": ["(value: string) => void | Promise<void>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "defaultValue",
           "types": ["string"],
           "defaultValue": null,
@@ -1775,12 +1781,6 @@
           "name": "invalid",
           "types": ["boolean"],
           "defaultValue": "false",
-          "required": false
-        },
-        {
-          "name": "onChange",
-          "types": ["(value: string) => void"],
-          "defaultValue": null,
           "required": false
         },
         {
@@ -1797,7 +1797,7 @@
         }
       ],
       "inherits": "InputHTMLAttributes<HTMLInputElement>",
-      "omitted": ["className", "style", "type", "children"]
+      "omitted": ["className", "style", "type", "onChange", "children"]
     },
     {
       "name": "Dialog",
@@ -3118,15 +3118,15 @@
       "category": "ai",
       "props": [
         {
-          "name": "defaultValue",
-          "types": ["MessageFeedback", "null"],
-          "defaultValue": "null",
+          "name": "changeAction",
+          "types": ["(value: MessageFeedback | null) => void | Promise<void>"],
+          "defaultValue": null,
           "required": false
         },
         {
-          "name": "onChange",
-          "types": ["(value: MessageFeedback | null) => void"],
-          "defaultValue": null,
+          "name": "defaultValue",
+          "types": ["MessageFeedback", "null"],
+          "defaultValue": "null",
           "required": false
         },
         {
@@ -3348,6 +3348,12 @@
           "required": true
         },
         {
+          "name": "changeAction",
+          "types": ["(page: number) => void | Promise<void>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "defaultValue",
           "types": ["number"],
           "defaultValue": null,
@@ -3372,12 +3378,6 @@
           "required": false
         },
         {
-          "name": "onChange",
-          "types": ["(page: number) => void"],
-          "defaultValue": null,
-          "required": false
-        },
-        {
           "name": "prevLabel",
           "types": ["string"],
           "defaultValue": null,
@@ -3397,7 +3397,7 @@
         }
       ],
       "inherits": "HTMLAttributes<HTMLElement>",
-      "omitted": ["className", "style", "children", "aria-label"]
+      "omitted": ["className", "style", "onChange", "children", "aria-label"]
     },
     {
       "name": "PaintBucketIcon",
@@ -3861,6 +3861,12 @@
           "required": true
         },
         {
+          "name": "changeAction",
+          "types": ["(value: string) => void | Promise<void>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "defaultValue",
           "types": ["string"],
           "defaultValue": null,
@@ -3885,14 +3891,6 @@
           "required": false
         },
         {
-          "name": "onChange",
-          "types": [
-            "(value: string, event: ChangeEvent<HTMLInputElement>) => void"
-          ],
-          "defaultValue": null,
-          "required": false
-        },
-        {
           "name": "ref",
           "types": ["Ref<HTMLDivElement>"],
           "defaultValue": null,
@@ -3912,7 +3910,7 @@
         }
       ],
       "inherits": "HTMLAttributes<HTMLDivElement>",
-      "omitted": ["role", "className", "style", "children"]
+      "omitted": ["role", "className", "style", "children", "onChange"]
     },
     {
       "name": "RadioCard",
@@ -3931,6 +3929,12 @@
           "required": true
         },
         {
+          "name": "changeAction",
+          "types": ["(value: string) => void | Promise<void>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "defaultValue",
           "types": ["string"],
           "defaultValue": null,
@@ -3940,12 +3944,6 @@
           "name": "invalid",
           "types": ["boolean"],
           "defaultValue": "false",
-          "required": false
-        },
-        {
-          "name": "onChange",
-          "types": ["(value: string) => void"],
-          "defaultValue": null,
           "required": false
         },
         {
@@ -3968,7 +3966,7 @@
         }
       ],
       "inherits": "FieldsetHTMLAttributes<HTMLFieldSetElement>",
-      "omitted": ["className", "style", "children", "role"]
+      "omitted": ["className", "style", "children", "onChange", "role"]
     },
     {
       "name": "RangeSlider",
@@ -4283,8 +4281,20 @@
           "required": true
         },
         {
+          "name": "changeAction",
+          "types": ["(value: string) => void | Promise<void>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "children",
           "types": ["ReactNode"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "types": ["string"],
           "defaultValue": null,
           "required": false
         },
@@ -4305,10 +4315,16 @@
           "types": ["Ref<HTMLSelectElement>"],
           "defaultValue": null,
           "required": false
+        },
+        {
+          "name": "value",
+          "types": ["string"],
+          "defaultValue": null,
+          "required": false
         }
       ],
       "inherits": "SelectHTMLAttributes<HTMLSelectElement>",
-      "omitted": ["className", "style"]
+      "omitted": ["className", "style", "onChange", "multiple"]
     },
     {
       "name": "SendIcon",
@@ -4751,6 +4767,12 @@
           "required": true
         },
         {
+          "name": "changeAction",
+          "types": ["(value: number) => void | Promise<void>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "defaultValue",
           "types": ["number"],
           "defaultValue": null,
@@ -4760,12 +4782,6 @@
           "name": "interactive",
           "types": ["boolean"],
           "defaultValue": "false",
-          "required": false
-        },
-        {
-          "name": "onChange",
-          "types": ["(value: number) => void"],
-          "defaultValue": null,
           "required": false
         },
         {
@@ -4788,7 +4804,7 @@
         }
       ],
       "inherits": "OlHTMLAttributes<HTMLOListElement>",
-      "omitted": ["className", "style", "children"]
+      "omitted": ["className", "style", "children", "onChange"]
     },
     {
       "name": "Suggestion.Item",
@@ -4861,6 +4877,12 @@
           "required": true
         },
         {
+          "name": "changeAction",
+          "types": ["(checked: boolean) => void | Promise<void>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "checked",
           "types": ["boolean"],
           "defaultValue": null,
@@ -4891,14 +4913,6 @@
           "required": false
         },
         {
-          "name": "onChange",
-          "types": [
-            "(checked: boolean, event: ChangeEvent<HTMLInputElement>) => void"
-          ],
-          "defaultValue": null,
-          "required": false
-        },
-        {
           "name": "ref",
           "types": ["Ref<HTMLInputElement>"],
           "defaultValue": null,
@@ -4912,7 +4926,7 @@
         }
       ],
       "inherits": "InputHTMLAttributes<HTMLInputElement>",
-      "omitted": ["type", "role", "className", "style", "children"]
+      "omitted": ["type", "role", "className", "style", "onChange", "children"]
     },
     {
       "name": "Table.Body",
@@ -5165,6 +5179,12 @@
       "category": "navigation",
       "props": [
         {
+          "name": "changeAction",
+          "types": ["(id: string) => void | Promise<void>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "children",
           "types": ["ReactNode"],
           "defaultValue": null,
@@ -5173,12 +5193,6 @@
         {
           "name": "defaultSelectedId",
           "types": ["string"],
-          "defaultValue": null,
-          "required": false
-        },
-        {
-          "name": "onChange",
-          "types": ["(id: string) => void"],
           "defaultValue": null,
           "required": false
         },
@@ -5604,6 +5618,12 @@
           "required": true
         },
         {
+          "name": "changeAction",
+          "types": ["(id: string) => void | Promise<void>"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "defaultExpandedIds",
           "types": ["readonly string[]"],
           "defaultValue": null,
@@ -5622,12 +5642,6 @@
           "required": false
         },
         {
-          "name": "onChange",
-          "types": ["(id: string) => void"],
-          "defaultValue": null,
-          "required": false
-        },
-        {
           "name": "onExpandedIdsChange",
           "types": ["(ids: string[]) => void"],
           "defaultValue": null,
@@ -5641,7 +5655,14 @@
         }
       ],
       "inherits": "HTMLAttributes<HTMLUListElement>",
-      "omitted": ["children", "className", "style", "role", "aria-label"]
+      "omitted": [
+        "children",
+        "className",
+        "style",
+        "onChange",
+        "role",
+        "aria-label"
+      ]
     },
     {
       "name": "TriangleAlertIcon",

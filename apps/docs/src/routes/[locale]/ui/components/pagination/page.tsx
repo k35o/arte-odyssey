@@ -52,7 +52,7 @@ export default function PaginationPage() {
             code={`const [page, setPage] = useState(1);
 
 <Pagination
-  onChange={setPage}
+  changeAction={setPage}
   totalPages={10}
   value={page}
 />`}

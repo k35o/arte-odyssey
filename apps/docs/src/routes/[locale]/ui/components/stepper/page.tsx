@@ -82,7 +82,7 @@ export default function StepperPage() {
 <Stepper
   aria-label="Sign-up"
   interactive
-  onChange={setStep}
+  changeAction={setStep}
   steps={steps}
   value={step}
 />`}

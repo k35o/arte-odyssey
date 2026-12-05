@@ -419,8 +419,8 @@ export const componentPreviews = {
         ]}
         getRowId={(row) => row.id}
         label="DataTable"
-        onSelectedIdsChange={() => undefined}
-        onSortChange={() => undefined}
+        selectedIdsChangeAction={() => undefined}
+        sortChangeAction={() => undefined}
         rows={[
           { id: '1', name: 'Aoki' },
           { id: '2', name: 'Inoue' },
@@ -605,7 +605,7 @@ function PaginationPreview(): ReactNode {
     <div className={styles.pagination}>
       <Pagination
         nextLabel="Next"
-        onChange={setPage}
+        changeAction={setPage}
         prevLabel="Prev"
         totalPages={5}
         value={page}

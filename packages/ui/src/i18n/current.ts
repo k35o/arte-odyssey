@@ -1,4 +1,5 @@
 import { currentLocale, uiMessagesSlot } from '@k8ordo/contracts';
+import type { RegisteredLocale } from '@k8ordo/i18n';
 
 import { en } from './en';
 import { ja } from './ja';
@@ -33,11 +34,16 @@ export const resetMessages = (): void => {
  * cover, or one of them with some keys replaced (`{ ...en, close: 'Dismiss' }`).
  * Call it in a module both the server and the browser import — next to
  * `@k8ordo/i18n`'s `defineLocales` when the application has one; the last
- * registration for a locale wins. Without `@k8ordo/i18n` the components
- * speak `en`, so that is the one locale worth registering. The tag is
- * written as the locale set spells it, and one that is not BCP 47 is refused.
+ * registration for a locale wins. The locale is one of the set
+ * `@k8ordo/i18n`'s `Register` declares, written as the set spells it, so a
+ * tag the application does not serve is a type error. Without
+ * `@k8ordo/i18n` the components speak `en`, so that is the one locale worth
+ * registering, and any tag type-checks. A tag that is not BCP 47 is refused.
  */
-export const registerMessages = (locale: string, messages: Messages): void => {
+export const registerMessages = (
+  locale: RegisteredLocale,
+  messages: Messages,
+): void => {
   try {
     Intl.getCanonicalLocales(locale);
   } catch {

@@ -46,8 +46,8 @@ export const registerDictionary = message({
 });
 
 export const registerWhere = message({
-  ja: '`registerMessages`は、ロケールの一覧を定義するモジュールで呼びます。',
-  en: 'Call `registerMessages` in the module that defines the locale set.',
+  ja: '`registerMessages`は、ロケールの一覧を定義するモジュールで呼びます。ロケールの型は`@k8ordo/i18n`の`RegisteredLocale`なので、一覧に無いロケールは型エラーになります。',
+  en: 'Call `registerMessages` in the module that defines the locale set. Its locale is typed as `@k8ordo/i18n`’s `RegisteredLocale`, so a locale outside the set is a type error.',
 });
 
 export const regional = message({

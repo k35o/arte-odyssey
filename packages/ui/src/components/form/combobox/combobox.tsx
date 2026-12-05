@@ -19,9 +19,10 @@ import type {
 import { useFormStatus } from 'react-dom';
 
 import { mergeRefs } from '../../../helpers/merge-refs';
-import { useControllableState, useWritingMode } from '../../../hooks';
+import { useWritingMode } from '../../../hooks';
 import { getLocale, getMessages } from '../../../i18n/current';
 import type { Option } from '../../../types/variables';
+import { useChangeAction } from '../../_internal/change-action';
 import { FormValue } from '../../_internal/form-value';
 import { ChevronDownIcon } from '../../icons/chevron-down';
 import { ChevronUpIcon } from '../../icons/chevron-up';
@@ -66,14 +67,24 @@ type BaseProps = {
 type ControlledProps = {
   /** 選んだ候補の `value`。未選択は `''` */
   value: string;
-  onChange: (value: string) => void;
+  /**
+   * Called in a transition with the option the user chose, or `''` when they
+   * cleared the field. The field shows it at once and, until a returned
+   * promise settles, sets `aria-busy` and stays read-only.
+   */
+  changeAction: (value: string) => void | Promise<void>;
   defaultValue?: never;
 };
 
 type UncontrolledProps = {
   defaultValue?: string;
   value?: never;
-  onChange?: (value: string) => void;
+  /**
+   * Called in a transition with the option the user chose, or `''` when they
+   * cleared the field. Until a returned promise settles, the field sets
+   * `aria-busy` and stays read-only.
+   */
+  changeAction?: (value: string) => void | Promise<void>;
 };
 
 type Props = BaseProps & (ControlledProps | UncontrolledProps);
@@ -91,7 +102,7 @@ export const Combobox: FC<Props> = ({
   search,
   value,
   defaultValue,
-  onChange,
+  changeAction,
   name,
   id,
   disabled = false,
@@ -111,11 +122,12 @@ export const Combobox: FC<Props> = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMemo(() => mergeRefs(inputRef, ref), [ref]);
   const isControlled = value !== undefined;
-  const [current, setCurrent] = useControllableState({
+  const selection = useChangeAction({
     value,
     defaultValue: defaultValue ?? '',
-    onChange,
+    changeAction,
   });
+  const current = selection.value;
   // 打っている途中の文字。打っていないあいだは null で、欄は選んだ候補の表示名を見せる
   const [text, setText] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -127,7 +139,8 @@ export const Combobox: FC<Props> = ({
   const searchRef = useRef<AbortController>(null);
   // search の結果から選んだ候補は、次の検索で一覧から消えても表示名が要る
   const [picked, setPicked] = useState<Option | null>(null);
-  const { pending } = useFormStatus();
+  const { pending: formPending } = useFormStatus();
+  const pending = formPending || selection.busy;
   // 送信中は disabled にしない。Chromium はフォーカスのある要素が無効になると
   // フォーカスを body へ落とすので、Enter で送った人が欄を見失う
   const locked = readOnly || pending;
@@ -218,7 +231,7 @@ export const Combobox: FC<Props> = ({
 
   const choose = (option: Option) => {
     setPicked(option);
-    setCurrent(option.value);
+    selection.change(option.value);
     setText(null);
     close();
   };
@@ -324,7 +337,7 @@ export const Combobox: FC<Props> = ({
           setText(null);
           close();
           if (!isControlled) {
-            setCurrent(defaultValue ?? '');
+            selection.reset(defaultValue ?? '');
           }
         }}
         required={required}
@@ -338,6 +351,7 @@ export const Combobox: FC<Props> = ({
             : undefined
         }
         aria-autocomplete="list"
+        aria-busy={selection.busy || undefined}
         aria-controls={listboxId}
         aria-expanded={expanded}
         aria-invalid={invalid}
@@ -348,8 +362,8 @@ export const Combobox: FC<Props> = ({
         id={id}
         onBlur={(event) => {
           // 打ちかけで離れたら選んだ候補の表示名に戻す。空にして離れたら選択を外す
-          if (text?.trim() === '') {
-            setCurrent('');
+          if (text?.trim() === '' && current !== '') {
+            selection.change('');
             setPicked(null);
           }
           setText(null);

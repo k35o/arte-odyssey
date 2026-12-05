@@ -3,6 +3,10 @@ import { useState } from 'react';
 import { expect, fn, waitFor, within } from 'storybook/test';
 
 import { definitions, inEnglish } from '../../../../.storybook/locales';
+import {
+  changeUntilFinished,
+  finishChange,
+} from '../../../../.storybook/pending-change';
 import preview from '../../../../.storybook/preview';
 import { Calendar } from './calendar';
 
@@ -43,16 +47,55 @@ export const Default = meta.story({
   },
 });
 
+/**
+ * `changeAction` が返した Promise を待つ間、選んだ日を見せ、日の並びは
+ * `aria-busy` を立てて、ほかの日を押されても選び直さない。
+ */
+export const ChangeActionPending = meta.story({
+  args: { changeAction: fn(changeUntilFinished) },
+  play: async ({ args, canvas, userEvent }) => {
+    const grid = await canvas.findByRole('grid');
+
+    try {
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'Friday, January 20, 2023' }),
+      );
+      await waitFor(async () => {
+        await expect(grid).toHaveAttribute('aria-busy', 'true');
+      });
+      await expect(
+        canvas.getByRole('gridcell', { selected: true }),
+      ).toHaveTextContent('20');
+
+      const other = canvas.getByRole('button', {
+        name: 'Saturday, January 21, 2023',
+      });
+      await expect(other).toHaveAttribute('aria-disabled', 'true');
+      await userEvent.click(other);
+      await expect(
+        canvas.getByRole('gridcell', { selected: true }),
+      ).toHaveTextContent('20');
+      await expect(args.changeAction).toHaveBeenCalledOnce();
+      await expect(args.changeAction).toHaveBeenCalledWith('2023-01-20');
+    } finally {
+      finishChange();
+    }
+    await waitFor(async () => {
+      await expect(grid).not.toHaveAttribute('aria-busy');
+    });
+  },
+});
+
 export const SelectsTheClickedDay = meta.story({
   args: {
-    onChange: fn(),
+    changeAction: fn(),
   },
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Friday, January 20, 2023' }),
     );
 
-    await expect(args.onChange).toHaveBeenCalledWith('2023-01-20');
+    await expect(args.changeAction).toHaveBeenCalledWith('2023-01-20');
     await expect(
       canvas.getByRole('gridcell', { selected: true }),
     ).toHaveTextContent('20');
@@ -163,7 +206,7 @@ export const WithMinAndMax = meta.story({
     defaultValue: '2023-01-10',
     min: '2023-01-05',
     max: '2023-01-20',
-    onChange: fn(),
+    changeAction: fn(),
   },
   play: async ({ args, canvas, userEvent }) => {
     const before = await canvas.findByRole('button', {
@@ -172,7 +215,7 @@ export const WithMinAndMax = meta.story({
     await expect(before).toHaveAttribute('aria-disabled', 'true');
 
     await userEvent.click(before);
-    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(args.changeAction).not.toHaveBeenCalled();
 
     // 範囲の外の月へは送れない
     await expect(
@@ -215,7 +258,7 @@ const ControlledRender = () => {
   const [value, setValue] = useState<string | null>(null);
   return (
     <div className={styles.column}>
-      <Calendar onChange={setValue} value={value} />
+      <Calendar changeAction={setValue} value={value} />
       <p data-testid="value">{value ?? '未選択'}</p>
       <button
         onClick={() => {

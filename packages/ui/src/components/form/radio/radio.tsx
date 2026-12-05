@@ -1,11 +1,12 @@
 'use client';
 
 import { clsx } from 'clsx';
-import type { ChangeEvent, FC, HTMLAttributes, Ref } from 'react';
+import type { FC, HTMLAttributes, Ref } from 'react';
 import { useId } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import type { Option } from '../../../types/variables';
+import { useChangeAction } from '../../_internal/change-action';
 import { ignoreClick } from '../../_internal/ignore-changes';
 
 import srOnly from '../../_internal/sr-only.module.css';
@@ -26,14 +27,23 @@ type BaseProps = {
 
 type ControlledProps = {
   value: string;
-  onChange: (value: string, event: ChangeEvent<HTMLInputElement>) => void;
+  /**
+   * Called in a transition with the option the user chose. The radios show it at once and,
+   * until a returned promise settles, the group sets `aria-busy` and ignores
+   * further changes.
+   */
+  changeAction: (value: string) => void | Promise<void>;
   defaultValue?: never;
 };
 
 type UncontrolledProps = {
   defaultValue?: string;
   value?: never;
-  onChange?: (value: string, event: ChangeEvent<HTMLInputElement>) => void;
+  /**
+   * Called in a transition with the option the user chose. Until a returned promise settles,
+   * the group sets `aria-busy` and ignores further changes.
+   */
+  changeAction?: (value: string) => void | Promise<void>;
 };
 
 type Props = BaseProps & (ControlledProps | UncontrolledProps);
@@ -46,19 +56,26 @@ export const Radio: FC<Props> = ({
   required = false,
   value,
   defaultValue,
-  onChange,
+  changeAction,
   options,
   ref,
   ...rest
 }) => {
-  const { pending } = useFormStatus();
+  const { pending: formPending } = useFormStatus();
   const groupName = useId();
   const isControlled = value !== undefined;
+  const shown = useChangeAction({
+    value,
+    defaultValue: defaultValue ?? '',
+    changeAction,
+  });
+  const pending = formPending || shown.busy;
   const disabledResolved = disabled || pending;
 
   return (
     <div
       {...rest}
+      aria-busy={shown.busy || undefined}
       aria-invalid={invalid}
       aria-labelledby={labelledbyId}
       className={clsx(styles.root, disabledResolved && styles.disabled)}
@@ -76,14 +93,14 @@ export const Radio: FC<Props> = ({
         >
           <input
             {...(isControlled
-              ? { checked: value === option.value }
+              ? { checked: shown.value === option.value }
               : { defaultChecked: defaultValue === option.value })}
             aria-disabled={pending || undefined}
             className={clsx(srOnly.srOnly, styles.input)}
             disabled={disabled}
             name={name ?? groupName}
-            onChange={(event) => {
-              onChange?.(option.value, event);
+            onChange={() => {
+              shown.change(option.value);
             }}
             required={required}
             type="radio"

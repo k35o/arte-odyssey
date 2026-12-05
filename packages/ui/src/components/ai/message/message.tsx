@@ -1,14 +1,15 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useMemo } from 'react';
+import { startTransition, useMemo, useOptimistic } from 'react';
 import type { FC, HTMLAttributes, ReactNode } from 'react';
 
 import { createSafeContext } from '../../../helpers/create-safe-context';
-import { useControllableState } from '../../../hooks/controllable-state';
 import { getMessages } from '../../../i18n/current';
+import { useChangeAction } from '../../_internal/change-action';
 import { CopyButton } from '../../buttons/copy-button';
 import { IconButton } from '../../buttons/icon-button';
+import { Spinner } from '../../feedback/spinner';
 import { RefreshIcon } from '../../icons/refresh';
 import { ThumbsDownIcon } from '../../icons/thumbs-down';
 import { ThumbsUpIcon } from '../../icons/thumbs-up';
@@ -154,29 +155,46 @@ export const Regenerate: FC<RegenerateProps> = ({
 type FeedbackProps = {
   value?: MessageFeedback | null;
   defaultValue?: MessageFeedback | null;
-  onChange?: (value: MessageFeedback | null) => void;
+  /**
+   * Called in a transition with the rating the user gave, or `null` when they
+   * took it back. The buttons show it at once and, until a returned promise
+   * settles, the pressed one shows a spinner and ignores presses, and the
+   * other one is disabled.
+   */
+  changeAction?: (value: MessageFeedback | null) => void | Promise<void>;
 };
 
 export const Feedback: FC<FeedbackProps> = ({
   value,
   defaultValue = null,
-  onChange,
+  changeAction,
 }) => {
   const messages = getMessages();
-  const [feedback, setFeedback] = useControllableState<MessageFeedback | null>({
+  const rating = useChangeAction<MessageFeedback | null>({
     value,
     defaultValue,
-    onChange,
+    changeAction,
   });
+  const feedback = rating.value;
+  // 待つ間はもう一方だけを disabled にする。押した方を disabled にすると、
+  // Chromium がフォーカスを body へ落とす
+  const [pressed, setPressed] = useOptimistic<MessageFeedback | null>(null);
 
   const toggle = (next: MessageFeedback) => {
-    setFeedback(feedback === next ? null : next);
+    if (rating.busy) return;
+    startTransition(() => {
+      setPressed(next);
+      return rating.run(feedback === next ? null : next);
+    });
   };
+  const waitsOn = (button: MessageFeedback) =>
+    rating.busy && pressed === button;
 
   return (
     <>
       <IconButton
         aria-pressed={feedback === 'positive'}
+        disabled={rating.busy && pressed !== 'positive'}
         variant={feedback === 'positive' ? 'solid' : 'skeleton'}
         label={messages.feedbackPositive}
         onClick={() => {
@@ -184,12 +202,17 @@ export const Feedback: FC<FeedbackProps> = ({
         }}
         size="sm"
       >
-        <span className={clsx(feedback === 'positive' && styles.selected)}>
-          <ThumbsUpIcon size="sm" />
-        </span>
+        {waitsOn('positive') ? (
+          <Spinner size="sm" />
+        ) : (
+          <span className={clsx(feedback === 'positive' && styles.selected)}>
+            <ThumbsUpIcon size="sm" />
+          </span>
+        )}
       </IconButton>
       <IconButton
         aria-pressed={feedback === 'negative'}
+        disabled={rating.busy && pressed !== 'negative'}
         variant={feedback === 'negative' ? 'solid' : 'skeleton'}
         label={messages.feedbackNegative}
         onClick={() => {
@@ -197,9 +220,13 @@ export const Feedback: FC<FeedbackProps> = ({
         }}
         size="sm"
       >
-        <span className={clsx(feedback === 'negative' && styles.selected)}>
-          <ThumbsDownIcon size="sm" />
-        </span>
+        {waitsOn('negative') ? (
+          <Spinner size="sm" />
+        ) : (
+          <span className={clsx(feedback === 'negative' && styles.selected)}>
+            <ThumbsDownIcon size="sm" />
+          </span>
+        )}
       </IconButton>
     </>
   );

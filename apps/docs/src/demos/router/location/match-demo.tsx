@@ -91,7 +91,7 @@ export function MatchDemo() {
         <Switch
           checked={input.inclusive}
           label={m.routerLocation.demoInclusive()}
-          onChange={(checked) => {
+          changeAction={(checked) => {
             setInput({ ...input, inclusive: checked });
           }}
         />

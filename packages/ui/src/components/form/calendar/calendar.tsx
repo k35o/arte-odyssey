@@ -14,7 +14,6 @@ import {
 import type { FC, KeyboardEvent } from 'react';
 import { browser } from 'react-dom';
 
-import { useControllableState } from '../../../hooks/controllable-state';
 import { getLocale, getMessages } from '../../../i18n/current';
 import {
   addDays,
@@ -31,6 +30,7 @@ import {
   startOfWeek,
   subscribeToDateChange,
 } from '../../../internal/iso-date';
+import { useChangeAction } from '../../_internal/change-action';
 import { IconButton } from '../../buttons/icon-button';
 import { ChevronLeftIcon } from '../../icons/chevron-left';
 import { ChevronRightIcon } from '../../icons/chevron-right';
@@ -42,7 +42,12 @@ type Props = {
   /** `YYYY-MM-DD`。制御モードで未選択を表すときは `null`。 */
   value?: string | null;
   defaultValue?: string;
-  onChange?: (value: string) => void;
+  /**
+   * Called in a transition with the day the user picked (`YYYY-MM-DD`). The
+   * calendar shows it at once and, until a returned promise settles, sets
+   * `aria-busy` on the grid and ignores further picks.
+   */
+  changeAction?: (value: string) => void | Promise<void>;
   /** これより前の日は選べない（`YYYY-MM-DD`）。 */
   min?: string;
   /** これより後の日は選べない（`YYYY-MM-DD`）。 */
@@ -67,7 +72,7 @@ const readToday = () => localToday(new Date());
 const CalendarBody: FC<Props> = ({
   value,
   defaultValue,
-  onChange,
+  changeAction,
   min: minProp,
   max: maxProp,
 }) => {
@@ -118,17 +123,16 @@ const CalendarBody: FC<Props> = ({
   const max = orUndefined(maxProp);
   // 今日は時計という外部の値なので、描画の中で読み捨てずに購読し、日付が変わったら描き直す
   const today = useSyncExternalStore(subscribeToDateChange, readToday);
-  const [selected, setSelected] = useControllableState<string | null>({
+  const shown = useChangeAction<string | null>({
     value,
     defaultValue: defaultValue ?? null,
-    onChange: (next) => {
-      if (next !== null) {
-        onChange?.(next);
-      }
-    },
+    changeAction:
+      changeAction === undefined
+        ? undefined
+        : (next) => (next === null ? undefined : changeAction(next)),
   });
   const selectedDate =
-    selected !== null && isIsoDate(selected) ? selected : null;
+    shown.value !== null && isIsoDate(shown.value) ? shown.value : null;
 
   const [focused, setFocused] = useState(() =>
     clampDate(selectedDate ?? today, min, max),
@@ -217,6 +221,7 @@ const CalendarBody: FC<Props> = ({
         </IconButton>
       </div>
       <table
+        aria-busy={shown.busy || undefined}
         aria-labelledby={labelId}
         className={styles.grid}
         onKeyDown={handleKeyDown}
@@ -259,7 +264,9 @@ const CalendarBody: FC<Props> = ({
                   >
                     <button
                       aria-current={date === today ? 'date' : undefined}
-                      aria-disabled={selectable ? undefined : true}
+                      aria-disabled={
+                        selectable && !shown.busy ? undefined : true
+                      }
                       aria-label={dayFormat.format(formatDate(date))}
                       className={clsx(
                         styles.day,
@@ -273,7 +280,7 @@ const CalendarBody: FC<Props> = ({
                       data-date={date}
                       onClick={() => {
                         if (selectable) {
-                          setSelected(date);
+                          shown.change(date);
                         }
                       }}
                       onFocus={() => {

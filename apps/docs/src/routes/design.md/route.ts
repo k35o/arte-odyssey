@@ -367,7 +367,7 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 - **Kbd** — \`children: string\`（1 キー 1 要素。組み合わせは並べる）, \`label?\`（記号キーの読み上げ）
 - **Prose** — Markdown / MDX が描いた本文の組版を戻す入れ物。クラスの無い素の要素だけを組み、部品は自分の見た目のまま（日本語向け: 広い行間、em は傍点、縦書きは段落頭を 1 字下げ）
 - **Table**（compound: \`Root\` / \`Caption\` / \`Head\` / \`Body\` / \`Row\` / \`HeaderCell\` / \`Cell\` / \`EmptyState\`(\`colSpan\` + EmptyState の props)）。セルの \`align\` は論理方向の \`'start'|'center'|'end'\`
-- **DataTable** — 制御型（\`sort\` / \`onSortChange\`、\`selectedIds\` / \`onSelectedIdsChange\`、\`hiddenColumnIds\` / \`onHiddenColumnIdsChange\`）。並べ替えはせず、渡された順に描く。列は \`{ id, header, cell, align?, sortable?, hideable? }\`
+- **DataTable** — 制御型（\`sort\` / \`sortChangeAction\`、\`selectedIds\` / \`selectedIdsChangeAction\`、\`hiddenColumnIds\` / \`onHiddenColumnIdsChange\`）。並べ替えはせず、渡された順に描く。列は \`{ id, header, cell, align?, sortable?, hideable? }\`
 - **Tree** — \`items\`（\`{ id, label, icon?, children? }\` の木）, \`label\`、\`expandedIds\` / \`selectedId\` は制御も非制御も可。WAI-ARIA tree のキーボード操作
 
 ### Feedback
@@ -393,7 +393,7 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 - **FileField**（compound: \`Root\` / \`Trigger\` / \`ItemList\`）
 - **Form** — \`<form>\` ラッパー
 
-状態 prop は \`disabled\` / \`invalid\` / \`required\`、controlled は \`value\`（Checkbox / Switch は \`checked\`）+ \`onChange\`、uncontrolled は \`defaultValue\` / \`defaultChecked\`。
+状態 prop は \`disabled\` / \`invalid\` / \`required\`、controlled は \`value\`（Checkbox / Switch は \`checked\`）+ \`changeAction\`（transition の中で呼ばれ、返した Promise を待つ間は \`aria-busy\`。打鍵やドラッグで流れ続ける値と開閉の知らせは \`onChange\`）、uncontrolled は \`defaultValue\` / \`defaultChecked\`。
 
 ### Layout
 
@@ -405,10 +405,10 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 
 - **Anchor** — テキストリンク。http(s) の絶対 URL と \`//\` で始まる URL は外部リンクとして新しいタブで開き、アイコンと読み上げ専用の「新しいタブで開きます」を添える。\`href\`, \`openInNewTab?\`, \`renderAnchor?\`
 - **Breadcrumb**（compound: \`List\` / \`Item\` / \`Link\`(\`current?\`、ほかの \`<a>\` の属性も渡る) / \`Separator\`）
-- **Pagination** — \`totalPages\`、\`value\`（制御）か \`defaultValue\`（非制御）、\`onChange\`。ページは 1 から数える
+- **Pagination** — \`totalPages\`、\`value\`（制御）か \`defaultValue\`（非制御）、\`changeAction\`。ページは 1 から数える
 - **SideNav**（compound: \`Root\`(\`label\`) / \`Group\`(\`title\`) / \`Link\`(\`href\`, \`current?\`, \`renderAnchor?\`)）— 今のページを傍線で示す
 - **TableOfContents** — \`items\`（\`{ id, label, children? }\` の木）, \`label?\`。見出しの scroll-margin を読み取り位置にして今の見出しを示す
-- **Tabs**（compound: \`Root\`(\`defaultSelectedId\`、制御するなら \`selectedId\` と \`onChange\`) / \`List\` / \`Tab\` / \`Panel\`）。パネルは選択の遅延値で入れ替わる
+- **Tabs**（compound: \`Root\`(\`defaultSelectedId\`、制御するなら \`selectedId\` と \`changeAction\`) / \`List\` / \`Tab\` / \`Panel\`）。パネルは選択の遅延値で入れ替わり、Tabs が付ける transition の種類（\`tabs\`、\`tabs-forward\` / \`tabs-backward\`）のときだけ少しずれて入る
 
 ### Overlays
 

@@ -20,7 +20,7 @@ export function AutocompleteBasicPreview() {
       disabled={false}
       invalid={false}
       required={false}
-      onChange={setValue}
+      changeAction={setValue}
       options={options}
       value={value}
     />
@@ -36,7 +36,7 @@ export function AutocompleteRequiredPreview() {
       disabled={false}
       invalid={false}
       required
-      onChange={setValue}
+      changeAction={setValue}
       options={options}
       value={value}
     />
@@ -52,7 +52,7 @@ export function AutocompleteMultiplePreview() {
       disabled={false}
       invalid={false}
       required={false}
-      onChange={setValue}
+      changeAction={setValue}
       options={options}
       value={value}
     />
@@ -68,7 +68,7 @@ export function AutocompleteDisabledPreview() {
       disabled
       invalid={false}
       required={false}
-      onChange={setValue}
+      changeAction={setValue}
       options={options}
       value={value}
     />
@@ -84,7 +84,7 @@ export function AutocompleteInvalidPreview() {
       disabled={false}
       invalid
       required={false}
-      onChange={setValue}
+      changeAction={setValue}
       options={options}
       value={value}
     />

@@ -200,7 +200,7 @@ const ACTIONS = `<Message.Root avatar={avatar} from="assistant">
   <Message.Actions>
     <Message.Copy value={text} />
     <Message.Regenerate action={() => regenerate({ messageId: message.id })} />
-    <Message.Feedback onChange={(value) => saveFeedback(message.id, value)} />
+    <Message.Feedback changeAction={(value) => saveFeedback(message.id, value)} />
   </Message.Actions>
 </Message.Root>`;
 

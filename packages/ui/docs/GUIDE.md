@@ -244,7 +244,9 @@ the set, and a regional tag without a dictionary of its own (`en-US`) reads
 its language's (`en`); a locale nothing has text for throws, naming how to
 register it. Without a set the components read `en`, so registering `en` is
 how such an app replaces a word. `registerMessages` takes the tag as the set
-spells it, and refuses one that is not BCP 47:
+spells it: its type is `@k8ordo/i18n`'s `RegisteredLocale`, so a locale the
+application does not serve is a type error (without `@k8ordo/i18n`, any tag
+type-checks). A tag that is not BCP 47 is refused:
 
 ```ts
 import { en, ja, registerMessages } from '@k8ordo/ui/i18n';
@@ -500,8 +502,8 @@ import {
   <Select
     {...props}
     options={[{ value: '1', label: 'Option 1' }]}
-    value={value}
-    onChange={onChange}
+    value={category}
+    changeAction={setCategory}
   />
 )} />
 
@@ -544,6 +546,75 @@ const title = form.field('title');
 />;
 ```
 
+### Changing a value: `changeAction`
+
+A component whose value one action of the user settles — a switch flipped, an
+option picked, a tab, a page, a day, a step, a rating — takes `changeAction`
+instead of `onChange`: `Switch`, `Checkbox`, `CheckboxGroup`, `CheckboxCard`,
+`Radio`, `RadioCard`, `Select`, `Combobox`, `Autocomplete`, `DatePicker`,
+`Calendar`, `Tabs.Root`, `Pagination`, `Stepper`, `Tree`'s selection,
+`DataTable`'s sorting and selection (`sortChangeAction`,
+`selectedIdsChangeAction`), and `Message.Feedback`. The name follows React's
+convention for a prop called in a transition, beside `Button`'s `action`.
+
+- It is called with the new value only, never an event, inside a transition,
+  and the component waits on the promise it returns.
+- The component shows the new value at once (`useOptimistic`), so a
+  controlled one does not snap back while you save: a native input in a
+  transition is put back to its old value until the transition commits.
+- While the promise is pending it sets `aria-busy` (and `aria-disabled` on
+  what would change the value) and ignores the user's next change, as
+  `Button`'s `action` does. A function that returns nothing waits on
+  nothing, so a plain `setState` shows no pending state.
+- If it throws, the value goes back and the error reaches the nearest Error
+  Boundary, React's default. To report a failure in place instead, control the
+  value and update your state only when the save succeeds; the component goes
+  back to your value when the transition ends.
+- A Server Action is a fine `changeAction`, so a Server Component can render
+  a field that saves as it changes.
+
+```tsx
+const [notify, setNotify] = useState(initial);
+
+<Switch
+  checked={notify}
+  label="Email me"
+  changeAction={async (next) => {
+    const result = await saveNotify(next);
+    if (result.ok) setNotify(next);
+  }}
+/>;
+```
+
+A value that streams while the user types or drags — `TextField`,
+`Textarea`, `NumberField`, `PasswordInput`, `Slider`, `RangeSlider`,
+`ColorPicker`, `ResizablePanels`, `PromptInput` — keeps a plain `onChange`,
+and so does the news that the browser opened or closed something
+(`onChange(isOpen)` on `Dialog`, `Drawer`, `Popover`, `Accordion.Item`, …).
+
+Three things follow from running in a transition:
+
+- **A pending `changeAction` holds every transition in the app.** React keeps
+  all transitions waiting until an async action ends, another component's
+  `changeAction` and a router that changes pages in a transition (Next.js's
+  App Router) included, so they start only once the save settles.
+  `@k8ordo/router` renders a page change outside any transition and does not
+  wait. Keep what `changeAction` awaits short.
+- **Saving as it switches needs JavaScript.** Before the page has hydrated, a
+  switch or a tab changes nothing on the server. A form with a submit button is
+  the way to save without JavaScript.
+- **A field inside a form does not take `changeAction`.** The submission
+  carries its value: leave the field uncontrolled with its `name` and let the
+  form's action read it.
+
+`Tabs.Root` tags the transition of a tab the user selects with
+`addTransitionType`: `tabs`, and `tabs-forward` or `tabs-backward` by where
+the new tab sits against the old one in document order. Its panels move only
+in such a transition, sliding a little from the side the new tab lies on, and
+never in a page change (`navigation-*`) or any transition of your own; under
+`prefers-reduced-motion` they do not move at all. A `<ViewTransition>` of
+yours can key on the same names.
+
 ## Anti-patterns: avoiding "AI slop"
 
 Avoid the traits that make a UI recognizably AI-generated at a glance.
@@ -566,7 +637,7 @@ Avoid the traits that make a UI recognizably AI-generated at a glance.
 ## Implementation principles
 
 - **Use the existing components**: look for a @k8ordo/ui component before building custom UI
-- **Render from Server Components**: every component, compound ones included (`Tabs.Root`, `Accordion.Item`, …), can be placed in a Server Component; only the interactive parts are client modules. A Server Component cannot pass a client module a function other than a Server Action, so a part given one is rendered from a Client Component: `Popover.Trigger`, `Tooltip.Trigger`, `ContextMenu.Trigger`, `Toolbar.Item`, and `FileField.Trigger` (a required `renderItem`), `Dialog` and `Drawer` given `renderTrigger`, `DataTable` (`getRowId`, a column's `cell`), and any part given `onChange` or another handler. `FormControl` and `Form` are not client modules, so `renderInput` runs where `FormControl` renders: a form of uncontrolled fields that submits to a Server Action is written in a Server Component (`useForm` needs a Client Component)
+- **Render from Server Components**: every component, compound ones included (`Tabs.Root`, `Accordion.Item`, …), can be placed in a Server Component; only the interactive parts are client modules. A Server Component cannot pass a client module a function other than a Server Action, so a part given one is rendered from a Client Component: `Popover.Trigger`, `Tooltip.Trigger`, `ContextMenu.Trigger`, `Toolbar.Item`, and `FileField.Trigger` (a required `renderItem`), `Dialog` and `Drawer` given `renderTrigger`, `DataTable` (`getRowId`, a column's `cell`), and any part given `onChange` or another handler; a `changeAction` that is a Server Action is passed straight from the Server Component. `FormControl` and `Form` are not client modules, so `renderInput` runs where `FormControl` renders: a form of uncontrolled fields that submits to a Server Action is written in a Server Component (`useForm` needs a Client Component)
 - **Keep placed state in `@k8ordo/state`**: state that lives in the URL, a history entry, localStorage, or memory is `defineLocalState` and friends, not a hook from this package
 - **Browser-only rendering is React's**: a component that can only render in a browser calls `use(browser())` (`browser` from `react-dom`) under a `<Suspense>`; there is no `useClient` here and no "mounted" flag
 - **Use semantic tokens**: tokens (`--color-primary-bg`), never raw color values or the palette (`--teal-500`)

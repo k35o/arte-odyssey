@@ -35,7 +35,7 @@ export function CheckboxCardControlledPreview() {
         disabled={false}
         invalid={false}
         aria-labelledby="checkbox-card-preview-label"
-        onChange={setValue}
+        changeAction={setValue}
         options={options}
         value={value}
       />

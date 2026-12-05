@@ -13,7 +13,7 @@ export function SwitchControlledPreview() {
       invalid={false}
       required={false}
       label="Controlled switch"
-      onChange={(next) => {
+      changeAction={(next) => {
         setChecked(next);
       }}
     />

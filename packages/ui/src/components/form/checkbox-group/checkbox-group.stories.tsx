@@ -11,6 +11,10 @@ import {
   memo,
   MemoField,
 } from '../../../../.storybook/action-form';
+import {
+  changeUntilFinished,
+  finishChange,
+} from '../../../../.storybook/pending-change';
 import preview from '../../../../.storybook/preview';
 import { FormControl } from '../form-control';
 
@@ -37,8 +41,8 @@ const DefaultRender = () => {
       </p>
       <CheckboxGroup
         aria-labelledby="frameworks-label"
+        changeAction={setValue}
         name="frameworks"
-        onChange={setValue}
         options={FRAMEWORKS}
         value={value}
       />
@@ -69,8 +73,8 @@ export const Default = meta.story({
 export const UncontrolledNotifiesInOptionOrder = meta.story({
   args: {
     'aria-labelledby': 'frameworks-uncontrolled-label',
+    changeAction: fn(),
     defaultValue: ['svelte'],
-    onChange: fn(),
     options: FRAMEWORKS,
   },
   render: (args) => (
@@ -84,7 +88,56 @@ export const UncontrolledNotifiesInOptionOrder = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('checkbox', { name: 'React' }));
 
-    await expect(args.onChange).toHaveBeenLastCalledWith(['react', 'svelte']);
+    await expect(args.changeAction).toHaveBeenLastCalledWith([
+      'react',
+      'svelte',
+    ]);
+  },
+});
+
+/**
+ * `changeAction` が返した Promise を待つ間、グループは `aria-busy` を立て、
+ * どの箱も付けた印のまま押されても何もしない。
+ */
+export const ChangeActionPending = meta.story({
+  args: {
+    'aria-labelledby': 'frameworks-pending-label',
+    changeAction: fn(changeUntilFinished),
+    defaultValue: ['react'],
+    options: FRAMEWORKS,
+  },
+  render: (args) => (
+    <div>
+      <p className={styles.groupLabel} id="frameworks-pending-label">
+        フレームワーク
+      </p>
+      <CheckboxGroup {...args} />
+    </div>
+  ),
+  play: async ({ args, canvas, userEvent }) => {
+    const group = canvas.getByRole('group', { name: 'フレームワーク' });
+    const vue = canvas.getByRole('checkbox', { name: 'Vue' });
+    const svelte = canvas.getByRole('checkbox', { name: 'Svelte' });
+
+    try {
+      await userEvent.click(vue);
+      await waitFor(async () => {
+        await expect(group).toHaveAttribute('aria-busy', 'true');
+      });
+      await expect(vue).toBeChecked();
+      await expect(svelte).toHaveAttribute('aria-disabled', 'true');
+
+      await userEvent.click(svelte);
+      await expect(svelte).not.toBeChecked();
+      await expect(args.changeAction).toHaveBeenCalledOnce();
+      await expect(args.changeAction).toHaveBeenCalledWith(['react', 'vue']);
+    } finally {
+      finishChange();
+    }
+    await waitFor(async () => {
+      await expect(group).not.toHaveAttribute('aria-busy');
+    });
+    await expect(vue).toBeChecked();
   },
 });
 

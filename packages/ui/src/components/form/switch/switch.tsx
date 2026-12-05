@@ -1,11 +1,12 @@
 'use client';
 
 import { clsx } from 'clsx';
-import type { ChangeEvent, FC, InputHTMLAttributes, Ref } from 'react';
+import type { FC, InputHTMLAttributes, Ref } from 'react';
 import { useId } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { getMessages } from '../../../i18n/current';
+import { useChangeAction } from '../../_internal/change-action';
 import {
   describedByWith,
   FieldMessage,
@@ -41,14 +42,24 @@ type BaseProps = {
 
 type ControlledProps = {
   checked: boolean;
-  onChange: (checked: boolean, event: ChangeEvent<HTMLInputElement>) => void;
+  /**
+   * Called in a transition with the state the user switched to. The switch
+   * shows it at once and, until a returned promise settles, sets
+   * `aria-busy` and ignores further switching.
+   */
+  changeAction: (checked: boolean) => void | Promise<void>;
   defaultChecked?: never;
 };
 
 type UncontrolledProps = {
   defaultChecked?: boolean;
   checked?: never;
-  onChange?: (checked: boolean, event: ChangeEvent<HTMLInputElement>) => void;
+  /**
+   * Called in a transition with the state the user switched to. Until a
+   * returned promise settles, the switch sets `aria-busy` and ignores further
+   * switching.
+   */
+  changeAction?: (checked: boolean) => void | Promise<void>;
 };
 
 type Props = BaseProps & (ControlledProps | UncontrolledProps);
@@ -64,7 +75,7 @@ export const Switch: FC<Props> = ({
   invalid = false,
   required = false,
   label,
-  onChange,
+  changeAction,
   ref,
   ...rest
 }) => {
@@ -72,7 +83,13 @@ export const Switch: FC<Props> = ({
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const message = { id: inputId, errorText, helpText };
-  const { pending } = useFormStatus();
+  const { pending: formPending } = useFormStatus();
+  const { value, busy, change } = useChangeAction({
+    value: checked,
+    defaultValue: defaultChecked ?? false,
+    changeAction,
+  });
+  const pending = formPending || busy;
   const disabledResolved = disabled || pending;
   const invalidResolved = invalid || hasErrorText(errorText);
 
@@ -86,7 +103,10 @@ export const Switch: FC<Props> = ({
         <span className={styles.control}>
           <input
             {...rest}
-            {...(checked === undefined ? { defaultChecked } : { checked })}
+            {...(checked === undefined
+              ? { defaultChecked }
+              : { checked: value })}
+            aria-busy={busy || undefined}
             aria-describedby={describedByWith(describedby, message)}
             aria-disabled={pending || undefined}
             aria-invalid={invalidResolved}
@@ -95,7 +115,7 @@ export const Switch: FC<Props> = ({
             disabled={disabled}
             id={inputId}
             onChange={(event) => {
-              onChange?.(event.target.checked, event);
+              change(event.target.checked);
             }}
             ref={ref}
             required={required}

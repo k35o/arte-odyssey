@@ -177,7 +177,9 @@ Props (Message.Content):
       disabled={status === 'submitted' || status === 'streaming'}
       action={() => regenerate({ messageId: message.id })}
     />
-    <Message.Feedback onChange={(value) => saveFeedback(message.id, value)} />
+    <Message.Feedback
+      changeAction={(value) => saveFeedback(message.id, value)}
+    />
     <Message.Action action={() => share(message.id)} label="Share">
       <LinkIcon size="sm" />
     </Message.Action>
@@ -187,7 +189,7 @@ Props (Message.Content):
 
 - `Copy` is an icon-only, `sm` [`CopyButton`](components.md#copybutton): it writes `value` to the clipboard, shows a check icon — or an error icon when the clipboard refuses — for two seconds, and announces 「コピーしました」 or 「コピーできませんでした」 through a `status` region. Nothing is thrown either way.
 - `Regenerate` and `Action` take `action`, which runs in a transition: a returned promise keeps the button busy (`aria-busy`, `aria-disabled`, presses ignored) until it settles, so `() => regenerate(...)` does not need its own pending state. The button keeps focus meanwhile.
-- `Feedback` is a pair of toggle buttons (`aria-pressed`). Pressing the pressed one again clears it, so `onChange` receives `null`.
+- `Feedback` is a pair of toggle buttons (`aria-pressed`). Pressing the pressed one again clears it, so `changeAction` receives `null`. The rating shows at once; while a returned promise is pending, the pressed button shows a spinner and ignores presses, and the other one is disabled.
 
 Props (Message.Actions):
 
@@ -213,7 +215,7 @@ Props (Message.Regenerate):
 
 Props (Message.Feedback):
 
-- `value` / `defaultValue` / `onChange`: `MessageFeedback | null`, controlled or uncontrolled (`onChange` is `(value: MessageFeedback | null) => void`; `null` is no feedback)
+- `value` / `defaultValue` / `changeAction`: `MessageFeedback | null`, controlled or uncontrolled (`changeAction` is `(value: MessageFeedback | null) => void | Promise<void>`, called in a transition; `null` is no feedback)
 
 ## PromptInput
 

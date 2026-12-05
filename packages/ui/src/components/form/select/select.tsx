@@ -6,6 +6,7 @@ import type { FC, Ref, SelectHTMLAttributes } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import type { Option } from '../../../types/variables';
+import { useChangeAction } from '../../_internal/change-action';
 import { ignoreSelectKeys } from '../../_internal/ignore-changes';
 import { ChevronDownIcon } from '../../icons/chevron-down';
 import { chain } from './../../../helpers/chain';
@@ -23,23 +24,54 @@ type Props = {
    */
   placeholder?: string;
   ref?: Ref<HTMLSelectElement>;
-} & Omit<SelectHTMLAttributes<HTMLSelectElement>, 'className' | 'style'>;
+} & Omit<
+  SelectHTMLAttributes<HTMLSelectElement>,
+  'className' | 'style' | 'value' | 'defaultValue' | 'onChange' | 'multiple'
+> &
+  (
+    | {
+        value: string;
+        /**
+         * Called in a transition with the option the user chose. The select
+         * shows it at once and, until a returned promise settles, sets
+         * `aria-busy` and ignores further choosing.
+         */
+        changeAction: (value: string) => void | Promise<void>;
+        defaultValue?: never;
+      }
+    | {
+        defaultValue?: string;
+        value?: never;
+        /**
+         * Called in a transition with the option the user chose. Until a
+         * returned promise settles, the select sets `aria-busy` and ignores
+         * further choosing.
+         */
+        changeAction?: (value: string) => void | Promise<void>;
+      }
+  );
 
 export const Select: FC<Props> = ({
   invalid = false,
   options,
   placeholder,
   disabled = false,
+  value,
   defaultValue,
+  changeAction,
   onKeyDown,
   ref,
   ...rest
 }) => {
-  const { pending } = useFormStatus();
+  const { pending: formPending } = useFormStatus();
+  const shown = useChangeAction({
+    value,
+    defaultValue: defaultValue ?? '',
+    changeAction,
+  });
+  const pending = formPending || shown.busy;
   const selectRef = useRef<HTMLSelectElement>(null);
   const mergedRef = useMemo(() => mergeRefs(selectRef, ref), [ref]);
-  const defaultKey =
-    defaultValue === undefined ? undefined : JSON.stringify(defaultValue);
 
   // React は select の defaultValue をマウント時にしか反映しないので、あとから
   // 変わった既定値（送信に失敗した値のエコー）はここで defaultSelected に書く。
@@ -47,16 +79,13 @@ export const Select: FC<Props> = ({
   // 選択は新しい既定値に追従する。選び直したあとの選択は動かさない
   useLayoutEffect(() => {
     const select = selectRef.current;
-    if (select === null || defaultKey === undefined) {
+    if (select === null || defaultValue === undefined) {
       return;
     }
-    const defaults = new Set(
-      [JSON.parse(defaultKey) as unknown].flat().map(String),
-    );
     for (const option of select.options) {
-      option.defaultSelected = defaults.has(option.value);
+      option.defaultSelected = option.value === defaultValue;
     }
-  }, [defaultKey]);
+  }, [defaultValue]);
 
   return (
     <div
@@ -68,11 +97,15 @@ export const Select: FC<Props> = ({
       )}
     >
       <select
+        aria-busy={shown.busy || undefined}
         aria-disabled={pending || undefined}
         aria-invalid={invalid}
         className={clsx(styles.select, pending && styles.pending)}
-        defaultValue={defaultValue}
+        {...(value === undefined ? { defaultValue } : { value: shown.value })}
         disabled={disabled}
+        onChange={(event) => {
+          shown.change(event.target.value);
+        }}
         onKeyDown={chain(onKeyDown, pending ? ignoreSelectKeys : undefined)}
         ref={mergedRef}
         {...rest}

@@ -1,6 +1,13 @@
 import { defineLocales } from '@k8ordo/i18n';
 import { resetLocales } from '@k8ordo/i18n/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  expectTypeOf,
+  it,
+} from 'vite-plus/test';
 
 import { resetMessages } from '../testing';
 import { getLocale, getMessages, registerMessages } from './current';
@@ -57,8 +64,15 @@ describe('getMessages', () => {
 
   it('refuses to register a tag that is not BCP 47, naming it', () => {
     expect(() => {
+      // @ts-expect-error -- a tag that is not BCP 47 is no locale of a set either; at run time it is refused by name
       registerMessages('en_US', en);
     }).toThrow(/^registerMessages: "en_US" is not a BCP 47 language tag$/u);
+  });
+
+  it("takes only a locale of @k8ordo/i18n's registered set", () => {
+    expectTypeOf(registerMessages).toBeCallableWith('fr', en);
+    // @ts-expect-error -- de is not in the set the tests register
+    expectTypeOf(registerMessages).toBeCallableWith('de', en);
   });
 
   it('goes back to the built-in text once the registered dictionaries are reset', () => {

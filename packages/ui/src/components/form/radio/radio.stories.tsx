@@ -12,6 +12,10 @@ import {
   MemoField,
 } from '../../../../.storybook/action-form';
 import {
+  changeUntilFinished,
+  finishChange,
+} from '../../../../.storybook/pending-change';
+import {
   finishPending,
   PendingForm,
 } from '../../../../.storybook/pending-form';
@@ -49,7 +53,7 @@ const DefaultRender = (props: ComponentProps<typeof Radio>) => {
       </p>
       <Radio
         {...radioProps}
-        onChange={(nextValue) => {
+        changeAction={(nextValue) => {
           setValue(nextValue);
         }}
         value={value}
@@ -72,7 +76,7 @@ export const Disabled = meta.story({
 // 送信中もフォーカスを持ち続け、押しても矢印キーでも選び直さない。Enter で
 // 送ると、選んでいるラジオにフォーカスがあるまま送信中になる
 export const PendingKeepsFocus = meta.story({
-  args: { onChange: fn() },
+  args: { changeAction: fn() },
   render: (props) => (
     <PendingForm>
       <p id={props['aria-labelledby']}>Framework</p>
@@ -80,7 +84,7 @@ export const PendingKeepsFocus = meta.story({
         aria-labelledby={props['aria-labelledby']}
         defaultValue="react"
         name="framework"
-        onChange={props.onChange}
+        changeAction={props.changeAction}
         options={props.options}
       />
     </PendingForm>
@@ -112,12 +116,55 @@ export const PendingKeepsFocus = meta.story({
     await waitFor(async () => {
       await expect(react).not.toHaveAttribute('aria-disabled');
     });
-    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(args.changeAction).not.toHaveBeenCalled();
 
     // 送信中に選びかけたぶんを覚えていると、次に本当に選んでも知らせない
     await userEvent.click(canvas.getByText('Vue'));
-    await expect(args.onChange).toHaveBeenCalledOnce();
-    await expect(args.onChange).toHaveBeenCalledWith('vue', expect.anything());
+    await expect(args.changeAction).toHaveBeenCalledOnce();
+    await expect(args.changeAction).toHaveBeenCalledWith('vue');
+  },
+});
+
+/**
+ * `changeAction` が返した Promise を待つ間、グループは `aria-busy` を立て、
+ * 選んだラジオのまま、ほかを押されても何もしない。
+ */
+export const ChangeActionPending = meta.story({
+  args: { changeAction: fn(changeUntilFinished) },
+  render: (props) => (
+    <>
+      <p id={props['aria-labelledby']}>Framework</p>
+      <Radio
+        aria-labelledby={props['aria-labelledby']}
+        changeAction={props.changeAction}
+        defaultValue="react"
+        options={props.options}
+      />
+    </>
+  ),
+  play: async ({ args, canvas, userEvent }) => {
+    const group = canvas.getByRole('radiogroup', { name: 'Framework' });
+    const vue = canvas.getByRole('radio', { name: 'Vue' });
+
+    try {
+      await userEvent.click(canvas.getByText('Vue'));
+      await waitFor(async () => {
+        await expect(group).toHaveAttribute('aria-busy', 'true');
+      });
+      await expect(vue).toBeChecked();
+      await expect(vue).toHaveAttribute('aria-disabled', 'true');
+
+      await userEvent.click(canvas.getByText('Svelte'));
+      await expect(vue).toBeChecked();
+      await expect(args.changeAction).toHaveBeenCalledOnce();
+      await expect(args.changeAction).toHaveBeenCalledWith('vue');
+    } finally {
+      finishChange();
+    }
+    await waitFor(async () => {
+      await expect(group).not.toHaveAttribute('aria-busy');
+    });
+    await expect(vue).toBeChecked();
   },
 });
 
