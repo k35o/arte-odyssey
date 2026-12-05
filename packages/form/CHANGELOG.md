@@ -1,5 +1,110 @@
 # @k8ordo/form
 
+## 5.0.0
+
+### Major Changes
+
+- `useAsyncCheck`をなくし、サーバーへの問い合わせを`form.field(path, { check })`で付けるようにしました。問い合わせはその欄のもので、結果を表示するために`revalidate`を渡す必要はありません。問い合わせ中かどうかは`field.isChecking`で読みます。
+
+  ```tsx
+  const slug = form.field('slug', { check: checkSlugAvailable });
+
+  <input {...slug.input} />
+  <button disabled={slug.isChecking} type="submit">保存</button>
+  ```
+
+  `input`には、入力欄から離れたときに問い合わせる`onBlur`が入ります。入力欄から離れたときに問い合わせ、後から届いた古い値の結果は使わず、空にして離れると前の結果を消すのは、これまでと同じです。
+
+  `check`が失敗したときは、投げられたものを`reportError`で報告します。Safariでも`window`の`error`イベントの`error`に投げられたものがそのまま入り、`Script error.`という中身の無い報告にはなりません。
+
+  移行: `const taken = useAsyncCheck(check, form.revalidate)`と`{...taken.props}`を消し、`form.field(path, { check })`にします。`taken.isChecking`は`field.isChecking`です。型の`AsyncCheck`は無くなり、関数の型は`FieldCheck`です。
+
+- フォームの宣言を、zodのスキーマから`@k8ordo/field`の`field`と`@k8ordo/form`の`defineForm`に替えました。zodはpeerから外れ、代わりに`@k8ordo/field`が必須のpeerになります。`@k8ordo/form`は`field`も宣言の型もexportしません。
+
+  ```ts
+  import { field } from '@k8ordo/field';
+  import { defineForm, sameAs } from '@k8ordo/form';
+  import { formFields, parseForm } from '@k8ordo/form/server';
+
+  export const talkForm = defineForm({
+    fields: {
+      title: field.string({ required: true, maxLength: 80 }),
+      email: field.email({ required: true }),
+      password: field.password({ required: true, minLength: 8 }),
+      confirm: field.password({ required: true }),
+      speakers: field.list(
+        field.object({ name: field.string({ required: true }) }),
+        { min: 1, max: 3 },
+      ),
+      message: field.string({
+        maxLength: 255,
+        messages: { tooLong: '255文字を超えています' },
+      }),
+    },
+    rules: [sameAs('confirm', 'password', 'パスワードが一致しません')],
+  });
+
+  formFields(talkForm);
+  parseForm(talkForm, formData);
+  ```
+
+  欄の属性、ブラウザが拒むときの文言、サーバーでの読み取りは、この定義1つから作ります。サーバーの読み取りは、ブラウザの制約の検証と同じ判定をします。
+
+  - `formFields`と`parseForm`は、`defineForm`の定義だけを受けます。スキーマを直接渡す書き方はなくなりました。
+  - GETのフォームは、page stateのurlの宣言をそのまま欄にします（`defineForm({ fields: listState.url })`）。stateと同じ宣言を読むので、フォームが送る値とstateが読む値がずれません。urlの宣言に書いた`messages`は、フォームが出します。
+  - 既定値が`true`の`boolean`は受け付けません。チェックの外れた箱は何も送らず既定値に読まれるので、`false`を送れないからです。そう書いた宣言は型エラーになり、`defineForm`も欄の名前を挙げて投げます。
+  - 種類は`string`、`email`、`url`、`tel`、`password`、`number`、`integer`、`boolean`、`enum`、`date`、`time`、`datetime`、`file`、`list`、`object`です。enumのlistはチェックボックスの組、それ以外のlistは繰り返しの行になります。
+  - 文言は、拒む理由ごとに日本語と英語を組み込みで持ちます。`@k8ordo/i18n`があれば今のロケールで、無ければ英語で出します。欄ごとに`messages`で差し替え、ほかの言語は`@k8ordo/form/i18n`の`registerMessages`で足します。
+  - 真偽の欄は、チェックすると`true`を送るチェックボックスです。独自の綴り（`z.stringbool({ truthy: ['yes'] })`）はありません。
+  - `FormFields`の`dropped`、`StringCheckboxInput`、`ObjectSchema`はなくなりました。`parseForm`が`formError`を返すこともなくなりました（項目をまたぐ`refine`が無いため）。
+
+  移行:
+
+  - スキーマを`defineForm({ fields: { … } })`に替え、`formFields`と`parseForm`にはその定義を渡します。`FormFields<typeof schema>`は`FormFields<typeof form>`になります。
+  - `z.string().min(1)`は`field.string({ required: true })`、`z.coerce.number().int()`は`field.integer({ required: true })`、`z.array(z.object({ … }))`は`field.list(field.object({ … }))`です。`.optional()`の付いた数や選択肢は、`required`を外します。
+  - zodの`{ error: … }`で書いていた文言は、その欄の`messages`に、拒む理由（`valueMissing`、`tooLong`など）ごとに書きます。
+  - 項目をまたぐ`refine`は、`sameAs`か`requiredWhen`で書けるものはルールに、書けないものはServer Actionの中で確かめてください。
+
+- `HiddenValue`の名前を、`form.field(path)`が返す`hidden`から渡すようにしました。`FieldView`に、その欄が送信に使う名前を持つ`hidden`が増えています。
+
+  ```tsx
+  <HiddenValue {...form.field('body').hidden} value={body} />
+  ```
+
+  名前を手で書くと、定義に無いパスでも型が通り、`parseForm`が読まない値を送っていました。`form.field(path)`のパスは定義から型が付くので、書き間違いは型エラーになります。
+
+  移行: `<HiddenValue name="body" value={body} />`を`<HiddenValue {...form.field('body').hidden} value={body} />`にします。
+
+- `registerMessages(locale, messages)`の`locale`の型を、`string`から`@k8ordo/i18n`の`RegisteredLocale`にしました。アプリのロケールの集合に無いロケールの文言を登録すると、型エラーになります。`@k8ordo/i18n`は任意のpeerのままで、formは型だけを読みます。実行時の検査（BCP 47でないタグを拒む）は変わりません。
+
+  移行: `@k8ordo/i18n`の`Register`に`locale`を宣言していれば、何もしなくて構いません。`@k8ordo/framework`は`src/i18n.ts`から生成します。集合に無いロケールを渡していた呼び出しは、集合に足すか、呼び出しを消します。
+
+- 型の別名`ValidityFlag`と`RuleMessage`をexportから外しました。`ValidityFlag`は`@k8ordo/field`の`Flag`と同じ型で、同じものに2つの名前がありました。`RuleMessage`は、規則の文言として文字か文字を返す関数を受け取る、というだけの型です。
+
+  移行: `ValidityFlag`は`import type { Flag } from '@k8ordo/field'`の`Flag`に替えます。`RuleMessage`は`string | (() => string)`と書きます。
+
+### Minor Changes
+
+- `formFields(definition, { values })`で、フォームが始まる値を渡せるようにしました。GETの絞り込みフォームなら、ページの状態の`parseUrl`で読んだリクエストのsearchを、編集フォームなら記録を渡します。値は送信したときと同じ綴りで各欄の既定値になり、JavaScriptが動く前のHTMLにも入ります。
+
+  ```tsx
+  <Filters fields={formFields(listForm, { values: listState.parseUrl(search) })} />
+  ```
+
+  後の描画で違う値が渡ると、`useForm`がフォームをその値に戻します。リンクでsearchが変わったとき、入力したまま送っていない文字も戻るので、URLに無い値が欄に残りません。同じ値のままの描画では、フォームに触りません。アプリは`defaultValue`や`key`を書く必要がありません。
+
+  `password`と`file`の欄に値を渡すとエラーになります。ページに値を書き戻さない欄だからです。
+
+- `@k8ordo/i18n`を任意のpeerとして宣言しました。formの文言は、`@k8ordo/i18n`があればその今のロケールに従い、無ければ英語です。これまではpeerに無く、formと合わない版の`@k8ordo/i18n`を入れてもパッケージマネージャーが警告しませんでした。使わないアプリが入れる必要はありません。
+
+- テスト用の入口`@k8ordo/form/testing`を足しました。`resetMessages()`は、`registerMessages`で登録した辞書をすべて忘れ、formの文言を組み込みの`ja`と`en`に戻します。登録は`globalThis`に残るので、テストの間で消すのに使います。
+
+### Patch Changes
+
+- Updated dependencies:
+  - @k8ordo/field@5.0.0
+  - @k8ordo/i18n@5.0.0
+
 ## 4.0.0
 
 ### Major Changes

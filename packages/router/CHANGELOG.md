@@ -1,5 +1,239 @@
 # @k8ordo/router
 
+## 5.0.0
+
+### Major Changes
+
+- 値の宣言を`@k8ordo/field`として公開しました。`field`のimport元は、どのファイルでも`@k8ordo/field`の1つです。`@k8ordo/state`、`@k8ordo/form`、`@k8ordo/framework`は`field`を出さず、宣言を受け取るだけになりました。
+
+  ```ts
+  import { field } from '@k8ordo/field';
+  import type { ValuesOf } from '@k8ordo/field';
+  import { defineForm } from '@k8ordo/form';
+  import { definePageState } from '@k8ordo/state';
+
+  export const listState = definePageState('list', {
+    url: {
+      q: field.string({ maxLength: 100 }),
+      page: field.integer({ min: 1, default: 1, messages: { rangeUnderflow: '1以上' } }),
+    },
+  });
+  export const listForm = defineForm({ fields: listState.url });
+  export type List = ValuesOf<typeof listState.url>;
+  ```
+
+  - `field`は、`password`、`file`、`required`、`messages`を含むすべての種類とオプションを持つ1つのビルダーです。
+  - 受け取るパッケージは、その置き場所に置けない宣言を、定義の時点で名前を挙げて拒みます。書いたとおりの宣言なら型エラーにもなります。stateは`password`と`file`と`required`を、urlのほかでは`messages`を拒みます。formは既定値が`true`の`boolean`を拒みます。frameworkのparamと環境変数は`password`と`file`と`messages`を拒みます。
+  - urlの宣言に書いた`messages`は、その宣言を欄にしたGETフォームが出します。
+  - `@k8ordo/field`は、`@k8ordo/state`、`@k8ordo/form`、`@k8ordo/framework`、`@k8ordo/router`、`@k8ordo/i18n`、`@k8ordo/color-scheme`の必須のpeerです。各パッケージに同梱していた写しはなくなりました。
+  - 宣言を自分で読む`read`、URLに書く文字列を作る`write`、拒んだ理由を値を書かずに英語で説明する`explain`も、`@k8ordo/field`から出します。
+  - 文言の型`Message`（文字列か、文字列を返す関数）は公開の型から外しました。`@k8ordo/i18n`の`Message`と名前がぶつかるためです。欄ごとの文言の型は`FieldMessages`です。
+
+  移行:
+
+  - `field`と宣言の型（`ValuesOf`、`ValueOf`、`Field`など）を、`@k8ordo/state`、`@k8ordo/form`、`@k8ordo/framework`からではなく`@k8ordo/field`からimportします。
+  - `@k8ordo/field`をインストールします。
+  - `StateBuilders`、`FormBuilders`、`TextBuilders`はなくなりました。`field`の型は`Builders`です。
+
+- ルートの`paramsSchema`（名前は`params`に変わりました）と`src/env.ts`の宣言を、Standard Schema（zodなど）から`@k8ordo/field`の`field`に替えました。`@k8ordo/state`と`@k8ordo/form`と同じ`field`で、値の種類と制約を書きます。`@k8ordo/field`は`@k8ordo/framework`と`@k8ordo/router`、`@k8ordo/i18n`の必須のpeerになり、`@k8ordo/framework`は`field`も宣言の型もexportしません。
+
+  ```ts
+  // src/routes/products/[id]/page.tsx
+  import { field } from '@k8ordo/field';
+
+  export const params = field.object({ id: field.integer({ min: 1 }) });
+  ```
+
+  ```ts
+  // src/env.ts
+  import { field } from '@k8ordo/field';
+
+  export const server = field.object({
+    DATABASE_URL: field.url({ required: true }),
+    POOL_SIZE: field.integer({ min: 1, default: 10 }),
+  });
+  export const client = field.object({
+    VITE_PAGE_SIZE: field.integer({ default: 20 }),
+  });
+  ```
+
+  - `params`は`field.object(…)`だけを受け取ります。それ以外をexportすると、読む時に`params: …`で投げます。
+  - 並んだ宣言は、どれもパス名の文字を読みます。前の宣言の出力は読みません。2つが同じparamを宣言したときは、後の宣言の値がページに届きます。
+  - パターンのparamは空にならないので、宣言したparamの型から`undefined`が外れます。
+  - `[...path]`は`field.list(field.integer())`のように、区間の並びとして読みます。1つでも読めない区間があれば、そのパターンは答えません。
+  - paramは区間の文字なので、`field.password()`と`field.file()`、`messages`を受け付けません。生成した表で型エラーになり、読む時に`params: param "id" …`で投げます。
+  - `src/env.ts`では、相手側の名前の宣言と、`list`や`object`、`password`、`file`、`messages`の宣言を、読む前に拒みます。生成した型でもエラーになります。拒んだ理由の文に値は入りません。
+  - `@k8ordo/i18n`の`[locale]`の宣言（`locales.params`）は、`field.object({ locale: field.enum(…) })`のデータになりました。受け付けたロケールを今のロケールにするのはフレームワークです。
+  - 型の`StandardSchemaLike`（router）と`LocaleParamsSchema`（i18n）はなくなりました。
+
+  zodでできた次のことは、宣言ではできません。
+
+  - 値の変換（大文字にする、`Date`にする）
+  - 関数による検査
+  - 非同期の検査
+
+  日付は`'YYYY-MM-DD'`の文字のまま読みます。`fallback.tsx`の殻ではページの`params`が走りません。ブラウザでURLの値を確かめるときは、同じスキーマで読み直す代わりに、記事をURLの綴りで引きます。
+
+  移行:
+
+  - `z.object({ id: z.coerce.number().int().positive() })`は`field.object({ id: field.integer({ min: 1 }) })`です。
+  - 環境変数が無いときは`default`を、無ければ種類の空の値（文字は`''`、真偽は`false`、ほかは`undefined`）を読みます。止めたいときは`required: true`を付けます。
+  - 文字の種類（`string`、`url`など）では、空の変数（`NAME=`）を空の文字として読みます。空を拒むのは`required: true`だけで、`minLength`は空の文字を拒みません（HTMLの`minlength`と同じです）。数や真偽の種類では、空の変数は無いものとして読みます。
+  - `[locale]`のレイアウトの`export const { paramsSchema } = locales`は、`export const { params } = locales`と書きます。
+
+- ルートファイルがexportするパラメータの宣言の名前を、`paramsSchema`から`params`に変えました。zodを外したあとも残っていた「schema」という名前を、宣言の語にそろえます。ページが受け取るpropの`params`と同じ名前で、ページがexportする`search`と受け取る`search`と同じ並びです。
+
+  ```tsx
+  // src/routes/products/[id]/page.tsx
+  export const params = field.object({ id: field.integer({ min: 1 }) });
+
+  export default function ProductPage({
+    params: { id },
+  }: PageProps<'/products/:id'>) {
+    return <h1>{id}</h1>;
+  }
+  ```
+
+  ページは`params`を`{ params: { id } }`と1段深く分割代入して受け取ります。`{ params }`と受け取ると、exportした`params`と同じ名前の変数になり、`no-shadow`のlintに当たります。
+
+  - `field.object(…)`でないものを`params`としてexportすると、`params: a route file exports … as params, …`のエラーになります。
+  - routerの型`ParamsSchemaFor`は`ParamsDeclarationFor`になりました。`SchemaOutput`はなくなりました。宣言が読む値の型は`ValueOf`で表します。`ParsedParams`と`ParsedParamsMap`の型引数の名前も`Declarations`に変えています。
+  - 生成する`.k8ordo/routes.gen.ts`の`paramSchemas`、`ParamSchemas`、`catchAllSchemas`、`PathsSchemas`、`SchemaChecks`は、`paramDeclarations`、`ParamDeclarations`、`catchAllDeclarations`、`PathsDeclarations`、`ParamsChecks`になりました。
+  - 静的ビルドのエラー文の`a params schema`は、`a params declaration`になりました。
+
+  移行: `export const paramsSchema = …`を`export const params = …`に書き換えます。`[locale]`のレイアウトは`export const { params } = locales;`です。
+
+- serverモードのページとレイアウト、`not-found.tsx`は、`guard.ts`やServer Actionと同じく`@k8ordo/framework/server`の`cookies()`と`requestHeaders()`でリクエストを読むようになりました。propsの`request`は無くなり、`PageProps`と`LayoutProps`からも`request`を外しました。型の`RouteRequest`も無くなります。
+
+  ```tsx
+  // src/routes/layout.tsx
+  import type { LayoutProps } from '@k8ordo/framework';
+  import { cookies, requestHeaders } from '@k8ordo/framework/server';
+
+  export default function RootLayout({ children }: LayoutProps<'/'>) {
+    const { density } = prefsState.parseCookies(cookies());
+    const language = requestHeaders().get('accept-language');
+    // …
+  }
+  ```
+
+  - ページの`cookies()`は、同じリクエストの中でguardやServer Actionが書いた値を重ねたものを返します。これまでの`request.cookies`と同じ値です。
+  - ページの描画中に`cookies().set`や`cookies().delete`を呼ぶと、`cookies().set: a page is a render, and a render does not write the response — …`のエラーになります。Cookieを書くのは、これまでどおり`guard.ts`と`route.ts`、Server Actionです。
+  - `guard.ts`と`route.ts`は、これまでどおり引数で`request`を受け取ります。
+  - `'use client'`のルートファイルには、どちらのモードでもリクエストを渡しません。
+
+  移行: `({ request }: PageProps<…>)`の`request.cookies`を`cookies()`に、`request.headers`を`requestHeaders()`に置き換え、`@k8ordo/framework/server`からimportします。staticモードには読むリクエストが無く、`@k8ordo/framework/server`をimportするモジュールはこれまでどおりビルドがエラーにします。
+
+- ホストを作るための名前を、新しい入口`@k8ordo/router/host`に移しました。`@k8ordo/router`には、アプリが書くものだけが残ります。
+
+  移したのは、`useInterceptedNavigation`、`NavigationGeneration`、`ShownPage`、`TreePathname`、`PathnameProvider`、`BrowserPathname`と、型の`Shown`、`NavigationHandler`です。`<Router>`と`@k8ordo/framework`はこれまでどおり自分で配るので、それを使うアプリのコードは変わりません。
+
+  移行: `useInterceptedNavigation`で自分のホストを作っているアプリは、これらを`@k8ordo/router/host`からimportします。
+
+  ```ts
+  import {
+    NavigationGeneration,
+    PathnameProvider,
+    useInterceptedNavigation,
+  } from '@k8ordo/router/host';
+  ```
+
+- 型の無い`useRoute()`をなくしました。`<Router>`の下のページは、`useParams(pattern)`で型の付いたparamを読みます。同じことを2通りに書けないようにするためです。
+
+  移行: 1つのページの中では`useParams`に自分のパターンを渡します。複数のページで使い回すコンポーネントは、`useMatch(pattern)`でそのページが開いているかとparamを調べます。
+
+  ```ts
+  const { id } = useParams('/products/:id');
+  const product = useMatch('/products/:id');
+  ```
+
+### Minor Changes
+
+- `src/i18n.ts`が`locales`をexportするアプリでは、フレームワークが`[locale]`のディレクトリを`locales.params`で読むようになりました。`[locale]`のレイアウトに`export const params = locales.params;`を書く必要はありません。`/fr/…`のような集合に無いロケールは、これまでどおり404になります。
+
+  `@k8ordo/framework`の`href`は、`[locale]`に今のロケールを補うようになりました。ブラウザではURLが名指すロケール、サーバーではリクエストの宣言が受け付けたロケールです。同じロケールへのリンクには`locale`を渡さず、別のロケールへのリンクだけが渡します。
+
+  ```tsx
+  import { href } from '@k8ordo/framework';
+
+  href('/:locale/posts/:id', { id: 1 }); // 今のロケール
+  href('/:locale', { locale: 'en' }); // 別のロケール
+  ```
+
+  - `PageProps`の`params.locale`は、これまでどおり集合のロケールの型です。
+  - `[locale]`の下の`paths.ts`と`fallback.tsx`の殻も、受け付けたロケールで動きます。`[locale]/paths.ts`は、これまでどおり`locales.all`を返します。
+  - `@k8ordo/router`に、`bindParams`が返す`href`の型`BoundHref`を足しました。`@k8ordo/framework`からも出しています。
+
+  移行: `[locale]`のレイアウトの`export const { params } = locales;`（または`export const params = locales.params;`）を消します。レイアウトがほかに何もしていなければ、ファイルごと消せます。`bindParams(() => ({ locale: locales.getLocale() }))`で作っていた`href`は消し、`@k8ordo/framework`の`href`を使います。
+
+- ルート表を`Register`に登録していないとき、パターンを受け取る型が理由を書いた型エラーになるようにしました。これまでは`RegisteredPattern`と`RegisteredNavigablePattern`が`/`で始まる任意の文字列に戻り、`href`、`useParams`、`useMatch`、`matchPath`、`PageProps`、`RouteContext`がどのパターンも受け付けていました。`@k8ordo/framework`で`.k8ordo/`を生成し忘れたときや、tsconfigの`include`から漏れたときも、表と照合されないまま型検査が通っていました。
+
+  いまは、パターンを渡したところが次の型エラーになります。
+
+  ```
+  Argument of type '"/products"' is not assignable to parameter of type '"@k8ordo/router: no route table is registered; declare Register.routes, or under @k8ordo/framework generate .k8ordo/ and include it in tsconfig"'.
+  ```
+
+  キーがリテラルでない表を登録したときも、`Register.routes is not a literal table`の型エラーになります。`routes: Routes`と書いたときや、子の表を``Record<`/${string}`, RouteNode>``と型付けしたときです。検査を外して広い型で使う方法はありません。
+
+  移行: `Register`を拡張していなかったアプリは、`defineRoutes`が返した表を登録します。
+
+  ```ts
+  declare module '@k8ordo/router' {
+    interface Register {
+      routes: typeof routes;
+    }
+  }
+  ```
+
+  `@k8ordo/framework`のアプリは、`k8ordo generate`か`vite dev`、ビルドで`.k8ordo/`を生成し、tsconfigの`include`に`.k8ordo/**/*.ts`を書きます。表に無いパターンで`href`を呼んでいたテストは、テストが使うパターンを並べた表を登録します。
+
+- テスト用の入口`@k8ordo/router/testing`を足しました。`resetRouter()`は、routerが文書の中で覚えているものを消します。履歴エントリごとの離れたときの位置（`sessionStorage`の写しも含む）と、読み込み中のpathnameです。後者は、ページが届く前に`<Router>`をアンマウントすると残り、次のテストの`usePendingPathname()`がその値を返していました。
+
+- ページが表示されたときにcallbackを呼ぶ`usePageView`を足しました。閲覧数を数える処理や、計測ツールにページビューを送る処理を、アプリに`useEffect`を書かずに書けます。ルートレイアウトに置けばすべてのページで呼ばれ、ページに置けばそのページだけで呼ばれます。
+
+  ```tsx
+  usePageView(({ url }) => {
+    gtag('event', 'page_view', { page_location: url.href });
+  });
+  ```
+
+  DOMの`pageshow`イベントとは別のものです。`pageshow`は文書の読み込みとバックフォワードキャッシュからの復元でだけ発火し、ルーターが描くページの移動では発火しません。
+
+  - 呼ぶのは、文書の読み込み（hydrateのとき）、別のページへの移動、バックフォワードキャッシュからの復元のときです。戻る/進むも移動に含みます。
+  - クエリやフラグメントだけの変更、`refresh(url)`での読み直し、読み込み中に取り消した移動では呼びません。
+  - 新しいページを描画したあとに、1つのコンポーネントで1回の表示につき1回だけ呼びます。Strict Modeや`<Activity>`でeffectが付け直されても、同じ表示ではもう呼びません。
+  - callbackは`{ url, navigationType }`（型は`PageView`）を受け取ります。文書の読み込みでは、`navigation.activation`の種類とURLです。
+  - `<Router>`の下か、`@k8ordo/framework`が描くページの中で呼びます。それ以外では`usePageView: no <Router> above it, and no page rendered by @k8ordo/framework around it`のエラーになります。
+
+  `@k8ordo/router/host`の`useInterceptedNavigation`は、`generation`に加えて`shown`を返すようになりました。自分のホストを作るアプリは、`<NavigationGeneration>`と並べて`<ShownPage value={shown}>`で配ってください。配らないと、その下の`usePageView`はエラーになります。
+
+### Patch Changes
+
+- 開発者に向けたエラー文を、拒んだAPIの名前で始まる形にそろえました。
+
+  - `defineRoutes`が表を拒むエラーは、`defineRoutes: route pattern "/x" is declared twice`のように`defineRoutes:`で始まります。
+  - `href`と、`bindParams`が返す`href`のエラーは、`href: "/products/:id" needs a value for ":id"`のように`href:`で始まります。`/*`を渡したときの文は`href: "/*" is a wildcard, which matches pathnames but names none`です。
+  - `<Router>`の外で使ったときの文は、`Outlet: no <Router> above it — …`、`usePathname: no <Router> above it, and no page rendered by @k8ordo/framework around it`、`useParams: no matched <Router> above it — …`です。
+  - `useParams`を別のパターンのページの中で呼んだときの文は、`useParams: asked for the params of "/products/:id" under a page of "/products"`です。
+
+  エラー文を文字列で照らし合わせているテストは、新しい文に合わせてください。
+
+- 同じことの書き方が2通りあったところを、ガイドで1つに決めました。型と動きは変えていません。
+
+  - ルートファイルのpropsは、`PageProps`と`LayoutProps`で書きます。その場で`{ params: … }`と書く例はなくしました。`error.tsx`は`ErrorProps`、`route.ts`は`RouteContext`です。
+  - ルート表にあるURLは、`fetch()`で読む`route.ts`のものも`href`で作ります。`withBase`は、`public/`のファイルのような表の外のパスだけに使います。
+
+- パッケージ同士の約束を1か所にまとめました。`globalThis`に置く名前、ページの木のpathnameを配るcontext、pathnameの正規化、routerが横取りするナビゲーションの条件、現在のロケールの読み方です。これまでは2つのパッケージがそれぞれ同じ名前や同じ処理を書いていました。今はリポジトリの中の公開しないパッケージに1回だけ書き、各パッケージがビルド時に同梱します。公開APIは変わりません。
+
+  挙動が変わるのは次の2点です。
+
+  - `@k8ordo/state/testing`の`mountPageUrl`は、`@k8ordo/router`と同じ条件でナビゲーションを横取りします。再読み込み、JavaScriptなしのフォーム送信、ダウンロードはブラウザに任せます。これまではページ内のfragmentへの移動だけを任せていました。
+  - `notFound()`が投げる値の目印を`Symbol.for('@k8ordo/router/not-found')`に変えました。ほかの`@k8ordo/*`の名前と綴りを揃えたためです。`isNotFound()`は同じ版の`@k8ordo/router`が投げた値を見分けます。
+
+- Updated dependencies:
+  - @k8ordo/field@5.0.0
+
 ## 4.0.0
 
 ### Major Changes
