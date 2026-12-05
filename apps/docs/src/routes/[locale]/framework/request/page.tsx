@@ -1,4 +1,4 @@
-import { Note, Pitfall } from '../../../../components/callout';
+import { Note } from '../../../../components/callout';
 import { CodeBlock } from '../../../../components/code-block';
 import { DocPage, DocSection } from '../../../../components/doc-page';
 import { LocaleAnchor } from '../../../../components/locale-anchor';
@@ -8,14 +8,12 @@ import * as m from '../../../../messages';
 const t = m.frameworkRequest;
 
 const LAYOUT = `import type { LayoutProps } from '@k8ordo/framework';
+import { cookies } from '@k8ordo/framework/server';
 
 import { Header } from '../components/header';
 
-export default function RootLayout({
-  children,
-  request,
-}: LayoutProps<'/'>) {
-  const session = request.cookies.get('session');
+export default function RootLayout({ children }: LayoutProps<'/'>) {
+  const session = cookies().get('session');
   return (
     <html lang="en">
       <body>
@@ -24,13 +22,6 @@ export default function RootLayout({
       </body>
     </html>
   );
-}`;
-
-const GREETING = `import type { RouteRequest } from '@k8ordo/framework/server';
-
-export function Greeting({ request }: { request: RouteRequest }) {
-  const name = request.cookies.get('name') ?? 'there';
-  return <p>Hello, {name}</p>;
 }`;
 
 const SIGN_IN = `'use server';
@@ -119,10 +110,10 @@ export default function FrameworkRequestPage() {
     <DocPage introduction={t.introduction} path="/:locale/framework/request">
       <DocSection id="read" title={t.readTitle}>
         <CodeBlock
-          callouts={{ 9: t.readCookieCallout() }}
+          callouts={{ 7: t.readCookieCallout() }}
           code={LAYOUT}
           lang="tsx"
-          marks={{ 7: 'highlight', 9: 'highlight' }}
+          marks={{ 2: 'highlight', 7: 'highlight' }}
           title="src/routes/layout.tsx"
         />
         <p>
@@ -132,12 +123,6 @@ export default function FrameworkRequestPage() {
         <p>
           <Rich>{t.pageStatic()}</Rich>
         </p>
-        <CodeBlock
-          code={GREETING}
-          lang="tsx"
-          marks={{ 3: 'highlight' }}
-          title="src/components/greeting.tsx"
-        />
         <p>
           <Rich>{t.readProp()}</Rich>
           {t.sentenceGap()}
@@ -147,11 +132,6 @@ export default function FrameworkRequestPage() {
           </LocaleAnchor>
           <Rich>{t.see()}</Rich>
         </p>
-        <Pitfall>
-          <p>
-            <Rich>{t.readClient()}</Rich>
-          </p>
-        </Pitfall>
       </DocSection>
 
       <DocSection id="cookies" title={t.cookiesTitle}>

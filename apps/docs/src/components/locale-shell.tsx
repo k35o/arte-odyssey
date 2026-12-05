@@ -1,7 +1,7 @@
 'use client';
 
 import { matchPath, usePathname } from '@k8ordo/framework';
-import { Drawer, IconButton, ToastProvider } from '@k8ordo/ui';
+import { Drawer, IconButton } from '@k8ordo/ui';
 import { ListIcon } from '@k8ordo/ui/icons';
 import { useEffect, useRef, useState, ViewTransition } from 'react';
 import type { CSSProperties, FC, ReactNode } from 'react';
@@ -187,14 +187,12 @@ export function LocaleShell({
   // 遷移後にトップ（または #fragment）へ戻すのはルーターの仕事になったので、
   // ここにスクロールの処理は無い。
   return (
-    <ToastProvider>
-      <WritingModeProvider>
-        <div className={styles.shell}>
-          <LayoutContent componentGroups={componentGroups}>
-            {children}
-          </LayoutContent>
-        </div>
-      </WritingModeProvider>
-    </ToastProvider>
+    <WritingModeProvider>
+      <div className={styles.shell}>
+        <LayoutContent componentGroups={componentGroups}>
+          {children}
+        </LayoutContent>
+      </div>
+    </WritingModeProvider>
   );
 }

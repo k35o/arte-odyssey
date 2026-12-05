@@ -38,6 +38,34 @@ export type Cookies = {
   readonly delete: (name: string, scope?: CookieScope) => void;
 };
 
+/**
+ * The `Cookie` header as names and values: the first of a name kept, a
+ * quoted value unquoted, and a value decoded where it decodes.
+ */
+export const parseCookies = (
+  header: string | null,
+): ReadonlyMap<string, string> => {
+  const cookies = new Map<string, string>();
+  if (header === null) return cookies;
+  for (const part of header.split(';')) {
+    const at = part.indexOf('=');
+    if (at === -1) continue;
+    const name = part.slice(0, at).trim();
+    if (name === '' || cookies.has(name)) continue;
+    let value = part.slice(at + 1).trim();
+    if (value.startsWith('"') && value.endsWith('"') && value.length >= 2) {
+      value = value.slice(1, -1);
+    }
+    try {
+      value = decodeURIComponent(value);
+    } catch {
+      // 復号できない値は書かれたまま渡す
+    }
+    cookies.set(name, value);
+  }
+  return cookies;
+};
+
 /** RFC 6265's token: what a cookie name may be spelled with. */
 const TOKEN = /^[!#$%&'*+\-.^`|~\w]+$/u;
 
@@ -49,10 +77,10 @@ const TOKEN = /^[!#$%&'*+\-.^`|~\w]+$/u;
 // oxlint-disable-next-line no-control-regex -- 制御文字こそが探しているもの
 const BREAKS_OUT = /[;\u0000-\u001F\u007F]/u;
 
-const checkAttribute = (name: string, value: string): void => {
+const checkAttribute = (caller: string, name: string, value: string): void => {
   if (BREAKS_OUT.test(value)) {
     throw new TypeError(
-      `${JSON.stringify(value)} cannot be a cookie's ${name} — it holds a ";" or a control character`,
+      `${caller}: ${JSON.stringify(value)} cannot be a cookie's ${name} — it holds a ";" or a control character`,
     );
   }
 };
@@ -69,18 +97,23 @@ const securesByDefault = (url: URL): boolean =>
   !(url.protocol === 'http:' && LOOPBACK.has(url.hostname));
 
 const attributes = (
+  caller: string,
   options: CookieOptions,
   secureByDefault: boolean,
 ): string[] => {
   const path = options.path ?? '/';
-  checkAttribute('path', path);
-  if (options.domain !== undefined) checkAttribute('domain', options.domain);
+  checkAttribute(caller, 'path', path);
+  if (options.domain !== undefined) {
+    checkAttribute(caller, 'domain', options.domain);
+  }
   const sameSite = options.sameSite ?? 'lax';
   const secure = options.secure ?? (sameSite === 'none' || secureByDefault);
   if (sameSite === 'none' && !secure) {
     // ブラウザは Secure の無い SameSite=None を捨てる。黙って消えるより、
     // 書いたところで知らせる
-    throw new TypeError('a cookie with sameSite "none" has to be secure');
+    throw new TypeError(
+      `${caller}: a cookie with sameSite "none" has to be secure`,
+    );
   }
   return [
     `Path=${path}`,
@@ -97,10 +130,10 @@ const attributes = (
   ];
 };
 
-const checkName = (name: string): void => {
+const checkName = (caller: string, name: string): void => {
   if (!TOKEN.test(name)) {
     throw new TypeError(
-      `"${name}" cannot be a cookie name — use letters, digits and !#$%&'*+-.^_\`|~`,
+      `${caller}: "${name}" cannot be a cookie name — use letters, digits and !#$%&'*+-.^_\`|~`,
     );
   }
 };
@@ -117,9 +150,8 @@ export const createCookies = (
   url: URL,
 ): {
   readonly cookies: Cookies;
-  readonly lines: () => string[];
-  /** The cookies as they stand: what the request carried, written over. */
   readonly current: () => ReadonlyMap<string, string>;
+  readonly lines: () => string[];
 } => {
   const secureByDefault = securesByDefault(url);
   const values = new Map(incoming);
@@ -133,28 +165,31 @@ export const createCookies = (
     get: (name) => values.get(name),
     has: (name) => values.has(name),
     set: (name, value, options = {}) => {
-      checkName(name);
+      checkName('cookies().set', name);
       const line = [
         `${name}=${encodeURIComponent(value)}`,
-        ...attributes(options, secureByDefault),
+        ...attributes('cookies().set', options, secureByDefault),
       ].join('; ');
       values.set(name, value);
       say(name, options, line);
     },
     delete: (name, scope = {}) => {
-      checkName(name);
+      checkName('cookies().delete', name);
       values.delete(name);
       const expired = { ...scope, maxAge: 0, expires: new Date(0) };
       say(
         name,
         scope,
-        [`${name}=`, ...attributes(expired, secureByDefault)].join('; '),
+        [
+          `${name}=`,
+          ...attributes('cookies().delete', expired, secureByDefault),
+        ].join('; '),
       );
     },
   };
   return {
     cookies,
-    lines: () => [...lines.values()],
     current: () => new Map(values),
+    lines: () => [...lines.values()],
   };
 };

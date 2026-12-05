@@ -1,7 +1,8 @@
 /**
  * `@k8ordo/framework/server`: what code inside the request handler imports
- * under mode: 'server' — the response API a guard and a Server Action answer
- * through, `redirect()` from a guard, a route.ts or a Server Action, the
+ * under mode: 'server' — the request every route file and Server Action
+ * reads (`cookies()`, `requestHeaders()`), the response a guard, a
+ * route.ts and a Server Action answer through, `redirect()` from them, the
  * nonce the answer's inline
  * scripts carry, `waitUntil()` for what goes on after the answer, and the
  * types a request-answering route file names — and `HandlerContext`, what a runtime calling the
@@ -14,7 +15,6 @@
  * mode: 'static' the build refuses any module importing it.
  */
 export { redirect } from './redirect';
-export type { RouteRequest } from './request';
 export type { Guard, GuardContext } from './guard';
 export {
   cookies,

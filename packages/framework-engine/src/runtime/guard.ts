@@ -56,7 +56,7 @@ export const runGuards = async (
     if (answer === undefined) continue;
     if (!(answer instanceof Response)) {
       throw new TypeError(
-        'a guard.ts ends the request with redirect() or notFound(), or by returning a Response, and returns nothing to let it through',
+        'guard.ts: a guard ends the request with redirect() or notFound(), or by returning a Response, and returns nothing to let it through',
       );
     }
     return answer;

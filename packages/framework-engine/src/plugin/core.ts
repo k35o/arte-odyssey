@@ -19,6 +19,11 @@ import { FRAMEWORK } from '../host';
 import type { EngineOptions, Mode } from '../host';
 import { ENV_MODULE } from '../runtime/env-schema';
 import {
+  COLOR_SCHEME_MODULE,
+  documentConcernsOf,
+  documentModuleSource,
+} from './document';
+import {
   ENV_ENTRY,
   envImportRefusal,
   envModuleSource,
@@ -54,6 +59,8 @@ const VIRTUAL_LOCALES = 'virtual:k8ordo/locales';
 const NO_LOCALES = `\0${VIRTUAL_LOCALES}`;
 const VIRTUAL_ENV = 'virtual:k8ordo/env';
 const RESOLVED_ENV = `\0${VIRTUAL_ENV}`;
+const VIRTUAL_DOCUMENT = 'virtual:k8ordo/document';
+const RESOLVED_DOCUMENT = `\0${VIRTUAL_DOCUMENT}`;
 
 /**
  * The warning a module gets when the RSC plugin's list of Server Actions is
@@ -159,6 +166,7 @@ export const engine = (
   let routesDir = '';
   let localesModule = '';
   let envModule = '';
+  let colorSchemeModule = '';
   let envPrefix: readonly string[] = [];
   // 設定を読んだときに client スキーマが拒んだこと。投げずに持っておき、ビルドは
   // 始まるときに、vite dev はどのリクエストにも答える。型を書くだけの
@@ -183,12 +191,18 @@ export const engine = (
   const api: EngineApi = {
     async generate() {
       const { problems, warnings } = await generate(generateOptions());
+      const { warning: placesNothing } = await documentConcernsOf(root);
       // ビルドでは環境ごとに呼ばれるので、同じ警告を 1 度だけ出す
-      for (const warning of warnings) logger.warnOnce(`k8ordo: ${warning}`);
+      for (const warning of [
+        ...warnings,
+        ...(placesNothing === null ? [] : [placesNothing]),
+      ]) {
+        logger.warnOnce(`k8ordo: ${warning}`);
+      }
       // 文法は全部集めて返してくるのだから、最初の 1 件で止めずに全部見せる
       if (problems.length > 0) {
         throw new Error(
-          `routes/ is not a valid pathname space:\n${problems
+          `framework: routes/ is not a valid pathname space:\n${problems
             .map((problem) => `  routes/${problem.path}: ${problem.message}`)
             .join('\n')}`,
         );
@@ -239,6 +253,7 @@ export const engine = (
           'import.meta.env.K8ORDO_HEADERS': JSON.stringify(
             options.headers ?? {},
           ),
+          'import.meta.env.K8ORDO_CSP': JSON.stringify(options.csp ?? {}),
           ...publicVariables.define,
         },
         // The engine's runtime lives in node_modules while the application's
@@ -338,13 +353,14 @@ export const engine = (
       // 相対（'./'）や別オリジンの base では、どの URL がページかが決まらない
       if (!config.base.startsWith('/') || config.base.startsWith('//')) {
         throw new Error(
-          `k8ordo serves its pages under Vite's base, so base has to be a path from the root, like '/docs/' — got '${config.base}'`,
+          `framework: the pages are served under Vite's base, so base has to be a path from the root, like '/docs/' — got '${config.base}'`,
         );
       }
       ({ root, logger } = config);
       routesDir = path.resolve(root, ROUTES_DIR);
       localesModule = path.resolve(root, LOCALES_MODULE);
       envModule = path.resolve(root, ENV_MODULE);
+      colorSchemeModule = path.resolve(root, COLOR_SCHEME_MODULE);
       envPrefix = resolveEnvPrefix({ envPrefix: config.envPrefix });
       published = config.command === 'serve' || host.mode === 'static';
       if (published) publishEnvSource(root, config.mode, config.envDir);
@@ -366,7 +382,9 @@ export const engine = (
         const dirOf = (name: string): string => {
           const out = builder.environments[name]?.config.build.outDir;
           if (out === undefined) {
-            throw new Error(`the build ran without the ${name} environment`);
+            throw new Error(
+              `framework: the build ran without the ${name} environment`,
+            );
           }
           return path.resolve(root, out);
         };
@@ -377,7 +395,7 @@ export const engine = (
         const toRoot = path.relative(shared, root);
         if (!toRoot.startsWith('..') && !path.isAbsolute(toRoot)) {
           throw new Error(
-            `the rsc and ssr builds share ${path.relative(root, shared) || '.'}, which holds the application, and the build writes a package.json saying type: module where they meet — put both in a directory of their own, as dist/rsc and dist/ssr`,
+            `framework: the rsc and ssr builds share ${path.relative(root, shared) || '.'}, which holds the application, and the build writes a package.json saying type: module where they meet — put both in a directory of their own, as dist/rsc and dist/ssr`,
           );
         }
         await writeFile(
@@ -410,8 +428,17 @@ export const engine = (
       if (clientProblem !== null) logger.error(`k8ordo: ${clientProblem}`);
       // 公開変数の値は define として設定と一緒に決まるので、src/env.ts が
       // 変わったら、.env が変わったときの Vite と同じく設定から読み直す
-      server.watcher.on('all', (_event, file) => {
-        if (path.resolve(file) === envModule) void server.restart();
+      // src/color-scheme.ts が現れたり消えたりすると、置く Provider と
+      // スクリプトが変わる。中身の変更は、それを import する仮想モジュールが受ける
+      server.watcher.on('all', (event, file) => {
+        const changed = path.resolve(file);
+        if (
+          changed === envModule ||
+          (changed === colorSchemeModule &&
+            (event === 'add' || event === 'unlink'))
+        ) {
+          void server.restart();
+        }
       });
     },
 
@@ -463,6 +490,7 @@ export const engine = (
 
     resolveId(source, importer) {
       if (source === VIRTUAL_ENV) return RESOLVED_ENV;
+      if (source === VIRTUAL_DOCUMENT) return RESOLVED_DOCUMENT;
       if (
         source === ENV_ENTRY &&
         importer !== undefined &&
@@ -495,6 +523,12 @@ export const engine = (
 
     async load(id) {
       if (id === NO_LOCALES) return 'export {};';
+      if (id === RESOLVED_DOCUMENT) {
+        return documentModuleSource(
+          await documentConcernsOf(root),
+          this.environment.name,
+        );
+      }
       if (id !== RESOLVED_ENV) return null;
       const declared = await envModuleOf(root);
       return envModuleSource({

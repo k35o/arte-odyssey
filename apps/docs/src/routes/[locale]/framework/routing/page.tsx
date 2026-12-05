@@ -69,17 +69,14 @@ export function ProductsLink() {
   );
 }`;
 
-const LOCALE_LAYOUT = `import type { LayoutProps } from '@k8ordo/framework';
+const LOCALE_SET = `import { defineLocales } from '@k8ordo/i18n';
 
-import { locales } from '../../i18n';
-
-export const { params } = locales;
-
-export default function LocaleLayout({
-  children,
-}: LayoutProps<'/:locale'>) {
-  return children;
-}`;
+export const locales = defineLocales({
+  locales: {
+    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+    en: { timeZone: 'UTC', dir: 'ltr' },
+  },
+});`;
 
 const HOME_TREE = `src/routes/
   layout.tsx
@@ -156,6 +153,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     </html>
   );
 }`;
+
+const COLOR_SCHEME = `import { defineColorScheme } from '@k8ordo/color-scheme';
+
+export const colorScheme = defineColorScheme();`;
 
 const SHADOW_TREE = `src/routes/
   about/
@@ -417,10 +418,10 @@ export default function FrameworkRoutingPage() {
 
       <DocSection id="locale" title={t.localeTitle}>
         <CodeBlock
-          code={LOCALE_LAYOUT}
-          lang="tsx"
-          marks={{ 5: 'highlight' }}
-          title="src/routes/[locale]/layout.tsx"
+          code={LOCALE_SET}
+          lang="ts"
+          marks={{ 3: 'highlight' }}
+          title="src/i18n.ts"
         />
         <p>
           <Rich>{t.localeSchema()}</Rich>
@@ -517,6 +518,32 @@ export default function FrameworkRoutingPage() {
         <p>
           <Rich>{t.htmlDefault()}</Rich>
         </p>
+      </DocSection>
+
+      <DocSection id="placed" title={t.placedTitle}>
+        <p>
+          <Rich>{t.placedLead()}</Rich>
+        </p>
+        <CodeBlock
+          code={COLOR_SCHEME}
+          lang="ts"
+          marks={{ 3: 'highlight' }}
+          title="src/color-scheme.ts"
+        />
+        <p>
+          <Rich>{t.placedColorScheme()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.placedSuppress()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.placedToast()}</Rich>
+        </p>
+        <Note>
+          <p>
+            <Rich>{t.placedOptional()}</Rich>
+          </p>
+        </Note>
       </DocSection>
 
       <DocSection id="order" title={t.orderTitle}>

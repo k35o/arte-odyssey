@@ -97,16 +97,31 @@ pnpm check         # check:write to auto-fix
   alone then, since only the type-only `register.gen.ts` can change. A
   hand-written augmentation left in an application still compiles:
   TypeScript accepts a property declared twice with one type.
+- **`[locale]` is declared by the locale set.** When `src/i18n.ts` exports
+  `locales` (the same `localeSetOf`), `beliefs` (`generate/emit.ts`) puts
+  `LOCALE_DECLARATION` among a `[locale]` directory's declarations, as if
+  its layout exported `locales.params`, ahead of the layout's own; the
+  table imports `locales` from the module (`i18n_locales`) and reads it as
+  `i18n_locale_params`. So every page, not-found, shell and `paths.ts`
+  below the directory reads it as a layout's declaration is read — the
+  directory's own `paths.ts` excepted, since it is asked for the value —
+  and `/fr/…` is a pathname the patterns below do not answer, with no
+  route file writing it. Without the set `[locale]` is an ordinary
+  parameter. `register.gen.ts` adds `boundParams: { locale }` to the
+  router's `Register` then, which `src/links.ts`' `href` (the framework's,
+  `./links`) reads: the router's `bindParams` over `currentLocale()` from
+  `@k8ordo/contracts`, so a link to a `/:locale/…` pattern takes no locale.
+  `generate/emit.test.ts` holds the stacks and the register.
 - **The environment is read against `src/env.ts`, once, where its values
   are known.** `src/env.ts` exports `server` and `client`,
   `field.object({ … })` declarations (`@k8ordo/field`) told apart
   by Vite's `envPrefix`. `runtime/env-schema.ts`'s `readEnv` refuses an
-  export that is not one (`src/env.ts exports client, which is not a
-  declaration — …`), then, before reading anything, every declared name of
+  export that is not one (`src/env.ts: it exports client, which is not
+  a declaration — …`), then, before reading anything, every declared name of
   the other side, every `list` or `object` field (a variable holds one
   string), every `password` or `file` (a form's controls) and every field
   with `messages` (a refusal is worded for the log, in English), together
-  under `the <side> declaration src/env.ts exports
+  under `src/env.ts: the <side> declaration
   declares what it cannot read:`. Then it reads the declaration with
   `read` over a Proxy that hides the other side's names (Object's own
   members aside) and never lists the environment — Deno refuses a listing
@@ -114,8 +129,8 @@ pnpm check         # check:write to auto-fix
   (and, but for text, empty) is absent: `default`, else refused by
   `required`, else the kind's empty value (`undefined` for most). Each
   issue is worded by `@k8ordo/field`'s `explain`, which never holds the
-  value (`  DATABASE_URL: is missing`), under `the environment does not
-  satisfy the <side> declaration src/env.ts exports:`. A declaration only
+  value (`  DATABASE_URL: is missing`), under `src/env.ts: the environment does
+  not satisfy the <side> declaration:`. A declaration only
   produces strings, finite numbers, booleans and `undefined`, so there is
   no check for an asynchronous reader, a non-object output, a message
   quoting the value, or a client value JSON cannot write. The public
@@ -145,7 +160,7 @@ pnpm check         # check:write to auto-fix
   `settleEnv` hands the problem back and `respond` answers every request
   with a `500` saying it. `env` is a Proxy over what `settleEnv` kept: it
   throws before the handler read the environment, with no `server`
-  declaration (`env holds nothing: src/env.ts exports no server declaration
+  declaration (`env: it holds nothing, since src/env.ts exports no server declaration
   — …`), and under `vite dev` while a problem stands, and refuses writes.
   `resolveId` refuses `@k8ordo/framework/env` in every environment but
   `rsc` — the browser's, and the SSR render of client components, which
@@ -648,6 +663,40 @@ pnpm check         # check:write to auto-fix
   the reading on strings and split streams, and builds
   `fixtures/head-scripts/`, whose layout's script runs in every engine
   while the stylesheet is held back, and hydrates with nothing reported.
+- **The framework places a concern's script and provider.**
+  `virtual:k8ordo/document` (`plugin/document.ts`) is generated per
+  environment from `documentConcernsOf`: `@k8ordo/color-scheme` when the
+  application lists it, resolves it and `src/color-scheme.ts` exports
+  `colorScheme` (read by syntax; one that does not is warned about once),
+  and `@k8ordo/ui` when it lists and resolves that. Both are the
+  framework's optional peers: only this generated source names them, never
+  the engine's code. The HTML render and the browser get `headElements`
+  (`ColorSchemeScript`) and `DocumentProviders` (`ColorSchemeProvider`
+  around `ToastProvider`), which `DocumentRoot` puts around the
+  application in both, so ids stay the same; the RSC environment gets only
+  `rewritesHtml`, importing no client component. A root layout writes its
+  own `<head>`, which leaves no place in the tree for an element of the
+  framework's: `renderHtml` renders `headElements` with the answer's nonce
+  to markup (`renderToStaticMarkup`) between two comments
+  (`markedHead`), and `scriptsBeforeStylesheetsStream` puts that ahead of
+  every stylesheet and every inline script of the head — after
+  `<meta charSet>`, and under static mode after the policy's `<meta>`,
+  which then names it by hash as it does the framework's other scripts. A
+  document whose layout wrote no `<head>` gets one of the framework's,
+  right after `<html>` or, with no `<html>` either, ahead of the first
+  element, where the parser still reads it as the document's: placed nowhere,
+  the script would be dropped unseen. The
+  browser entry takes the marked nodes out before hydrating
+  (`removeMarkedHead`): React hydrates `<head>` by claiming the first
+  `<script>` it meets for each of the layout's, so one left ahead of them
+  would be claimed in its place. The script changes `<html>`, so under
+  `rewritesHtml` `renderMatch` and `renderNotFound` call the outermost
+  route file (`withRewrittenHtml`, a client reference aside) and give the
+  `<html>` it returns `suppressHydrationWarning`. `vite dev` restarts
+  when `src/color-scheme.ts` appears or goes. `plugin/document.test.ts`,
+  `runtime/head-scripts.test.ts`, `runtime/document-head.browser.test.tsx`
+  and `runtime/render.test.ts` hold the parts; `examples/static-basic` and
+  `examples/server-basic` the placed script under each mode.
 - **A static page's HTML says which client modules its payload named, and
   which stylesheets its Server Components link.** What the RSC render kept
   for the HTML render to link (above), the HTML answer says in
@@ -853,17 +902,19 @@ pnpm check         # check:write to auto-fix
   matched — the nearest not-found, under 404, with no page and no action
   run — and anything else thrown on. A `route.ts` ends the same ways. The request in progress lives in
   an `AsyncLocalStorage` (`runtime/request-scope.ts`). Its phase
-  says what is running — `guard`, `action`, or the `render` — and the
-  response API (`cookies()`, `responseHeaders()`, `requestHeaders()`) throws
-  in the render and outside a request, because a page is a render. What a
+  says what is running — `guard`, `action`, or the `render`. The request
+  is read in every phase (`cookies()`, `requestHeaders()`); the response is
+  written only by what answers it — `responseHeaders()` throws in the render,
+  and so do `cookies()`'s `set` and `delete` there (`renderCookies`, the
+  same jar with its writes refused by name), because a page is a render.
+  Every one of them throws outside a request. What a
   guard or an action adds goes onto whatever the handler answers
   (`answer()`, a new `Response`, since a redirect's headers cannot be
   written); the cookie jar (`runtime/cookies.ts`) is one per request, so a
   guard's write is what an action after it reads, and what the render
-  reads too: the page's `request.cookies` is the jar as the guards and the
-  action left it (`currentCookies`), its `headers` the request's as they
-  arrived — the answer to a form posted without JavaScript draws what the
-  action wrote. Each write is one
+  reads too: a page's `cookies()` is the jar as the guards and the action
+  left it, its `requestHeaders()` the request's as they arrived — the
+  answer to a form posted without JavaScript draws what the action wrote. Each write is one
   `Set-Cookie` line, the last one per name, path and domain. Static mode refuses
   `guard.ts` (by name at build, per module in `vite dev`), reading the slot
   through `slotOf`.
@@ -958,14 +1009,25 @@ pnpm check         # check:write to auto-fix
   The table's own `import()` of a route file that something else imports
   statically warns the same way, and that one is kept: the file is back in
   every page.
-- **The framework signs its own inline scripts, and decides no policy.**
-  Every request's scope holds a fresh nonce (`withRequest`, 128 random bits);
-  `renderHtml` hands it to React's SSR (`nonce`: the bootstrap module and
-  React's inline scripts), to the SSR Flight client (its preloads), and to
-  `rsc-html-stream` (the payload written into the HTML). `nonce()` reads it
-  in every phase, the render included — signing a script is not writing the
-  response — so a guard names it in the header it writes and a layout signs
-  a script of its own (`<ColorSchemeScript nonce>`). Under
+- **The framework signs its own inline scripts, and writes the policy that
+  allows them.** Every request's scope holds a fresh nonce (`withRequest`,
+  128 random bits); `renderHtml` hands it to React's SSR (`nonce`: the
+  bootstrap module and React's inline scripts), to the SSR Flight client (its
+  preloads), and to `rsc-html-stream` (the payload written into the HTML).
+  `answerHtml` puts `Content-Security-Policy` on every document it answers
+  per request — under a server, and under `vite dev` in either mode —
+  `defaultPolicy` (`runtime/csp.ts`: `script-src` by that nonce and
+  `'strict-dynamic'`, `'unsafe-eval'` under `vite dev`, `object-src` and
+  `base-uri` `'none'`, styles left alone so a component's `style`
+  attribute applies), with `framework({ csp })` laid over it (`withAdded`;
+  `K8ORDO_CSP`), and the nonce — `'unsafe-inline'` under `vite dev`, whose
+  stylesheets are unsigned `<style>` elements — added wherever that restricts
+  style elements, for the engine's own `<style>` (`withFrameworkStyle`). A static
+  build's file gets the same policy by hash from `@k8ordo/framework`
+  instead. `responseHeaders()` refuses `Content-Security-Policy` by name
+  (`ResponseHeaders`), so no guard writes a second one. `nonce()` reads
+  the nonce in every phase, the render included — signing a script is not
+  writing the response — so a layout signs a script of its own. Under
   static mode the HTML also says it in `NONCE_HEADER`, and the build
   takes it off the file and names what it signed by hash; static mode refuses
   `@k8ordo/framework/server` and with it `nonce()`, since what an application signed with it would land
@@ -974,28 +1036,20 @@ pnpm check         # check:write to auto-fix
   answer inside `writingFile`, where the public `nonce()` and the response
   API refuse — that is what catches a dependency's call, which the build
   never compiles and so cannot name.
-- **The request reaches a page only under a server.** `K8ORDO_MODE` is
-  defined by the host; the handler attaches `request` (headers, cookies) only
-  under `'server'`, and the generator emits the field only there; under
-  `'static'` a page gets `fileRequest`, whose non-enumerable getters refuse,
-  so a page read past the types names the mode. In either mode it reaches a
-  Server Component alone: `renderMatch` and `renderNotFound` hand `request`
-  to no route file that is a client reference (`isClientReference`,
-  `runtime/client-reference.ts`, read off the component, so a file that
-  re-exports a client component counts). A client component's props are
-  written into the payload, and React writes `Headers` there as its entries
-  and the cookies as a `Map`: handed on, every header and cookie of the
-  request was in the HTML and the payload of a `'use client'` page, layout
-  or not-found, with nothing reported. Under `'static'` it was `fileRequest`
-  that crossed, as `{}`, and React's development build reported its getters
-  (`Only plain objects can be passed to Client Components`) on every such
-  page under `vite dev`. The generated types cannot tell such a file apart
-  and still carry the field; the docs say it finds `undefined`.
-  `runtime/render.test.ts` holds both renderers, and
+- **No route file is handed the request.** A page, a layout and a
+  not-found read it through `cookies()` and `requestHeaders()`, as a guard
+  and a Server Action do, so `renderMatch` and `renderNotFound` pass
+  `params`, `pathname` and a page's `search` and nothing else. A prop
+  would cross into the payload when the route file is a client reference —
+  React writes `Headers` there as its entries and the cookies as a `Map` —
+  and a client component imports neither function, so what the request
+  carried never reaches a `'use client'` route file.
+  `runtime/render.test.ts` holds the props, and
   `runtime/client-routes.test.ts` builds `fixtures/client-routes/` in both
   modes — the server one in production, since React's development build
   writes a Server Component's props into the payload for DevTools — and
-  serves it under `vite dev`. Under
+  serves it under `vite dev`.
+- **A static page that fails to render stops the build.** Under
   `'static'` the handler also buffers the HTML and answers 500 with the
   thrown message when a page failed to render, so the build stops naming the
   page instead of writing it. A throw inside a Suspense boundary leaves the
@@ -1135,6 +1189,7 @@ src/
   runtime/app-router.tsx     the client half: navigation + payloads, and whether this document can render one
   runtime/browser-payloads.ts  the browser's Flight client, wired into app-router: payloads read, Server Actions called
   runtime/payload.ts         what a page is on the wire (tree, pathname, client, action result), and the headers a static build reads
+  runtime/csp.ts             the policy the framework writes (defaultPolicy), what framework({ csp }) adds laid over it
   runtime/stylesheets.ts     the RSC plugin's two precedences, and the <style> that keeps the Server Components' first
   runtime/payload-path.ts    where a payload lives: /x → /x/index.rsc
   runtime/is-payload.ts      whether an answer is a payload or a document load
@@ -1151,10 +1206,9 @@ src/
   runtime/pathname.ts        decodePathname, before a pathname may name a file
   runtime/redirect.ts        redirect(), what a guard, a route.ts or a Server Action throws; where a redirect.ts sends a pathname the table matched to it
   runtime/ended.ts           what a guard or a route.ts that threw ended the request with: a 303, or the not-found
-  runtime/request.ts         the read-only request a page receives
-  runtime/request-scope.ts   the request in progress: phases, cookies() / responseHeaders() / requestHeaders(), nonce(), answer(); waitUntil() and the host it hands promises to (HandlerContext), readInRequest
+  runtime/request-scope.ts   the request in progress: phases, cookies() / requestHeaders() read in every phase, currentCookies() for the seed, responseHeaders() and cookie writes in what answers, nonce(), answer(); waitUntil() and the host it hands promises to (HandlerContext), readInRequest
   runtime/server.ts          the request API, which is @k8ordo/framework/server: the framework points that entry here
-  runtime/cookies.ts         the per-request cookie jar and its Set-Cookie lines
+  runtime/cookies.ts         the Cookie header parsed, the per-request cookie jar and its Set-Cookie lines
   runtime/guard.ts           Guard / GuardContext, runGuards (outer first, the first that ends it ends it)
   runtime/route.ts           ROUTE_METHODS, which export answers a method, 405, running it in the route phase, its body read inside the request
   runtime/render.tsx         the matched stack, nested through children; the framework's own not-found, inside the root layout
@@ -1169,9 +1223,13 @@ src/
   runtime/env-schema.ts      readEnv: a src/env.ts declaration read over its side of the environment, what it cannot read refused first, refusals worded without a value
   runtime/env-store.ts       settleEnv, run as the handler loads, and what env reads
   runtime/env.ts             @k8ordo/framework/env: env, Register, Env
+  runtime/testing.ts         @k8ordo/framework/testing: resetFramework, the hydrating pathname and the env sources forgotten
+  plugin/document.ts         virtual:k8ordo/document: the concerns placed (src/color-scheme.ts, @k8ordo/ui), per environment
+  runtime/document-head.ts   the head scripts placed, marked, and taken out before hydration
   plugin/env.ts              publicEnv (the client declaration's defines), the environment handed to vite dev and a static build, virtual:k8ordo/env, the import refusal
   runtime/virtual.d.ts       types of virtual:k8ordo/routes, virtual:k8ordo/env and K8ORDO_MODE
   host.ts                    Mode, EngineOptions and FRAMEWORK, the package the engine is bundled into
+  links.ts                   ./links: href, the router's with [locale] filled in by the current locale
   index.ts
 fixtures/
   build.ts                   builds an application below as the mode does —

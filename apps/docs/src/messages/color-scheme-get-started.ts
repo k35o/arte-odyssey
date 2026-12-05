@@ -65,9 +65,19 @@ export const providerScript = message({
   en: '`ColorSchemeScript` renders an inline `<script>`. The script reads the stored choice, or follows the OS setting when nothing is stored. When that is dark, it puts the `dark` class on `<html>` before the first paint.',
 });
 
+export const providerFramework = message({
+  ja: '`@k8ordo/framework`では、`src/color-scheme.ts`を見つけたフレームワークがスクリプトとプロバイダを置くので、ルートレイアウトには何も書きません。詳しくは',
+  en: 'Under `@k8ordo/framework`, the framework finds `src/color-scheme.ts` and places the script and the provider, so the root layout writes neither. See ',
+});
+
+export const see = message({
+  ja: 'を見てください。',
+  en: '.',
+});
+
 export const providerOrder = message({
-  ja: 'スクリプトは、どのスタイルシートよりも前にある必要があります。後ろにあると、スタイルシートの読み込みを待つ間にライトの画面が描かれることがあります。`@k8ordo/framework`は、`<head>`に書いたインラインスクリプトをスタイルシートより前に移します。',
-  en: 'The script has to come before every stylesheet. After one, it waits for that stylesheet to load, and the browser may paint the page light in the meantime. `@k8ordo/framework` moves the inline scripts written in `<head>` ahead of the stylesheets.',
+  ja: 'スクリプトは、どのスタイルシートよりも前にある必要があります。後ろにあると、スタイルシートの読み込みを待つ間にライトの画面が描かれることがあります。',
+  en: 'The script has to come before every stylesheet. After one, it waits for that stylesheet to load, and the browser may paint the page light in the meantime.',
 });
 
 export const providerSuppress = message({

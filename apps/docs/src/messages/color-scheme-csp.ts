@@ -5,6 +5,11 @@ export const introduction = message({
   en: '`ColorSchemeScript` runs an inline script before the first paint. Allow it under a Content-Security-Policy (CSP) with a nonce or a hash.',
 });
 
+export const framework = message({
+  ja: '`@k8ordo/framework`では、フレームワークがスクリプトを置き、自分の書くポリシーで許可します。serverモードではnonceで、staticモードではハッシュで許可するので、このページのことは何も書きません。詳しくは',
+  en: 'Under `@k8ordo/framework`, the framework places the script and allows it in the policy it writes, by nonce in server mode and by hash in static mode, so nothing on this page is written. See ',
+});
+
 export const blockedTitle = message({
   ja: '許可しないときの動作',
   en: 'Behavior when blocked',
@@ -40,11 +45,6 @@ export const nonceProp = message({
   en: "Pass the nonce the policy names to `ColorSchemeScript`’s `nonce` prop. The script gets it as its `nonce` attribute and runs under `script-src 'nonce-…'`.",
 });
 
-export const nonceServerBefore = message({
-  ja: '`@k8ordo/framework`のserverモードでのポリシーの書き方は',
-  en: 'For the policy in `@k8ordo/framework`’s server mode, see ',
-});
-
 export const frameworkLink = message({
   ja: '@k8ordo/frameworkのCSP',
   en: 'CSP in @k8ordo/framework',
@@ -70,11 +70,6 @@ export const hashComputed = message({
   en: 'Compute the hash in the code that builds the policy, every time, rather than copying its value. The script’s text is the installed version’s, and an update may change it.',
 });
 
-export const hashStaticBefore = message({
-  ja: 'staticモードで`framework()`の`csp`オプションに書く方法は',
-  en: 'For the `csp` option of `framework()` in static mode, see ',
-});
-
 export const defaultTitle = message({
   ja: '定義とハッシュ',
   en: 'The definition and the hash',
@@ -86,8 +81,8 @@ export const defaultSame = message({
 });
 
 export const defaultModule = message({
-  ja: '定義を1つのモジュールに置き、ルートレイアウトと`vite.config.ts`の両方からimportします。こうすると、スクリプトとハッシュが食い違うことはありません。',
-  en: 'Keep the definition in one module that both the root layout and `vite.config.ts` import, and the script and the hash cannot drift apart.',
+  ja: '定義を1つのモジュールに置き、ルートレイアウトとポリシーを組み立てるコードの両方からimportします。こうすると、スクリプトとハッシュが食い違うことはありません。',
+  en: 'Keep the definition in one module that both the root layout and the code building the policy import, and the script and the hash cannot drift apart.',
 });
 
 export const defaultNonce = message({

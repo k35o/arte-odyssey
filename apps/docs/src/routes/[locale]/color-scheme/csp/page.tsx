@@ -1,4 +1,4 @@
-import { Pitfall } from '../../../../components/callout';
+import { Note, Pitfall } from '../../../../components/callout';
 import { CodeBlock } from '../../../../components/code-block';
 import { DocPage, DocSection } from '../../../../components/doc-page';
 import { LocaleAnchor } from '../../../../components/locale-anchor';
@@ -11,18 +11,23 @@ const LAYOUT = `import {
   ColorSchemeProvider,
   ColorSchemeScript,
 } from '@k8ordo/color-scheme';
-import type { LayoutProps } from '@k8ordo/framework';
-import { nonce } from '@k8ordo/framework/server';
+import type { ReactNode } from 'react';
 
-import { colorScheme } from '../color-scheme';
+import { colorScheme } from './color-scheme';
+import { requestNonce } from './csp';
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
-}: LayoutProps<'/'>) {
+}: {
+  children: ReactNode;
+}) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <ColorSchemeScript nonce={nonce()} scheme={colorScheme} />
+        <ColorSchemeScript
+          nonce={await requestNonce()}
+          scheme={colorScheme}
+        />
       </head>
       <body>
         <ColorSchemeProvider scheme={colorScheme}>
@@ -35,7 +40,7 @@ export default function RootLayout({
 
 const HASH = `import { colorSchemeScriptHash } from '@k8ordo/color-scheme';
 
-import { colorScheme } from './src/color-scheme';
+import { colorScheme } from './color-scheme';
 
 const hash = await colorSchemeScriptHash(colorScheme);
 const policy = \`script-src 'self' \${hash}\`;`;
@@ -48,6 +53,15 @@ const DEFINITION = `export const colorScheme = defineColorScheme({
 export default function ColorSchemeCspPage() {
   return (
     <DocPage introduction={t.introduction} path="/:locale/color-scheme/csp">
+      <Note>
+        <p>
+          <Rich>{t.framework()}</Rich>
+          <LocaleAnchor path="/:locale/framework/csp">
+            {t.frameworkLink()}
+          </LocaleAnchor>
+          <Rich>{t.see()}</Rich>
+        </p>
+      </Note>
       <DocSection id="blocked" title={t.blockedTitle}>
         <p>
           <Rich>{t.blockedEffect()}</Rich>
@@ -64,21 +78,14 @@ export default function ColorSchemeCspPage() {
 
       <DocSection id="nonce" title={t.nonceTitle}>
         <CodeBlock
-          callouts={{ 16: t.nonceCallout() }}
+          callouts={{ 19: t.nonceCallout() }}
           code={LAYOUT}
           lang="tsx"
-          marks={{ 16: 'highlight' }}
-          title="src/routes/layout.tsx"
+          marks={{ 19: 'highlight' }}
+          title="layout.tsx"
         />
         <p>
           <Rich>{t.nonceProp()}</Rich>
-        </p>
-        <p>
-          <Rich>{t.nonceServerBefore()}</Rich>
-          <LocaleAnchor path="/:locale/framework/csp">
-            {t.frameworkLink()}
-          </LocaleAnchor>
-          <Rich>{t.see()}</Rich>
         </p>
       </DocSection>
 
@@ -87,20 +94,13 @@ export default function ColorSchemeCspPage() {
           code={HASH}
           lang="ts"
           marks={{ 5: 'highlight' }}
-          title="vite.config.ts"
+          title="csp.ts"
         />
         <p>
           <Rich>{t.hashFunction()}</Rich>
         </p>
         <p>
           <Rich>{t.hashComputed()}</Rich>
-        </p>
-        <p>
-          <Rich>{t.hashStaticBefore()}</Rich>
-          <LocaleAnchor path="/:locale/framework/csp">
-            {t.frameworkLink()}
-          </LocaleAnchor>
-          <Rich>{t.see()}</Rich>
         </p>
       </DocSection>
 

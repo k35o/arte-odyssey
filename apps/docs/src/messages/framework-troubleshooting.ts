@@ -466,8 +466,8 @@ export const insecureFix = message({
 });
 
 export const sameSiteTitle = message({
-  ja: '`a cookie with sameSite "none" has to be secure`',
-  en: '`a cookie with sameSite "none" has to be secure`',
+  ja: '`cookies().set: a cookie with sameSite "none" has to be secure`',
+  en: '`cookies().set: a cookie with sameSite "none" has to be secure`',
 });
 
 export const sameSiteCause = message({

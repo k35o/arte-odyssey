@@ -37,7 +37,7 @@ export default defineConfig({
       mode: 'static',
       site: 'https://example.com',
       csp: {
-        'script-src': ["'self'", await scriptHash(densityScript)],
+        'script-src': [await scriptHash(densityScript)],
       },
     }),
   ],
@@ -100,17 +100,17 @@ const FILES: readonly RouteFile[] = [
   {
     id: 'page-tsx',
     name: 'page.tsx',
-    items: [t.pageDefault, t.pageRequest, t.pageSchema, t.pageSearch],
+    items: [t.pageDefault, t.pageSchema, t.pageSearch],
   },
   {
     id: 'layout-tsx',
     name: 'layout.tsx',
-    items: [t.layoutDefault, t.pageRequest, t.layoutSchema],
+    items: [t.layoutDefault, t.layoutSchema],
   },
   {
     id: 'not-found-tsx',
     name: 'not-found.tsx',
-    items: [t.notFoundDefault, t.pageRequest, t.notFoundNote],
+    items: [t.notFoundDefault, t.notFoundNote],
   },
   {
     id: 'error-tsx',
@@ -426,29 +426,6 @@ type RedirectTo =
       />
 
       <ApiEntry
-        fields={[
-          {
-            name: 'headers',
-            type: 'Headers',
-            description: t.routeRequestHeaders,
-          },
-          {
-            name: 'cookies',
-            type: 'ReadonlyMap<string, string>',
-            description: t.routeRequestCookies,
-          },
-        ]}
-        from={SERVER}
-        id="route-request"
-        name="RouteRequest"
-        signature={`type RouteRequest = {
-  readonly headers: Headers;
-  readonly cookies: ReadonlyMap<string, string>;
-};`}
-        summary={t.routeRequestSummary}
-      />
-
-      <ApiEntry
         caveats={t.serveCaveats}
         fields={[
           { name: 'port', type: 'number', description: t.servePortField },
@@ -497,6 +474,15 @@ type RedirectTo =
       >
         <CodeBlock code={VERCEL} lang="ts" title="vite.config.ts" />
       </ApiEntry>
+
+      <ApiEntry
+        caveats={t.resetFrameworkCaveats}
+        from="@k8ordo/framework/testing"
+        id="reset-framework"
+        name="resetFramework"
+        signature="resetFramework(): void"
+        summary={t.resetFrameworkSummary}
+      />
     </DocPage>
   );
 }

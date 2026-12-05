@@ -84,12 +84,12 @@ export const differencesList = [
     en: '`route.ts`: in static mode the response of its `GET` is written as a file, in server mode it responds to every method it exports.',
   }),
   message({
-    ja: 'Content-Security-Policy：staticモードでは`csp`オプションで`<meta>`に書きます。serverモードでは`guard.ts`でヘッダーに書きます。',
-    en: 'Content-Security-Policy: in static mode the `csp` option writes it into a `<meta>`, in server mode a `guard.ts` writes it as a header.',
+    ja: 'Content-Security-Policy：フレームワークが書きます。staticモードではハッシュで許す`<meta>`に、serverモードではnonceで許すヘッダーに書きます。',
+    en: 'Content-Security-Policy: the framework writes it, into a `<meta>` that allows by hash in static mode, and as a header that allows by nonce in server mode.',
   }),
   message({
-    ja: 'ページの`request`：staticモードでは型に無く、読むと型エラーになります。型チェックを通さずに読んでも、ビルドがエラーになります。serverモードではヘッダーとCookieを読めます。',
-    en: 'A page’s `request`: not in the types in static mode, and reading it is a type error. Read without a type check, it fails the build. In server mode it holds the headers and cookies.',
+    ja: 'リクエストの読み取り：staticモードでは、`cookies()`と`requestHeaders()`を持つ`@k8ordo/framework/server`のimportをビルドがエラーにします。serverモードでは、ページでもヘッダーとCookieを読めます。',
+    en: 'Reading the request: in static mode the build refuses importing `@k8ordo/framework/server`, where `cookies()` and `requestHeaders()` are. In server mode a page reads the headers and cookies through them.',
   }),
 ] as const;
 
@@ -104,13 +104,13 @@ export const switchMode = message({
 });
 
 export const switchOptions = message({
-  ja: "`site`と`csp`は、staticモードだけのオプションです。`mode: 'server'`と一緒に書くと型エラーになり、設定を読み込んだ時点でもエラーになります。serverモードへ移るときは外します。",
-  en: "`site` and `csp` are options of static mode only. Written beside `mode: 'server'` they are a type error, and `framework()` fails when the config loads, so drop them when moving to server mode.",
+  ja: "`site`は、staticモードだけのオプションです。`mode: 'server'`と一緒に書くと型エラーになり、設定を読み込んだ時点でもエラーになります。serverモードへ移るときは外します。",
+  en: "`site` is an option of static mode only. Written beside `mode: 'server'` it is a type error, and `framework()` fails when the config loads, so drop it when moving to server mode.",
 });
 
 export const switchToStatic = message({
-  ja: 'staticモードへ移るときは、`site`にサイトの配信元を渡し、パラメータのディレクトリに`paths.ts`を置いて値を返すか、ページの横に`fallback.tsx`を置きます。下の拒まれる書き方と、ページの`request`を読むコードも消します。',
-  en: 'When moving to static mode, give `site` the origin the site is served from, and give each parameter’s directory a `paths.ts` that returns its values, or give the page a `fallback.tsx`. Remove the refused code below too, and any read of a page’s `request`.',
+  ja: 'staticモードへ移るときは、`site`にサイトの配信元を渡し、パラメータのディレクトリに`paths.ts`を置いて値を返すか、ページの横に`fallback.tsx`を置きます。下の拒まれる書き方も消します。',
+  en: 'When moving to static mode, give `site` the origin the site is served from, and give each parameter’s directory a `paths.ts` that returns its values, or give the page a `fallback.tsx`. Remove the refused code below too.',
 });
 
 export const switchDeploy = message({
@@ -166,8 +166,8 @@ export const refusedWants = message({
 });
 
 export const refusedTypes = message({
-  ja: '`import type`はビルドの前に消えるので、エラーになりません。`RouteRequest`のような型は、staticモードでも`@k8ordo/framework/server`から読めます。`import { type RouteRequest }`と書くとエラーになります。`verbatimModuleSyntax`の設定では、モジュールを読み込むimportとして残るためです。',
-  en: '`import type` is erased before the build sees it, so it passes. A type such as `RouteRequest` can be imported from `@k8ordo/framework/server` in static mode too. `import { type RouteRequest }` is refused, though: under `verbatimModuleSyntax` it stays behind as an import of the module.',
+  ja: '`import type`はビルドの前に消えるので、エラーになりません。`Cookies`のような型は、staticモードでも`@k8ordo/framework/server`から読めます。`import { type Cookies }`と書くとエラーになります。`verbatimModuleSyntax`の設定では、モジュールを読み込むimportとして残るためです。',
+  en: '`import type` is erased before the build sees it, so it passes. A type such as `Cookies` can be imported from `@k8ordo/framework/server` in static mode too. `import { type Cookies }` is refused, though: under `verbatimModuleSyntax` it stays behind as an import of the module.',
 });
 
 export const refusedBeyond = message({

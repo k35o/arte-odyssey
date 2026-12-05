@@ -260,7 +260,7 @@ shared    definePageState / defineLocalState / defineSessionState
           defineCookieState / defineMemoryState — no 'use client'
             ↓ import                              ↓ import
 server    listState.parseUrl(searchParams)     client    useAppState(def, ['q', 'page'])
-          density.parseCookies(request.cookies)          → [state, update]
+          density.parseCookies(cookies())                → [state, update]
           listState.href('/products', {...})
           RSC, Server Action
 ```
@@ -406,9 +406,8 @@ export function Shell({ children }: { children: ReactNode }) {
 - **One cookie per definition.** The values are one cookie named
   `k8ordo-state.<key>` (`cookieName`), holding the percent-encoded JSON of the
   declared fields. `parseCookies(cookies)` takes anything whose `get(name)`
-  returns a cookie's percent-decoded value — `request.cookies` in a page,
-  and in server mode `cookies()` in a guard, a route.ts or a Server Action
-  too — and salvages field by field like every other read: absent, corrupt
+  returns a cookie's percent-decoded value — in `@k8ordo/framework`'s
+  server mode, its `cookies()` — and salvages field by field like every other read: absent, corrupt
   or refused values land on their defaults. Next.js's `cookies()` gets a
   `{ name, value }` object, so hand it over as
   `density.parseCookies({ get: (name) => store.get(name)?.value })`, where

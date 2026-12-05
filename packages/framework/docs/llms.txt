@@ -5,14 +5,14 @@
 > `framework({ mode: 'static', site })` renders every route at build time into
 > files a static host serves, with no server, and
 > `framework({ mode: 'server' })` renders per request on a server. Switching
-> takes more than `mode`: towards server, drop `site` and `csp` (refused
-> there; the policy becomes a header a `guard.ts` writes) and run
+> takes more than `mode`: towards server, drop `site` (refused there; the
+> policy becomes a header signed with the answer's nonce) and run
 > `dist/server.js` or hand the handler to a host; towards static, add
 > `site`, give every parameter's directory a `paths.ts` (or its page a
-> `fallback.tsx`), and remove what static mode refuses and every read of the
-> `request` prop — a layout's `nonce()` from `/server` included. The
+> `fallback.tsx`), and remove what static mode refuses — every import of
+> `/server`, a layout's `cookies()` and `nonce()` included. The
 > route grammar, the boundaries and the handler stay the same. Pick `server` when the application needs the request — Server
-> Actions, `guard.ts`, the `request` prop, cookies, a page that exports
+> Actions, `guard.ts`, reading the request's cookies and headers, a page that exports
 > `search`, parameter values with no list rendered on the server (static
 > mode has only a `fallback.tsx`'s shell for those, drawn in the browser), a
 > `[...name]` directory — and `static` otherwise; static mode refuses all of those by name, in the
@@ -37,15 +37,19 @@
 > method it exports; static: written as the file its `GET` answers). Under
 > server mode a Server Action, a `guard.ts` and a `route.ts` end the request
 > with `redirect(href(…))` (a `303` from a guard or a `route.ts`) or, the
-> last two, `notFound()`, a `guard.ts` runs before whatever answers below it, `cookies()` reads and writes cookies, and a page
-> receives `request`. Under static mode a parameter's values come from a
+> last two, `notFound()`, a `guard.ts` runs before whatever answers below it, `cookies()` and `requestHeaders()` read the
+> request wherever it is answered — a page and a layout included — and
+> `cookies()` writes cookies from a guard, a `route.ts` or a Server Action
+> (a page that writes one is refused by name). Under static mode a parameter's values come from a
 > `paths.ts` in its directory (a function returning them, typed `Paths`,
 > run with the pages' own modules, applied to every route below it) —
 > beside a `fallback.tsx`, the values it does not return get a shell: the
 > layouts written as HTML, the page drawn in the browser from the URL, and a
 > `_redirects` (or `vercel()`'s routes) through which a host reaches it —
-> writes `404.html` and `sitemap.xml`, and puts a Content-Security-Policy in
-> a `<meta>` by hash (`csp`). Application code imports from `@k8ordo/framework`
+> writes `404.html` and `sitemap.xml`, and puts its Content-Security-Policy
+> in a `<meta>` by hash. Under either mode the framework writes a
+> Content-Security-Policy on every page that allows its own scripts and
+> nothing more, and `csp` adds to it. Application code imports from `@k8ordo/framework`
 > (the router's `href`, `notFound`, `PageProps`, …); `@k8ordo/router` is a
 > required peer but never named. Boundaries are React's own `'use client'`
 > with `server-only` modules barred from the client bundle, and the route
@@ -66,8 +70,8 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   browsers a build is aimed at (Baseline newly available, unless the config
   sets its own targets), the entries, the plugin's options —
   `reactCompiler` (React Compiler on the client components, which needs
-  `oxc-transform-react` installed), `headers` on every answer, and
-  static mode's `site` and `csp` — where a visitor's preference is kept
+  `oxc-transform-react` installed), `headers` on every answer, `csp`, and
+  static mode's `site` — where a visitor's preference is kept
   (look-only: `defineLocalState` and `inlineRead()`; one the server answers
   by: `defineCookieState` under server mode; the language: a plain cookie
   passed to `negotiateRequest` as `chosen`) — and testing: what answers a request
@@ -91,7 +95,12 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   once they have loaded; Server Components' stylesheets
   come before client components', a stylesheet once loaded stays, and an
   inline classic script in `<head>` is moved ahead of every stylesheet, so
-  a script that has to run before the first paint goes there),
+  a script that has to run before the first paint goes there), what the
+  framework places with nothing in the root layout (`@k8ordo/color-scheme`'s
+  script first in `<head>`, signed, and provider around everything, from a
+  `src/color-scheme.ts` exporting `colorScheme`, the root layout's `<html>`
+  hydrated with `suppressHydrationWarning`; `@k8ordo/ui`'s `ToastProvider`
+  when the application depends on it),
   `loading.tsx`, `route.ts` (methods and `405` under server
   mode, a file under static mode), the generated `.k8ordo/` files (the
   route table, and the `Register`s: the table's, `@k8ordo/i18n`'s when
@@ -107,8 +116,10 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
 - [Parameters](references/params.md): `params`, a
   `field.object({ … })` declaration — what each kind reads from a segment,
   the declarations along a stack each reading the pathname's strings (the
-  later one's value standing), a `locale` the locale set has becoming the
-  render's locale, a refused value a pathname the pattern does not answer; a
+  later one's value standing), a `[locale]` directory read with the locale
+  set's `locales.params` with nothing written (`href` filling it in with the
+  current locale), a `locale` the set has becoming the render's locale, a
+  refused value a pathname the pattern does not answer; a
   `[...name]` directory's read with `field.list(…)`, one refused segment
   refusing it — and, under static mode, `paths.ts`:
   the values of its directory's parameter (`Paths<Pattern>`, typed as a
@@ -147,13 +158,17 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   `Response` — a `401` — as it is),
   `responseHeaders()`, `cookies()` and its defaults, `waitUntil(promise)`
   for work that goes on after the answer (what it means, where it may be
-  called, a rejection logged once), and the read-only `request` a page
-  receives — a Server Component one: a route file that is a Client
-  Component is handed none.
-- [Content Security Policy](references/csp.md): `nonce()` in a header a
-  guard writes under server mode, in `style-src` too for the framework's
-  one `<style>`; the `csp` option, `scriptHash()` and
-  `colorSchemeScriptHash()` under static mode, and `connect-src` for the
+  called, a rejection logged once), and a page reading the request with
+  `cookies()` and `requestHeaders()` — refused by name when it writes a
+  cookie.
+- [Content Security Policy](references/csp.md): the policy the framework
+  writes on every page (`script-src` by the answer's nonce and
+  `'strict-dynamic'` under server mode, `'self'` and hashes in a `<meta>`
+  under static mode, `object-src` and `base-uri` `'none'`, `'unsafe-eval'`
+  under `vite dev`, styles left alone and the framework's one `<style>`
+  let in by nonce or hash where `csp` restricts them), what `csp` adds in either mode (laid over it
+  directive by directive; `responseHeaders()` refuses the header),
+  `scriptHash()` under static mode, and `connect-src` for the
   data a `fallback.tsx`'s shell fetches; an application's own pre-paint
   script (`inlineRead()`) as a `'use client'` component taking the nonce,
   its text hashed with `scriptHash()` for static mode.
@@ -194,12 +209,13 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
 
 ## Entry points
 
-- `@k8ordo/framework` — what application code imports, re-exported from
-  `@k8ordo/router` (which stays a peer, one copy): `href`,
+- `@k8ordo/framework` — what application code imports: `href`, the
+  router's with `[locale]` filled in by the current locale, and,
+  re-exported from `@k8ordo/router` (which stays a peer, one copy),
   `bindParams`, `notFound`, `isNotFound`, `usePathname`,
   `usePendingPathname`, `useMatch`, `matchPath`, `usePageView`,
   `normalizePathname`, `withBase`, and the types `PageProps`,
-  `LayoutProps`, `RouteContext`, `ErrorProps`, `BoundParams`,
+  `LayoutProps`, `RouteContext`, `ErrorProps`, `BoundParams`, `BoundHref`,
   `MatchablePattern`, `PageView`,
   `MatchOptions` and the `Registered*` types; and two
   types of its own, `Paths<Pattern>`, what a `paths.ts` exports by default,
@@ -212,16 +228,17 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
 - `@k8ordo/framework/vite` — `framework(options)` returns the Vite plugins;
   `options.mode` (`'static' | 'server'`) is required; the route files
   always live in `src/routes/`, and a key the mode does not take throws
-  as the config loads. Only with
-  `mode: 'static'`: `options.site`, required, the origin the site is
-  served from (no path) — the origin of every request the build makes, a
-  `route.ts`'s included, and of `sitemap.xml` — and
-  `options.csp` (directives → sources, `ContentSecurityPolicy`) is the
-  Content-Security-Policy written into each page's `<meta>`, first in
-  `<head>` after the `<meta charSet>`, with the hashes of the framework's own inline scripts on that
-  page added to `script-src` (or `default-src` made into it) and
-  `script-src-elem`; a policy with `'strict-dynamic'`, `frame-ancestors`,
-  `report-uri`, `report-to` or `sandbox` is refused. `FrameworkOptions` is
+  as the config loads. In either mode `options.csp` (directives → sources,
+  `ContentSecurityPolicy`) is laid over the Content-Security-Policy the
+  framework writes on every page — a header under server mode and `vite
+  dev`, a `<meta>` first in `<head>` after the `<meta charSet>` under
+  static mode, with the hashes of the framework's own inline scripts on that
+  page added to `script-src` and `script-src-elem`; under static mode a
+  `csp` with `'strict-dynamic'`, `frame-ancestors`, `report-uri`,
+  `report-to` or `sandbox` is refused. Only with `mode: 'static'`:
+  `options.site`, required, the origin the site is served from (no path)
+  — the origin of every request the build makes, a `route.ts`'s included,
+  and of `sitemap.xml`. `FrameworkOptions` is
   `StaticOptions | ServerOptions`. `scriptHash(text)` resolves to the CSP
   source, `'sha256-…'`, of an inline script of the application's — the
   text its `<script>` is given, a CR LF hashed as the LF the browser
@@ -250,7 +267,7 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   the second argument the built handler takes from a runtime that calls it;
   `Guard<P>` is the type of what a `guard.ts` default-exports
   (`({ request, params }) => Response | void`) and `GuardContext<P>` its
-  argument; `RouteRequest` is the type of the `request` prop.
+  argument.
 - `@k8ordo/framework/env` — `env`, the server's environment: what the
   `server` declaration `src/env.ts` exports read, read once as the request
   handler loads (`vite dev` and a static build read `.env` files too; a
@@ -303,13 +320,18 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   `^/posts/`).
 - `@k8ordo/framework/generated` — what the generated `.k8ordo/` files
   import (`defineRoutes`, `Register`, …). Not for code written by hand.
+- `@k8ordo/framework/testing` — `resetFramework()`: forgets what the
+  framework keeps on `globalThis` — the environment a dev server or a
+  static build handed the handler, and the pathname a document rendered for
+  another URL is hydrated as — for a test that starts either in its own
+  process.
 - `k8ordo generate` — the package's one command (its `bin`), run in the
   application's directory: resolves the Vite config there as `vite build`
   does and writes `.k8ordo/` as the build does when it begins, then stops —
   no environment built, no page rendered, no `paths.ts` read — so CI
   runs it before `tsc` without the data a build reads. A `routes/` with
   the problems the build names under
-  `routes/ is not a valid pathname space:` fails it the same way (exit
+  `framework: routes/ is not a valid pathname space:` fails it the same way (exit
   code 1), with nothing written. What `mode: 'static'` refuses on top of
   those — a `[...name]` directory, a `guard.ts`, a `route.ts` answering more than `GET`, a page
   reading `search`, an `export *`, a Server Action, whatever a `paths.ts`

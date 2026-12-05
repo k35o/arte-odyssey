@@ -8,8 +8,8 @@ export default defineConfig({
     framework({
       mode: 'server',
       // どの応答にも付く。ビルドのファイルは guard を通らないので、ファイルにも
-      // 要るものはここに書く。ページの Content-Security-Policy は guard.ts が
-      // nonce 付きで書き、同じ名前のこの値はそのまま残さない
+      // 要るものはここに書く。ページの Content-Security-Policy はフレームワークが
+      // nonce 付きで書き、同じ名前のこの値はページには付かない
       headers: {
         'Referrer-Policy': 'strict-origin-when-cross-origin',
         'Content-Security-Policy': "default-src 'none'",

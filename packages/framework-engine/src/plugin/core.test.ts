@@ -422,7 +422,7 @@ describe("the engine plugin's api", () => {
     try {
       const refused = apiAt(root).generate();
       await expect(refused).rejects.toThrow(
-        /^routes\/ is not a valid pathname space:\n/u,
+        /^framework: routes\/ is not a valid pathname space:\n/u,
       );
       await expect(refused).rejects.toThrow(
         /\n {2}routes\/button\.tsx: routes\/ holds only /u,

@@ -1,9 +1,9 @@
 'use client';
 
+import { href } from '@k8ordo/framework';
 import { Anchor } from '@k8ordo/ui';
 import type { FC, MouseEventHandler, PropsWithChildren } from 'react';
 
-import { href } from '../links';
 import type { SitePath } from '../links';
 
 type LocaleAnchorProps = PropsWithChildren<{
@@ -14,7 +14,7 @@ type LocaleAnchorProps = PropsWithChildren<{
 }>;
 
 /**
- * サイト内リンク。行き先は表のパターンで、ロケールは `links.ts` が束ねた
+ * サイト内リンク。行き先は表のパターンで、ロケールはフレームワークの
  * `href` が今のものを入れる。
  */
 export const LocaleAnchor: FC<LocaleAnchorProps> = ({

@@ -45,8 +45,24 @@ export const entriesList = [
     en: '`@k8ordo/framework/generated`: what the generated `.k8ordo/` files import. Code written by hand does not import it.',
   }),
   message({
+    ja: '`@k8ordo/framework/testing`：テストで使う`resetFramework()`です。',
+    en: '`@k8ordo/framework/testing`: `resetFramework()`, for tests.',
+  }),
+  message({
     ja: '`k8ordo generate`：パッケージのコマンドです。アプリのディレクトリで実行すると、Viteの設定から`.k8ordo/`を書き、ビルドはしません。',
     en: '`k8ordo generate`: the package’s command. Run in the application’s directory, it writes `.k8ordo/` from the Vite config and builds nothing.',
+  }),
+] as const;
+
+export const resetFrameworkSummary = message({
+  ja: 'フレームワークが`globalThis`に置く2つの値を消します。`vite dev`と静的ビルドがハンドラに渡す環境変数と、別のURLのために描いたHTMLをhydrateしている間に`@k8ordo/i18n`の文言が読むpathnameです。',
+  en: 'Forgets the two values the framework keeps on `globalThis`: the environment `vite dev` and a static build hand the handler, and the pathname `@k8ordo/i18n`’s messages read while HTML rendered for another URL is hydrated.',
+});
+
+export const resetFrameworkCaveats = [
+  message({
+    ja: 'dev serverや静的ビルドをテストのプロセスの中で動かしたときに、止めてから呼びます。動いているdev serverは、渡された値で答え続けます。',
+    en: 'Call it after a test that ran a dev server or a static build in its own process, once that has stopped: a dev server still running keeps answering with what it was handed.',
   }),
 ] as const;
 
@@ -76,8 +92,8 @@ export const frameworkSite = message({
 });
 
 export const frameworkCsp = message({
-  ja: 'staticモードだけ。各ページに書くContent-Security-Policyです。ディレクティブごとにソースの配列を渡します。ビルドがフレームワークのスクリプトのハッシュを足して、`<meta>`に書きます。アプリ自身のインラインスクリプトは、ハッシュをここに書いて許可します。アプリが書いたスクリプトのハッシュは`@k8ordo/framework/vite`の`scriptHash()`が、`@k8ordo/color-scheme`のスクリプトのハッシュは`colorSchemeScriptHash()`が返します。',
-  en: 'Static mode only. The Content-Security-Policy every page carries, as an array of sources per directive. The build adds the hashes of the framework’s scripts and writes it into a `<meta>`. The application’s own inline scripts are allowed by writing their hashes here: `scriptHash()` from `@k8ordo/framework/vite` returns the hash of a script the application writes, and `colorSchemeScriptHash()` that of the `@k8ordo/color-scheme` script.',
+  ja: 'フレームワークが各ページに書くContent-Security-Policyに足すものです。ディレクティブごとにソースの配列を渡し、フレームワークのポリシーにディレクティブごとに重ねます。staticモードでは、アプリ自身のインラインスクリプトは、そのハッシュをここに足して許します。アプリが書いたスクリプトのハッシュは、`@k8ordo/framework/vite`の`scriptHash()`が返します。',
+  en: 'What the application adds to the Content-Security-Policy the framework writes on every page, as an array of sources per directive, laid over the framework’s policy directive by directive. In static mode the application’s own inline scripts are allowed by adding their hashes here: `scriptHash()` from `@k8ordo/framework/vite` returns the hash of a script the application writes.',
 });
 
 export const frameworkReturns = message({
@@ -87,8 +103,8 @@ export const frameworkReturns = message({
 
 export const frameworkCaveats = [
   message({
-    ja: "`site`と`csp`は、どちらか1つでも`mode: 'server'`と一緒に書くと型エラーになります。",
-    en: "`site` or `csp` written beside `mode: 'server'` is a type error.",
+    ja: "`site`は、`mode: 'server'`と一緒に書くと型エラーになります。",
+    en: "`site` written beside `mode: 'server'` is a type error.",
   }),
   message({
     ja: 'ルートのファイルは常に`src/routes/`に置きます。置き場を変えるオプションはありません。',
@@ -147,11 +163,6 @@ export const filesDescription = message({
 export const pageDefault = message({
   ja: 'default export：そのディレクトリのURLで表示するページのコンポーネントです。`params`と`pathname`を受け取ります。',
   en: 'Default export: the page component for the directory’s URL. It receives `params` and `pathname`.',
-});
-
-export const pageRequest = message({
-  ja: "serverモードでは`request`（`RouteRequest`）も受け取ります。`'use client'`のファイルは受け取りません。",
-  en: "In server mode, it also receives `request`, a `RouteRequest`. A `'use client'` file does not.",
 });
 
 export const pageSchema = message({
@@ -275,8 +286,8 @@ export const rootLinkTail = message({
 });
 
 export const cookiesSummary = message({
-  ja: 'serverモードだけ。リクエストのCookieを読み書きします。`guard.ts`と`route.ts`、Server Actionの中で呼びます。',
-  en: 'Server mode only. Reads and writes the request’s cookies. Call it from a `guard.ts`, a `route.ts` or a Server Action.',
+  ja: 'serverモードだけ。リクエストのCookieを読み書きします。ページとレイアウトでは読むだけで、書くのは`guard.ts`と`route.ts`、Server Actionの中です。',
+  en: 'Server mode only. Reads and writes the request’s cookies. A page and a layout read them; a `guard.ts`, a `route.ts` and a Server Action write them too.',
 });
 
 export const cookiesGet = message({
@@ -309,8 +320,8 @@ export const cookiesCaveats = [
     en: 'Every write goes to the browser as a `Set-Cookie` on the response, whatever the response is.',
   }),
   message({
-    ja: 'ページの描画の中で呼ぶと、`cookies() belongs to what answers the request`のエラーになります。ページは`request.cookies`を読みます。',
-    en: 'Called while a page renders, it fails with `cookies() belongs to what answers the request`. A page reads `request.cookies` instead.',
+    ja: 'ページの描画の中で`set`や`delete`を呼ぶと、`cookies().set: a page is a render`で始まるエラーになります。',
+    en: 'Calling `set` or `delete` while a page renders fails with an error that starts `cookies().set: a page is a render`.',
   }),
 ] as const;
 
@@ -371,14 +382,14 @@ export const responseHeadersCaveats = [
 ] as const;
 
 export const requestHeadersSummary = message({
-  ja: 'serverモードだけ。リクエストのヘッダーを返します。`guard.ts`と`route.ts`、Server Actionの中で呼びます。引数しか受け取らないServer Actionで、ヘッダーを読むのに使います。',
-  en: 'Server mode only. Returns the headers the request arrived with. Call it from a `guard.ts`, a `route.ts` or a Server Action. It is how a Server Action, which receives only its arguments, reads the headers.',
+  ja: 'serverモードだけ。リクエストのヘッダーを返します。ページとレイアウト、`guard.ts`、`route.ts`、Server Actionの中で呼びます。',
+  en: 'Server mode only. Returns the headers the request arrived with. Call it from a page, a layout, a `guard.ts`, a `route.ts` or a Server Action.',
 });
 
 export const requestHeadersCaveats = [
   message({
-    ja: 'リクエストの外で呼ぶと`requestHeaders() needs a request`、ページの描画の中で呼ぶと`requestHeaders() belongs to what answers the request`のエラーになります。',
-    en: 'Outside a request it fails with `requestHeaders() needs a request`, and inside a page render with `requestHeaders() belongs to what answers the request`.',
+    ja: 'リクエストの外で呼ぶと`requestHeaders() needs a request`のエラーになります。',
+    en: 'Outside a request it fails with `requestHeaders() needs a request`.',
   }),
 ] as const;
 
@@ -480,21 +491,6 @@ export const guardRequest = message({
 export const guardParams = message({
   ja: 'そのディレクトリのパターンのパラメータで、URLの文字列のままです。`guard.ts`はどのレイアウトよりも上で動くので、宣言の型は付きません。',
   en: 'The parameters of the directory’s pattern, as the URL’s strings: a `guard.ts` runs above every layout, where no declaration has typed them.',
-});
-
-export const routeRequestSummary = message({
-  ja: 'serverモードだけ。ページとレイアウト、`not-found.tsx`が受け取る`request`の型です。どちらのフィールドも読むだけです。',
-  en: 'Server mode only. The type of the `request` a page, a layout and a `not-found.tsx` receive. Both fields are read-only.',
-});
-
-export const routeRequestHeaders = message({
-  ja: 'リクエストのヘッダーです。',
-  en: 'The request’s headers.',
-});
-
-export const routeRequestCookies = message({
-  ja: '`Cookie`ヘッダーを名前ごとに読み取ったMapです。同じ名前が2回あれば、最初の値を使います。',
-  en: 'The `Cookie` header parsed by name. When a name appears twice, the first value is used.',
 });
 
 export const redirectTargetSummary = message({

@@ -115,8 +115,8 @@ describe('a route file that is a Client Component, under a running server', () =
 
   beforeAll(async () => {
     // テストの下のビルドは React の開発版を束ね、開発版は Server Component が
-    // 受け取った props を DevTools のために payload へ書く。ルートレイアウトの
-    // request もそこに入るので、応答の本文は本番と同じビルドで読む
+    // 受け取った props を DevTools のために payload へ書く。応答の本文は本番と
+    // 同じビルドで読む
     vi.stubEnv('NODE_ENV', 'production');
     try {
       built = await buildFixture('client-routes', { mode: 'server' });

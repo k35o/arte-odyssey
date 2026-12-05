@@ -2,8 +2,8 @@
 
 Server mode only. What decides a request before a page renders, and what a
 page may read of it. Under `mode: 'static'` there is no request: the build
-refuses a `guard.ts` and any module importing `@k8ordo/framework/server`, and
-a page's types have no `request` — one that reads it anyway fails to build
+refuses a `guard.ts` and any module importing `@k8ordo/framework/server`,
+which is where the request is read from
 ([What static mode refuses](../GUIDE.md#what-static-mode-refuses)).
 
 ## Guards
@@ -90,7 +90,8 @@ Action a `POST` carries.
 ## Cookies
 
 `cookies()` is the request's cookies, to read and to write, from a
-`guard.ts`, a `route.ts` or a Server Action:
+`guard.ts`, a `route.ts` or a Server Action, and to read from a layout or a
+page:
 
 ```ts
 import { cookies } from '@k8ordo/framework/server';
@@ -120,10 +121,15 @@ RFC 6265's token characters throws.
 `delete` takes the `path` and `domain` the cookie was set with
 (`CookieScope`), since those are what a browser keys it by.
 
-A page never writes a cookie: it reads `request.cookies` from its props —
+A page never writes a cookie. It reads them with the same `cookies()` —
 the cookies the request carried, with what the guards and a Server Action
 wrote earlier in the same request, so a write is seen by the render that
-answers it.
+answers it — and `set` or `delete` there throws, naming where the write
+belongs:
+
+```
+cookies().set: a page is a render, and a render does not write the response — set the cookie "theme" from a guard.ts, a route.ts or a Server Action
+```
 
 ## Work after the answer
 
@@ -177,19 +183,20 @@ hands it its own `waitUntil`: [Running the build](deploy.md#running-the-build),
 
 ## Reading the request
 
-A page and a layout receive `request` beside `params` and `pathname`: the
-headers as they arrived, and the cookies by name — what the request carried,
-with what a guard or a Server Action wrote earlier in the same request —
-both read-only.
+A layout and a page read the request as a guard, a `route.ts` and a Server
+Action do: `requestHeaders()` is the headers as they arrived, and
+`cookies()` the cookies by name — what the request carried, with what a
+guard or a Server Action wrote earlier in the same request.
 
 ```tsx
 // src/routes/layout.tsx
 import type { LayoutProps } from '@k8ordo/framework';
+import { requestHeaders } from '@k8ordo/framework/server';
 
 import { Analytics } from '../components/analytics';
 
-export default function RootLayout({ children, request }: LayoutProps<'/'>) {
-  const optedOut = request.headers.get('sec-gpc') === '1';
+export default function RootLayout({ children }: LayoutProps<'/'>) {
+  const optedOut = requestHeaders().get('sec-gpc') === '1';
   return (
     <html lang="en">
       <body>
@@ -201,42 +208,35 @@ export default function RootLayout({ children, request }: LayoutProps<'/'>) {
 }
 ```
 
-`PageProps` and `LayoutProps` carry `request` because the generated
-`.k8ordo/register.gen.ts` says this mode has one; `RouteRequest` from
-`@k8ordo/framework/server` is its type, for a component further down that
-takes it as a prop.
+A preference kept in a `@k8ordo/state` cookie state is not read here at
+all: the framework seeds every page's states with the request's cookies
+that a cookie state wrote, and only those, so `useAppState(density)`
+renders the visitor's value from the first render, without a flash of the
+default. A guard, a `route.ts` or a Server Action reads it with
+`density.parseCookies(cookies())`. The header the layout reads is Global
+Privacy Control's `Sec-GPC`, which decides whether the page carries an
+analytics script at all.
 
-A route file that is itself a Client Component — a `'use client'`
-`page.tsx`, `layout.tsx` or `not-found.tsx`, or one whose default export
-comes from such a module — receives no `request`. Its props are written into
-the page for the browser to render it with, and what the request carried is
-not the browser's to read: a cookie kept from scripts, a header a proxy
-added. The types cannot tell such a file apart, so `PageProps` and
-`LayoutProps` still carry the field there, and reading it finds `undefined`.
-Read the request in a Server Component and hand a client component the
-values it needs: `request` handed over whole is written into the page whole.
+`cookies()` and `requestHeaders()` are read in a Server Component. A client
+component imports neither —
+its props are written into the page for the browser to render it with, and
+what the request carried is not the browser's to read: a cookie kept from
+scripts, a header a proxy added. Read the request in a Server Component and
+hand a client component the values it needs.
 
-A preference kept in a `@k8ordo/state` cookie state needs no such handing:
-the framework seeds every page's states with the request's cookies that a
-cookie state wrote, and only those, so `useAppState(density)` renders the
-visitor's value from the first render, without a flash of the default. A
-guard, a `route.ts` or a Server Action reads it with
-`density.parseCookies(cookies())`. The header the layout reads is
-Global Privacy Control's `Sec-GPC`, which decides whether the page carries
-an analytics script at all.
+Nothing lets a page write to the response — no status, no `Set-Cookie`, no
+header — because a page is a render, and a render that answered the request
+would be a second handler. What the response carries beyond the page is
+decided before it renders, in a `guard.ts`, or by the Server Action a
+`POST` carries; `cookies()` there is what writes a cookie, and
+`responseHeaders()` a header.
 
-Nothing lets a page write to the response — no status, no `Set-Cookie` —
-because a page is a render, and a render that answered the request would be
-a second handler. What the response carries beyond the page is decided before
-it renders, in a `guard.ts`, or by the Server Action a `POST` carries;
-`cookies()` there is what writes a cookie.
+Under `mode: 'static'` there is no request to read: the build refuses a
+module importing `@k8ordo/framework/server`, so a page that reads one fails
+to build when the application is built into files. The search is not here
+either — it is `@k8ordo/state`'s, read in the browser, or handed to a page
+that exports `search` ([The search](boundaries.md#the-search)).
 
-The field exists only under this mode: the generated `Page` and `Layout`
-types carry it here and not under `mode: 'static'`, so a page that reads it
-fails to type-check when the application is built into files, where there is
-no request to read. The search is not here either — it is `@k8ordo/state`'s,
-read in the browser, or handed to a page that exports `search`
-([The search](boundaries.md#the-search)).
-
-A Content-Security-Policy with a nonce is written from a guard too:
-[Content Security Policy](csp.md#server-mode-a-nonce-per-answer).
+A guard writes no Content-Security-Policy: the framework writes it on every
+page, and `responseHeaders()` refuses one
+([Content Security Policy](csp.md#what-the-application-adds)).

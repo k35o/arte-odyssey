@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const description = message({
-  ja: '訪問者が選んだ配色をlocalStorageに保存し、OSの設定と合わせて`<html>`の`dark`クラスに反映するReactのダークモードです。ルートレイアウトの`<head>`に置くスクリプトが、最初の描画の前に`dark`クラスを付けます。そのあとはプロバイダが、OSの設定や保存した選択の変化に合わせてクラスを更新します。',
-  en: 'React dark mode that stores the visitor’s choice in localStorage, resolves it against the OS setting, and puts the `dark` class on `<html>`. A script in the root layout’s `<head>` sets the `dark` class before the first paint, and a provider updates it when the OS setting or the saved preference changes.',
+  ja: '訪問者が選んだ配色をlocalStorageに保存し、OSの設定と合わせて`<html>`の`dark`クラスに反映するReactのダークモードです。`<head>`に置くスクリプトが、最初の描画の前に`dark`クラスを付けます。そのあとはプロバイダが、OSの設定や保存した選択の変化に合わせてクラスを更新します。',
+  en: 'React dark mode that stores the visitor’s choice in localStorage, resolves it against the OS setting, and puts the `dark` class on `<html>`. A script in `<head>` sets the `dark` class before the first paint, and a provider updates it when the OS setting or the saved preference changes.',
 });
 
 export const tagline = message({

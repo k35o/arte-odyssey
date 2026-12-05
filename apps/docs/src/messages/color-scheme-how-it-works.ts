@@ -81,8 +81,8 @@ export const positionOrder = message({
 });
 
 export const positionHead = message({
-  ja: '`ColorSchemeScript`を`<head>`に置くのは、どのスタイルシートよりも前で実行するためです。Reactは、持ち上げたスタイルシートを`<head>`の中でレイアウトの子より前に書きます。`@k8ordo/framework`は、`<head>`のインラインスクリプトをそのスタイルシートの前へ移します。上は、そうして送られる`<head>`です。',
-  en: '`ColorSchemeScript` goes in `<head>` so that it runs ahead of every stylesheet. React writes the stylesheets it hoists into `<head>` before the layout’s own children, and `@k8ordo/framework` moves the head’s inline scripts in front of them. Above is the `<head>` that is then sent.',
+  ja: '`ColorSchemeScript`を`<head>`に置くのは、どのスタイルシートよりも前で実行するためです。Reactは、持ち上げたスタイルシートを`<head>`の中でレイアウトの子より前に書きます。`@k8ordo/framework`は、自分で置くこのスクリプトを`<head>`のインラインスクリプトとスタイルシートのどれよりも前に書きます。上は、そうして送られる`<head>`です。',
+  en: '`ColorSchemeScript` goes in `<head>` so that it runs ahead of every stylesheet. React writes the stylesheets it hoists into `<head>` before the layout’s own children, and `@k8ordo/framework`, which places this script itself, writes it ahead of them and of the head’s other inline scripts. Above is the `<head>` that is then sent.',
 });
 
 export const positionHydration = message({
@@ -225,8 +225,8 @@ export const nonGuaranteeMarkup = message({
 });
 
 export const nonGuaranteeCsp = message({
-  ja: 'CSPがインラインスクリプトを止めると、ハイドレーションまで`<html>`に`dark`クラスは付きません。`theme-color`の`meta`は書かれないままです。nonceかハッシュは、アプリがポリシーに書きます。',
-  en: 'If a CSP blocks the inline script, `<html>` gets no `dark` class until hydration, and no `theme-color` `<meta>` is ever written. The application puts the nonce or the hash in its policy.',
+  ja: 'CSPがインラインスクリプトを止めると、ハイドレーションまで`<html>`に`dark`クラスは付きません。`theme-color`の`meta`は書かれないままです。`@k8ordo/framework`の外では、nonceかハッシュをアプリがポリシーに書きます。',
+  en: 'If a CSP blocks the inline script, `<html>` gets no `dark` class until hydration, and no `theme-color` `<meta>` is ever written. Outside `@k8ordo/framework`, the application puts the nonce or the hash in its policy.',
 });
 
 export const nonGuaranteePosition = message({

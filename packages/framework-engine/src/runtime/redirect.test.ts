@@ -32,7 +32,7 @@ describe('redirect', () => {
         redirect('/talks'),
       ),
     ).toThrow(
-      'redirect() ends what answers the request, and a page is a render — redirect from a guard.ts, a route.ts or a Server Action, or answer the URL with a redirect.ts (it was asked for /talks)',
+      'redirect: it ends what answers the request, and a page is a render — redirect from a guard.ts, a route.ts or a Server Action, or answer the URL with a redirect.ts (it was asked for /talks)',
     );
   });
 });
@@ -98,7 +98,7 @@ describe('resolveRedirects', () => {
   it('refuses a target that names a rest param as one segment', () => {
     const redirectFor = resolveRedirects({ '/old/:path+': '/new/:path' });
     expect(() => redirectFor('/old/:path+', pathnameOf('/old/a/b'))).toThrow(
-      'redirect target "/new/:path" needs a value for ":path"',
+      'redirect.ts: the target "/new/:path" needs a value for ":path"',
     );
   });
 

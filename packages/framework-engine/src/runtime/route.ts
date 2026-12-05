@@ -89,7 +89,7 @@ export const runRoute = async (
   }
   if (!(response instanceof Response)) {
     throw new TypeError(
-      `a route.ts ${context.request.method} answers with a Response, and this one returned something else`,
+      `route.ts: ${context.request.method} answers with a Response, and this one returned something else`,
     );
   }
   // 本文は答えたあとに読まれる。そこから waitUntil() を呼べるよう、この

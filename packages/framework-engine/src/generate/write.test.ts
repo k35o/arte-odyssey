@@ -505,7 +505,7 @@ describe('reading the application', () => {
     try {
       const routesDir = path.join(root, 'src/routes');
       await expect(scanRoutes(routesDir)).rejects.toThrow(
-        `the route files live in src/routes/, and ${routesDir} does not exist`,
+        `framework: the route files live in src/routes/, and ${routesDir} does not exist`,
       );
     } finally {
       await rm(root, { recursive: true, force: true });
@@ -538,7 +538,7 @@ describe('reading the application', () => {
           mode: 'server',
         }),
       ).rejects.toThrow(
-        `${path.join(root, 'package.json')} is not JSON, so which packages the application depends on cannot be read`,
+        `framework: ${path.join(root, 'package.json')} is not JSON, so which packages the application depends on cannot be read`,
       );
     } finally {
       await rm(root, { recursive: true, force: true });

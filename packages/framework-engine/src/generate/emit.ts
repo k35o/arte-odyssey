@@ -196,13 +196,31 @@ export const unreachableRoutes = (tree: RouteDir): Problem[] => {
 export type EmitOptions = {
   /** Import specifier prefix for the route files, e.g. `./routes`. */
   readonly importPrefix: string;
-  /** Whether a page receives the request: only a running server has one. */
+  /** Whether the shells and paths.ts files are compiled in: a build into files. */
   readonly mode?: Mode;
   /** Route files (relative to the routes root) that export a `params` declaration. */
   readonly withParams?: ReadonlySet<string>;
   /** Pages (relative to the routes root) that export a `search` url declaration. */
   readonly withSearch?: ReadonlySet<string>;
+  /**
+   * The module exporting the application's locale set as `locales`, from
+   * the generated file, e.g. `../src/i18n`: a `[locale]` directory is then
+   * declared by its `params`. Absent without one.
+   */
+  readonly localesModule?: string | null;
 };
+
+/**
+ * What stands for `locales.params` among the declarations along a stack:
+ * the one a `[locale]` directory gets from the locale set, as if its layout
+ * exported it. Not a path, so no route file can be named it.
+ */
+const LOCALE_DECLARATION = '\0[locale]';
+/** The name the generated table gives it. */
+const LOCALE_PARAMS = 'i18n_locale_params';
+
+/** The directory the locale set declares: `[locale]`. */
+const LOCALE_KEY = '/:locale';
 
 /** What holds a route.ts's or a redirect.ts's place in the table. */
 const ANSWERED = 'answered';
@@ -211,7 +229,6 @@ const ANSWERED = 'answered';
  * the application installs the router, but only ever names the framework.
  */
 const GENERATED_FROM = `${FRAMEWORK}/generated`;
-const ROUTE_REQUEST_FROM = `${FRAMEWORK}/server`;
 
 const I18N = '@k8ordo/i18n';
 
@@ -331,6 +348,7 @@ type Belief = {
 const beliefs = (
   tree: RouteDir,
   withParams: ReadonlySet<string>,
+  localeDeclared: boolean,
 ): Map<string, Belief> => {
   const found = new Map<string, Belief>();
   const walk = (
@@ -340,10 +358,16 @@ const beliefs = (
   ): void => {
     const here = dir.kind === 'root' ? '' : prefix;
     const own = here === '' ? '/' : here;
+    // [locale] は、そのレイアウトが locales.params を export したのと同じに読む。
+    // paths.ts はその値を問われる側なので、上の段の宣言（inherited）だけを受け取る
+    const declared =
+      localeDeclared && dir.kind === 'param' && dir.key === LOCALE_KEY
+        ? [...inherited, LOCALE_DECLARATION]
+        : inherited;
     const layoutDeclarations =
       dir.layout !== null && withParams.has(dir.layout)
-        ? [...inherited, dir.layout]
-        : inherited;
+        ? [...declared, dir.layout]
+        : declared;
     if (dir.layout !== null) {
       found.set(dir.layout, {
         pattern: own,
@@ -520,7 +544,15 @@ export const emitRoutesModule = (
   const withParams = options.withParams ?? new Set<string>();
   const withSearch = options.withSearch ?? new Set<string>();
 
-  const byFile = beliefs(tree, withParams);
+  const localesModule = options.localesModule ?? null;
+  const byFile = beliefs(tree, withParams, localesModule !== null);
+  const nameOfDeclaration = (declaration: string): string =>
+    declaration === LOCALE_DECLARATION
+      ? LOCALE_PARAMS
+      : declarationName(namer.take(declaration));
+  const declaresLocale = [...byFile.values()].some(({ declarations }) =>
+    declarations.includes(LOCALE_DECLARATION),
+  );
   const asserted = new Map<string, string>();
   // Per page pattern (and route.ts), what the handler runs before it
   // answers: the declarations of the layouts above it that declared one, then its
@@ -539,7 +571,7 @@ export const emitRoutesModule = (
     const value = valueOf(file);
     const layouts = belief.declarations
       .filter((declaration) => declaration !== file)
-      .map((declaration) => declarationName(namer.take(declaration)));
+      .map(nameOfDeclaration);
     if (belief.kind === 'layout') {
       asserted.set(value, `Layout<'${belief.pattern}'>`);
     } else if (belief.kind === 'error') {
@@ -618,9 +650,7 @@ export const emitRoutesModule = (
       `${pad(1)}Checked<Loaded<typeof ${namer.take(file)}>['default'], Paths<'${pattern}'>>,`,
   );
   const layoutDeclarationsOf = (file: string): string[] =>
-    (byFile.get(file) as Belief).declarations.map((layout) =>
-      declarationName(namer.take(layout)),
-    );
+    (byFile.get(file) as Belief).declarations.map(nameOfDeclaration);
   // 隣り合うルートグループの paths.ts は 1 つのパターンを分け合い、上のレイアウトが
   // 違えば受け取るものも違う。Paths<Pattern> はパターンでしか引けないので、並びごとの
   // タプルの合併にして、どの paths.ts が受け取るものより狭い型にもしない
@@ -654,11 +684,6 @@ export const emitRoutesModule = (
     );
   const hasRoutes = routeFiles.length > 0;
   const hasError = [...asserted.values()].includes('ErrorComponent');
-  // Under a running server a page also receives the request; a build into
-  // files has no request to hand over, so the field is absent — a page that
-  // reads it fails to type-check under mode: 'static' rather than at run time.
-  const withRequest = options.mode === 'server';
-  const requestLine = withRequest ? ['  request: RouteRequest;'] : [];
   const specifier = (file: string): string =>
     `'${options.importPrefix}/${file.replace(/\.[jt]sx?$/u, '')}'`;
   const importLines = [...namer.names]
@@ -700,10 +725,12 @@ export const emitRoutesModule = (
     `import type { ComponentType${hasLayout ? ', ReactNode' : ''} } from 'react';`,
     '',
     ...(importLines.length > 0 ? [...importLines, ''] : []),
-    ...(withRequest
+    ...(localesModule !== null && declaresLocale
       ? [
-          '// What a page may read of the request, under a running server only.',
-          `import type { RouteRequest } from '${ROUTE_REQUEST_FROM}';`,
+          '// [locale] is read with the locale set src/i18n.ts declares.',
+          `import { locales as i18n_locales } from '${localesModule}';`,
+          '',
+          `const ${LOCALE_PARAMS} = i18n_locales.params;`,
           '',
         ]
       : []),
@@ -728,7 +755,6 @@ export const emitRoutesModule = (
     '  {',
     '    params: ParsedParams<P, S>;',
     '    pathname: string;',
-    ...requestLine.map((line) => `  ${line}`),
     '  } & Q',
     '>;',
     ...(hasLayout
@@ -736,7 +762,6 @@ export const emitRoutesModule = (
           'type Layout<P extends string> = ComponentType<{',
           '  params: ParamsOf<P>;',
           '  pathname: string;',
-          ...requestLine,
           '  children: ReactNode;',
           '}>;',
         ]
@@ -966,8 +991,6 @@ export type RegisterOptions = {
     readonly server: boolean;
     readonly client: boolean;
   } | null;
-  /** Whether a route file receives the request: only a running server has one. */
-  readonly mode?: Mode;
 };
 
 const ENV_ENTRY = `${FRAMEWORK}/env`;
@@ -1020,11 +1043,6 @@ const envLines = (env: NonNullable<RegisterOptions['envModule']>): string[] => [
 export const emitRegisterModule = (options: RegisterOptions): string => {
   const localesModule = options.localesModule ?? null;
   const envModule = options.envModule ?? null;
-  // Under a running server a route file also receives the request, and
-  // `PageProps` / `LayoutProps` from the router learn it from here — so a
-  // page that reads it compiles under mode: 'server' and not under a build
-  // into files.
-  const withRequest = options.mode === 'server';
   const lines = [
     bannerFrom(
       'routes/',
@@ -1033,9 +1051,6 @@ export const emitRegisterModule = (options: RegisterOptions): string => {
     ),
     '',
     `import type { ParsedParamsMap } from '${GENERATED_FROM}';`,
-    ...(withRequest
-      ? [`import type { RouteRequest } from '${ROUTE_REQUEST_FROM}';`]
-      : []),
     ...(localesModule === null
       ? []
       : [`import type { LocaleOf } from '${I18N}';`]),
@@ -1061,12 +1076,12 @@ export const emitRegisterModule = (options: RegisterOptions): string => {
     '    pathsParams: ParsedParamsMap<PathsDeclarations>;',
     '    // A page that exports `search` receives what it reads.',
     '    search: SearchReads;',
-    ...(withRequest
-      ? [
-          '    // A route file receives the request: this is a running server.',
-          '    request: RouteRequest;',
-        ]
-      : []),
+    ...(localesModule === null
+      ? []
+      : [
+          '    // href fills [locale] with the current locale.',
+          '    boundParams: { locale: LocaleOf<typeof locales> };',
+        ]),
     '  }',
     '}',
   ];

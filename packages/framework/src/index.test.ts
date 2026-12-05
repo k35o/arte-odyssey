@@ -44,6 +44,14 @@ const WITHHELD: Readonly<Record<string, string>> = {
     'a building block of BoundParams and RegisteredParams, which are re-exported',
 };
 
+/**
+ * What the router exports and `@k8ordo/framework` exports a version of its
+ * own of, each with the reason.
+ */
+const REPLACED: Readonly<Record<string, string>> = {
+  href: 'fills [locale] with the current locale, so a framework application binds no locale itself',
+};
+
 /** The names a module exports, types included, by the module they come from. */
 const exportsOf = async (
   file: string,
@@ -75,20 +83,24 @@ describe('the root entry', () => {
     )
       .filter(({ from }) => from === '@k8ordo/router')
       .map(({ name }) => name);
-    const decided = new Set([...reexported, ...Object.keys(WITHHELD)]);
+    const notReexported = { ...WITHHELD, ...REPLACED };
+    const decided = new Set([...reexported, ...Object.keys(notReexported)]);
     expect(router.filter((name) => !decided.has(name))).toStrictEqual([]);
     // 出さないと決めたものを出していない。一覧が古い名前を抱えてもいない
-    expect(reexported.filter((name) => name in WITHHELD)).toStrictEqual([]);
+    expect(reexported.filter((name) => name in notReexported)).toStrictEqual(
+      [],
+    );
     expect(
-      Object.keys(WITHHELD).filter((name) => !router.includes(name)),
+      Object.keys(notReexported).filter((name) => !router.includes(name)),
     ).toStrictEqual([]);
   });
 
-  it('exports nothing of the router’s own making — only the types a paths.ts and a redirect.ts are written against', async () => {
+  it('exports nothing of the router’s own making — only its own href and the types a paths.ts and a redirect.ts are written against', async () => {
     const own = (
       await exportsOf(fileURLToPath(new URL('index.ts', import.meta.url)))
     ).filter(({ from }) => from !== '@k8ordo/router');
     expect(own).toStrictEqual([
+      { name: 'href', from: '@k8ordo/framework-engine/links' },
       { name: 'RedirectTarget', from: '@k8ordo/framework-engine/redirect' },
       { name: 'Paths', from: './paths-type' },
     ]);

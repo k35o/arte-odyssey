@@ -68,26 +68,40 @@ export default function HomePage() {
   );
 }`;
 
-const LAYOUT = `import type { LayoutProps } from '@k8ordo/framework';
+const LAYOUT = `import { field } from '@k8ordo/field';
+import type { LayoutProps } from '@k8ordo/framework';
 
-import { LocaleShell } from '../../components/locale-shell';
-import { locales } from '../../i18n';
+import { ShopShell } from '../../components/shop-shell';
 
-export const { params } = locales;
+export const params = field.object({
+  shop: field.enum(['tokyo', 'osaka']),
+});
 
-export default function LocaleLayout({
+export default function ShopLayout({
+  params: { shop },
   children,
-}: LayoutProps<'/:locale'>) {
-  return <LocaleShell>{children}</LocaleShell>;
+}: LayoutProps<'/:shop'>) {
+  return <ShopShell shop={shop}>{children}</ShopShell>;
 }`;
 
 const SHELL = `'use client';
 
-import { ToastProvider } from '@k8ordo/ui';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 
-export function LocaleShell({ children }: { children: ReactNode }) {
-  return <ToastProvider>{children}</ToastProvider>;
+type Props = { shop: string; children: ReactNode };
+
+export function ShopShell({ shop, children }: Props) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div data-shop={shop}>
+      <button onClick={() => setOpen(!open)} type="button">
+        Cart
+      </button>
+      {open ? <aside>…</aside> : null}
+      {children}
+    </div>
+  );
 }`;
 
 const BROWSER = `'use client';
@@ -198,14 +212,14 @@ export default function FrameworkBoundariesPage() {
           callouts={{ 6: t.shellSchemaCallout() }}
           code={LAYOUT}
           lang="tsx"
-          marks={{ 6: 'highlight', 11: 'highlight' }}
-          title="src/routes/[locale]/layout.tsx"
+          marks={{ 6: 'highlight', 14: 'highlight' }}
+          title="src/routes/[shop]/layout.tsx"
         />
         <CodeBlock
           code={SHELL}
           lang="tsx"
           marks={{ 1: 'highlight' }}
-          title="src/components/locale-shell.tsx"
+          title="src/components/shop-shell.tsx"
         />
         <p>
           <Rich>{t.shellWhy()}</Rich>

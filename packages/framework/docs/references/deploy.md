@@ -787,17 +787,19 @@ Declared once, they are sent wherever the application runs:
 | Vercel, with `vercel()`                | a route ahead of every other, in either mode                                        |
 | Netlify, Cloudflare, under static mode | `dist/client/_headers`, a rule for `/*`, your own `public/_headers` kept after it   |
 
-A value that differs between `vite dev` and the build — a
-`Content-Security-Policy` that allows `'unsafe-eval'` only in development —
-is the config's to decide: `defineConfig(({ command }) => …)` says which of
-the two is running.
+A value that differs between `vite dev` and the build is the config's to
+decide: `defineConfig(({ command }) => …)` says which of the two is
+running. A page's `Content-Security-Policy` is not one of these: the
+framework writes it, `'unsafe-eval'` under `vite dev` included
+([Content Security Policy](csp.md)).
 
 - **An answer's own header wins.** Under server mode a header a `guard.ts`
   or a `route.ts` set under the same name is left as it was set: declare a
-  `Content-Security-Policy` for the files, and the pages keep the one their
-  guard writes with a `nonce()`. Vercel is the one place not to rely on
-  that — which of a route's header and a function's it sends is Vercel's to
-  decide — so do not declare a name there that a guard also writes.
+  `Content-Security-Policy` for the files, and the pages keep the one the
+  framework writes with the answer's nonce. Vercel is the one place not to
+  rely on that — which of a route's header and a function's it sends is
+  Vercel's to decide — so do not declare a name there that the function also
+  writes.
 - **No `Cache-Control`.** It would reach every file, those under `assets/`
   among them, and every page.
 - **Every path, or the host's own means.** A header for some paths only is
@@ -877,5 +879,5 @@ The base has to be a path from the root. A relative base (`./`) or another
 origin says nothing about which URL is which page, and the build refuses it:
 
 ```
-k8ordo serves its pages under Vite's base, so base has to be a path from the root, like '/docs/' — got './'
+framework: the pages are served under Vite's base, so base has to be a path from the root, like '/docs/' — got './'
 ```

@@ -95,8 +95,8 @@ export const shellWhy = message({
 });
 
 export const shellChildren = message({
-  ja: 'サーバーで描画した`children`は、JSXとしてClient Componentに渡せます。このサイトの`[locale]`のレイアウトも、この形です。',
-  en: 'The `children` rendered on the server are passed to the Client Component as JSX. This site’s `[locale]` layout is written this way.',
+  ja: 'サーバーで描画した`children`は、JSXとしてClient Componentに渡せます。',
+  en: 'The `children` rendered on the server are passed to the Client Component as JSX.',
 });
 
 export const browserTitle = message({

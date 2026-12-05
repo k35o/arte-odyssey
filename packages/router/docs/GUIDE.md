@@ -794,11 +794,9 @@ typed by the declarations the framework read (the generated `Register`
 carries them), plus `search` for a page that exports `search` (typed by what
 it reads), and `LayoutProps<'/products'>` adds `children` — with `params`
 left as strings whatever the declarations say, since `not-found.tsx` renders
-under a layout whether or not its declarations accepted. In server mode the generated `Register` also carries
-the `request`, so both types gain `request` there and a page that reads it
-fails to type-check under a build into files. The types cannot tell a route
-file that is a Client Component apart: the framework hands such a file no
-`request`, whatever its props say. A route file writes its props with these
+under a layout whether or not its declarations accepted. Neither carries the
+request: a route file reads it through the framework's `cookies()` and
+`requestHeaders()`. A route file writes its props with these
 two, never inline, so the pattern is named once and the declarations say the
 rest; the generated table checks them at the import too. `PageProps` takes a
 pattern the table has a page at, and `LayoutProps` any pattern, a layout's

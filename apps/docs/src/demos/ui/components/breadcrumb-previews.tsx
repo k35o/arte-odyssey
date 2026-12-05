@@ -1,8 +1,7 @@
 'use client';
 
+import { href } from '@k8ordo/framework';
 import { Breadcrumb } from '@k8ordo/ui';
-
-import { href } from '../../../links';
 
 import styles from './breadcrumb-previews.module.css';
 

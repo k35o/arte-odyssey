@@ -37,7 +37,7 @@ are read before the page renders. Each reads the strings the pathname carried,
 not what a declaration before it read, and what it read replaces them, so of
 two that declare one param the later one's value is what the page receives.
 `PageProps<'/products/:id'>` is those props by the pattern — `params` typed by
-the declarations, and `pathname`, plus `request` under `mode: 'server'` — read
+the declarations, and `pathname` — read
 from the generated `Register`, and the one way a route file's props are
 written; `LayoutProps` is a layout's, and the generated table checks both
 where it uses the component. A param the pattern names is never
@@ -76,7 +76,7 @@ params: a route file exports an object as params, which takes field.object({ …
 ```
 
 The export is found by parsing the file, so any spelling of it counts —
-`export const { params } = locales`, which takes a declaration made
+`export const { params } = shared`, which takes a declaration made
 elsewhere, included — and the words inside a
 string or a comment do not. The generated table checks each declaration
 against its file's pattern, and only loosely: on a pattern that has params, a
@@ -92,8 +92,17 @@ has to be a client component keeps its declaration in a Server Component
 One param name means more than its value: a `locale` that the application's
 locale set (`src/i18n.ts`, `@k8ordo/i18n`) has becomes the current locale for
 the pattern that answered — its render, its guards and the Server Action a
-`POST` carries. `@k8ordo/i18n`'s `locales.params` is that declaration,
-written once.
+`POST` carries. The framework declares `[locale]` itself: when
+`src/i18n.ts` exports `locales`, a `[locale]` directory is read with
+`locales.params`, as if its layout exported it, before any declaration a
+route file below it exports. No route file writes it, and a `[locale]`
+directory needs no layout for it; `/fr/…` is a pathname the patterns below
+do not answer. `PageProps` types `params.locale` as the set's locales, and
+`href` from `@k8ordo/framework` fills it in with the current locale, so a
+link to the page on screen's locale gives none
+(`href('/:locale/posts/:id', { id })`), and one to another locale gives it
+(`href('/:locale', { locale: 'en' })`). Without a locale set, `[locale]` is
+an ordinary parameter.
 
 **A refused param is a pathname the pattern does not answer.** `/products/shoes`
 does not become a page that renders with `NaN`; the walk goes on to whatever
@@ -543,9 +552,9 @@ it ([What the build refuses](routing.md#what-the-build-refuses)).
 **A shell reads only the layouts' declarations.** There is no value for the
 page's `params` to read, so it is never read for a shell; the
 declarations of the layouts above are, over the parameters the location
-fills. A declaration whose work has to reach the shell belongs on a layout —
-`@k8ordo/i18n`'s, whose accepted locale the shell's messages are rendered in,
-on `[locale]/layout.tsx` (`export const { params } = locales;`). A
+fills. A declaration whose work has to reach the shell belongs on a layout.
+`[locale]`'s is read as a layout's is, so the shell's messages render in
+the locale the location fills. A
 layout declaration that refuses a value a `paths.ts` above the shell returned
 stops the build:
 

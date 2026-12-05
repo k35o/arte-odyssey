@@ -81,7 +81,7 @@ export const readEnv = (
 ): EnvRead => {
   if (!isDeclaration(declaration)) {
     return {
-      problem: `${ENV_MODULE} exports ${side}, which is not a declaration — it takes field.object({ … }) from '@k8ordo/field'`,
+      problem: `${ENV_MODULE}: it exports ${side}, which is not a declaration — it takes field.object({ … }) from '@k8ordo/field'`,
     };
   }
   const refused = Object.entries(declaration.fields).flatMap(
@@ -102,13 +102,13 @@ export const readEnv = (
   );
   if (refused.length > 0) {
     return {
-      problem: `the ${side} declaration ${ENV_MODULE} exports declares what it cannot read:\n${refused.join('\n')}`,
+      problem: `${ENV_MODULE}: the ${side} declaration declares what it cannot read:\n${refused.join('\n')}`,
     };
   }
   const { value, issues } = read(declaration, sideOf(side, source, envPrefix));
   if (issues.length > 0) {
     return {
-      problem: `the environment does not satisfy the ${side} declaration ${ENV_MODULE} exports:\n${issues.map(lineOf).join('\n')}`,
+      problem: `${ENV_MODULE}: the environment does not satisfy the ${side} declaration:\n${issues.map(lineOf).join('\n')}`,
     };
   }
   return { values: value as Readonly<Record<string, unknown>> };

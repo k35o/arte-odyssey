@@ -5,16 +5,21 @@ import {
 import { use } from 'react';
 import type { ReactNode } from 'react';
 import { preinit, preloadModule } from 'react-dom';
-import { renderToReadableStream } from 'react-dom/server.edge';
+import {
+  renderToReadableStream,
+  renderToStaticMarkup,
+} from 'react-dom/server.edge';
 import { injectRSCPayload } from 'rsc-html-stream/server';
 // RSC とは別のモジュールのグラフなので、client コンポーネントが HTML の
 // ために走る前に、ここでも locale の集合を評価させる
+import { DocumentProviders, headElements } from 'virtual:k8ordo/document';
 import 'virtual:k8ordo/locales';
 import assetsManifest from 'virtual:vite-rsc/assets-manifest';
 
 import { AppRouter } from './app-router';
 import { noticeCancel } from './cancel';
 import { whenClientReady } from './client-ready';
+import { markedHead } from './document-head';
 import { DocumentRoot } from './document-root';
 import { scriptsBeforeStylesheetsStream } from './head-scripts';
 import { PageShownContext } from './page-shown';
@@ -153,9 +158,12 @@ export async function renderHtml(
   // static では渡さず、ビルドがハッシュで名指す
   const styleNonce =
     import.meta.env.K8ORDO_MODE === 'static' ? undefined : nonce;
+  // 署名して <head> の先頭に置き、ファイルではビルドがハッシュで名指す。
+  // ツリーには入れない。アプリの root layout が書く <head> に、要素を足す口が無い
+  const head = markedHead(renderToStaticMarkup(<>{headElements(nonce)}</>));
   const htmlStream = await renderToReadableStream(
     <PageShownContext value={() => shown.resolve(undefined)}>
-      <DocumentRoot styleNonce={styleNonce}>
+      <DocumentRoot providers={DocumentProviders} styleNonce={styleNonce}>
         <Root />
       </DocumentRoot>
     </PageShownContext>,
@@ -199,7 +207,7 @@ export async function renderHtml(
       // 書く。stylesheet の後ろのインラインスクリプトはその読み込みを待ち、
       // その間にブラウザが描くことがあるので、レイアウトが head に書いたものを
       // 前へ移す
-      .pipeThrough(scriptsBeforeStylesheetsStream())
+      .pipeThrough(scriptsBeforeStylesheetsStream(head))
       .pipeThrough(injectRSCPayload(forHydration, { nonce })),
     () => {
       readerLeft = true;

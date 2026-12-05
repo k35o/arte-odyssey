@@ -34,16 +34,31 @@ export default function ProductPage({
   return <h1>{id.toFixed(0)}</h1>;
 }`;
 
-const STACK_LAYOUT = `import type { LayoutProps } from '@k8ordo/framework';
+const STACK_LAYOUT = `import { field } from '@k8ordo/field';
+import type { LayoutProps } from '@k8ordo/framework';
 
-import { locales } from '../../i18n';
+export const params = field.object({
+  shop: field.enum(['tokyo', 'osaka']),
+});
 
-export const { params } = locales;
-
-export default function LocaleLayout({
+export default function ShopLayout({
   children,
-}: LayoutProps<'/:locale'>) {
+}: LayoutProps<'/:shop'>) {
   return children;
+}`;
+
+const LOCALE_PAGE = `import { href } from '@k8ordo/framework';
+import type { PageProps } from '@k8ordo/framework';
+
+export default function PostsPage({
+  params: { locale },
+}: PageProps<'/:locale/posts'>) {
+  return (
+    <nav lang={locale}>
+      <a href={href('/:locale/posts/:id', { id: 1 })}>1</a>
+      <a href={href('/:locale/posts', { locale: 'en' })}>en</a>
+    </nav>
+  );
 }`;
 
 const STACK_PAGE = `import { field } from '@k8ordo/field';
@@ -54,9 +69,9 @@ export const params = field.object({
 });
 
 export default function ProductPage({
-  params: { locale, id },
-}: PageProps<'/:locale/products/:id'>) {
-  return <h1 lang={locale}>{id.toFixed(0)}</h1>;
+  params: { shop, id },
+}: PageProps<'/:shop/products/:id'>) {
+  return <h1 data-shop={shop}>{id.toFixed(0)}</h1>;
 }`;
 
 const EXIST = `import { field } from '@k8ordo/field';
@@ -259,14 +274,14 @@ export default function FrameworkParamsPage() {
         <CodeBlock
           code={STACK_LAYOUT}
           lang="tsx"
-          marks={{ 5: 'highlight' }}
-          title="src/routes/[locale]/layout.tsx"
+          marks={{ 4: 'highlight', 5: 'highlight', 6: 'highlight' }}
+          title="src/routes/[shop]/layout.tsx"
         />
         <CodeBlock
           code={STACK_PAGE}
           lang="tsx"
           marks={{ 4: 'highlight', 5: 'highlight', 6: 'highlight' }}
-          title="src/routes/[locale]/products/[id]/page.tsx"
+          title="src/routes/[shop]/products/[id]/page.tsx"
         />
         <p>
           <Rich>{t.stackRuns()}</Rich>
@@ -276,6 +291,21 @@ export default function FrameworkParamsPage() {
         </p>
         <p>
           <Rich>{t.stackExample()}</Rich>
+        </p>
+      </DocSection>
+
+      <DocSection id="locale" title={t.localeTitle}>
+        <CodeBlock
+          code={LOCALE_PAGE}
+          lang="tsx"
+          marks={{ 9: 'highlight', 10: 'highlight' }}
+          title="src/routes/[locale]/posts/page.tsx"
+        />
+        <p>
+          <Rich>{t.localeDeclared()}</Rich>
+        </p>
+        <p>
+          <Rich>{t.localeHref()}</Rich>
         </p>
       </DocSection>
 

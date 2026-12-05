@@ -102,17 +102,11 @@ export const greeting = message({
 });
 ```
 
-The `[locale]` route's layout declares the param; the framework makes the
-locale it accepts the locale of that render:
+Under `@k8ordo/framework` a `[locale]` directory is read with
+`locales.params` with nothing written — `/fr/…` is a 404 — and the
+framework makes the locale it accepts the locale of that render.
 
-```tsx
-// src/routes/[locale]/layout.tsx
-import { locales } from '../../i18n';
-
-export const { params } = locales; // /fr/… is a 404
-```
-
-And a message is called the same way everywhere:
+A message is called the same way everywhere:
 
 ```tsx
 // src/routes/[locale]/page.tsx — a Server Component
@@ -138,8 +132,8 @@ the message and passes the string: a function does not cross that boundary.
 
 `/` negotiates and redirects; `<html lang>` and a language switcher read
 `locales.getLocale()`, and `<html dir>` its `locales.definitions[…].dir`; a static build's `src/routes/[locale]/paths.ts` returns `locales.all`. Links
-stay the router's: `bindParams(() => ({ locale: locales.getLocale() }))`
-(imported from `@k8ordo/framework` in a framework application) gives an `href` that spells `/:locale/…` patterns without the locale.
+stay the router's: `@k8ordo/framework`'s `href` spells `/:locale/…`
+patterns without the locale, filling in the current one.
 
 ### Next.js
 

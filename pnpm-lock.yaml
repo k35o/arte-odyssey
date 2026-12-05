@@ -898,6 +898,9 @@ importers:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'
         version: 0.18.5
+      '@k8ordo/color-scheme':
+        specifier: workspace:^
+        version: link:../color-scheme
       '@k8ordo/field':
         specifier: workspace:^
         version: link:../field
@@ -913,6 +916,9 @@ importers:
       '@k8ordo/state':
         specifier: workspace:^
         version: link:../state
+      '@k8ordo/ui':
+        specifier: workspace:^
+        version: link:../ui
       '@types/compressible':
         specifier: 2.0.3
         version: 2.0.3

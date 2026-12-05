@@ -4,6 +4,7 @@ import { engine } from '@k8ordo/framework-engine';
 import type { EngineOptions } from '@k8ordo/framework-engine';
 import type { PluginOption } from 'vite';
 
+import { metaProblems, policyProblems } from './documents';
 import { headersPlugin, headersRefusal } from './headers';
 import { STATIC_ONLY, TAKEN } from './options';
 import { serverMode } from './server-mode';
@@ -19,8 +20,8 @@ export type ServerOptions = EngineOptions & {
 };
 
 /**
- * `site` and `csp` describe files, so only `mode: 'static'` takes them, and
- * it needs `site`.
+ * `site` describes where the files are served from, so only
+ * `mode: 'static'` takes it, and it needs it.
  */
 export type FrameworkOptions = StaticOptions | ServerOptions;
 
@@ -103,7 +104,7 @@ const checked = (options: unknown): FrameworkOptions => {
   const notOrigin = mode === 'static' ? notAnOrigin(given.site) : null;
   if (notOrigin !== null) {
     throw new Error(
-      `mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — ${notOrigin}`,
+      `framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — ${notOrigin}`,
     );
   }
   const refused = headersRefusal(given.headers);
@@ -111,11 +112,20 @@ const checked = (options: unknown): FrameworkOptions => {
   const staticOnly = STATIC_ONLY.filter((name) => given[name] !== undefined);
   if (mode === 'server' && staticOnly.length > 0) {
     throw new Error(
-      `mode: 'server' takes no ${staticOnly.join(', ')} — only mode: 'static' writes files for ${staticOnly.length === 1 ? 'it' : 'them'} to describe${
-        staticOnly.includes('csp')
-          ? "; under mode: 'server', a guard.ts writes the Content-Security-Policy header, with nonce()"
-          : ''
-      }`,
+      `framework() under mode: 'server' takes no ${staticOnly.join(', ')} — only mode: 'static' writes files for ${staticOnly.length === 1 ? 'it' : 'them'} to describe`,
+    );
+  }
+  const csp = (given.csp ?? {}) as Readonly<Record<string, readonly string[]>>;
+  const refusedPolicy = [
+    ...policyProblems(csp),
+    // static のポリシーはページの <meta> に入る
+    ...(mode === 'static' ? metaProblems(csp) : []),
+  ];
+  if (refusedPolicy.length > 0) {
+    throw new Error(
+      `framework() cannot add the "csp" it was given to the page's Content-Security-Policy:\n${refusedPolicy
+        .map((problem) => `  ${problem}`)
+        .join('\n')}`,
     );
   }
   return options as FrameworkOptions;

@@ -15,6 +15,7 @@ import {
   renderToReadableStream,
 } from '@vitejs/plugin-rsc/rsc/server';
 import type { ReactNode } from 'react';
+import { rewritesHtml } from 'virtual:k8ordo/document';
 // 環境は、アプリのどのモジュールより先に読む。レイアウトがモジュールの最上位で
 // env を読んでも、決まった値が見える
 import { envProblem } from 'virtual:k8ordo/env';
@@ -37,6 +38,12 @@ import type { Leaf } from 'virtual:k8ordo/routes';
 
 import type { Mode } from '../host';
 import { noticeCancel } from './cancel';
+import {
+  defaultPolicy,
+  serializePolicy,
+  withAdded,
+  withFrameworkStyle,
+} from './csp';
 import { SAID_NOT_FOUND } from './ended';
 import type { SaidNotFound } from './ended';
 import type * as SsrEntry from './entry.ssr';
@@ -62,7 +69,6 @@ import type { ClientDeps, Payload } from './payload';
 import { isPayloadPath, pagePathFor } from './payload-path';
 import { Redirect, redirectResponse, resolveRedirects } from './redirect';
 import { renderMatch, renderNotFound } from './render';
-import { fileRequest, routeRequestOf } from './request';
 import {
   answer,
   currentCookies,
@@ -163,14 +169,14 @@ export const pathValues = async (
 ): Promise<{ readonly values: unknown } | null> => {
   const supply = paths[file];
   if (supply === undefined) {
-    throw new Error(`${file} is not a paths.ts of this build`);
+    throw new Error(`pathValues: ${file} is not a paths.ts of this build`);
   }
   const accepted = parseParams(supply.declarations, above);
   if (accepted === null) return null;
   const { default: values } = await supply.load();
   if (typeof values !== 'function') {
     throw new TypeError(
-      `${file} has to export default a function returning its parameter's values`,
+      `paths.ts: ${file} has to export default a function returning its parameter's values`,
     );
   }
   return {
@@ -538,10 +544,6 @@ const respond = async (request: Request): Promise<Response> => {
       headers: { 'content-type': contentType },
     });
   }
-  const routeRequest =
-    import.meta.env.K8ORDO_MODE === 'server'
-      ? routeRequestOf(request, currentCookies())
-      : fileRequest;
   const ssr = await import.meta.viteRsc.loadModule<typeof SsrEntry>(
     'ssr',
     'index',
@@ -576,11 +578,11 @@ const respond = async (request: Request): Promise<Response> => {
     return {
       tree:
         nearest.match === null
-          ? renderNotFound(routes, pathname, routeRequest)
+          ? renderNotFound(routes, pathname, rewritesHtml)
           : renderMatch(await withNotFound(nearest.match), {
               pathname,
               params: nearest.parsed.params,
-              request: routeRequest,
+              rewritesHtml,
             }),
       enter: nearest.parsed.enter,
     };
@@ -629,7 +631,7 @@ const respond = async (request: Request): Promise<Response> => {
     disownedBy === null
       ? action.redirect === undefined
         ? match === null
-          ? renderNotFound(routes, pathname, routeRequest)
+          ? renderNotFound(routes, pathname, rewritesHtml)
           : renderMatch(
               // A catch-all renders its not-found, read. A shell's layouts
               // receive the params it fills, and nothing for the ones it
@@ -642,10 +644,10 @@ const respond = async (request: Request): Promise<Response> => {
               {
                 pathname,
                 params: parsed.params,
-                request: routeRequest,
                 page: page?.Page,
                 search,
                 shell: shell !== undefined,
+                rewritesHtml,
               },
             )
         : null
@@ -809,6 +811,25 @@ const pageAnswer = async (
   };
 };
 
+/**
+ * The `Content-Security-Policy` of a document answered per request: the
+ * framework's, by this answer's nonce, with what `framework({ csp })` adds.
+ */
+const policyHeader = (): string => {
+  const signed = { nonce: signingNonce(), dev: import.meta.env.DEV };
+  return serializePolicy(
+    withFrameworkStyle(
+      withAdded(
+        defaultPolicy({ by: 'nonce', ...signed }),
+        import.meta.env.K8ORDO_CSP as Readonly<
+          Record<string, readonly string[]>
+        >,
+      ),
+      signed,
+    ),
+  );
+};
+
 /** A document's HTML, rendered from its payload. */
 const answerHtml = async (
   ssr: typeof SsrEntry,
@@ -836,7 +857,11 @@ const answerHtml = async (
     );
     return new Response(html, {
       status,
-      headers: { 'content-type': HTML_TYPE, ...headers },
+      headers: {
+        'content-type': HTML_TYPE,
+        'content-security-policy': policyHeader(),
+        ...headers,
+      },
     });
   }
   // A build into files can afford to wait for the whole page, and has to: a
@@ -878,6 +903,11 @@ const answerHtml = async (
     status,
     headers: {
       'content-type': HTML_TYPE,
+      // ファイルのポリシーはビルドがハッシュで <meta> に書く。vite dev はファイルを
+      // 書かず、この答えをそのまま返すので、nonce のポリシーをヘッダーで付ける
+      ...(import.meta.env.DEV
+        ? { 'content-security-policy': policyHeader() }
+        : {}),
       [NONCE_HEADER]: signingNonce(),
       [CLIENT_DEPS_HEADER]: clientDepsHeader(rendered.named.values()),
       [SERVER_STYLESHEETS_HEADER]: serverStylesheetsHeader(linked),

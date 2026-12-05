@@ -147,8 +147,8 @@ export const sitemapWrite = message({
 });
 
 export const sitemapSite = message({
-  ja: "`site`はstaticモードでは必須で、パスを含まないoriginを渡します（`https://example.com`）。ビルドがページと`route.ts`に頼むリクエストのoriginにもなります。無いときや、パスを含むときは、設定を読んだ時点で`mode: 'static' needs site, …`のエラーになります。",
-  en: "`site` is required under static mode, and is an origin with no path (`https://example.com`). It is also the origin of every request the build makes to the pages and to a `route.ts`. Without it, or with a path in it, the config fails as it loads with `mode: 'static' needs site, …`.",
+  ja: "`site`はstaticモードでは必須で、パスを含まないoriginを渡します（`https://example.com`）。ビルドがページと`route.ts`に頼むリクエストのoriginにもなります。無いときや、パスを含むときは、設定を読んだ時点で`framework() under mode: 'static' needs site, …`のエラーになります。",
+  en: "`site` is required under static mode, and is an origin with no path (`https://example.com`). It is also the origin of every request the build makes to the pages and to a `route.ts`. Without it, or with a path in it, the config fails as it loads with `framework() under mode: 'static' needs site, …`.",
 });
 
 export const redirectsTitle = message({
@@ -626,8 +626,8 @@ export const headersWhat = message({
 });
 
 export const headersOwn = message({
-  ja: 'serverモードでは、`guard.ts`や`route.ts`が同じ名前で書いたヘッダーが残ります。ファイル向けの`Content-Security-Policy`をここに書いても、ページは`guard.ts`が`nonce()`で書いたものを保ちます。Vercelだけは、ルートのヘッダーと関数のヘッダーのどちらを送るかをVercelが決めるので、`guard.ts`が書く名前はここに書きません。',
-  en: 'Under server mode a header a `guard.ts` or a `route.ts` set under the same name stays. Declare a `Content-Security-Policy` for the files here, and the pages keep the one their `guard.ts` writes with `nonce()`. On Vercel alone, which of a route’s header and a function’s is sent is Vercel’s to decide, so do not declare a name there that a `guard.ts` also writes.',
+  ja: 'serverモードでは、`guard.ts`や`route.ts`が同じ名前で書いたヘッダーが残ります。ファイル向けの`Content-Security-Policy`をここに書いても、ページはフレームワークがnonceで書いたものを保ちます。Vercelだけは、ルートのヘッダーと関数のヘッダーのどちらを送るかをVercelが決めるので、関数が書く名前はここに書きません。',
+  en: 'Under server mode a header a `guard.ts` or a `route.ts` set under the same name stays. Declare a `Content-Security-Policy` for the files here, and the pages keep the one the framework writes with the nonce. On Vercel alone, which of a route’s header and a function’s is sent is Vercel’s to decide, so do not declare a name there that the function also writes.',
 });
 
 export const headersNot = message({
@@ -724,6 +724,6 @@ export const baseServer = message({
 });
 
 export const baseRefused = message({
-  ja: "`base`はルートから始まるパスにします。`./`のような相対パスや別のoriginでは、`k8ordo serves its pages under Vite's base, so base has to be a path from the root`で始まるエラーになり、ビルドできません。",
-  en: "`base` has to be a path from the root. With a relative path like `./`, or another origin, the build stops with an error that begins `k8ordo serves its pages under Vite's base, so base has to be a path from the root`.",
+  ja: "`base`はルートから始まるパスにします。`./`のような相対パスや別のoriginでは、`framework: the pages are served under Vite's base, so base has to be a path from the root`で始まるエラーになり、ビルドできません。",
+  en: "`base` has to be a path from the root. With a relative path like `./`, or another origin, the build stops with an error that begins `framework: the pages are served under Vite's base, so base has to be a path from the root`.",
 });

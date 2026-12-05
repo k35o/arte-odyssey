@@ -1,8 +1,7 @@
 'use client';
 
+import { href } from '@k8ordo/framework';
 import { Button, Drawer } from '@k8ordo/ui';
-
-import { href } from '../../../links';
 
 import styles from './drawer-previews.module.css';
 

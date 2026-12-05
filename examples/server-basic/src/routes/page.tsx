@@ -1,5 +1,5 @@
 import { formFields } from '@k8ordo/form/server';
-import type { PageProps } from '@k8ordo/framework';
+import { cookies, requestHeaders } from '@k8ordo/framework/server';
 
 import { Counter } from '../components/counter';
 import { GuestbookForm } from '../components/guestbook-form';
@@ -9,18 +9,18 @@ import { guestbookForm } from '../lib/guestbook-definition';
 import { leave } from '../lib/leave';
 import { prefsState } from '../lib/prefs-state';
 
-// request は server モードでだけ生成器が Register に書くので、この型は
-// static モードでは request を持たず、読むページは型で落ちる
-export default async function HomePage({ request }: PageProps<'/'>) {
+// cookie と header は、guard や Server Action と同じく cookies() と
+// requestHeaders() で読む。static モードはこの import ごと拒む
+export default async function HomePage() {
   // サーバーモードなのでリクエストごとに読み直される
   const entries = await listEntries();
-  const { density } = prefsState.parseCookies(request.cookies);
+  const { density } = prefsState.parseCookies(cookies());
   return (
     <>
       <h1 data-testid="title">home</h1>
       <p data-testid="rendered-at">rendered on the server</p>
       <p data-testid="request">
-        {`visitor:${request.cookies.get('visitor') ?? '-'} language:${request.headers.get('accept-language') ?? '-'}`}
+        {`visitor:${cookies().get('visitor') ?? '-'} language:${requestHeaders().get('accept-language') ?? '-'}`}
       </p>
       <Counter />
       <GuestbookForm fields={formFields(guestbookForm)} />

@@ -66,8 +66,8 @@ export const serverRefused = message({
 });
 
 export const serverOutside = message({
-  ja: 'ハンドラの外で`env`を読むと、`env is read where the request handler has not loaded src/env.ts`というエラーになります。`env`を読むコードは、ビルドしたハンドラを通してテストします。',
-  en: 'Reading `env` outside the handler fails with `env is read where the request handler has not loaded src/env.ts`. Test code that reads it through the built handler.',
+  ja: 'ハンドラの外で`env`を読むと、`env: read where the request handler has not loaded src/env.ts`というエラーになります。`env`を読むコードは、ビルドしたハンドラを通してテストします。',
+  en: 'Reading `env` outside the handler fails with `env: read where the request handler has not loaded src/env.ts`. Test code that reads it through the built handler.',
 });
 
 export const serverProps = message({

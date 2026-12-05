@@ -295,7 +295,7 @@ describe('the static build', () => {
       const policy = policyAfterCharsetIn(html);
       // style-src のハッシュは、head の CSS の並びを決める中身の無い style
       expect(policy).toMatch(
-        /^script-src 'self'( 'sha256-[A-Za-z0-9+/]{43}=')+; style-src 'self' 'sha256-47DEQpj8HBSa\+\/TImW\+5JCeuQeRkm5NMpJWZG3hSuFU='; object-src 'none'; base-uri 'none'$/u,
+        /^script-src 'self'( 'sha256-[A-Za-z0-9+/]{43}=')+; object-src 'none'; base-uri 'none'; style-src 'self' 'sha256-47DEQpj8HBSa\+\/TImW\+5JCeuQeRkm5NMpJWZG3hSuFU='$/u,
       );
       const inline = inlineScriptsIn(html);
       // color-scheme と密度と、書き込んだペイロード
@@ -633,7 +633,7 @@ describe('an application whose rsc build is a directory beside its package.json'
 
   it('stops, naming where the two builds meet', () => {
     expect(stderr).toContain(
-      'the rsc and ssr builds share ., which holds the application',
+      'framework: the rsc and ssr builds share ., which holds the application',
     );
   });
 

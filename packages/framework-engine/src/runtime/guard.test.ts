@@ -141,7 +141,7 @@ describe('runGuards', () => {
 
   it('refuses a guard that returns something other than a Response', async () => {
     await expect(runGuards([() => '/login'], context)).rejects.toThrow(
-      'a guard.ts ends the request with redirect() or notFound(), or by returning a Response, and returns nothing to let it through',
+      'guard.ts: a guard ends the request with redirect() or notFound(), or by returning a Response, and returns nothing to let it through',
     );
   });
 });

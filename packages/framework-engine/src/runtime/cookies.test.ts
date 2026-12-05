@@ -1,11 +1,30 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { createCookies } from './cookies';
+import { createCookies, parseCookies } from './cookies';
 
 const jar = (
   incoming: Record<string, string> = {},
   url = 'https://example.test/',
 ) => createCookies(new Map(Object.entries(incoming)), new URL(url));
+
+describe('parseCookies', () => {
+  it('parses the cookies by name', () => {
+    expect([
+      ...parseCookies('theme=dark; session="abc%20def"; broken; =nameless'),
+    ]).toStrictEqual([
+      ['theme', 'dark'],
+      ['session', 'abc def'],
+    ]);
+  });
+
+  it('keeps the first of a cookie sent twice', () => {
+    expect(parseCookies('a=1; a=2').get('a')).toBe('1');
+  });
+
+  it('has no cookies when none were sent', () => {
+    expect(parseCookies(null).size).toBe(0);
+  });
+});
 
 describe('the cookie jar', () => {
   it('reads what the request carried', () => {

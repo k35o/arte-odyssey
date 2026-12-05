@@ -16,6 +16,7 @@ npm install @k8ordo/ui
 // 1. Load the stylesheet (once, at your entry point)
 import '@k8ordo/ui/styles.css';
 // 2. Wrap the app in ToastProvider if it opens toasts with useToast
+//    (under @k8ordo/framework, the framework places it: skip this step)
 import { ToastProvider } from '@k8ordo/ui';
 
 function App() {

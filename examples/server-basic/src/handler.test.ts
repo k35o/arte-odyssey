@@ -440,7 +440,7 @@ describe('the headers framework() declared', () => {
     ]);
   });
 
-  it('leave a header the guard wrote for the request as the guard wrote it', async () => {
+  it('leave the Content-Security-Policy the framework wrote for the page as it wrote it', async () => {
     const response = await handler(new Request(`${ORIGIN}/`));
 
     expect(response.headers.get('content-security-policy')).toContain(
@@ -623,7 +623,7 @@ describe('guard.ts', () => {
   );
 });
 
-// ガードが書いたポリシーが名指す nonce
+// フレームワークが書いたポリシーが名指す nonce
 const nonceNamedBy = (response: Response): string | undefined =>
   /'nonce-([^']+)'/u.exec(
     response.headers.get('content-security-policy') ?? '',
@@ -635,7 +635,7 @@ describe('a Content-Security-Policy with a nonce', () => {
     ['a page whose content streams in', '/products'],
     ['the not-found page', '/nowhere'],
   ])(
-    'signs every script and style of %s with the nonce its guard named',
+    'signs every script and style of %s with the nonce its policy names',
     async (_what, pathname) => {
       const response = await handler(new Request(`${ORIGIN}${pathname}`));
       const nonce = nonceNamedBy(response);
@@ -666,6 +666,15 @@ describe('a Content-Security-Policy with a nonce', () => {
     expect(html.indexOf('</head>')).toBeGreaterThan(script);
     // スタイルシートより後ろだと、それが届くまで動かず、その間に描かれる
     expect(html.indexOf('<style')).toBeGreaterThan(script);
+  });
+
+  it('allows the page what the framework needs and nothing more, with no guard writing a policy', async () => {
+    const response = await handler(new Request(`${ORIGIN}/`));
+    const nonce = String(nonceNamedBy(response));
+
+    expect(response.headers.get('content-security-policy')).toBe(
+      `script-src 'nonce-${nonce}' 'strict-dynamic'; object-src 'none'; base-uri 'none'`,
+    );
   });
 
   it('signs each answer with a nonce of its own', async () => {

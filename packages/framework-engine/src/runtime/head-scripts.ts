@@ -6,15 +6,20 @@ type Element = {
   readonly attributes: ReadonlyMap<string, string>;
 };
 
+/** The elements of a document's `<head>` and where it ends. */
+type HeadElements = {
+  readonly elements: readonly Element[];
+  readonly end: number;
+};
+
 /**
- * The elements of a document's `<head>` and where it ends — `'partial'`
- * while what has arrived cannot tell, `'none'` when the document opens with
- * something other than a `<head>`.
+ * A document's `<head>` as far as it has arrived: its elements; or, for a
+ * document with none, `opensAt`, where one would open — right after
+ * `<html>`, or ahead of the first element when there is no `<html>`
+ * either, where the parser still reads a `<head>` as the document's —; or
+ * `'partial'` while what has arrived cannot tell.
  */
-type Head =
-  | { readonly elements: readonly Element[]; readonly end: number }
-  | 'partial'
-  | 'none';
+type Head = HeadElements | { readonly opensAt: number } | 'partial';
 
 // 中身がマークアップでないか、スクリプトが動く間はパーサーが読まない要素。
 // 中身は head の要素として数えない
@@ -66,6 +71,7 @@ const closingAt = (html: string, name: string, from: number): number => {
 const readHead = (html: string): Head => {
   const elements: Element[] = [];
   let inHead = false;
+  let opensAt: number | null = null;
   let at = html.indexOf('<');
   while (at !== -1) {
     if (html.startsWith('<!--', at)) {
@@ -94,7 +100,10 @@ const readHead = (html: string): Head => {
     const name = written.toLowerCase();
     let end = close + 1;
     if (!inHead) {
-      if (closes || (name !== 'html' && name !== 'head')) return 'none';
+      if (closes || (name !== 'html' && name !== 'head')) {
+        return { opensAt: opensAt ?? at };
+      }
+      if (name === 'html') opensAt = end;
       inHead = name === 'head';
     } else if (closes) {
       if (name === 'head') return { elements, end };
@@ -130,10 +139,29 @@ const isStylesheet = ({ name, attributes }: Element): boolean =>
 const runsInPlace = ({ name, attributes }: Element): boolean =>
   name === 'script' && !attributes.has('src') && !attributes.has('type');
 
-const withScriptsFirst = (
+/**
+ * `html` with `framework` in its `<head>` ahead of every stylesheet and
+ * every inline script there: the first of either, or the head's end.
+ */
+const withFrameworkFirst = (
   html: string,
-  { elements }: Exclude<Head, string>,
+  { elements, end }: HeadElements,
+  framework: string,
 ): string => {
+  if (framework === '') return html;
+  const at =
+    elements.find((element) => isStylesheet(element) || runsInPlace(element))
+      ?.start ?? html.lastIndexOf('<', end - 1);
+  return html.slice(0, at) + framework + html.slice(at);
+};
+
+/** `html` with a `<head>` holding `framework` opened at `at`. */
+const withHeadOpened = (html: string, at: number, framework: string): string =>
+  framework === ''
+    ? html
+    : `${html.slice(0, at)}<head>${framework}</head>${html.slice(at)}`;
+
+const withScriptsFirst = (html: string, { elements }: HeadElements): string => {
   const first = elements.find(isStylesheet);
   if (first === undefined) return html;
   const scripts = elements.filter(
@@ -161,9 +189,20 @@ const withScriptsFirst = (
  * `<template>` holds stays where it is, and so does everything outside the
  * `<head>`.
  */
-export const scriptsBeforeStylesheets = (html: string): string => {
+export const scriptsBeforeStylesheets = (
+  html: string,
+  framework = '',
+): string => {
   const head = readHead(html);
-  return typeof head === 'string' ? html : withScriptsFirst(html, head);
+  if (typeof head === 'string') return html;
+  if ('opensAt' in head) return withHeadOpened(html, head.opensAt, framework);
+  // 動かしたあとの位置を数え直さないよう、差し込むのは動かしたものの前。
+  // フレームワークのものは、アプリのインラインスクリプトよりも前に入る
+  const moved = withScriptsFirst(html, head);
+  const again = readHead(moved);
+  return typeof again === 'string' || 'opensAt' in again
+    ? moved
+    : withFrameworkFirst(moved, again, framework);
 };
 
 const joined = (held: Uint8Array, chunk: Uint8Array): Uint8Array => {
@@ -177,12 +216,13 @@ const joined = (held: Uint8Array, chunk: Uint8Array): Uint8Array => {
  * `scriptsBeforeStylesheets` over a stream of HTML: it holds the bytes back
  * only until the `<head>` has arrived whole, and passes the rest on as they
  * come — a document that does not open with a `<head>`, from its first
- * bytes.
+ * bytes. `framework` is markup the framework puts in that `<head>` ahead
+ * of everything that runs or styles there, in a `<head>` of its own where
+ * the document has none.
  */
-export const scriptsBeforeStylesheetsStream = (): TransformStream<
-  Uint8Array,
-  Uint8Array
-> => {
+export const scriptsBeforeStylesheetsStream = (
+  framework = '',
+): TransformStream<Uint8Array, Uint8Array> => {
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
   let held: Uint8Array | undefined = new Uint8Array(0);
@@ -201,12 +241,22 @@ export const scriptsBeforeStylesheetsStream = (): TransformStream<
         return;
       }
       held = undefined;
-      if (head === 'none') {
-        controller.enqueue(bytes);
+      if ('opensAt' in head) {
+        if (framework === '') {
+          controller.enqueue(bytes);
+          return;
+        }
+        const opened = text.slice(0, head.opensAt);
+        controller.enqueue(
+          encoder.encode(withHeadOpened(opened, opened.length, framework)),
+        );
+        controller.enqueue(bytes.subarray(encoder.encode(opened).length));
         return;
       }
       const through = text.slice(0, head.end);
-      controller.enqueue(encoder.encode(withScriptsFirst(through, head)));
+      controller.enqueue(
+        encoder.encode(scriptsBeforeStylesheets(through, framework)),
+      );
       const rest = bytes.subarray(encoder.encode(through).length);
       if (rest.length > 0) controller.enqueue(rest);
     },

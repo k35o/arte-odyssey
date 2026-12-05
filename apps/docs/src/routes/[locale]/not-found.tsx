@@ -1,9 +1,9 @@
 'use client';
 
+import { href } from '@k8ordo/framework';
 import { Button, Heading } from '@k8ordo/ui';
 
 import { PageTitle } from '../../components/page-title';
-import { href } from '../../links';
 import * as m from '../../messages';
 
 import page from '../../styles/page.module.css';

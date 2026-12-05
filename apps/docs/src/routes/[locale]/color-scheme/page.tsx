@@ -24,7 +24,7 @@ const HERO_TOGGLE = `const [{ scheme }, update] = useColorScheme();
 update({ preference: scheme === 'dark' ? 'light' : 'dark' });`;
 
 const CLAIM_CSP_NONCE = `<head>
-  <ColorSchemeScript nonce={nonce()} scheme={colorScheme} />
+  <ColorSchemeScript nonce={nonce} scheme={colorScheme} />
 </head>`;
 
 const CLAIM_CSP_HASH = `const scriptSrc = [
@@ -49,11 +49,7 @@ export default function ColorSchemePage() {
               lang="ts"
               title="src/color-scheme.ts"
             />
-            <CodeBlock
-              code={HERO_LAYOUT}
-              lang="tsx"
-              title="src/routes/layout.tsx"
-            />
+            <CodeBlock code={HERO_LAYOUT} lang="tsx" title="layout.tsx" />
             <CodeBlock code={HERO_TOGGLE} lang="tsx" title="theme-toggle.tsx" />
           </>
         }

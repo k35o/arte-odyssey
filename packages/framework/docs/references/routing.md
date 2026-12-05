@@ -54,8 +54,8 @@ src/lib/                every other module, flat
   cannot read context, so nesting is by prop. Both also receive `pathname` —
   the URL this render is for, which is how a component above a parameter can
   see the value that parameter names (above a `fallback.tsx`, the shell's
-  own, `/posts/!fallback`). Under `mode: 'server'` both also
-  receive `request`, unless the file is a Client Component
+  own, `/posts/!fallback`). Under `mode: 'server'` both read the
+  request with `cookies()` and `requestHeaders()`
   ([Reading the request](guards.md#reading-the-request)).
 - A parameter's values arrive with the request under `mode: 'server'`, and
   need no list. Under `mode: 'static'` the build has no request to take them
@@ -81,8 +81,7 @@ export default async function ProductPage({
 `PageProps<P>` takes a pattern the table has a page at. `LayoutProps<P>`
 takes any pattern, so a layout whose directory holds no `page.tsx` of its
 own — `blog/[slug]/` with only `comments/page.tsx` below it — names its own
-pattern all the same. Its params are strings, and under `mode: 'server'` it
-receives `request` too:
+pattern all the same. Its params are strings:
 
 ```tsx
 // src/routes/blog/[slug]/layout.tsx
@@ -157,9 +156,9 @@ Each thing an application does with a URL has one spelling, the same under
 The last row is the one URL built from a pathname rather than a pattern: the
 page showing may be any page. Nothing else compares or combines `pathname` and
 `href()` — `pathname` is in the table's terms and `href()` carries Vite's
-`base`. In a `[locale]` application, import `href` only from the module that
-binds the locale (`export const href = bindParams(…)`): the router's own
-`href` has the same name and type-checks too.
+`base`. `href` from `@k8ordo/framework` fills `[locale]` with the current
+locale, so an application binds no locale of its own
+([Parameters](params.md)).
 
 ## How a page is sent
 
@@ -235,19 +234,21 @@ while the browser may paint the page without what the script sets. So the
 framework moves each inline classic script of `<head>` — no `src`, no
 `type` — ahead of the first stylesheet there, in the order the layout wrote
 them, in either mode and under `vite dev`. It is the place for a script that
-has to run before the first paint, such as `@k8ordo/color-scheme`'s:
+has to run before the first paint, such as a density kept in local state
+([A script of the application's that runs before the first paint](csp.md#a-script-of-the-applications-that-runs-before-the-first-paint)):
 
 ```tsx
 // src/routes/layout.tsx
-import { ColorSchemeScript } from '@k8ordo/color-scheme';
 import type { LayoutProps } from '@k8ordo/framework';
+
+import { DensityScript } from '../components/density-script';
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
-        <ColorSchemeScript />
+        <DensityScript />
       </head>
       <body>{children}</body>
     </html>
@@ -263,6 +264,41 @@ so does one inside a `<noscript>` or a `<template>`, and every script in
 the `<meta charSet>` that opens `<head>` (first in `<head>` when there is
 none), ahead of the moved scripts, so the policy covers them
 ([Content Security Policy](csp.md#static-mode-hashes-in-a-meta)).
+
+## What the framework places
+
+A concern that needs a script before the first paint or a provider around
+every page is placed by the framework, as it loads `src/i18n.ts`: the root
+layout writes neither.
+
+- **`@k8ordo/color-scheme`**, when the application depends on it and
+  `src/color-scheme.ts` exports the definition as `colorScheme`:
+
+  ```ts
+  // src/color-scheme.ts
+  import { defineColorScheme } from '@k8ordo/color-scheme';
+
+  export const colorScheme = defineColorScheme();
+  ```
+
+  Its `ColorSchemeScript` goes first in `<head>` — after the `<meta
+  charSet>` and the policy's `<meta>`, ahead of every stylesheet and the
+  layout's own scripts — signed with the answer's nonce under a server, and
+  named by hash in a file; `ColorSchemeProvider` goes around everything, so
+  `useColorScheme()` works on every page. The script changes `<html>` before
+  React hydrates it, so the `<html>` the root layout returns is hydrated with
+  `suppressHydrationWarning` — a root layout that is a client component
+  writes it itself. The script leaves `<head>` once it has run, before
+  hydration, since React would take it for one of the layout's. A
+  `src/color-scheme.ts` that exports no `colorScheme` places nothing, and
+  the build and `vite dev` say so.
+
+- **`@k8ordo/ui`**, when the application depends on it: its
+  `ToastProvider` goes around everything, so `useToast()` works on every
+  page. A `Modal` opens a layer of its own inside it, as it does anywhere.
+
+An application that does not depend on a package gets none of it: each is
+an optional peer of `@k8ordo/framework`.
 
 ## What the build refuses
 
@@ -642,9 +678,7 @@ puts it under — a type check, so `tsc` reports a mismatch and `vite build`,
 which does not type-check, passes. A page and a not-found stand in `routes`
 as `lazy()` over what imports them: `pageModules` lists, per pattern, what
 imports the page or the not-found that answers it, and the handler renders
-what it imported in that place. Under `mode: 'server'` the `Page` and
-`Layout` types also carry `request`, typed by `RouteRequest` from
-`@k8ordo/framework/server`. `redirects` is where each `redirect.ts`
+what it imported in that place. `redirects` is where each `redirect.ts`
 sends the visitor once the walk of `routes` reaches its pattern,
 `paramDeclarations` holds, per page pattern, the declarations it reads when the walk
 reaches that pattern, before the page renders — a page's own read off the
@@ -663,10 +697,7 @@ because no route file declares any.
 
 `.k8ordo/register.gen.ts` registers that table with the framework, so typed
 links work everywhere without a line of ceremony — a page state's link too,
-since it is built on what `href` returns. It also says what the mode hands a
-route file: under `mode: 'server'` it registers the `request`, which is how
-`PageProps` and `LayoutProps` gain that field there and not under
-`mode: 'static'`:
+since it is built on what `href` returns:
 
 ```tsx
 import { href } from '@k8ordo/framework';
@@ -726,7 +757,7 @@ reads the Vite config in the working directory as `vite build` does, so the
 builds nothing and renders no page — no `paths.ts` is read, and nothing a
 page reads is touched. A `routes/` with the problems of
 [What the build refuses](#what-the-build-refuses) fails it as it fails the
-build, with `routes/ is not a valid pathname space:` and every problem
+build, with `framework: routes/ is not a valid pathname space:` and every problem
 named, and nothing is written. What `mode: 'static'` refuses on top of
 those — a `guard.ts`, a `route.ts` answering more than `GET`, a page
 reading `search`, an `export *`, a Server Action, whatever a `paths.ts`
@@ -740,12 +771,14 @@ database behind a `paths.ts`, say — has the types:
 - run: pnpm exec tsc --noEmit
 ```
 
-Without the files, `tsc` checks against no table: `href` takes any string,
-params typed by a `params` are strings, a message missing a locale
-compiles, and under `mode: 'server'` the
-`request` and `search` props are not in `PageProps` or `LayoutProps`, so a
-page that reads them fails with `Property 'request' does not exist`. That is
-the error static mode gives on purpose, but here the mode is not the cause.
+Without the files, `tsc` checks against no table, and says so where the
+table is needed: every pattern given to `href` is a type error naming the
+reason, `no route table is registered`, as is every message, with `no
+locale set is registered`, and every name read from `env`, with `no server
+declaration is registered`. A page that exports `search` finds no `search`
+in `PageProps`, so reading it fails with `Property 'search' does not
+exist`. None of these is the application's mistake: run `k8ordo generate`,
+and include `.k8ordo/` in the tsconfig.
 
 ## Titles and metadata
 

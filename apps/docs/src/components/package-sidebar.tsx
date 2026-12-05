@@ -1,12 +1,11 @@
 'use client';
 
-import { matchPath, usePathname } from '@k8ordo/framework';
+import { href, matchPath, usePathname } from '@k8ordo/framework';
 import { SideNav } from '@k8ordo/ui';
 import { useState } from 'react';
 
 import type { NavCategory } from '../data/nav-types';
 import type { PackageEntry, PackageSection } from '../data/packages';
-import { href } from '../links';
 import type { SitePath } from '../links';
 import * as m from '../messages';
 

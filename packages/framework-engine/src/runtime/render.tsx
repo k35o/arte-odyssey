@@ -1,10 +1,10 @@
 import type { Match, RouteNode, Routes } from '@k8ordo/router';
-import type { ComponentType, ReactNode } from 'react';
+import { createElement, isValidElement } from 'react';
+import type { ComponentType, ReactElement, ReactNode } from 'react';
 
 import { isClientReference } from './client-reference';
 import { FallbackBoundary } from './fallback-boundary';
 import { PageBoundary } from './page-boundary';
-import type { RouteRequest } from './request';
 
 export type PageProps = {
   /**
@@ -20,11 +20,6 @@ export type PageProps = {
    * from the locale segment is the case that asked for it.
    */
   readonly pathname: string;
-  /**
-   * The request under mode: 'server'; under a build into files, one that
-   * refuses to be read.
-   */
-  readonly request?: RouteRequest;
   /** What of the search a page that exports `search` reads — that page only. */
   readonly search?: unknown;
   readonly children?: ReactNode;
@@ -35,7 +30,6 @@ export type Rendering = {
   readonly pathname: string;
   /** The page's params; the strings the pathname carried when not given. */
   readonly params?: Readonly<Record<string, unknown>>;
-  readonly request?: RouteRequest;
   /** Renders in the leaf's place — the page, watched. */
   readonly page?: ComponentType<never>;
   /** The page's search, when it declared what it reads. */
@@ -46,21 +40,48 @@ export type Rendering = {
    * place and leaves its URL reads to the browser.
    */
   readonly shell?: boolean;
+  /**
+   * A script the framework puts in `<head>` changes `<html>` before
+   * hydration — a colour scheme's class — so the `<html>` the outermost
+   * file returns is hydrated with `suppressHydrationWarning`.
+   */
+  readonly rewritesHtml?: boolean;
 };
 
+type HtmlProps = { readonly suppressHydrationWarning?: boolean };
+
+const rewritten = new WeakMap<
+  ComponentType<PageProps>,
+  ComponentType<PageProps>
+>();
+
 /**
- * The request as a route file's prop, for a Server Component alone. A Client
- * Component's props are written into the payload for the browser to render
- * it with, and what the request carried is not the browser's to read: a
- * cookie kept from scripts, a header a proxy added. Under a build into files
- * it would be `fileRequest`, whose getters React's development build reports
- * as an object it cannot pass.
+ * `Component`, with `suppressHydrationWarning` on the `<html>` it returns.
+ * Called as React would call it, so what it awaits and the hooks it calls
+ * behave the same; a client reference cannot be called, and renders as it
+ * is.
  */
-const requestFor = (
-  component: unknown,
-  request: RouteRequest | undefined,
-): { readonly request?: RouteRequest | undefined } =>
-  isClientReference(component) ? {} : { request };
+const withRewrittenHtml = (
+  Component: ComponentType<PageProps>,
+): ComponentType<PageProps> => {
+  if (isClientReference(Component)) return Component;
+  const known = rewritten.get(Component);
+  if (known !== undefined) return known;
+  const render = Component as (
+    props: PageProps,
+  ) => ReactNode | Promise<ReactNode>;
+  const Rewritten = async (props: PageProps): Promise<ReactNode> => {
+    const element = await render(props);
+    return isValidElement(element) && element.type === 'html'
+      ? createElement('html', {
+          ...(element as ReactElement<HtmlProps>).props,
+          suppressHydrationWarning: true,
+        })
+      : element;
+  };
+  rewritten.set(Component, Rewritten);
+  return Rewritten;
+};
 
 /**
  * Nests the matched stack the way Server Components require: a layout
@@ -88,10 +109,10 @@ export const renderMatch = (
   {
     pathname,
     params = match.params,
-    request,
     page,
     search,
     shell = false,
+    rewritesHtml = false,
   }: Rendering,
 ): ReactNode => {
   let node: ReactNode = null;
@@ -108,14 +129,15 @@ export const renderMatch = (
     }
     // The table stores components of every shape; this renderer is the one
     // that states what it passes.
-    const Component = (
+    const listed = (
       leaf && page !== undefined ? page : match.stack[index]
     ) as ComponentType<PageProps>;
+    const Component =
+      rewritesHtml && index === 0 ? withRewrittenHtml(listed) : listed;
     node = (
       <Component
         params={leaf ? params : match.params}
         pathname={pathname}
-        {...requestFor(Component, request)}
         {...(leaf && search !== undefined ? { search } : {})}
       >
         {node}
@@ -150,20 +172,21 @@ const rootLayoutOf = (routes: Routes): ComponentType<PageProps> | null => {
 export const renderNotFound = (
   routes: Routes,
   pathname: string,
-  request?: RouteRequest,
+  rewritesHtml = false,
 ): ReactNode => {
-  const Layout = rootLayoutOf(routes);
-  if (Layout === null) {
+  const root = rootLayoutOf(routes);
+  if (root === null) {
     return (
-      <html lang="en">
+      <html lang="en" suppressHydrationWarning={rewritesHtml || undefined}>
         <body>
           <NotFoundBody />
         </body>
       </html>
     );
   }
+  const Layout = rewritesHtml ? withRewrittenHtml(root) : root;
   return (
-    <Layout params={{}} pathname={pathname} {...requestFor(Layout, request)}>
+    <Layout params={{}} pathname={pathname}>
       <NotFoundBody />
     </Layout>
   );

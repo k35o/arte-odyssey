@@ -58,13 +58,6 @@ export const greeting = message({
 ```
 
 ```tsx
-// src/routes/[locale]/layout.tsx — a Server Component
-import { locales } from '../../i18n';
-
-export const { params } = locales;
-```
-
-```tsx
 // src/components/header.tsx — a Server or a Client Component, the same lines
 import { greeting, home } from '../messages/nav';
 
@@ -73,8 +66,9 @@ import { greeting, home } from '../messages/nav';
 ```
 
 That is all a working setup needs under `@k8ordo/framework`:
-`defineLocales`, `message`, and `locales.params` exported as `params` on
-the `[locale]` segment. Next.js takes the `[locale]` from its own root
+`defineLocales` in `src/i18n.ts`, `message`, and a `[locale]` directory,
+which the framework reads with `locales.params` (`/fr/…` is a 404), its
+`href` filling the locale in. Next.js takes the `[locale]` from its own root
 layout instead; see [Next.js](#nextjs).
 
 `Register` is what holds every message to the set. Under the framework it is
@@ -204,7 +198,8 @@ header. Where the choice comes from is the application's: a cookie the
 language switcher wrote, read with `@k8ordo/framework`'s `cookies().get()`,
 or the language of a signed-in visitor's profile. The package reads no
 cookie itself. `request` is anything with the request's `headers`: a
-`Request`, or the `request` prop a page receives.
+`Request`, or `{ headers: requestHeaders() }` in a page under
+`@k8ordo/framework`'s server mode.
 
 ```ts
 // the language switcher, in the browser
@@ -571,10 +566,10 @@ below each locale (`/ja/blog/:slug`, `/en/blog/:slug`), answering in the
 browser the slugs the build did not write.
 
 A shell reads the declarations of the layouts above it, never its page's:
-there is no value for the page's to read. With the declaration on
-`[locale]/layout.tsx`, as in [The shape of it](#the-shape-of-it), the
-locale is set for every page below it, shells included, and a shell's
-messages come out in the locale it stands under.
+there is no value for the page's to read. The framework reads `[locale]` as
+a layout's declaration is read, so the locale is set for every page below
+it, shells included, and a shell's messages come out in the locale it
+stands under.
 
 Each path is rendered as its own request, so the declaration names the
 locale for each and the messages come out in that locale; the build renders
@@ -782,23 +777,23 @@ anything.
 ## Alongside the rest of k8ordo
 
 - **`@k8ordo/router`**: the locale is a param of every pattern
-  (`/:locale/products/:id`), and the router's `bindParams` supplies it from
-  this package once, so links stay typed against the table and never spell
-  the locale:
+  (`/:locale/products/:id`). Under `@k8ordo/framework`, its `href` fills
+  it in with the current locale, so links stay typed against the table and
+  never spell the locale: `href('/:locale/products/:id', { id })` reads the
+  current locale, `href('/:locale', { locale: 'en' })` overrides it, and
+  `navigation.navigate(href(…))` goes there from code. With the router
+  alone, the application binds it once with the router's `bindParams`:
 
   ```ts
   // src/lib/links.ts
-  import { bindParams } from '@k8ordo/framework'; // '@k8ordo/router' without the framework
+  import { bindParams } from '@k8ordo/router';
 
   export const href = bindParams(() => ({
     locale: locales.getLocale(),
   }));
   ```
 
-  `href('/:locale/products/:id', { id })` then reads the current locale;
-  `href('/:locale', { locale: 'en' })` overrides it, and
-  `navigation.navigate(href(…))` goes there from code. Neither package
-  imports the other: the line above is the application's. `localize`
+  Neither package imports the other: the line above is the application's. `localize`
   remains for a pathname in hand — the language switcher, which reads the
   page it is on with `const pathname = usePathname()` and takes it to
   another locale with `withBase(locales.localize(pathname, locale))`.

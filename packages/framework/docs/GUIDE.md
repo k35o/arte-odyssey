@@ -24,8 +24,10 @@ called for each route at build time instead of once per request.
 
 Switching takes more than changing `mode`. Towards `mode: 'server'`:
 
-- drop `site` and `csp`, which it refuses — the policy becomes a header a
-  `guard.ts` writes, and no `sitemap.xml` is written,
+- drop `site`, which it refuses, and no `sitemap.xml` is written — the
+  policy becomes a header, signed with the answer's nonce, and an inline
+  script of the application's is signed with `nonce()` rather than named by
+  hash in `csp`,
 - run the build with `node dist/server.js`, or hand its request handler to
   a host of your own ([Running and deploying](references/deploy.md)).
 
@@ -40,23 +42,22 @@ Towards `mode: 'static'`:
   and, for values the build cannot know, put a `fallback.tsx` beside the
   page
   ([Values the build did not write](references/params.md#values-the-build-did-not-write)),
-- remove what static mode refuses (below), and every read of the `request`
-  prop.
+- remove what static mode refuses (below).
 
-|                                 | `mode: 'static'`                                 | `mode: 'server'`                        |
-| ------------------------------- | ------------------------------------------------ | --------------------------------------- |
-| What ships                      | `dist/client/`, files any static host serves     | `dist/`, run with `node dist/server.js` |
-| A route with parameters         | its values returned by a `paths.ts`              | any value, arriving with the request    |
-| A value no `paths.ts` returns   | `404.html`, or a `fallback.tsx`'s shell          | rendered by its page                    |
-| A URL nothing answers           | the host serves `404.html`                       | the application answers with a real 404 |
-| `redirect.ts`                   | written as a page that sends the visitor on      | answered with `307` / `308`             |
-| `route.ts`                      | written as the file its `GET` answers            | answers every method it exports         |
-| Server Actions (`'use server'`) | refused                                          | a form posts to one                     |
-| `guard.ts`                      | refused                                          | runs before a request is answered       |
-| The `request` prop              | not in the types, and refused when read          | the headers and cookies, read-only      |
-| A page exporting `search`       | refused                                          | receives the search, parsed             |
-| `@k8ordo/framework/server`      | refused                                          | `cookies()`, `redirect()`, `nonce()`, … |
-| Content Security Policy         | the `csp` option, inline scripts allowed by hash | a header a guard writes, with `nonce()` |
+|                                 | `mode: 'static'`                             | `mode: 'server'`                               |
+| ------------------------------- | -------------------------------------------- | ---------------------------------------------- |
+| What ships                      | `dist/client/`, files any static host serves | `dist/`, run with `node dist/server.js`        |
+| A route with parameters         | its values returned by a `paths.ts`          | any value, arriving with the request           |
+| A value no `paths.ts` returns   | `404.html`, or a `fallback.tsx`'s shell      | rendered by its page                           |
+| A URL nothing answers           | the host serves `404.html`                   | the application answers with a real 404        |
+| `redirect.ts`                   | written as a page that sends the visitor on  | answered with `307` / `308`                    |
+| `route.ts`                      | written as the file its `GET` answers        | answers every method it exports                |
+| Server Actions (`'use server'`) | refused                                      | a form posts to one                            |
+| `guard.ts`                      | refused                                      | runs before a request is answered              |
+| Reading the request             | refused, with `@k8ordo/framework/server`     | `cookies()` and `requestHeaders()`             |
+| A page exporting `search`       | refused                                      | receives the search, parsed                    |
+| `@k8ordo/framework/server`      | refused                                      | `cookies()`, `redirect()`, `nonce()`, …        |
+| Content Security Policy         | a `<meta>`, inline scripts allowed by hash   | a header, inline scripts signed with `nonce()` |
 
 ### What static mode refuses
 
@@ -98,10 +99,7 @@ external — one installed in `node_modules` — is not compiled, so its import
 of `@k8ordo/framework/server` is not seen; what is refused there is the call
 — `cookies()`, `requestHeaders()`, `responseHeaders()`, `nonce()`,
 `waitUntil()` — and the
-page or `route.ts` that made it fails to build. A page reading the `request`
-prop fails the same way, with the same last line — a Server Component one:
-a route file that is a Client Component is handed no `request` in either
-mode ([Reading the request](references/guards.md#reading-the-request)).
+page or `route.ts` that made it fails to build.
 
 A `route.ts` or a page that re-exports with `export * from` is refused as
 well: the build reads a route's methods and a page's `search` by name, and
@@ -203,9 +201,9 @@ cannot change.
 
 **The root layout names the encoding too.** A static host may send `text/html`
 with no charset, and a browser reading the page as anything but UTF-8 garbles
-the text outside ASCII. Under a [`csp`](references/csp.md#static-mode-hashes-in-a-meta)
-policy the payload script then no longer matches its hash and is refused, so
-the page never hydrates. `<meta charSet="utf-8" />` holds whatever the host
+the text outside ASCII. Under the
+[policy](references/csp.md#static-mode-hashes-in-a-meta) the payload script
+then no longer matches its hash and is refused, so the page never hydrates. `<meta charSet="utf-8" />` holds whatever the host
 sends.
 
 **The root layout is the document, and hydration checks all of it.** Anything
@@ -263,13 +261,16 @@ target, since a server reads it.
 
 The package is split by where the code runs.
 
-- `@k8ordo/framework` — what the application's own code imports: `href`,
-  `bindParams`, `notFound`, `usePathname`,
-  `usePendingPathname`, `useMatch`, `matchPath`, `usePageView`, `withBase`,
-  and the types
-  `PageProps`, `LayoutProps`, `RouteContext` and `ErrorProps`, re-exported
-  from `@k8ordo/router`, with the two types of its own a route file of
-  either mode is written against: `Paths` (a `paths.ts`) and
+- `@k8ordo/framework` — what the application's own code imports:
+  `bindParams`, `notFound`, `isNotFound`, `usePathname`,
+  `usePendingPathname`, `useMatch`, `matchPath`, `usePageView`,
+  `normalizePathname`, `withBase`, and the types `PageProps`,
+  `LayoutProps`, `RouteContext`, `ErrorProps`, `BoundParams`,
+  `BoundHref`, `MatchablePattern`, `MatchOptions`, `PageView` and the
+  `Registered*` types, re-exported from `@k8ordo/router`; `href`, the
+  router's with `[locale]` filled in by the current locale
+  ([Parameters](references/params.md)); and the two types of its own a route
+  file of either mode is written against: `Paths` (a `paths.ts`) and
   `RedirectTarget` (a `redirect.ts`). `useParams` is not among them: it
   reads a `<Router>` the framework never renders, and a page receives
   `params` as a prop instead. What an application declares to the framework
@@ -279,18 +280,24 @@ The package is split by where the code runs.
   from `@k8ordo/field`, a required peer; this package exports no `field`.
 - `@k8ordo/framework/vite` — `framework()`, and `scriptHash()`, the hash
   of an inline script of the application's for the `csp` option
-  ([Content Security Policy](references/csp.md#static-mode-hashes-in-a-meta)).
-  For `vite.config.ts` only: it loads Vite.
+  ([Content Security Policy](references/csp.md#static-mode-hashes-in-a-meta)),
+  with the types of the options: `FrameworkOptions`, `StaticOptions`,
+  `ServerOptions` and `ContentSecurityPolicy`. For `vite.config.ts` only:
+  it loads Vite.
 - `@k8ordo/framework/server` — server mode only. What code inside the
-  request handler imports: `cookies()`, `responseHeaders()`,
-  `requestHeaders()`, `redirect()`, `nonce()`, `waitUntil()`, and the types
-  `Guard`, `GuardContext`, `RouteRequest` and `HandlerContext`.
+  request handler imports: `cookies()` and `requestHeaders()`, which every
+  route file and Server Action reads the request through, `responseHeaders()`,
+  `redirect()`, `nonce()`, `waitUntil()`, and the types `Guard`,
+  `GuardContext`, `Cookies`, `CookieOptions`, `CookieScope` and
+  `HandlerContext`.
 - `@k8ordo/framework/env` — `env`, the server's environment as the
-  `server` declaration in `src/env.ts` read it, in either mode. Code the
+  `server` declaration in `src/env.ts` read it, in either mode, its type
+  `Env`, and `Register`, which the generated `.k8ordo/` augments. Code the
   request handler runs reads it; a module the browser loads importing it is
   refused ([Environment variables](references/env.md)).
 - `@k8ordo/framework/serve` — `serve`, the Node.js server for a build: what
-  `dist/server.js` runs, for a server of your own to import. A static build
+  `dist/server.js` runs, for a server of your own to import, and the types
+  `ServeOptions` and `Server`. A static build
   it serves as a static host does, its `_redirects` applied.
 - `@k8ordo/framework/vercel` — `vercel()`, the plugin that writes a build
   of either mode for Vercel, and the types `VercelOptions` and
@@ -298,6 +305,8 @@ The package is split by where the code runs.
   `beforeFiles` and `beforeNotFound`.
 - `@k8ordo/framework/generated` — what the generated `.k8ordo/` files
   import. Not for code written by hand.
+- `@k8ordo/framework/testing` — `resetFramework()`, which forgets what the
+  framework keeps on `globalThis` between tests ([Testing](#testing)).
 - `k8ordo generate` — the package's command, run in the application's
   directory: writes `.k8ordo/` from its Vite config and builds nothing, for
   `tsc` where a build cannot run
@@ -310,15 +319,15 @@ dev dependencies.
 
 ## The options
 
-`framework()` takes `mode`, which is required, and `reactCompiler` and
-`headers`, in either mode. The route files always live in `src/routes/`.
+`framework()` takes `mode`, which is required, and `reactCompiler`,
+`headers` and `csp`, in either mode. The route files always live in `src/routes/`.
 Any other key
 stops the config as it loads, naming the keys the mode takes — a
 `vite.config.js` is never type-checked, and a key spelt wrong would
 otherwise do nothing:
 
 ```
-framework() takes no reactcompiler — under mode: 'static' it takes mode, reactCompiler, headers, site, csp
+framework() takes no reactcompiler — under mode: 'static' it takes mode, reactCompiler, headers, csp, site
 ```
 
 `reactCompiler: true` compiles the client components with React Compiler —
@@ -340,8 +349,14 @@ routes) for a static host. A header a `guard.ts` or a `route.ts` set under
 the same name wins
 ([Headers on every response](references/deploy.md#headers-on-every-response)).
 
-Two more describe files, so only `mode: 'static'` takes them — passing
-them with `mode: 'server'` is a type error:
+`csp` is what the application adds to the Content-Security-Policy the
+framework writes on every page: directives and their sources, each laid over
+the framework's own, which allows its scripts — by the answer's nonce
+under a server, by hash in a file — and no plugin or `<base>`, leaving
+styles alone ([Content Security Policy](references/csp.md)).
+
+One more describes files, so only `mode: 'static'` takes it — passing it
+with `mode: 'server'` is a type error:
 
 - `site`, required — the origin the site is served from,
   `https://example.com`, with no path (Vite's `base` says where under it).
@@ -352,8 +367,6 @@ them with `mode: 'server'` is a type error:
   the build leaves the file to it
   ([Routing](references/routing.md#under-static-mode)). A value that is not
   an origin stops the config as it loads.
-- `csp` — the Content-Security-Policy each page carries
-  ([Content Security Policy](references/csp.md#static-mode-hashes-in-a-meta)).
 
 ## Preferences
 
@@ -365,7 +378,10 @@ three cases, and each has one place:
   `@k8ordo/state`'s `defineLocalState`, and put it on `<html>` before the
   first paint with an inline script that reads it through `inlineRead()`
   ([A script of the application's that runs before the first paint](references/csp.md#a-script-of-the-applications-that-runs-before-the-first-paint)).
-  The same code runs under both modes. `@k8ordo/color-scheme` is this case.
+  The same code runs under both modes. `@k8ordo/color-scheme` is this
+  case, and the framework places its script and provider from
+  `src/color-scheme.ts`
+  ([What the framework places](references/routing.md#what-the-framework-places)).
 - **The server answers by it** — a guard that sends the visitor elsewhere, a
   form that sets it without JavaScript, HTML that differs with it. The
   density in `@k8ordo/state`'s cookie examples is here for the second
@@ -435,6 +451,23 @@ one they throw `… needs a request`. For a real HTTP round trip — the
 A static build is tested by the files it wrote under `dist/client/`, or
 served the same way, as a static host serves them.
 
+A test that runs the framework in its own process — a dev server it starts
+with Vite's `createServer`, a static build, a document it hydrates — leaves
+two values on `globalThis` behind: the environment handed to the handler,
+and the pathname a document rendered for another URL is hydrated as, which
+`@k8ordo/i18n`'s messages read in place of the URL. `resetFramework()`
+from `@k8ordo/framework/testing` forgets both; call it once what the test
+started has stopped:
+
+```ts
+import { resetFramework } from '@k8ordo/framework/testing';
+
+afterEach(async () => {
+  await server.close();
+  resetFramework();
+});
+```
+
 ## References
 
 Each topic has a reference of its own. Read the one the task needs:
@@ -457,10 +490,11 @@ Each topic has a reference of its own. Read the one the task needs:
   before JavaScript, and ending with `redirect()`.
 - [Guards, cookies and the request](references/guards.md): server mode
   only. `guard.ts`, `responseHeaders()`, `cookies()`, `waitUntil()` for
-  work after the answer, and the `request` a page reads.
-- [Content Security Policy](references/csp.md): `nonce()` under server
-  mode, the `csp` option and hashes under static mode, and an application's
-  own script that runs before the first paint, under both.
+  work after the answer, and reading the request from a page.
+- [Content Security Policy](references/csp.md): the policy the framework
+  writes, what `csp` adds to it, the nonce under server mode and hashes
+  under static mode, and an application's own script that runs before the
+  first paint, under both.
 - [Environment variables](references/env.md): `src/env.ts`, its `server`
   and `client` declarations, `env` and the public variables in
   `import.meta.env`, the types generated for both, and when each mode

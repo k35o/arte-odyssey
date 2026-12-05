@@ -1,8 +1,6 @@
-import { ColorSchemeProvider, ColorSchemeScript } from '@k8ordo/color-scheme';
 import { href, matchPath } from '@k8ordo/framework';
 import type { LayoutProps } from '@k8ordo/framework';
 
-import { colorScheme } from '../color-scheme';
 import { DensityToggle } from '../components/density';
 import { DensityScript } from '../components/density-script';
 import { SchemeToggle } from '../components/scheme';
@@ -17,7 +15,9 @@ export default function RootLayout({ children, pathname }: LayoutProps<'/'>) {
   const inProducts =
     matchPath('/products/*', pathname, { inclusive: true }) !== null;
   return (
-    // スクリプトがサーバーの描いていない dark と data-density を足すので、その差分は報告させない
+    // 密度のスクリプトがサーバーの描いていない data-density を足すので、その差分は
+    // 報告させない。配色のスクリプトと Provider は、src/color-scheme.ts を見つけた
+    // フレームワークが <head> と全体の周りに置く
     <html
       dir={locales.definitions[locale].dir}
       lang={locale}
@@ -25,62 +25,57 @@ export default function RootLayout({ children, pathname }: LayoutProps<'/'>) {
     >
       <head>
         <meta charSet="utf-8" />
-        {/* どちらのインラインスクリプトも、ハッシュを vite.config.ts の csp で許す */}
-        <ColorSchemeScript scheme={colorScheme} />
+        {/* インラインスクリプトは、ハッシュを vite.config.ts の csp で足す */}
         <DensityScript />
       </head>
       <body className={styles.body}>
-        <ColorSchemeProvider scheme={colorScheme}>
-          <nav>
-            {/* Navigation API の下では素の <a> がそのままクライアント遷移 */}
-            <a
-              aria-current={
-                matchPath('/', pathname) === null ? undefined : 'page'
-              }
-              href={href('/')}
-            >
-              home
-            </a>{' '}
-            <a
-              aria-current={
-                onProducts ? 'page' : inProducts ? 'true' : undefined
-              }
-              href={href('/products')}
-            >
-              products
-            </a>{' '}
-            <a
-              aria-current={
-                matchPath('/products/:id', pathname)?.id === '1'
-                  ? 'page'
-                  : undefined
-              }
-              href={href('/products/:id', { id: 1 })}
-            >
-              product 1
-            </a>{' '}
-            <a
-              aria-current={
-                matchPath('/guide', pathname) === null ? undefined : 'page'
-              }
-              href={href('/guide')}
-            >
-              guide
-            </a>{' '}
-            <a
-              aria-current={
-                matchPath('/:locale/about', pathname)?.locale === 'en'
-                  ? 'page'
-                  : undefined
-              }
-              href={href('/:locale/about', { locale: 'en' })}
-            >
-              about
-            </a>{' '}
-            <SchemeToggle /> <DensityToggle />
-          </nav>
-          <main>{children}</main>
-        </ColorSchemeProvider>
+        <nav>
+          {/* Navigation API の下では素の <a> がそのままクライアント遷移 */}
+          <a
+            aria-current={
+              matchPath('/', pathname) === null ? undefined : 'page'
+            }
+            href={href('/')}
+          >
+            home
+          </a>{' '}
+          <a
+            aria-current={onProducts ? 'page' : inProducts ? 'true' : undefined}
+            href={href('/products')}
+          >
+            products
+          </a>{' '}
+          <a
+            aria-current={
+              matchPath('/products/:id', pathname)?.id === '1'
+                ? 'page'
+                : undefined
+            }
+            href={href('/products/:id', { id: 1 })}
+          >
+            product 1
+          </a>{' '}
+          <a
+            aria-current={
+              matchPath('/guide', pathname) === null ? undefined : 'page'
+            }
+            href={href('/guide')}
+          >
+            guide
+          </a>{' '}
+          <a
+            aria-current={
+              matchPath('/:locale/about', pathname)?.locale === 'en'
+                ? 'page'
+                : undefined
+            }
+            href={href('/:locale/about', { locale: 'en' })}
+          >
+            about
+          </a>{' '}
+          <SchemeToggle /> <DensityToggle />
+        </nav>
+        <main>{children}</main>
       </body>
     </html>
   );

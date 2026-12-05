@@ -37,13 +37,13 @@ describe('framework', () => {
         routesDir: 'app/routes',
       }),
     ).toThrow(
-      "framework() takes no routesDir — under mode: 'static' it takes mode, reactCompiler, headers, site, csp",
+      "framework() takes no routesDir — under mode: 'static' it takes mode, reactCompiler, headers, csp, site",
     );
     expect(() =>
       // @ts-expect-error a key spelt wrong is no option
       framework({ mode: 'server', reactcompiler: true, paths: [] }),
     ).toThrow(
-      "framework() takes no reactcompiler, paths — under mode: 'server' it takes mode, reactCompiler, headers",
+      "framework() takes no reactcompiler, paths — under mode: 'server' it takes mode, reactCompiler, headers, csp",
     );
   });
 
@@ -61,7 +61,7 @@ describe('framework', () => {
       // @ts-expect-error a build into files asks for its pages under site
       framework({ mode: 'static' }),
     ).toThrow(
-      "mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and got none",
+      "framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and got none",
     );
   });
 
@@ -76,7 +76,7 @@ describe('framework', () => {
     ['https://example.com/#top', 'has a fragment, #top'],
   ])('says what keeps %s from being an origin', (site, reason) => {
     expect(() => framework({ mode: 'static', site })).toThrow(
-      `mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and '${site}' ${reason}`,
+      `framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and '${site}' ${reason}`,
     );
   });
 
@@ -91,7 +91,7 @@ describe('framework', () => {
     (site) => {
       expect(() => framework({ mode: 'static', site })).toThrow(
         new Error(
-          "mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and the site has an @, which no origin has (a username or a password comes before one, so the value is left out)",
+          "framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and the site has an @, which no origin has (a username or a password comes before one, so the value is left out)",
         ),
       );
     },
@@ -107,7 +107,7 @@ describe('framework', () => {
       // @ts-expect-error site is the origin as a string
       framework({ mode: 'static', site }),
     ).toThrow(
-      `mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and the value is not a string but ${kind}`,
+      `framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and the value is not a string but ${kind}`,
     );
   });
 
@@ -123,7 +123,7 @@ describe('framework', () => {
     }
   });
 
-  it('takes site and csp only in static mode, where there are files to describe', () => {
+  it('takes site only in static mode, where there are files to describe', () => {
     expect(
       pluginNames({
         mode: 'static',
@@ -135,16 +135,39 @@ describe('framework', () => {
       // @ts-expect-error a server renders whatever pathname it is asked for
       framework({ mode: 'server', site: 'https://example.test' }),
     ).toThrow(
-      "mode: 'server' takes no site — only mode: 'static' writes files for it to describe",
+      "framework() under mode: 'server' takes no site — only mode: 'static' writes files for it to describe",
     );
   });
 
-  it('refuses a csp under server mode, rather than serving pages without it', () => {
+  it('takes csp in either mode, what the application adds to the policy the framework writes', () => {
+    expect(
+      pluginNames({
+        mode: 'server',
+        csp: { 'img-src': ["'self'", 'https://images.example'] },
+      }),
+    ).toContain('k8ordo:engine');
+  });
+
+  it('refuses a csp source that is not one, when the config loads', () => {
     expect(() =>
-      // @ts-expect-error a server signs a page's scripts with nonce() instead
-      framework({ mode: 'server', csp: { 'script-src': ["'self'"] } }),
+      framework({ mode: 'server', csp: { 'img-src': ["'self' https:"] } }),
     ).toThrow(
-      "mode: 'server' takes no csp — only mode: 'static' writes files for it to describe; under mode: 'server', a guard.ts writes the Content-Security-Policy header, with nonce()",
+      `framework() cannot add the "csp" it was given to the page's Content-Security-Policy:\n  "'self' https:" in img-src is not one source — give each its own entry`,
+    );
+  });
+
+  it('refuses under static mode what a <meta> cannot carry, and a header can', () => {
+    expect(
+      pluginNames({ mode: 'server', csp: { 'frame-ancestors': ["'none'"] } }),
+    ).toContain('k8ordo:engine');
+    expect(() =>
+      framework({
+        mode: 'static',
+        site: 'https://example.test',
+        csp: { 'frame-ancestors': ["'none'"] },
+      }),
+    ).toThrow(
+      `framework() cannot add the "csp" it was given to the page's Content-Security-Policy:\n  frame-ancestors is ignored in a <meta> — set it as a header at the host`,
     );
   });
 

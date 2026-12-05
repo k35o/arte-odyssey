@@ -13,7 +13,7 @@ export type {
   RoutesRecord,
 } from './define-routes';
 export { bindParams, href } from './links';
-export type { BoundParams } from './links';
+export type { BoundHref, BoundParams } from './links';
 export { usePathname } from './location';
 export { matchPath, useMatch } from './match';
 export { isNotFound, notFound } from './not-found';

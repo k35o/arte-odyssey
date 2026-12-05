@@ -59,11 +59,9 @@ pnpm check         # check:write to auto-fix
   `/server` unseen — so the handler compiled for `mode: 'static'` runs every
   answer inside `writingFile`, where `cookies()`, `requestHeaders()`,
   `responseHeaders()`, `nonce()` and `waitUntil()` refuse with the same last
-  line when called. The `request` prop is the same promise: the generated `Register`
-  carries it only under `mode: 'server'`, and under `mode: 'static'` a page
-  is handed `fileRequest`, whose getters refuse — a Server Component one:
-  the engine hands a route file that is a client reference no `request` in
-  either mode, so one that reads it finds `undefined`.
+  line when called. A page reads the request through the same two, so
+  that refusal is a page's too: no route file is handed the request as a
+  prop, in either mode.
 - **`'use server'` is refused through the registry, not the text.** The RSC
   pipeline compiles an action in either mode, so "static has no Server
   Actions" is only true because this package says no — at build time by name
@@ -85,13 +83,12 @@ pnpm check         # check:write to auto-fix
   its data once per build and its two files are one render —
   and `serve` loads the same handler compiled for `mode: 'server'`. If a page
   renders differently under the two modes, something has leaked.
-- **`site` and `csp` are static mode's options, in the type and when the
-  config loads, and `site` is required there.** `FrameworkOptions` is
+- **`site` is static mode's option, in the type and when the config
+  loads, and required there.** `FrameworkOptions` is
   `StaticOptions | ServerOptions`, discriminated by `mode`, which has no
   default. `framework()` checks the same at run time, because a
   `vite.config.js` is never type-checked and none of the mistakes fails on
-  its own: a mode other than `'static'` would build no files, a `csp` under
-  `mode: 'server'` would be a policy nobody serves, and a static build
+  its own: a mode other than `'static'` would build no files, and a static build
   with no `site`, or one with a path or no scheme, would ask for its pages
   under an origin nobody serves them from. `site` has to be an origin, read
   as a URL rather than compared as text (`notAnOrigin`: `http:` or
@@ -160,9 +157,11 @@ pnpm check         # check:write to auto-fix
   code imports and never `export *`: the router also exports what only a
   hand-written table or the framework's own runtime uses. `index.test.ts`
   keeps `WITHHELD` beside it, so a new router export fails the test until
-  it is put in one list or the other. The names that are not the router's
-  are `Paths` and `RedirectTarget`, the types a `paths.ts` and a
-  `redirect.ts` are written against — route files of either mode, so
+  it is put in one list or the other — or in `REPLACED`, a name the root
+  exports a version of its own of: `href`, the engine's `./links`, which
+  fills `[locale]` with the current locale. The other names that are not
+  the router's are `Paths` and `RedirectTarget`, the types a `paths.ts`
+  and a `redirect.ts` are written against — route files of either mode, so
   neither type is on `./server`, which static mode refuses — and the same
   test holds that these are the only names of its own. There is no `field`:
   a route's `params` and `src/env.ts`'s `server` and `client` are
@@ -195,7 +194,7 @@ pnpm check         # check:write to auto-fix
   reading it again from a flag would be a second place for it to disagree. No environment is built, so no `paths.ts` is read and the
   data a page reads is never touched: a CI job with no database writes `.k8ordo/` for
   `tsc`. A config without `framework()` and a `routes/` with the problems
-  the build names under `routes/ is not a valid pathname space:` both exit
+  the build names under `framework: routes/ is not a valid pathname space:` both exit
   with `1`, the second with the build's message and nothing written. What
   `mode: 'static'` refuses on top of those — `k8ordo:static-refuses`
   (a `[...name]` directory, `guard.ts`, a `route.ts` answering more than
@@ -223,7 +222,10 @@ pnpm check         # check:write to auto-fix
   from (see the engine's `CLAUDE.md`). Either mode refuses it in a module
   the browser loads, by name; `src/refusals.test.ts` builds and serves
   `fixtures/env-client`, and `entry-types.test.ts` holds that its types
-  reach no package.
+  reach no package. `./testing` points at the engine's
+  `runtime/testing.ts` too, whose `resetFramework()` clears the two values
+  the framework keeps on `globalThis` (the root's `CLAUDE.md`, Entry
+  points: every package that keeps a `globalThis` slot has one).
   `./serve` (`src/serve.ts`) is the Node server, and
   `./vercel` the Vercel plugin. The root and `./generated` are the router's
   names and the `Paths` type, plus `RedirectTarget` on the root and
@@ -373,14 +375,19 @@ pnpm check         # check:write to auto-fix
   type; `serve`, `vite preview` and every other host go by the extension.
 - **A file never carries a nonce; the policy names hashes.** The handler
   signs the framework's inline scripts with a nonce per render and says it in
-  `NONCE_HEADER`; `writeHtml` takes it off every page (`asFile`) whether or
-  not a `csp` was given — a nonce in a file everyone reads is worth nothing,
-  and a random one would make every build differ. With `csp`, what that nonce
+  `NONCE_HEADER`; `writeHtml` takes it off every page (`asFile`) — a nonce
+  in a file everyone reads is worth nothing, and a random one would make
+  every build differ. Every page gets the engine's `defaultPolicy({ by:
+  'hash' })` with `csp` laid over it (`withAdded`, once, in
+  `staticMode`), and what that nonce
   signed is hashed into `script-src` of a `<meta>` placed first in `<head>`
   after the `<meta charSet>` React writes there (a browser looks for the
   encoding only in the first 1024 bytes, which a policy naming many hashes
   outgrows; only a charset that opens `<head>` is passed over, since a
-  policy does not govern what comes before it), and so is the engine's one
+  policy does not govern what comes before it) — in a `<head>` of its own,
+  right after `<html>` or ahead of the first element, on a page whose
+  layout wrote none, since every page carries a policy — and so is the
+  engine's one
   `<style>` (`STYLESHEET_ORDER_HREF`, empty, which keeps the Server
   Components' stylesheets first; the engine leaves it unsigned under static
   mode) wherever a style element is decided —
@@ -390,13 +397,14 @@ pnpm check         # check:write to auto-fix
   too. Nothing else is hashed, so an inline script that reached a page from
   content stays refused, and the application allows its own by hash in the
   policy (`scriptHash` on `./vite`, which hashes line breaks as `asFile`
-  does, and `colorSchemeScriptHash`). `nonce()` lives on `./server`, which
-  static mode refuses, for the same reason. A policy the `<meta>` cannot
+  does). `nonce()` lives on `./server`, which
+  static mode refuses, for the same reason. A `csp` the `<meta>` cannot
   carry (`frame-ancestors`, `report-uri`, `sandbox`, which it ignores, and
   `report-to`, whose endpoint only a `Reporting-Endpoints` response header
   defines) or one with `'strict-dynamic'` — under which the module script,
-  allowed only by `'self'`, never loads — is refused when the plugin is
-  created (`policyProblems`).
+  allowed only by `'self'`, never loads — is refused when the config loads
+  (`metaProblems`), and in either mode a source or a directive name that is
+  not one (`policyProblems`), both in `framework()`.
 - **A static build lists each page's client files beside the pages.**
   `client-files.json` (the engine's `CLIENT_FILES_PATH` and `ClientFiles`)
   is what a client navigation links ahead of a payload

@@ -204,8 +204,8 @@ export const localeTitle = message({
 });
 
 export const localeSchema = message({
-  ja: '`[locale]`のレイアウトから、`defineLocales`で作った`locales`の`params`をexportします。この宣言は、`locales`にあるロケールだけを受け付けます。受け付けたロケールがどこで読まれるかは',
-  en: 'From the `[locale]` layout, export the `params` of the `locales` you defined with `defineLocales`. The declaration accepts only the locales in the set. Where the accepted locale is read is covered in ',
+  ja: '`src/i18n.ts`が`defineLocales`で作った`locales`をexportすると、フレームワークは`[locale]`のディレクトリを`locales.params`で読みます。ルートファイルには何も書きません。この宣言は、`locales`にあるロケールだけを受け付けます。受け付けたロケールがどこで読まれるかは',
+  en: 'When `src/i18n.ts` exports the `locales` you defined with `defineLocales`, the framework reads a `[locale]` directory with `locales.params`, and no route file writes it. The declaration accepts only the locales in the set. Where the accepted locale is read is covered in ',
 });
 
 export const see = message({
@@ -298,6 +298,36 @@ export const htmlDefault = message({
   en: 'Outside `[locale]`, it returns the default locale. On a 404, it returns the locale the declarations of the layouts above `not-found.tsx` accepted. Either way, it is the locale the page’s messages use.',
 });
 
+export const placedTitle = message({
+  ja: 'フレームワークが置くもの',
+  en: 'What the framework places',
+});
+
+export const placedLead = message({
+  ja: '最初の描画の前に動くスクリプトや、すべてのページを包むプロバイダは、`src/i18n.ts`と同じようにフレームワークが見つけて置きます。ルートレイアウトにはどちらも書きません。',
+  en: 'A script that runs before the first paint and a provider around every page are found and placed by the framework, as `src/i18n.ts` is. The root layout writes neither.',
+});
+
+export const placedColorScheme = message({
+  ja: '`@k8ordo/color-scheme`に依存し、`src/color-scheme.ts`が定義を`colorScheme`としてexportしていると、`ColorSchemeScript`を`<head>`の先頭に置きます。`<meta charSet>`とポリシーの`<meta>`の後ろで、スタイルシートとレイアウト自身のスクリプトより前です。serverモードでは応答のnonceを付け、staticモードではハッシュで許可します。`ColorSchemeProvider`はページ全体を包むので、どのページでも`useColorScheme()`が使えます。',
+  en: 'When the application depends on `@k8ordo/color-scheme` and `src/color-scheme.ts` exports the definition as `colorScheme`, `ColorSchemeScript` goes first in `<head>`: after the `<meta charSet>` and the policy’s `<meta>`, ahead of the stylesheets and the layout’s own scripts. Under server mode it carries the answer’s nonce, and under static mode it is allowed by hash. `ColorSchemeProvider` wraps the whole page, so `useColorScheme()` works on every page.',
+});
+
+export const placedSuppress = message({
+  ja: 'スクリプトはReactより先に`<html>`を変えるので、ルートレイアウトが返す`<html>`は`suppressHydrationWarning`付きでハイドレーションされます。ルートレイアウトがClient Componentなら、自分で付けます。`colorScheme`をexportしていない`src/color-scheme.ts`は何も置かず、ビルドと`vite dev`がそう伝えます。',
+  en: 'The script changes `<html>` before React hydrates it, so the `<html>` the root layout returns is hydrated with `suppressHydrationWarning`; a root layout that is a Client Component writes it itself. A `src/color-scheme.ts` that exports no `colorScheme` places nothing, and the build and `vite dev` say so.',
+});
+
+export const placedToast = message({
+  ja: '`@k8ordo/ui`に依存していると、`ToastProvider`がページ全体を包むので、どのページでも`useToast()`が使えます。',
+  en: 'When the application depends on `@k8ordo/ui`, `ToastProvider` wraps the whole page, so `useToast()` works on every page.',
+});
+
+export const placedOptional = message({
+  ja: 'どちらも`@k8ordo/framework`のoptional peerです。依存していないパッケージのものは置きません。',
+  en: 'Both are optional peers of `@k8ordo/framework`. Nothing is placed for a package the application does not depend on.',
+});
+
 export const orderTitle = message({
   ja: 'ルートの順番',
   en: 'Route order',
@@ -324,8 +354,8 @@ export const refusesTitle = message({
 });
 
 export const refusesLead = message({
-  ja: '決まりに合わないファイルやディレクトリがあると、ビルドがエラーになります。エラー文は`routes/ is not a valid pathname space:`で始まり、問題を1行ずつ並べます。最初の1つだけでなく、見つけた問題をすべて挙げます。どの行も、原因のファイルを名指しします。',
-  en: 'When a file or directory breaks the rules, the build fails. The error begins `routes/ is not a valid pathname space:` and lists one line per problem. It lists every problem it found, not just the first, and each line names the file.',
+  ja: '決まりに合わないファイルやディレクトリがあると、ビルドがエラーになります。エラー文は`framework: routes/ is not a valid pathname space:`で始まり、問題を1行ずつ並べます。最初の1つだけでなく、見つけた問題をすべて挙げます。どの行も、原因のファイルを名指しします。',
+  en: 'When a file or directory breaks the rules, the build fails. The error begins `framework: routes/ is not a valid pathname space:` and lists one line per problem. It lists every problem it found, not just the first, and each line names the file.',
 });
 
 export const refusesList = [
@@ -536,8 +566,8 @@ export const generatedRead = message({
 });
 
 export const generatedTsc = message({
-  ja: '`vite build`は型を検査しないので、`satisfies`の結果は`tsc`で確かめます。cloneした直後やCIでは、`tsc`の前に`k8ordo generate`を実行します。`k8ordo generate`は、アプリのディレクトリのViteの設定を`vite build`と同じように読み、`.k8ordo/`を書くだけでビルドしません。`paths.ts`も読まず、ページが読むデータにも触れないので、DBやsecretsの無いCIのジョブでも動きます。`routes/`の書き方や組み合わせに問題があれば（ビルドが`routes/ is not a valid pathname space:`に続けて挙げるもの）、同じエラーで失敗し、何も書きません。staticモードのビルドが断るもの（`guard.ts`、`GET`以外のメソッドをexportする`route.ts`、`search`を読むページ、`export *`、Server Action、`paths.ts`が返す値）は見ないので、成功してもビルドが通るとは限りません。',
-  en: '`vite build` does not type-check, so run `tsc` to see the `satisfies` checks. In a fresh clone or in CI, run `k8ordo generate` before `tsc`. It reads the Vite config in the application’s directory as `vite build` does, writes `.k8ordo/`, and builds nothing. It reads no `paths.ts` and touches no data a page reads, so it runs in a CI job with no database or secrets. When `routes/` has a problem the build lists under `routes/ is not a valid pathname space:`, it fails with the same error and writes nothing. What a static mode build refuses on top of that — a `guard.ts`, a `route.ts` answering more than `GET`, a page reading `search`, an `export *`, a Server Action, whatever a `paths.ts` returns — it does not check, so its success does not mean the build will succeed.',
+  ja: '`vite build`は型を検査しないので、`satisfies`の結果は`tsc`で確かめます。cloneした直後やCIでは、`tsc`の前に`k8ordo generate`を実行します。`k8ordo generate`は、アプリのディレクトリのViteの設定を`vite build`と同じように読み、`.k8ordo/`を書くだけでビルドしません。`paths.ts`も読まず、ページが読むデータにも触れないので、DBやsecretsの無いCIのジョブでも動きます。`routes/`の書き方や組み合わせに問題があれば（ビルドが`framework: routes/ is not a valid pathname space:`に続けて挙げるもの）、同じエラーで失敗し、何も書きません。staticモードのビルドが断るもの（`guard.ts`、`GET`以外のメソッドをexportする`route.ts`、`search`を読むページ、`export *`、Server Action、`paths.ts`が返す値）は見ないので、成功してもビルドが通るとは限りません。',
+  en: '`vite build` does not type-check, so run `tsc` to see the `satisfies` checks. In a fresh clone or in CI, run `k8ordo generate` before `tsc`. It reads the Vite config in the application’s directory as `vite build` does, writes `.k8ordo/`, and builds nothing. It reads no `paths.ts` and touches no data a page reads, so it runs in a CI job with no database or secrets. When `routes/` has a problem the build lists under `framework: routes/ is not a valid pathname space:`, it fails with the same error and writes nothing. What a static mode build refuses on top of that — a `guard.ts`, a `route.ts` answering more than `GET`, a page reading `search`, an `export *`, a Server Action, whatever a `paths.ts` returns — it does not check, so its success does not mean the build will succeed.',
 });
 
 export const titlesTitle = message({

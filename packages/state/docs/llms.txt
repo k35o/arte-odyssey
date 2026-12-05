@@ -100,8 +100,7 @@ When installed via npm, these docs live under `node_modules/@k8ordo/state/docs/`
   unvalidated, so read only what you need with a fallback. A
   cookie definition exposes `cookieName` (`k8ordo-state.<key>`),
   `parseCookies(cookies)` — reads the values out of anything whose
-  `get(name)` returns a request's cookie percent-decoded (`request.cookies`
-  in a page and `cookies()` in a guard, a route.ts or a Server Action under
+  `get(name)` returns a request's cookie percent-decoded (`cookies()` under
   `@k8ordo/framework`'s server mode, `{ get: (name) => store.get(name)?.value }`
   over Next.js's `cookies()`), salvaged like any read — and
   `cookie(patch, current)`, which writes the same cookie from a server as

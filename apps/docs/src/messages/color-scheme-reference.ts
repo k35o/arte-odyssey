@@ -41,8 +41,8 @@ export const defineCaveats = [
 ] as const;
 
 export const scriptSummary = message({
-  ja: '最初の描画の前に`<html>`へ`dark`クラスを付けるインラインスクリプトです。定義に`themeColor`があると、`theme-color`の`meta`も書きます。ルートレイアウトの`<head>`に置きます。',
-  en: 'The inline script that puts `dark` on `<html>` before the first paint, and writes the `theme-color` `<meta>` when the definition has `themeColor`. It goes in the root layout’s `<head>`.',
+  ja: '最初の描画の前に`<html>`へ`dark`クラスを付けるインラインスクリプトです。定義に`themeColor`があると、`theme-color`の`meta`も書きます。ルートレイアウトの`<head>`に置きます。`@k8ordo/framework`では、`src/color-scheme.ts`を見つけたフレームワークが置きます。',
+  en: 'The inline script that puts `dark` on `<html>` before the first paint, and writes the `theme-color` `<meta>` when the definition has `themeColor`. It goes in the root layout’s `<head>`. Under `@k8ordo/framework`, the framework finds `src/color-scheme.ts` and places it.',
 });
 
 export const scriptScheme = message({
@@ -51,8 +51,8 @@ export const scriptScheme = message({
 });
 
 export const scriptNonce = message({
-  ja: 'スクリプトに付けるnonceです。`@k8ordo/framework`のserverモードでは`nonce()`を渡します。ハッシュで許可するときは省略します。',
-  en: 'The nonce to put on the script. In `@k8ordo/framework`’s server mode, pass `nonce()`. Leave it out when the script is allowed by hash.',
+  ja: 'スクリプトに付けるnonceです。ハッシュで許可するときは省略します。`@k8ordo/framework`では、フレームワークが応答のnonceを付けます。',
+  en: 'The nonce to put on the script. Leave it out when the script is allowed by hash. Under `@k8ordo/framework`, the framework puts the answer’s nonce on it.',
 });
 
 export const scriptCaveats = [
@@ -67,8 +67,8 @@ export const scriptCaveats = [
 ] as const;
 
 export const providerSummary = message({
-  ja: 'ページ全体を包むプロバイダです。ルートレイアウトの`<body>`の中に置きます。ハイドレーションのあと、保存した選択やOSの設定が変わるたびに`<html>`の`dark`クラスを更新します。スクリプトが書いた`theme-color`の`meta`も合わせて書き換えます。',
-  en: 'The provider that wraps the whole page. It goes in the root layout, inside `<body>`. After hydration it updates `dark` on `<html>` whenever the stored choice or the OS setting changes, and the `theme-color` `<meta>` the script wrote along with it.',
+  ja: 'ページ全体を包むプロバイダです。ルートレイアウトの`<body>`の中に置きます（`@k8ordo/framework`では、フレームワークが置きます）。ハイドレーションのあと、保存した選択やOSの設定が変わるたびに`<html>`の`dark`クラスを更新します。スクリプトが書いた`theme-color`の`meta`も合わせて書き換えます。',
+  en: 'The provider that wraps the whole page. It goes in the root layout, inside `<body>` (under `@k8ordo/framework`, the framework places it). After hydration it updates `dark` on `<html>` whenever the stored choice or the OS setting changes, and the `theme-color` `<meta>` the script wrote along with it.',
 });
 
 export const providerScheme = message({

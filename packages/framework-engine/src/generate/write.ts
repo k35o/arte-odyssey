@@ -40,7 +40,7 @@ export const scanRoutes = async (dir: string): Promise<string[]> => {
       (error as NodeJS.ErrnoException).path === dir
     ) {
       throw new Error(
-        `the route files live in ${ROUTES_DIR}/, and ${dir} does not exist`,
+        `framework: the route files live in ${ROUTES_DIR}/, and ${dir} does not exist`,
         { cause: error },
       );
     }
@@ -166,7 +166,10 @@ export const silentRoutes = (
     }));
 
 /** Whether the application's manifest lists `name`. */
-const dependsOn = async (root: string, name: string): Promise<boolean> => {
+export const dependsOn = async (
+  root: string,
+  name: string,
+): Promise<boolean> => {
   let text: string;
   try {
     text = await readFile(path.join(root, 'package.json'), 'utf8');
@@ -182,7 +185,7 @@ const dependsOn = async (root: string, name: string): Promise<boolean> => {
     manifest = JSON.parse(text) as typeof manifest;
   } catch (error) {
     throw new Error(
-      `${path.join(root, 'package.json')} is not JSON, so which packages the application depends on cannot be read`,
+      `framework: ${path.join(root, 'package.json')} is not JSON, so which packages the application depends on cannot be read`,
       { cause: error },
     );
   }
@@ -299,6 +302,10 @@ export const generate = async (
   const envModule = await envModuleOf(options.root);
   const declaresEnv =
     envModule !== null && (envModule.server || envModule.client);
+  const localesModule =
+    localeSet?.exportsLocales === true
+      ? importPath(options.outDir, localeSet.module.replace(/\.ts$/u, ''))
+      : null;
   const routesSource = emitRoutesModule(tree, {
     importPrefix: toRoutes,
     mode: options.mode,
@@ -308,13 +315,11 @@ export const generate = async (
         .map(([file]) => file),
     ),
     withSearch,
+    localesModule,
   });
   const registerSource = emitRegisterModule({
     routesModule: './routes.gen',
-    localesModule:
-      localeSet?.exportsLocales === true
-        ? importPath(options.outDir, localeSet.module.replace(/\.ts$/u, ''))
-        : null,
+    localesModule,
     envModule: declaresEnv
       ? {
           specifier: importPath(
@@ -325,7 +330,6 @@ export const generate = async (
           client: envModule.client,
         }
       : null,
-    mode: options.mode,
   });
 
   await mkdir(options.outDir, { recursive: true });

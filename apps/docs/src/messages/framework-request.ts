@@ -6,8 +6,8 @@ export const introduction = message({
 });
 
 export const readTitle = message({
-  ja: '`request`の読み取り',
-  en: 'Reading `request`',
+  ja: 'リクエストの読み取り',
+  en: 'Reading the request',
 });
 
 export const readCookieCallout = message({
@@ -16,34 +16,29 @@ export const readCookieCallout = message({
 });
 
 export const readReceives = message({
-  ja: 'ページとレイアウト、`not-found.tsx`は、`params`と`pathname`に加えて`request`を受け取ります。',
-  en: 'A page, a layout and a `not-found.tsx` receive `request` alongside `params` and `pathname`.',
+  ja: 'ページとレイアウト、`not-found.tsx`は、`guard.ts`やServer Actionと同じく、`@k8ordo/framework/server`の2つの関数でリクエストを読みます。',
+  en: 'A page, a layout and a `not-found.tsx` read the request as a `guard.ts` and a Server Action do, with two functions from `@k8ordo/framework/server`.',
 });
 
 export const readFields = [
   message({
-    ja: '`request.headers`：リクエストのヘッダーを持つ`Headers`です。',
-    en: '`request.headers`: the request’s headers, as `Headers`.',
+    ja: '`requestHeaders()`：リクエストのヘッダーを持つ`Headers`です。',
+    en: '`requestHeaders()`: the request’s headers, as `Headers`.',
   }),
   message({
-    ja: '`request.cookies`：Cookieを名前で引ける`ReadonlyMap`です。`Cookie`ヘッダーに、同じリクエストの中でguardやServer Actionが`cookies()`で書いた値を重ねたものです。同じ名前が2つあれば最初の値を使います。値は、囲む引用符を外してパーセントデコードした文字列です。届いたままのヘッダーは`request.headers.get("cookie")`で読めます。',
-    en: '`request.cookies`: the cookies by name, as a `ReadonlyMap`: the `Cookie` header with what a guard or a Server Action wrote through `cookies()` in the same request laid over it. The first of a repeated name wins. Surrounding quotes are removed and the value is percent-decoded. The header as it arrived is `request.headers.get("cookie")`.',
+    ja: '`cookies()`：Cookieを名前で読む`get`と`has`を持ちます。`Cookie`ヘッダーに、同じリクエストの中でguardやServer Actionが書いた値を重ねたものです。同じ名前が2つあれば最初の値を使います。値は、囲む引用符を外してパーセントデコードした文字列です。届いたままのヘッダーは`requestHeaders().get("cookie")`で読めます。',
+    en: '`cookies()`: `get` and `has` read the cookies by name: the `Cookie` header with what a guard or a Server Action wrote in the same request laid over it. The first of a repeated name wins. Surrounding quotes are removed and the value is percent-decoded. The header as it arrived is `requestHeaders().get("cookie")`.',
   }),
 ] as const;
 
 export const readProp = message({
-  ja: '子のServer Componentへ`request`を渡すときは、`@k8ordo/framework/server`の`RouteRequest`を型に使います。Client Componentへ`request`をそのまま渡すと、すべてのヘッダーとCookieがページに書き込まれるので、要る値だけを取り出して渡します。',
-  en: 'To pass `request` to a child Server Component, type the prop with `RouteRequest` from `@k8ordo/framework/server`. Passing `request` whole to a Client Component writes every header and cookie into the page, so give it only the values it needs.',
-});
-
-export const readClient = message({
-  ja: "`'use client'`の`page.tsx`と`layout.tsx`、`not-found.tsx`は、`request`を受け取りません。`PageProps`と`LayoutProps`の型には`request`が残るので、読むと`undefined`になります。`request`が要るときは、ファイルをServer Componentにして、ブラウザで動かす部分をClient Componentに分けます。",
-  en: "A `'use client'` `page.tsx`, `layout.tsx` or `not-found.tsx` receives no `request`. `PageProps` and `LayoutProps` still type it there, so reading it finds `undefined`. When the file needs `request`, keep it a Server Component and move the part that runs in the browser into a Client Component.",
+  ja: 'どちらもServer Componentで呼びます。Client Componentには、読んだ値のうち要るものだけをpropsで渡します。Client Componentのpropsはページに書き込まれるためです。',
+  en: 'Call both in a Server Component, and give a Client Component only the values it needs as props: a Client Component’s props are written into the page.',
 });
 
 export const readSearch = message({
-  ja: '`request`にクエリは入りません。ページが読むクエリは`search`のexportで宣言します。宣言の仕方は',
-  en: 'The query is not part of `request`. A page declares the query it reads by exporting `search`, as described on ',
+  ja: 'クエリは`requestHeaders()`でも`cookies()`でも読みません。ページが読むクエリは`search`のexportで宣言します。宣言の仕方は',
+  en: 'The query is read through neither of them. A page declares the query it reads by exporting `search`, as described on ',
 });
 
 export const see = message({
@@ -62,8 +57,8 @@ export const cookiesSetCallout = message({
 });
 
 export const cookiesWhere = message({
-  ja: '`guard.ts`と`route.ts`、Server Actionの中では、`@k8ordo/framework/server`の`cookies()`でCookieを読み書きします。上の例は、ログインに成功したらセッションのCookieを書き、`/account`へリダイレクトするServer Actionです。',
-  en: 'Inside a `guard.ts`, a `route.ts` or a Server Action, `cookies()` from `@k8ordo/framework/server` reads and writes cookies. The action above writes a session cookie after a successful sign-in, then redirects to `/account`.',
+  ja: '`guard.ts`と`route.ts`、Server Actionの中では、`@k8ordo/framework/server`の`cookies()`でCookieを書くこともできます。上の例は、ログインに成功したらセッションのCookieを書き、`/account`へリダイレクトするServer Actionです。',
+  en: 'Inside a `guard.ts`, a `route.ts` or a Server Action, `cookies()` from `@k8ordo/framework/server` writes cookies too. The action above writes a session cookie after a successful sign-in, then redirects to `/account`.',
 });
 
 export const cookiesRead = message({
@@ -77,8 +72,8 @@ export const cookiesEncode = message({
 });
 
 export const cookiesAfter = message({
-  ja: 'アクションのあとに再描画したページの`request.cookies`には、アクションが書いた値が入ります。JavaScriptの無いフォームで設定を変えても、その答えのページが新しい値で描かれます。',
-  en: 'In the page re-rendered after an action, `request.cookies` holds what the action wrote, so a setting changed by a form posted without JavaScript is drawn with its new value in that very answer.',
+  ja: 'アクションのあとに再描画したページの`cookies()`は、アクションが書いた値を返します。JavaScriptの無いフォームで設定を変えても、その答えのページが新しい値で描かれます。',
+  en: 'In the page re-rendered after an action, `cookies()` returns what the action wrote, so a setting changed by a form posted without JavaScript is drawn with its new value in that very answer.',
 });
 
 export const optionsTitle = message({
@@ -117,8 +112,8 @@ export const optionsList = [
     en: '`secure`: `true` by default, so the cookie is sent over HTTPS only.',
   }),
   message({
-    ja: "`sameSite`：`'strict'`か`'lax'`、`'none'`のどれかです。既定は`'lax'`です。`'none'`では`localhost`でも`secure`の既定が`true`になり、`secure: false`と組み合わせると`a cookie with sameSite \"none\" has to be secure`のエラーになります。",
-    en: "`sameSite`: `'strict'`, `'lax'` or `'none'`, `'lax'` by default. With `'none'`, `secure` defaults to `true` even on `localhost`. Combining it with `secure: false` fails with `a cookie with sameSite \"none\" has to be secure`.",
+    ja: "`sameSite`：`'strict'`か`'lax'`、`'none'`のどれかです。既定は`'lax'`です。`'none'`では`localhost`でも`secure`の既定が`true`になり、`secure: false`と組み合わせると`cookies().set: a cookie with sameSite \"none\" has to be secure`のエラーになります。",
+    en: "`sameSite`: `'strict'`, `'lax'` or `'none'`, `'lax'` by default. With `'none'`, `secure` defaults to `true` even on `localhost`. Combining it with `secure: false` fails with `cookies().set: a cookie with sameSite \"none\" has to be secure`.",
   }),
 ] as const;
 
@@ -183,8 +178,8 @@ export const stateRead = message({
 });
 
 export const stateOnce = message({
-  ja: 'サーバーで値を読むときは、定義の`parseCookies`を使います。ページなら`request.cookies`を、`guard.ts`と`route.ts`、Server Actionなら`cookies()`を渡します。定義の仕方は',
-  en: 'To read the values on the server, use the definition’s `parseCookies`: pass it `request.cookies` in a page, and `cookies()` in a `guard.ts`, a `route.ts` or a Server Action. Defining the state is described on ',
+  ja: 'サーバーで値を読むときは、定義の`parseCookies`に`cookies()`を渡します。ページでも、`guard.ts`と`route.ts`、Server Actionでも同じです。定義の仕方は',
+  en: 'To read the values on the server, pass `cookies()` to the definition’s `parseCookies`, in a page as in a `guard.ts`, a `route.ts` or a Server Action. Defining the state is described on ',
 });
 
 export const stateWriteCallout = message({
@@ -223,8 +218,8 @@ export const headersArguments = message({
 });
 
 export const headersWhere = message({
-  ja: '`requestHeaders()`も`cookies()`と同じく、`guard.ts`と`route.ts`、Server Actionの中でだけ使えます。`guard.ts`と`route.ts`は引数でリクエストの`Request`を受け取るので、ヘッダーはふつう`request.headers`で読みます。',
-  en: 'Like `cookies()`, `requestHeaders()` works only inside a `guard.ts`, a `route.ts` or a Server Action. A `guard.ts` and a `route.ts` receive the `Request` itself, so they usually read `request.headers` instead.',
+  ja: '`requestHeaders()`は`cookies()`と同じく、リクエストに答えている間ならどこでも使えます。`guard.ts`と`route.ts`は引数でリクエストの`Request`を受け取るので、ヘッダーはふつう`request.headers`で読みます。',
+  en: 'Like `cookies()`, `requestHeaders()` works wherever the request is being answered. A `guard.ts` and a `route.ts` receive the `Request` itself, so they usually read `request.headers` instead.',
 });
 
 export const waitTitle = message({
@@ -268,13 +263,13 @@ export const pageTitle = message({
 });
 
 export const pageInstead = message({
-  ja: 'ページには、ステータスや`Set-Cookie`を書く手段がありません。書けるのは`guard.ts`と、`POST`で呼ばれたServer Actionです。どちらもページの描画より前に動きます。ページの描画中に`cookies()`や`responseHeaders()`を呼ぶと、`belongs to what answers the request`を含むエラーになります。',
-  en: 'A page has no way to write a status or a `Set-Cookie`. Only a `guard.ts`, or the Server Action a `POST` called, can write them, and both run before the page renders. Calling `cookies()` or `responseHeaders()` while a page renders fails with an error containing `belongs to what answers the request`.',
+  ja: 'ページには、ステータスや`Set-Cookie`を書く手段がありません。書けるのは`guard.ts`と、`POST`で呼ばれたServer Actionです。どちらもページの描画より前に動きます。ページの描画中に`cookies().set`を呼ぶと`cookies().set: a page is a render`で始まるエラーに、`responseHeaders()`を呼ぶと`belongs to what answers the request`を含むエラーになります。',
+  en: 'A page has no way to write a status or a `Set-Cookie`. Only a `guard.ts`, or the Server Action a `POST` called, can write them, and both run before the page renders. Calling `cookies().set` while a page renders fails with an error that starts `cookies().set: a page is a render`, and `responseHeaders()` with one containing `belongs to what answers the request`.',
 });
 
 export const pageStatic = message({
-  ja: '生成される`register.gen.ts`は、serverモードのときだけ`PageProps`と`LayoutProps`に`request`を足します。staticモードで`request`を読むページは、型エラーになります。',
-  en: 'The generated `register.gen.ts` adds `request` to `PageProps` and `LayoutProps` under server mode only. Under static mode, a page that reads `request` is a type error.',
+  ja: 'staticモードには読むリクエストがありません。`@k8ordo/framework/server`をimportするモジュールは、ビルドがエラーにします。',
+  en: 'Static mode has no request to read. The build refuses a module that imports `@k8ordo/framework/server`.',
 });
 
 // 2つの文を1つの段落に並べるときの区切り。英語だけ空白が要る。
