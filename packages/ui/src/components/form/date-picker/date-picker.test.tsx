@@ -10,12 +10,12 @@ import '../../../styles/index.css';
 // play の合成のキーでは閉じない。ここだけ本物のキーで押す
 describe('DatePicker のカレンダー', () => {
   it('Escape で閉じても値は変わらず、起動ボタンへフォーカスが戻る', async () => {
-    const onChange = vi.fn();
+    const changeAction = vi.fn();
     await render(
       <DatePicker
         aria-label="開催日"
         defaultValue="2023-03-15"
-        onChange={onChange}
+        changeAction={changeAction}
       />,
     );
     const trigger = page.getByRole('button', { name: 'Choose from calendar' });
@@ -32,7 +32,7 @@ describe('DatePicker のカレンダー', () => {
     await expect
       .element(page.getByLabelText('開催日'))
       .toHaveValue('2023-03-15');
-    expect(onChange).not.toHaveBeenCalled();
+    expect(changeAction).not.toHaveBeenCalled();
     await expect.element(trigger).toHaveFocus();
   });
 });

@@ -2,6 +2,10 @@ import { expect, fn, spyOn, waitFor } from 'storybook/test';
 
 import { Message } from '.';
 import { blurActiveElement } from '../../../../.storybook/focus';
+import {
+  changeUntilFinished,
+  finishChange,
+} from '../../../../.storybook/pending-change';
 import preview from '../../../../.storybook/preview';
 import { Avatar } from '../../data-display/avatar';
 import { BotMessageIcon } from '../../icons/bot-message';
@@ -189,7 +193,7 @@ export const Feedback = meta.story({
     <Message.Root avatar={assistantAvatar} from="assistant">
       <Message.Content>{ANSWER}</Message.Content>
       <Message.Actions>
-        <Message.Feedback onChange={onFeedback} />
+        <Message.Feedback changeAction={onFeedback} />
       </Message.Actions>
     </Message.Root>
   ),
@@ -212,6 +216,48 @@ export const Feedback = meta.story({
     await userEvent.click(bad);
     await expect(bad).toHaveAttribute('aria-pressed', 'false');
     await expect(onFeedback).toHaveBeenLastCalledWith(null);
+  },
+});
+
+const pendingFeedback = fn(changeUntilFinished);
+
+/**
+ * `changeAction` が返した Promise を待つ間、押した評価を見せ、押したボタンは
+ * スピナーを出して押されても何もせず、もう一方は無効になる。
+ */
+export const FeedbackPending = meta.story({
+  render: () => (
+    <Message.Root avatar={assistantAvatar} from="assistant">
+      <Message.Content>{ANSWER}</Message.Content>
+      <Message.Actions>
+        <Message.Feedback changeAction={pendingFeedback} />
+      </Message.Actions>
+    </Message.Root>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    pendingFeedback.mockClear();
+    const good = canvas.getByRole('button', { name: '良い回答' });
+    const bad = canvas.getByRole('button', { name: '良くない回答' });
+
+    try {
+      await userEvent.click(good);
+      await waitFor(async () => {
+        await expect(bad).toBeDisabled();
+      });
+      await expect(good).toHaveAttribute('aria-pressed', 'true');
+      await expect(good).toHaveFocus();
+
+      await userEvent.click(good);
+      await expect(good).toHaveAttribute('aria-pressed', 'true');
+      await expect(pendingFeedback).toHaveBeenCalledOnce();
+      await expect(pendingFeedback).toHaveBeenCalledWith('positive');
+    } finally {
+      finishChange();
+    }
+    await waitFor(async () => {
+      await expect(bad).not.toBeDisabled();
+    });
+    await expect(good).toHaveAttribute('aria-pressed', 'true');
   },
 });
 

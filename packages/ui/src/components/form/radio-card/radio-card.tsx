@@ -5,6 +5,7 @@ import type { FC, FieldsetHTMLAttributes, ReactNode, Ref } from 'react';
 import { useId } from 'react';
 import { useFormStatus } from 'react-dom';
 
+import { useChangeAction } from '../../_internal/change-action';
 import { ignoreClick } from '../../_internal/ignore-changes';
 
 import srOnly from '../../_internal/sr-only.module.css';
@@ -37,14 +38,23 @@ type BaseProps = {
 
 type ControlledProps = {
   value: string;
-  onChange: (value: string) => void;
+  /**
+   * Called in a transition with the option the user chose. The cards show it at once and,
+   * until a returned promise settles, the group sets `aria-busy` and ignores
+   * further changes.
+   */
+  changeAction: (value: string) => void | Promise<void>;
   defaultValue?: never;
 };
 
 type UncontrolledProps = {
   defaultValue?: string;
   value?: never;
-  onChange?: (value: string) => void;
+  /**
+   * Called in a transition with the option the user chose. Until a returned promise settles,
+   * the group sets `aria-busy` and ignores further changes.
+   */
+  changeAction?: (value: string) => void | Promise<void>;
 };
 
 type Props = BaseProps & (ControlledProps | UncontrolledProps);
@@ -58,18 +68,25 @@ export const RadioCard: FC<Props> = ({
   options,
   value,
   defaultValue,
-  onChange,
+  changeAction,
   ref,
   ...rest
 }) => {
   const groupId = useId();
   const isControlled = value !== undefined;
-  const { pending } = useFormStatus();
+  const { pending: formPending } = useFormStatus();
+  const shown = useChangeAction({
+    value,
+    defaultValue: defaultValue ?? '',
+    changeAction,
+  });
+  const pending = formPending || shown.busy;
   const disabledResolved = disabled || pending;
 
   return (
     <fieldset
       {...rest}
+      aria-busy={shown.busy || undefined}
       aria-invalid={invalid}
       aria-labelledby={labelledbyId}
       className={clsx(styles.root, disabledResolved && styles.disabled)}
@@ -101,7 +118,7 @@ export const RadioCard: FC<Props> = ({
               aria-disabled={pending || undefined}
               aria-labelledby={`${optionId}-label`}
               {...(isControlled
-                ? { checked: value === option.value }
+                ? { checked: shown.value === option.value }
                 : { defaultChecked: defaultValue === option.value })}
               className={clsx(srOnly.srOnly, styles.input)}
               disabled={optionDisabled}
@@ -109,7 +126,7 @@ export const RadioCard: FC<Props> = ({
               // name 未指定でも束ねるために一意な名前を割り当てる。
               name={name ?? groupId}
               onChange={() => {
-                onChange?.(option.value);
+                shown.change(option.value);
               }}
               required={required}
               type="radio"

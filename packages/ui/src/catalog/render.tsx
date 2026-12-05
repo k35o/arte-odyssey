@@ -240,10 +240,10 @@ const DataTableWidget: FC<{ props: CatalogProps<'DataTable'> }> = ({
       }))}
       getRowId={(row) => row.id}
       label={props.label}
-      onSelectedIdsChange={
+      selectedIdsChangeAction={
         props.selectable === true ? setSelectedIds : undefined
       }
-      onSortChange={setSort}
+      sortChangeAction={setSort}
       rows={ordered}
       selectedIds={selectedIds}
       sort={sort}
@@ -448,7 +448,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
       value={value}
       disabled={props.disabled}
       nextLabel={props.nextLabel}
-      onChange={setValue}
+      changeAction={setValue}
       prevLabel={props.prevLabel}
       totalPages={props.totalPages}
     />
@@ -759,7 +759,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
         max={props.max}
         min={props.min}
         name={props.name}
-        onChange={setValue}
+        changeAction={setValue}
         value={value}
       />
     )),
@@ -767,7 +767,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
     <Calendar
       max={props.max}
       min={props.min}
-      onChange={setValue}
+      changeAction={setValue}
       value={value === '' ? null : value}
     />
   ),
@@ -788,7 +788,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
         {...wiring}
         invalid={props.invalid}
         name={props.name}
-        onChange={setValue}
+        changeAction={setValue}
         options={props.options}
         placeholder={props.placeholder}
         value={value}
@@ -801,7 +801,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
       helpText={props.helpText}
       label={props.label}
       name={props.name}
-      onChange={setValue}
+      changeAction={setValue}
       required={props.required}
     />
   ),
@@ -813,7 +813,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
       invalid={props.invalid}
       label={props.label}
       name={props.name}
-      onChange={setValue}
+      changeAction={setValue}
       required={props.required}
     />
   ),
@@ -823,9 +823,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
         {...wiring}
         invalid={props.invalid}
         name={props.name}
-        onChange={(event) => {
-          setValue(event.target.value);
-        }}
+        changeAction={setValue}
         options={props.options}
         placeholder={props.placeholder}
         value={value}
@@ -838,7 +836,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
         <Radio
           {...wiring}
           name={props.name}
-          onChange={setValue}
+          changeAction={setValue}
           options={props.options}
           value={value}
         />
@@ -853,7 +851,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
           {...wiring}
           invalid={props.invalid}
           name={props.name}
-          onChange={setValue}
+          changeAction={setValue}
           options={props.options}
           value={value}
         />
@@ -868,7 +866,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
           {...wiring}
           invalid={props.invalid}
           name={props.name}
-          onChange={setValue}
+          changeAction={setValue}
           options={props.options}
           value={value}
         />
@@ -890,7 +888,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
         <CheckboxGroup
           {...wiring}
           name={props.name}
-          onChange={setValue}
+          changeAction={setValue}
           options={props.options}
           value={value}
         />
@@ -903,7 +901,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
         {...wiring}
         invalid={props.invalid}
         name={props.name}
-        onChange={setValue}
+        changeAction={setValue}
         options={props.options}
         value={value}
       />

@@ -12,6 +12,10 @@ import {
   MemoField,
 } from '../../../../.storybook/action-form';
 import {
+  changeUntilFinished,
+  finishChange,
+} from '../../../../.storybook/pending-change';
+import {
   finishPending,
   PendingForm,
 } from '../../../../.storybook/pending-form';
@@ -74,7 +78,7 @@ const DefaultRender = (props: StoryArgs) => {
         aria-labelledby={props['aria-labelledby']}
         disabled={props.disabled}
         invalid={props.invalid}
-        onChange={setValue}
+        changeAction={setValue}
         options={props.options}
         value={value}
       />
@@ -84,6 +88,48 @@ const DefaultRender = (props: StoryArgs) => {
 
 export const Default = meta.story({
   render: (props) => <DefaultRender {...props} />,
+});
+
+/**
+ * `changeAction` が返した Promise を待つ間、グループは `aria-busy` を立て、
+ * 付けた印のまま、ほかを押されても何もしない。
+ */
+export const ChangeActionPending = meta.story({
+  args: { changeAction: fn(changeUntilFinished), defaultValue: [] },
+  render: (props) => (
+    <div>
+      <p className={styles.groupLabel} id="checkbox-card-label">
+        Enable collaboration features
+      </p>
+      <CheckboxCard {...props} />
+    </div>
+  ),
+  play: async ({ args, canvas, userEvent }) => {
+    const group = canvas.getByRole('group', {
+      name: 'Enable collaboration features',
+    });
+    const history = canvas.getByRole('checkbox', { name: 'Version history' });
+    const share = canvas.getByRole('checkbox', { name: 'Share links' });
+
+    try {
+      await userEvent.click(canvas.getByText('Version history'));
+      await waitFor(async () => {
+        await expect(group).toHaveAttribute('aria-busy', 'true');
+      });
+      await expect(history).toBeChecked();
+
+      await userEvent.click(canvas.getByText('Share links'));
+      await expect(share).not.toBeChecked();
+      await expect(args.changeAction).toHaveBeenCalledOnce();
+      await expect(args.changeAction).toHaveBeenCalledWith(['history']);
+    } finally {
+      finishChange();
+    }
+    await waitFor(async () => {
+      await expect(group).not.toHaveAttribute('aria-busy');
+    });
+    await expect(history).toBeChecked();
+  },
 });
 
 export const DefaultValue = meta.story({
@@ -130,7 +176,7 @@ export const Invalid = meta.story({
 });
 
 export const PendingKeepsFocus = meta.story({
-  args: { onChange: fn() },
+  args: { changeAction: fn() },
   render: (props) => (
     <PendingForm>
       <p id={props['aria-labelledby']}>Enable collaboration features</p>
@@ -138,7 +184,7 @@ export const PendingKeepsFocus = meta.story({
         aria-labelledby={props['aria-labelledby']}
         defaultValue={['comments']}
         name="features"
-        onChange={props.onChange}
+        changeAction={props.changeAction}
         options={props.options}
       />
     </PendingForm>
@@ -172,11 +218,14 @@ export const PendingKeepsFocus = meta.story({
     await waitFor(async () => {
       await expect(comments).not.toHaveAttribute('aria-disabled');
     });
-    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(args.changeAction).not.toHaveBeenCalled();
 
     await userEvent.click(canvas.getByText('Version history'));
-    await expect(args.onChange).toHaveBeenCalledOnce();
-    await expect(args.onChange).toHaveBeenCalledWith(['history', 'comments']);
+    await expect(args.changeAction).toHaveBeenCalledOnce();
+    await expect(args.changeAction).toHaveBeenCalledWith([
+      'history',
+      'comments',
+    ]);
   },
 });
 

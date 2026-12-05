@@ -13,7 +13,7 @@ function App() {
           <Heading level="h1">k8ordo UI × CSS Modules</Heading>
           <Switch
             label="ダークモード"
-            onChange={(checked) => {
+            changeAction={(checked) => {
               document.documentElement.classList.toggle('dark', checked);
             }}
           />

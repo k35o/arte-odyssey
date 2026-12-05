@@ -132,8 +132,8 @@ export function Playground() {
           renderInput={(props) => (
             <Select
               {...props}
-              onChange={(event) => {
-                setFormat(event.target.value as Format);
+              changeAction={(value) => {
+                setFormat(value as Format);
               }}
               options={FORMATS.map((value) => ({
                 value,

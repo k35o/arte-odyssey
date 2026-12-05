@@ -69,7 +69,7 @@ export default function CheckboxPage() {
 <Checkbox
   checked={checked}
   label="Controlled checkbox"
-  onChange={(checked) => setChecked(checked)}
+  changeAction={(checked) => setChecked(checked)}
 />`}
           >
             <CheckboxControlledPreview />

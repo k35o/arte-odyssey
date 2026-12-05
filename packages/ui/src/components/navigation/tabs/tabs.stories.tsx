@@ -1,12 +1,23 @@
 import { clsx } from 'clsx';
-import { Suspense, use, useState } from 'react';
+import {
+  addTransitionType,
+  startTransition,
+  Suspense,
+  use,
+  useState,
+} from 'react';
 import type { FC } from 'react';
-import { expect, waitFor } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 
 import { Tabs } from '.';
+import {
+  changeUntilFinished,
+  finishChange,
+} from '../../../../.storybook/pending-change';
 import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 
+import motion from './tabs-motion.module.css';
 import styles from './tabs.stories.module.css';
 
 const meta = preview.meta({
@@ -229,7 +240,7 @@ const NeverLoaded: FC = () => <p>{use(neverLoaded)}</p>;
 const DeferredPanelsRender: FC = () => {
   const [selectedId, setSelectedId] = useState('first');
   return (
-    <Tabs.Root onChange={setSelectedId} selectedId={selectedId}>
+    <Tabs.Root changeAction={setSelectedId} selectedId={selectedId}>
       <Tabs.List label="遅れて描くタブ">
         <Tabs.Tab id="first">一</Tabs.Tab>
         <Tabs.Tab id="second">二</Tabs.Tab>
@@ -246,7 +257,7 @@ const DeferredPanelsRender: FC = () => {
   );
 };
 
-// 選択を同期の setState で制御しても、パネルは遅延値で入れ替わる。suspend する
+// 選択を changeAction の setState で制御しても、パネルは遅延値で入れ替わる。suspend する
 // パネルは前のパネルを残し、フォールバックを出さない。Storybook のテストの中では
 // suspend した描画がやり直されないので、読み込みが終わった後は確かめない
 export const DeferredPanels = meta.story({
@@ -259,6 +270,232 @@ export const DeferredPanels = meta.story({
     await expect(second).toHaveAttribute('aria-selected', 'true');
     await expect(canvas.getByRole('tabpanel')).toHaveTextContent('一の内容');
     await expect(canvas.queryByText('読み込み中')).not.toBeInTheDocument();
+  },
+});
+
+type RecordedTransition = {
+  types: readonly string[];
+  leaving: string[];
+  entering: string[];
+};
+
+const panelClasses = (): string[] =>
+  [...document.querySelectorAll<HTMLElement>('[role="tabpanel"]')]
+    .map((panel) => panel.style.viewTransitionClass)
+    .filter((name) => name !== '');
+
+// テストは reducedMotion: 'reduce' で走り、動き自体は base.css が止める。React が
+// startViewTransition に渡す種類と、去るパネルと来るパネルに付けた class を記録する
+const recordTransitions = (): {
+  transitions: RecordedTransition[];
+  stop: () => void;
+} => {
+  const transitions: RecordedTransition[] = [];
+  const start = document.startViewTransition.bind(document);
+  document.startViewTransition = (options) => {
+    if (typeof options !== 'object') {
+      return start(options);
+    }
+    const recorded: RecordedTransition = {
+      types: [...(options.types ?? [])],
+      leaving: panelClasses(),
+      entering: [],
+    };
+    transitions.push(recorded);
+    const { update } = options;
+    return start({
+      ...options,
+      update: async () => {
+        await update?.();
+        recorded.entering = panelClasses();
+      },
+    });
+  };
+  return {
+    transitions,
+    stop: () => {
+      Reflect.deleteProperty(document, 'startViewTransition');
+    },
+  };
+};
+
+const NavigatedTabs: FC = () => {
+  const [selectedId, setSelectedId] = useState('first');
+  return (
+    <>
+      <button
+        onClick={() => {
+          startTransition(() => {
+            addTransitionType('navigation');
+            addTransitionType('navigation-push');
+            setSelectedId('third');
+          });
+        }}
+        type="button"
+      >
+        ページの移動で三へ
+      </button>
+      <Tabs.Root changeAction={setSelectedId} selectedId={selectedId}>
+        <Tabs.List label="動くタブ">
+          <Tabs.Tab id="first">一</Tabs.Tab>
+          <Tabs.Tab id="second">二</Tabs.Tab>
+          <Tabs.Tab id="third">三</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel id="first">
+          <p>一の内容</p>
+        </Tabs.Panel>
+        <Tabs.Panel id="second">
+          <p>二の内容</p>
+        </Tabs.Panel>
+        <Tabs.Panel id="third">
+          <p>三の内容</p>
+        </Tabs.Panel>
+      </Tabs.Root>
+    </>
+  );
+};
+
+/**
+ * タブを選ぶと transition に `tabs` と、並びで後ろなら `tabs-forward`、前なら
+ * `tabs-backward` を付ける。パネルはその種類でだけ動き、後ろへは進む向きから、
+ * 前へは戻る向きから入る。別の種類（router の `navigation-*`）の transition で
+ * 選択が変わっても、パネルは動かない。
+ */
+export const AnimatesItsOwnSwitches = meta.story({
+  parameters: { vrt: { skip: true } },
+  render: () => <NavigatedTabs />,
+  play: async ({ canvas, userEvent }) => {
+    const { transitions, stop } = recordTransitions();
+
+    try {
+      await userEvent.click(canvas.getByRole('tab', { name: '二' }));
+      await waitFor(() => {
+        expect(canvas.getByRole('tabpanel')).toHaveTextContent('二の内容');
+      });
+      await expect(transitions).toStrictEqual([
+        {
+          types: ['tabs', 'tabs-forward'],
+          leaving: [motion.exitToLeft],
+          entering: [motion.enterFromRight],
+        },
+      ]);
+      await afterRenderingUpdate();
+
+      transitions.length = 0;
+      await userEvent.click(canvas.getByRole('tab', { name: '一' }));
+      await waitFor(() => {
+        expect(canvas.getByRole('tabpanel')).toHaveTextContent('一の内容');
+      });
+      await expect(transitions).toStrictEqual([
+        {
+          types: ['tabs', 'tabs-backward'],
+          leaving: [motion.exitToRight],
+          entering: [motion.enterFromLeft],
+        },
+      ]);
+      await afterRenderingUpdate();
+
+      transitions.length = 0;
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'ページの移動で三へ' }),
+      );
+      await waitFor(() => {
+        expect(canvas.getByRole('tabpanel')).toHaveTextContent('三の内容');
+      });
+      await expect(
+        transitions.flatMap(({ leaving, entering }) =>
+          leaving.concat(entering),
+        ),
+      ).toStrictEqual([]);
+    } finally {
+      stop();
+    }
+  },
+});
+
+/**
+ * 右から左へ書く中では後ろのタブが左にあるので、後ろへ進むパネルは左から入る。
+ */
+export const AnimatesRightToLeft = meta.story({
+  parameters: { vrt: { skip: true } },
+  render: () => (
+    <div dir="rtl">
+      <ThreeTabs label="右から左に動くタブ" />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const { transitions, stop } = recordTransitions();
+
+    try {
+      await userEvent.click(canvas.getByRole('tab', { name: '二' }));
+      await waitFor(() => {
+        expect(canvas.getByRole('tabpanel')).toHaveTextContent('二の内容');
+      });
+      await expect(transitions).toStrictEqual([
+        {
+          types: ['tabs', 'tabs-forward'],
+          leaving: [motion.exitToRight],
+          entering: [motion.enterFromLeft],
+        },
+      ]);
+    } finally {
+      stop();
+    }
+  },
+});
+
+const pendingTab = fn(changeUntilFinished);
+
+/**
+ * `changeAction` が返した Promise を待つ間、選んだタブとそのパネルを見せ、
+ * `aria-busy` を立てて、ほかのタブを押されても選び直さない。
+ */
+export const ChangeActionPending = meta.story({
+  render: () => (
+    <Tabs.Root changeAction={pendingTab} defaultSelectedId="first">
+      <Tabs.List label="保存するタブ">
+        <Tabs.Tab id="first">一</Tabs.Tab>
+        <Tabs.Tab id="second">二</Tabs.Tab>
+        <Tabs.Tab id="third">三</Tabs.Tab>
+      </Tabs.List>
+      <Tabs.Panel id="first">
+        <p>一の内容</p>
+      </Tabs.Panel>
+      <Tabs.Panel id="second">
+        <p>二の内容</p>
+      </Tabs.Panel>
+      <Tabs.Panel id="third">
+        <p>三の内容</p>
+      </Tabs.Panel>
+    </Tabs.Root>
+  ),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    pendingTab.mockClear();
+    const second = canvas.getByRole('tab', { name: '二' });
+
+    try {
+      await userEvent.click(second);
+      await waitFor(() => {
+        expect(
+          canvasElement.querySelector('[aria-busy="true"]'),
+        ).not.toBeNull();
+      });
+      await expect(second).toHaveAttribute('aria-selected', 'true');
+      await waitFor(() => {
+        expect(canvas.getByRole('tabpanel')).toHaveTextContent('二の内容');
+      });
+
+      await userEvent.click(canvas.getByRole('tab', { name: '三' }));
+      await expect(second).toHaveAttribute('aria-selected', 'true');
+      await expect(pendingTab).toHaveBeenCalledOnce();
+      await expect(pendingTab).toHaveBeenCalledWith('second');
+    } finally {
+      finishChange();
+    }
+    await waitFor(() => {
+      expect(canvasElement.querySelector('[aria-busy]')).toBeNull();
+    });
+    await expect(second).toHaveAttribute('aria-selected', 'true');
   },
 });
 

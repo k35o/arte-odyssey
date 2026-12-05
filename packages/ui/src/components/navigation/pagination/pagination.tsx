@@ -1,10 +1,12 @@
 'use client';
 
 import type { FC, HTMLAttributes, Ref } from 'react';
+import { startTransition, useOptimistic } from 'react';
 
-import { useControllableState } from '../../../hooks';
 import { getMessages } from '../../../i18n/current';
+import { useChangeAction } from '../../_internal/change-action';
 import { Button } from '../../buttons/button';
+import { Spinner } from '../../feedback/spinner';
 import { ChevronLeftIcon } from '../../icons/chevron-left';
 import { ChevronRightIcon } from '../../icons/chevron-right';
 
@@ -16,7 +18,12 @@ type Props = {
   value?: number;
   /** The page shown first, from 1 (uncontrolled). */
   defaultValue?: number;
-  onChange?: (page: number) => void;
+  /**
+   * Called in a transition with the page the user moved to. The status shows
+   * it at once and, until a returned promise settles, the pressed button
+   * shows a spinner and ignores presses, and the other one is disabled.
+   */
+  changeAction?: (page: number) => void | Promise<void>;
   disabled?: boolean;
   prevLabel?: string;
   nextLabel?: string;
@@ -36,7 +43,7 @@ export const Pagination: FC<Props> = ({
   totalPages,
   value,
   defaultValue,
-  onChange,
+  changeAction,
   disabled = false,
   prevLabel,
   nextLabel,
@@ -45,31 +52,56 @@ export const Pagination: FC<Props> = ({
   ...rest
 }) => {
   const messages = getMessages();
-  const [currentPage, setCurrentPage] = useControllableState({
+  const page = useChangeAction({
     value,
     defaultValue: defaultValue ?? 1,
-    onChange,
+    changeAction,
   });
+  // 待つ間はもう一方だけを disabled にする。押した方を disabled にすると、
+  // Chromium がフォーカスを body へ落とす
+  const [pressed, setPressed] = useOptimistic<'previous' | 'next' | null>(null);
   const safeTotal = Math.max(1, totalPages);
-  const safeCurrent = Math.min(Math.max(1, currentPage), safeTotal);
+  const safeCurrent = Math.min(Math.max(1, page.value), safeTotal);
   const isFirst = safeCurrent <= 1;
   const isLast = safeCurrent >= safeTotal;
+  const go = (direction: 'previous' | 'next', next: number) => {
+    if (page.busy) return;
+    startTransition(() => {
+      setPressed(direction);
+      return page.run(next);
+    });
+  };
+  const iconOf = (direction: 'previous' | 'next') =>
+    page.busy && pressed === direction ? (
+      <Spinner size="sm" />
+    ) : (
+      <span className={styles.chevron}>
+        {direction === 'previous' ? (
+          <ChevronLeftIcon size="sm" />
+        ) : (
+          <ChevronRightIcon size="sm" />
+        )}
+      </span>
+    );
 
   return (
-    <nav {...rest} aria-label={label ?? messages.paginationLabel} ref={ref}>
+    <nav
+      {...rest}
+      aria-busy={page.busy || undefined}
+      aria-label={label ?? messages.paginationLabel}
+      ref={ref}
+    >
       <div className={styles.row}>
         <Button
           color="base"
-          disabled={disabled || isFirst}
+          disabled={
+            disabled || isFirst || (page.busy && pressed !== 'previous')
+          }
           onClick={() => {
-            setCurrentPage(safeCurrent - 1);
+            go('previous', safeCurrent - 1);
           }}
           size="sm"
-          startIcon={
-            <span className={styles.chevron}>
-              <ChevronLeftIcon size="sm" />
-            </span>
-          }
+          startIcon={iconOf('previous')}
           variant="skeleton"
         >
           {prevLabel ?? messages.paginationPrevious}
@@ -81,14 +113,10 @@ export const Pagination: FC<Props> = ({
         </p>
         <Button
           color="base"
-          disabled={disabled || isLast}
-          endIcon={
-            <span className={styles.chevron}>
-              <ChevronRightIcon size="sm" />
-            </span>
-          }
+          disabled={disabled || isLast || (page.busy && pressed !== 'next')}
+          endIcon={iconOf('next')}
           onClick={() => {
-            setCurrentPage(safeCurrent + 1);
+            go('next', safeCurrent + 1);
           }}
           size="sm"
           variant="skeleton"

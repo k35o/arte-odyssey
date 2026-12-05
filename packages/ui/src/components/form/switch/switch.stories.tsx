@@ -12,6 +12,10 @@ import {
   MemoField,
 } from '../../../../.storybook/action-form';
 import {
+  changeUntilFinished,
+  finishChange,
+} from '../../../../.storybook/pending-change';
+import {
   finishPending,
   PendingForm,
 } from '../../../../.storybook/pending-form';
@@ -43,7 +47,7 @@ const DefaultRender = (props: ComponentProps<typeof Switch>) => {
       invalid={props.invalid}
       label={props.label}
       name={props.name}
-      onChange={(next) => {
+      changeAction={(next) => {
         setChecked(next);
       }}
       required={props.required}
@@ -114,10 +118,10 @@ export const RequiredWithoutLabel = meta.story({
 // 送信中もフォーカスを持ち続け、押しても値は変えない。Enter で送ると
 // スイッチにフォーカスがあるまま送信中になる
 export const PendingKeepsFocus = meta.story({
-  args: { onChange: fn() },
-  render: ({ label, onChange }) => (
+  args: { changeAction: fn() },
+  render: ({ label, changeAction }) => (
     <PendingForm>
-      <Switch label={label} name="notifications" onChange={onChange} />
+      <Switch changeAction={changeAction} label={label} name="notifications" />
     </PendingForm>
   ),
   play: async ({ args, canvas, userEvent }) => {
@@ -143,12 +147,90 @@ export const PendingKeepsFocus = meta.story({
     await waitFor(async () => {
       await expect(switchElement).not.toHaveAttribute('aria-disabled');
     });
-    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(args.changeAction).not.toHaveBeenCalled();
 
     // 送信中に押したぶんを覚えていると、次に本当に切り替えても知らせない
     await userEvent.click(switchElement);
-    await expect(args.onChange).toHaveBeenCalledOnce();
-    await expect(args.onChange).toHaveBeenCalledWith(true, expect.anything());
+    await expect(args.changeAction).toHaveBeenCalledOnce();
+    await expect(args.changeAction).toHaveBeenCalledWith(true);
+  },
+});
+
+const SavedRender = ({
+  label,
+  changeAction,
+}: ComponentProps<typeof Switch>) => {
+  const [checked, setChecked] = useState(false);
+  return (
+    <Switch
+      changeAction={async (next) => {
+        await changeAction?.(next);
+        setChecked(next);
+      }}
+      checked={checked}
+      label={label}
+    />
+  );
+};
+
+/**
+ * `changeAction` が返した Promise を待つ間、スイッチは切り替えた先を見せ、
+ * `aria-busy` を立てて、続けて押されても何もしない。
+ */
+export const ChangeActionPending = meta.story({
+  args: { changeAction: fn(changeUntilFinished) },
+  render: (props) => <SavedRender {...props} />,
+  play: async ({ args, canvas, userEvent }) => {
+    const switchElement = canvas.getByRole('switch');
+
+    try {
+      await userEvent.click(switchElement);
+      await expect(switchElement).toBeChecked();
+      await waitFor(async () => {
+        await expect(switchElement).toHaveAttribute('aria-busy', 'true');
+      });
+      await expect(switchElement).toHaveAttribute('aria-disabled', 'true');
+
+      await userEvent.click(switchElement);
+      await expect(switchElement).toBeChecked();
+      await expect(args.changeAction).toHaveBeenCalledOnce();
+      await expect(args.changeAction).toHaveBeenCalledWith(true);
+    } finally {
+      finishChange();
+    }
+    await waitFor(async () => {
+      await expect(switchElement).not.toHaveAttribute('aria-busy');
+    });
+    await expect(switchElement).toBeChecked();
+  },
+});
+
+/**
+ * 制御の形で、`changeAction` が自分の値を更新しなければ、待ち終えたときに
+ * 元の値へ戻る。保存に失敗したときに値を残さない書き方。
+ */
+export const ChangeActionKeepsValue = meta.story({
+  args: { changeAction: fn(changeUntilFinished) },
+  render: ({ label, changeAction }) => (
+    <Switch
+      changeAction={changeAction ?? (() => undefined)}
+      checked={false}
+      label={label}
+    />
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const switchElement = canvas.getByRole('switch');
+
+    try {
+      await userEvent.click(switchElement);
+      await expect(switchElement).toBeChecked();
+    } finally {
+      finishChange();
+    }
+    await waitFor(async () => {
+      await expect(switchElement).not.toBeChecked();
+    });
+    await expect(switchElement).not.toHaveAttribute('aria-busy');
   },
 });
 

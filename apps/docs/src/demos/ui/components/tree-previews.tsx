@@ -46,7 +46,7 @@ export function TreeControlledPreview() {
         expandedIds={expandedIds}
         items={FILES}
         label="Files"
-        onChange={setSelectedId}
+        changeAction={setSelectedId}
         onExpandedIdsChange={setExpandedIds}
         selectedId={selectedId}
       />

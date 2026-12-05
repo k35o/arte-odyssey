@@ -13,6 +13,10 @@ import {
   MemoField,
 } from '../../../../.storybook/action-form';
 import {
+  changeUntilFinished,
+  finishChange,
+} from '../../../../.storybook/pending-change';
+import {
   finishPending,
   PendingForm,
 } from '../../../../.storybook/pending-form';
@@ -40,12 +44,14 @@ const AutocompleteRender = ({
       disabled={disabled}
       invalid={invalid}
       required={required}
-      onChange={setValue}
+      changeAction={setValue}
       options={options}
       value={value}
     />
   );
 };
+
+const pendingChange = fn(changeUntilFinished);
 
 const meta = preview.meta({
   title: 'components/form/autocomplete',
@@ -68,6 +74,43 @@ export const Default = meta.story({
     invalid: false,
     disabled: false,
     required: false,
+  },
+});
+
+/**
+ * `changeAction` が返した Promise を待つ間、足したタグを見せ、欄は
+ * `aria-busy` を立てて読み取り専用になる。
+ */
+export const ChangeActionPending = meta.story({
+  args: { id: 'autocomplete-pending', 'aria-label': '進数' },
+  render: ({ id, options, ...rest }) => (
+    <Autocomplete
+      {...rest}
+      changeAction={pendingChange}
+      id={id}
+      options={options}
+    />
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole('combobox', { name: '進数' });
+
+    try {
+      await userEvent.click(input);
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+      await waitFor(async () => {
+        await expect(input).toHaveAttribute('aria-busy', 'true');
+      });
+      await expect(canvas.getByText('2進数')).toBeInTheDocument();
+      await expect(input).toHaveAttribute('readonly');
+      await expect(pendingChange).toHaveBeenCalledOnce();
+      await expect(pendingChange).toHaveBeenCalledWith(['2']);
+    } finally {
+      finishChange();
+    }
+    await waitFor(async () => {
+      await expect(input).not.toHaveAttribute('aria-busy');
+    });
+    await expect(input).not.toHaveAttribute('readonly');
   },
 });
 

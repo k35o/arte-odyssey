@@ -26,9 +26,21 @@ than a Server Action. A part whose required prop is a function — the
 `renderItem` of `Popover.Trigger`, `Tooltip.Trigger`, `ContextMenu.Trigger`,
 `Toolbar.Item`, and `FileField.Trigger`, `DataTable`'s `getRowId` and a
 column's `cell` — is rendered from a Client Component, as is any part given
-`onChange` or another handler. `FormControl` and `Form` are not client
+`onChange` or another handler. A `changeAction` that is a Server Action is
+the exception: the Server Component passes it straight in. `FormControl` and `Form` are not client
 modules: a Server Component renders them with `renderInput` and with a Server
 Action as `action`, and only the fields inside are client parts.
+
+## Changing a value
+
+A component whose value one action of the user settles takes `changeAction`,
+never `onChange`: it is called with the new value (no event) inside a
+transition, the component shows that value at once, and until a returned
+promise settles it sets `aria-busy` and ignores the next change. If it throws,
+the value goes back and the error reaches the nearest Error Boundary. A value
+that streams while the user types or drags, and the news that something opened
+or closed, keep `onChange`. The GUIDE's "Changing a value" has the whole
+contract and what a pending action holds up.
 
 ## Render props
 
@@ -362,27 +374,27 @@ Props (Breadcrumb.Item):
 
 ### Pagination
 
-Pagination. It shows previous/next buttons and the current page only — there is no list of page numbers. Pages count from 1. Pass `value` to own the page yourself, or `defaultValue` to let the component keep it; either way `onChange` receives the page a button moves to.
+Pagination. It shows previous/next buttons and the current page only — there is no list of page numbers. Pages count from 1. Pass `value` to own the page yourself, or `defaultValue` to let the component keep it; either way `changeAction` receives the page a button moves to. While it is pending, the pressed button shows a spinner and the other one is disabled.
 
 ```tsx
 import { Pagination } from '@k8ordo/ui';
 
-<Pagination onChange={setPage} totalPages={10} value={page} />;
-<Pagination defaultValue={1} onChange={load} totalPages={10} />;
+<Pagination changeAction={setPage} totalPages={10} value={page} />;
+<Pagination changeAction={load} defaultValue={1} totalPages={10} />;
 ```
 
 Props:
 
 - `totalPages`: `number` (required)
+- `changeAction`: `(page: number) => void | Promise<void>`
 - `defaultValue`: `number`
 - `disabled`: `boolean` (default: `false`)
 - `label`: `string`
 - `nextLabel`: `string`
-- `onChange`: `(page: number) => void`
 - `prevLabel`: `string`
 - `ref`: `Ref<HTMLElement>`
 - `value`: `number`
-- Other props are forwarded to `HTMLAttributes<HTMLElement>`, except `className` / `style` / `children` / `aria-label`.
+- Other props are forwarded to `HTMLAttributes<HTMLElement>`, except `className` / `style` / `onChange` / `children` / `aria-label`.
 
 ### Stepper
 
@@ -390,7 +402,7 @@ The steps of a process in order, as an `<ol>`: done steps show a check and are
 read with the built-in `stepperComplete` wording, and the current step carries
 `aria-current="step"`. `value` is the index of the current step (0-based);
 `steps.length` marks every step done. With `interactive`, done steps become
-buttons that go back to them (`onChange` receives the index); steps ahead are
+buttons that go back to them (`changeAction` receives the index); steps ahead are
 never buttons. Name the list with `aria-label`.
 
 `orientation` is logical: `horizontal` lays the steps along the line and
@@ -410,8 +422,8 @@ import { Stepper } from '@k8ordo/ui';
 
 <Stepper
   aria-label="Sign-up"
+  changeAction={setStep}
   interactive
-  onChange={setStep}
   steps={[
     { label: 'Plan', description: 'Pick what fits' },
     { label: 'Payment' },
@@ -424,13 +436,13 @@ import { Stepper } from '@k8ordo/ui';
 Props:
 
 - `steps`: `readonly StepperStep[]` (required)
+- `changeAction`: `(value: number) => void | Promise<void>`
 - `defaultValue`: `number`
 - `interactive`: `boolean` (default: `false`)
-- `onChange`: `(value: number) => void`
 - `orientation`: `'horizontal'` | `'vertical'` (default: `'horizontal'`)
 - `ref`: `Ref<HTMLOListElement>`
 - `value`: `number`
-- Other props are forwarded to `OlHTMLAttributes<HTMLOListElement>`, except `className` / `style` / `children`.
+- Other props are forwarded to `OlHTMLAttributes<HTMLOListElement>`, except `className` / `style` / `children` / `onChange`.
 
 ### SideNav
 
@@ -548,9 +560,17 @@ Props:
 
 Tab switching, as a compound component. The tab that starts selected is
 `defaultSelectedId`, required when the selection is not controlled; a
-controlled one takes `selectedId` and `onChange`. Each `Tabs.Tab` and its
+controlled one takes `selectedId` and `changeAction`. Each `Tabs.Tab` and its
 `Tabs.Panel` share an `id`, so map both from one list when the tabs come from
 data.
+
+Selecting a tab runs in a transition tagged with `addTransitionType`: `tabs`,
+and `tabs-forward` or `tabs-backward` by whether the new tab comes after or
+before the old one in document order. The panels move only in such a
+transition — the new one slides in a little from the side its tab lies on, in
+the writing mode and direction of the tabs — and never in a page change
+(`navigation-*`) or a transition of your own; under `prefers-reduced-motion`
+they do not move.
 
 ```tsx
 import { Tabs } from '@k8ordo/ui';
@@ -566,11 +586,10 @@ import { Tabs } from '@k8ordo/ui';
 ```
 
 The tab is marked selected at once, and the panels follow a deferred copy of
-the selection (`useDeferredValue`): they cross-fade through React's
-`<ViewTransition>` (off under `prefers-reduced-motion`), and a panel that
-suspends keeps the current one on screen until it is ready. Both hold however
-the selection is set, by `useState` or by a store such as `@k8ordo/state`
-whose updates are synchronous.
+the selection (`useDeferredValue`), so a panel that suspends keeps the
+current one on screen until it is ready. The motion and that hold however the
+selection is set, by `useState` or by a store such as `@k8ordo/state` whose
+updates are synchronous.
 
 The keys follow the WAI-ARIA tabs pattern, and focusing a tab selects it.
 `ArrowLeft` / `ArrowRight` move to the previous / next tab in the order the
@@ -580,9 +599,9 @@ writing mode the list is vertical and `ArrowUp` / `ArrowDown` do the same.
 
 Props (Tabs.Root):
 
+- `changeAction`: `(id: string) => void | Promise<void>`
 - `children`: `ReactNode`
 - `defaultSelectedId`: `string`
-- `onChange`: `(id: string) => void`
 - `selectedId`: `string`
 
 Props (Tabs.List):
@@ -899,9 +918,9 @@ A date `TextField` with a button that opens `Calendar` in a popover. The field
 is the same native `<input type="date">`, so typing a date, `name`, `required`,
 and `min` / `max` all work as they do on a `TextField` with `type="date"`, and
 spreading a derived
-`@k8ordo/form` field works the same way. `onChange` takes the value
-(`YYYY-MM-DD`, `''` when cleared), not the event, because a date picked from the
-calendar has no input event of its own.
+`@k8ordo/form` field works the same way. `changeAction` takes the value
+(`YYYY-MM-DD`, `''` when cleared), called for a date typed or picked. While it
+is pending the field is read-only, so a slow save also holds up typing.
 
 Picking a date writes it into the input and dispatches an `input` event, so a
 form sees it exactly as if it had been typed (dirty state, rules, and clearing
@@ -917,20 +936,20 @@ import { DatePicker } from '@k8ordo/ui';
 <DatePicker
   aria-label="Check-in"
   min="2026-01-01"
+  changeAction={setCheckIn}
   name="checkIn"
-  onChange={setCheckIn}
   value={checkIn}
 />;
 ```
 
 Props:
 
+- `changeAction`: `(value: string) => void | Promise<void>`
 - `defaultValue`: `string`
 - `invalid`: `boolean` (default: `false`)
-- `onChange`: `(value: string) => void`
 - `ref`: `Ref<HTMLInputElement>`
 - `value`: `string`
-- Other props are forwarded to `InputHTMLAttributes<HTMLInputElement>`, except `className` / `style` / `type` / `children`.
+- Other props are forwarded to `InputHTMLAttributes<HTMLInputElement>`, except `className` / `style` / `type` / `onChange` / `children`.
 
 ### Calendar
 
@@ -950,15 +969,15 @@ the same size. It submits nothing; inside a form, use `DatePicker` or a
 ```tsx
 import { Calendar } from '@k8ordo/ui';
 
-<Calendar defaultValue="2026-09-25" max="2026-12-31" onChange={setDay} />;
+<Calendar changeAction={setDay} defaultValue="2026-09-25" max="2026-12-31" />;
 ```
 
 Props:
 
+- `changeAction`: `(value: string) => void | Promise<void>`
 - `defaultValue`: `string`
 - `max`: `string`
 - `min`: `string`
-- `onChange`: `(value: string) => void`
 - `value`: `string` | `null`
 
 ### PasswordInput
@@ -1004,21 +1023,27 @@ import { Select } from '@k8ordo/ui';
     { value: '2', label: 'Option 2' },
   ]}
   value={value}
-  onChange={onChange}
+  changeAction={setValue}
   invalid={false}
   disabled={false}
   required={false}
 />;
 ```
 
+`changeAction` receives the chosen option's `value`. A `Select` picks one
+option; for several, use `Autocomplete`.
+
 Props:
 
 - `options`: `readonly Option[]` (required)
+- `changeAction`: `(value: string) => void | Promise<void>`
 - `children`: `ReactNode`
+- `defaultValue`: `string`
 - `invalid`: `boolean` (default: `false`)
 - `placeholder`: `string`
 - `ref`: `Ref<HTMLSelectElement>`
-- Other props are forwarded to `SelectHTMLAttributes<HTMLSelectElement>`, except `className` / `style`.
+- `value`: `string`
+- Other props are forwarded to `SelectHTMLAttributes<HTMLSelectElement>`, except `className` / `style` / `onChange` / `multiple`.
 
 React applies a `<select>`'s `defaultValue` only when it mounts; `Select` also
 applies a later one, so the next reset — React's after a form action included —
@@ -1037,7 +1062,7 @@ choice; `@k8ordo/form`'s `parseForm` reads `''` as no choice either way.
 ### Autocomplete
 
 A multi-select autocomplete over a fixed list of options, shown as removable
-tags. `value` and `onChange` are `string[]`. To pick one option, or to search a
+tags. `value` and `changeAction`'s argument are `string[]`. To pick one option, or to search a
 list that lives on a server, use `Combobox`.
 
 Typing filters `options` by label. `ArrowDown` / `ArrowUp` open the list and
@@ -1058,7 +1083,7 @@ import { Autocomplete } from '@k8ordo/ui';
   id="tags"
   options={options}
   value={value}
-  onChange={onChange}
+  changeAction={setValue}
   invalid={false}
   disabled={false}
   required={false}
@@ -1069,12 +1094,12 @@ Props:
 
 - `id`: `string` (required)
 - `options`: `readonly Option[]` (required)
+- `changeAction`: `(value: string[]) => void | Promise<void>`
 - `defaultValue`: `readonly string[]`
 - `invalid`: `boolean` (default: `false`)
-- `onChange`: `(value: string[]) => void`
 - `ref`: `Ref<HTMLInputElement>`
 - `value`: `readonly string[]`
-- Other props are forwarded to `InputHTMLAttributes<HTMLInputElement>`, except `type` / `role` / `className` / `style` / `children` / `autoComplete` / `aria-autocomplete` / `aria-controls` / `aria-expanded` / `aria-activedescendant`.
+- Other props are forwarded to `InputHTMLAttributes<HTMLInputElement>`, except `type` / `role` / `className` / `style` / `onChange` / `children` / `autoComplete` / `aria-autocomplete` / `aria-controls` / `aria-expanded` / `aria-activedescendant`.
 
 ### ColorPicker
 
@@ -1127,8 +1152,8 @@ Props:
 ### Combobox
 
 A text field with a list of options, for picking one (the WAI-ARIA combobox
-with list autocomplete and manual selection). `value` and `onChange` are the
-chosen option's `value`, `''` when nothing is chosen. To pick several from a
+with list autocomplete and manual selection). `value` and `changeAction`'s
+argument are the chosen option's `value`, `''` when nothing is chosen. To pick several from a
 fixed list, use `Autocomplete`.
 
 Typing opens the list; nothing is chosen until an option is picked with a click
@@ -1170,18 +1195,18 @@ import { Combobox } from '@k8ordo/ui';
 
 Props:
 
+- `changeAction`: `(value: string) => void | Promise<void>`
 - `defaultValue`: `string`
 - `invalid`: `boolean` (default: `false`)
-- `onChange`: `(value: string) => void`
 - `options`: `readonly Option[]`
 - `ref`: `Ref<HTMLInputElement>`
 - `search`: `ComboboxSearch`
 - `value`: `string`
-- Other props are forwarded to `InputHTMLAttributes<HTMLInputElement>`, except `type` / `role` / `className` / `style` / `children` / `autoComplete` / `aria-autocomplete` / `aria-controls` / `aria-expanded` / `aria-activedescendant`.
+- Other props are forwarded to `InputHTMLAttributes<HTMLInputElement>`, except `type` / `role` / `className` / `style` / `onChange` / `children` / `autoComplete` / `aria-autocomplete` / `aria-controls` / `aria-expanded` / `aria-activedescendant`.
 
 ### Checkbox
 
-The label is passed as the `label` prop, not as children. `onChange` is `(checked, event)`.
+The label is passed as the `label` prop, not as children. `changeAction` receives the new `checked`.
 
 `value` is the input's native `value`: the string a checked box submits under its `name`. Without it the box submits the browser's default, `on`. It never sets the checked state — that is `checked` / `defaultChecked`. `@k8ordo/form` gives every `field.boolean()` an `input` with `value: 'true'`, the spelling a URL holds too, so spreading that `input` is enough.
 
@@ -1189,7 +1214,7 @@ The label is passed as the `label` prop, not as children. `onChange` is `(checke
 import { Checkbox } from '@k8ordo/ui';
 
 // Controlled
-<Checkbox checked={checked} label="I agree" onChange={onChange} />
+<Checkbox changeAction={setChecked} checked={checked} label="I agree" />
 
 // Uncontrolled
 <Checkbox defaultChecked label="I agree" />
@@ -1230,23 +1255,23 @@ drawn either.
 Props:
 
 - `label`: `string` (required)
+- `changeAction`: `(checked: boolean) => void | Promise<void>`
 - `checked`: `boolean`
 - `defaultChecked`: `boolean`
 - `errorText`: `string`
 - `helpText`: `string`
-- `indeterminate`: `boolean` (default: `false`)
-- `invalid`: `boolean` (default: `false`)
-- `labelHidden`: `boolean` (default: `false`)
-- `onChange`: `(checked: boolean, event: ChangeEvent<HTMLInputElement>) => void`
+- `indeterminate`: `boolean`
+- `invalid`: `boolean`
+- `labelHidden`: `boolean`
 - `ref`: `Ref<HTMLInputElement>`
 - `value`: `string`
-- Other props are forwarded to `InputHTMLAttributes<HTMLInputElement>`, except `type` / `className` / `style` / `children`.
+- Other props are forwarded to `InputHTMLAttributes<HTMLInputElement>`, except `type` / `className` / `style` / `onChange` / `children`.
 
 ### CheckboxGroup
 
 A group of checkboxes, one per entry in `options`: the multiple-choice counterpart of `Radio`, with the same `options` shape.
 
-The group's selection lives in `value` / `onChange`, or in `defaultValue` when uncontrolled: the values of the checked options. That is a different thing from a lone `Checkbox` holding a boolean in `checked` — do not conflate them. `value` and `defaultValue` take a readonly array, and `onChange` receives a new `string[]` of the checked values in option order, so a `useState<string[]>` setter can be passed as it is.
+The group's selection lives in `value` / `changeAction`, or in `defaultValue` when uncontrolled: the values of the checked options. That is a different thing from a lone `Checkbox` holding a boolean in `checked` — do not conflate them. `value` and `defaultValue` take a readonly array, and `changeAction` receives a new `string[]` of the checked values in option order, so a `useState<string[]>` setter can be passed as it is.
 
 It renders a `fieldset[role="group"]`, so `aria-labelledby` is required: `<FormControl labelAs="group">` draws the element it points at. `required` is written to no element: a `<fieldset>` takes no `required`, on a checkbox it would mean that box must be checked, and `role="group"` does not allow `aria-required`, so do not put it on the group either. The group says it in its name instead: `required` adds the built-in `required` wording, hidden, after the element `aria-labelledby` points at ("Frameworks Required"), while `FormControl`'s visible mark stays out of the name. `FormControl`'s props spread onto the group as they are, so `<FormControl labelAs="group" required>` is all it takes. Check the count with a rule of your own, or with `@k8ordo/form`'s, which the `min` / `max` of a `field.list(field.enum([...]), { min, max })` derive.
 
@@ -1263,8 +1288,8 @@ import { CheckboxGroup } from '@k8ordo/ui';
 <p id="interests-label">Areas of interest</p>
 <CheckboxGroup
   aria-labelledby="interests-label"
+  changeAction={setValues}
   name="interests"
-  onChange={setValues}
   options={[
     { value: 'music', label: 'Music' },
     { value: 'movie', label: 'Film' },
@@ -1277,20 +1302,20 @@ Props:
 
 - `aria-labelledby`: `string` (required)
 - `options`: `readonly Option[]` (required)
+- `changeAction`: `(value: string[]) => void | Promise<void>`
 - `defaultValue`: `readonly string[]`
 - `disabled`: `boolean` (default: `false`)
 - `invalid`: `boolean` (default: `false`)
 - `name`: `string`
-- `onChange`: `(value: string[]) => void`
 - `ref`: `Ref<HTMLFieldSetElement>`
 - `required`: `boolean` (default: `false`)
 - `value`: `readonly string[]`
-- Other props are forwarded to `FieldsetHTMLAttributes<HTMLFieldSetElement>`, except `className` / `style` / `children` / `role`.
+- Other props are forwarded to `FieldsetHTMLAttributes<HTMLFieldSetElement>`, except `className` / `style` / `children` / `onChange` / `role`.
 
 ### CheckboxCard
 
 A card-styled checkbox. Uncontrolled, the selection and its look follow the
-checkboxes themselves (`:checked`), so a form reset restores both; `onChange`
+checkboxes themselves (`:checked`), so a form reset restores both; `changeAction`
 receives the checked values in document order. Like `CheckboxGroup`, it writes
 `required` to no element and says it in the group's name instead, with the
 built-in `required` wording after the label; wrap it in
@@ -1316,7 +1341,7 @@ import { CheckboxCard } from '@k8ordo/ui';
     },
   ]}
   value={selected}
-  onChange={onChange}
+  changeAction={setSelected}
 />;
 ```
 
@@ -1324,13 +1349,13 @@ Props:
 
 - `aria-labelledby`: `string` (required)
 - `options`: `readonly CheckboxCardOption[]` (required)
+- `changeAction`: `(value: string[]) => void | Promise<void>`
 - `defaultValue`: `readonly string[]`
 - `invalid`: `boolean` (default: `false`)
-- `onChange`: `(value: string[]) => void`
 - `ref`: `Ref<HTMLFieldSetElement>`
 - `required`: `boolean` (default: `false`)
 - `value`: `readonly string[]`
-- Other props are forwarded to `FieldsetHTMLAttributes<HTMLFieldSetElement>`, except `className` / `style` / `children` / `role`.
+- Other props are forwarded to `FieldsetHTMLAttributes<HTMLFieldSetElement>`, except `className` / `style` / `children` / `onChange` / `role`.
 
 ### Radio
 
@@ -1348,8 +1373,8 @@ import { Radio } from '@k8ordo/ui';
 
 <Radio
   aria-labelledby="example-radio"
+  changeAction={setValue}
   name="example"
-  onChange={onChange}
   options={[
     { value: 'a', label: 'Choice A' },
     { value: 'b', label: 'Choice B' },
@@ -1362,15 +1387,15 @@ Props:
 
 - `aria-labelledby`: `string` (required)
 - `options`: `readonly Option[]` (required)
+- `changeAction`: `(value: string) => void | Promise<void>`
 - `defaultValue`: `string`
 - `disabled`: `boolean` (default: `false`)
 - `invalid`: `boolean` (default: `false`)
 - `name`: `string`
-- `onChange`: `(value: string, event: ChangeEvent<HTMLInputElement>) => void`
 - `ref`: `Ref<HTMLDivElement>`
 - `required`: `boolean` (default: `false`)
 - `value`: `string`
-- Other props are forwarded to `HTMLAttributes<HTMLDivElement>`, except `role` / `className` / `style` / `children`.
+- Other props are forwarded to `HTMLAttributes<HTMLDivElement>`, except `role` / `className` / `style` / `children` / `onChange`.
 
 ### RadioCard
 
@@ -1393,7 +1418,7 @@ import { RadioCard } from '@k8ordo/ui';
     },
   ]}
   value={value}
-  onChange={onChange}
+  changeAction={setValue}
 />;
 ```
 
@@ -1401,13 +1426,13 @@ Props:
 
 - `aria-labelledby`: `string` (required)
 - `options`: `readonly RadioCardOption[]` (required)
+- `changeAction`: `(value: string) => void | Promise<void>`
 - `defaultValue`: `string`
 - `invalid`: `boolean` (default: `false`)
-- `onChange`: `(value: string) => void`
 - `ref`: `Ref<HTMLFieldSetElement>`
 - `required`: `boolean` (default: `false`)
 - `value`: `string`
-- Other props are forwarded to `FieldsetHTMLAttributes<HTMLFieldSetElement>`, except `className` / `style` / `children` / `role`.
+- Other props are forwarded to `FieldsetHTMLAttributes<HTMLFieldSetElement>`, except `className` / `style` / `children` / `onChange` / `role`.
 
 ### Slider
 
@@ -1507,7 +1532,7 @@ import { Switch } from '@k8ordo/ui';
   disabled={false}
   invalid={false}
   label="Enable notifications"
-  onChange={onChange}
+  changeAction={setChecked}
   required={false}
 />;
 ```
@@ -1515,15 +1540,15 @@ import { Switch } from '@k8ordo/ui';
 Props:
 
 - `label`: `string` (required)
+- `changeAction`: `(checked: boolean) => void | Promise<void>`
 - `checked`: `boolean`
 - `defaultChecked`: `boolean`
 - `errorText`: `string`
 - `helpText`: `string`
 - `invalid`: `boolean` (default: `false`)
-- `onChange`: `(checked: boolean, event: ChangeEvent<HTMLInputElement>) => void`
 - `ref`: `Ref<HTMLInputElement>`
 - `value`: `string`
-- Other props are forwarded to `InputHTMLAttributes<HTMLInputElement>`, except `type` / `role` / `className` / `style` / `children`.
+- Other props are forwarded to `InputHTMLAttributes<HTMLInputElement>`, except `type` / `role` / `className` / `style` / `onChange` / `children`.
 
 ### FileField
 
@@ -1945,11 +1970,11 @@ const [hiddenColumnIds, setHiddenColumnIds] = useState<string[]>([]);
   hiddenColumnIds={hiddenColumnIds}
   label="Members"
   onHiddenColumnIdsChange={setHiddenColumnIds}
-  onSelectedIdsChange={setSelectedIds}
-  onSortChange={setSort}
   rows={sortMembers(members, sort)}
   selectedIds={selectedIds}
+  selectedIdsChangeAction={setSelectedIds}
   sort={sort}
+  sortChangeAction={setSort}
 />;
 ```
 
@@ -1961,9 +1986,12 @@ const [hiddenColumnIds, setHiddenColumnIds] = useState<string[]>([]);
   header cycles ascending → descending → unsorted and carries `aria-sort`.
   Put `Pagination` under it for pages.
 - Each feature appears only when you pass its handler: sort buttons on the
-  `sortable` columns with `onSortChange`, a checkbox column with
-  `onSelectedIdsChange`, and a "Columns" menu (every column but those with
-  `hideable: false`) with `onHiddenColumnIdsChange`.
+  `sortable` columns with `sortChangeAction`, a checkbox column with
+  `selectedIdsChangeAction`, and a "Columns" menu (every column but those with
+  `hideable: false`) with `onHiddenColumnIdsChange`. Sorting and selecting are
+  changes of a value (`changeAction`, above): the header and the boxes show
+  the new state at once, and the rows follow once your state does. Which
+  columns show is the table's own look, so it stays `onHiddenColumnIdsChange`.
 - The header checkbox selects or clears the rows on screen and shows the mixed
   state when some are selected (`Checkbox`'s `indeterminate`). The first column
   is the row header (`th scope="row"`), and each row's checkbox is named after
@@ -1982,10 +2010,10 @@ Props:
 - `emptyState`: `ReactNode`
 - `hiddenColumnIds`: `readonly string[]` (default: `NONE`)
 - `onHiddenColumnIdsChange`: `(ids: string[]) => void`
-- `onSelectedIdsChange`: `(ids: string[]) => void`
-- `onSortChange`: `(sort: DataTableSort | null) => void`
 - `selectedIds`: `readonly string[]` (default: `NONE`)
+- `selectedIdsChangeAction`: `(ids: string[]) => void | Promise<void>`
 - `sort`: `DataTableSort` | `null` (default: `null`)
+- `sortChangeAction`: `(sort: DataTableSort | null) => void | Promise<void>`
 
 ### Tree
 
@@ -2006,14 +2034,16 @@ import { Tree } from '@k8ordo/ui';
     },
     { id: 'readme', label: 'README.md' },
   ]}
+  changeAction={(id) => open(id)}
   label="Files"
-  onChange={(id) => open(id)}
 />;
 ```
 
 - Which parents are open is controllable (`expandedIds` / `defaultExpandedIds`
   / `onExpandedIdsChange`, called with a new array), and so is the selected node (`selectedId` /
-  `defaultSelectedId` / `onChange`, called with the node's `id`).
+  `defaultSelectedId` / `changeAction`, called with the node's `id`). Opening a
+  parent is a disclosure, so it keeps a plain notification; selecting is a
+  change of value.
 - Keyboard: Down / Up move between the visible nodes; Right opens a closed
   parent, then moves to its first child; Left closes an open parent, or moves
   to the parent; Home / End go to the first / last visible node; Enter or Space
@@ -2031,13 +2061,13 @@ Props:
 
 - `items`: `readonly TreeItem[]` (required)
 - `label`: `string` (required)
+- `changeAction`: `(id: string) => void | Promise<void>`
 - `defaultExpandedIds`: `readonly string[]`
 - `defaultSelectedId`: `string` | `null` (default: `null`)
 - `expandedIds`: `readonly string[]`
-- `onChange`: `(id: string) => void`
 - `onExpandedIdsChange`: `(ids: string[]) => void`
 - `selectedId`: `string` | `null`
-- Other props are forwarded to `HTMLAttributes<HTMLUListElement>`, except `children` / `className` / `style` / `role` / `aria-label`.
+- Other props are forwarded to `HTMLAttributes<HTMLUListElement>`, except `children` / `className` / `style` / `onChange` / `role` / `aria-label`.
 
 ### Accordion
 
@@ -3020,7 +3050,7 @@ The wording components own internally (close, required, loading, …) comes from
 - An application without `@k8ordo/i18n`, or that defines no set, gets **English**, whatever its URL starts with, so the server and the browser agree.
 - The module defining the set has to be loaded in the browser as well; where no set is defined the components speak English.
 
-`ja` and `en` ship with the library. Register any other locale — or replace a built-in one — with `registerMessages`, next to where the set is defined (with no set, `en` is the one the components read). It takes the tag as the set spells it, and refuses one that is not BCP 47:
+`ja` and `en` ship with the library. Register any other locale — or replace a built-in one — with `registerMessages`, next to where the set is defined (with no set, `en` is the one the components read). It takes the tag as the set spells it, typed as `@k8ordo/i18n`'s `RegisteredLocale` (a locale the application does not serve is a type error), and refuses one that is not BCP 47:
 
 ```tsx
 import { en, registerMessages } from '@k8ordo/ui/i18n';

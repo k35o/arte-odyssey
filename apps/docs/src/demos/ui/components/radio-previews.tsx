@@ -23,7 +23,7 @@ export function RadioControlledPreview() {
         defaultValue={undefined}
         disabled={false}
         aria-labelledby="radio-controlled-label"
-        onChange={(nextValue) => {
+        changeAction={(nextValue) => {
           setValue(nextValue);
         }}
         options={options}

@@ -81,29 +81,31 @@ browser does not: `ListBox`'s `role="combobox"` takes `aria-expanded`.
 
 - **State (controlled)**: `isOpen` for open/closed; a meaningful name such as `selectedId` or `value` for a selection.
 - **Initial value (uncontrolled)**: `defaultOpen` / `defaultValue` / `defaultSelectedId`.
-- **Change notification**: the component's main state notifies through `onChange?: (next) => void`, open/closed included (`onChange?: (isOpen: boolean) => void`), called for a change the component makes itself and never for a change of the controlled prop (a component with no open state, only a close button, takes `onClose?`: `Alert`); any other state notifies through `on<Prop>Change`, named after its prop (`expandedIds` → `onExpandedIdsChange`, `selectedIds` → `onSelectedIdsChange`).
+- **Changing a value**: a value one action of the user settles (a check, an option, a tab, a page, a step, a day, a rating) changes through `changeAction?: (next) => void | Promise<void>`, built on `useChangeAction` (`src/components/_internal/change-action.ts`): it is called with the value, never an event, inside a transition; the component shows the value at once (`useOptimistic`, which a controlled native input needs, or React puts the DOM back until the transition commits); and while a returned promise is pending `busy` is set, the component takes `aria-busy` (and `aria-disabled` on what would change it) and ignores the next change. A value besides the main one is `<prop>ChangeAction` (`DataTable`'s `sortChangeAction`, `selectedIdsChangeAction`). One component has one prop per value: never `onChange` beside `changeAction`.
+- **Change notification**: a value that streams while the user types or drags (`TextField`, `Slider`, `ColorPicker`, `ResizablePanels`, …) and open/closed notify through `onChange?: (next) => void` (`onChange?: (isOpen: boolean) => void`), called for a change the component makes itself and never for a change of the controlled prop (a component with no open state, only a close button, takes `onClose?`: `Alert`); any other state notifies through `on<Prop>Change`, named after its prop (`expandedIds` → `onExpandedIdsChange`, `hiddenColumnIds` → `onHiddenColumnIdsChange`).
 - **Arrays**: a prop that takes an array takes it `readonly` (`readonly string[]`), and a notification hands over a new `string[]`, so a `useState<string[]>` setter can be passed as it is.
 
 For example: `Dialog`, `Drawer`, and `CommandPalette` take `isOpen?` + `defaultOpen?` + `onChange?`;
-`Tabs.Root` takes `selectedId` + `onChange?`, or `defaultSelectedId` when uncontrolled;
-`Accordion.Item` takes `isOpen?` + `defaultOpen?` + `onChange?`; `Pagination` takes `value?` + `defaultValue?` + `onChange?`.
+`Tabs.Root` takes `selectedId` + `changeAction?`, or `defaultSelectedId` when uncontrolled;
+`Accordion.Item` takes `isOpen?` + `defaultOpen?` + `onChange?`; `Pagination` takes `value?` + `defaultValue?` + `changeAction?`.
 
 ### Prop vocabulary
 
-| prop        | Meaning                                             | Example values                                                                           |
-| ----------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `variant`   | Visual variant                                      | `solid` / `outline` / `skeleton` / `shadow`                                              |
-| `color`     | Which color-token family to use                     | Accents: `primary` / `secondary` / `base`; monochrome weight: `base` / `mute` / `subtle` |
-| `tone`      | Status semantics (this prop only)                   | `neutral` / `info` / `success` / `warning` / `error`                                     |
-| `size`      | Size                                                | `sm` / `md` / `lg`                                                                       |
-| `width`     | Inline size against its container                   | `fit` / `full` (`Button` / `Card`)                                                       |
-| `label`     | Visible text or accessible name                     | —                                                                                        |
-| `role`      | Which ARIA role to use                              | `dialog` / `alertdialog`                                                                 |
-| `side`      | Placement against a viewport edge                   | `center` / `bottom` / `right` / `left`                                                   |
-| `placement` | Placement relative to an anchor (`Placement`)       | `bottom-start`, …                                                                        |
-| `align`     | Alignment, in logical directions                    | `start` / `center` / `end` (`Table.Cell`; `Stack` adds `stretch`)                        |
-| `action`    | Work a press runs in a transition, shown as pending | `() => void \| Promise<void>` (`Button` / `IconButton` / `Card` / `Message.Action`)      |
-| `onAction`  | Activating an item (no event arg), called as is     | `() => void` (`DropdownMenu.Item` / `ContextMenu.Item` / `CommandPaletteItem`)           |
+| prop           | Meaning                                             | Example values                                                                           |
+| -------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `variant`      | Visual variant                                      | `solid` / `outline` / `skeleton` / `shadow`                                              |
+| `color`        | Which color-token family to use                     | Accents: `primary` / `secondary` / `base`; monochrome weight: `base` / `mute` / `subtle` |
+| `tone`         | Status semantics (this prop only)                   | `neutral` / `info` / `success` / `warning` / `error`                                     |
+| `size`         | Size                                                | `sm` / `md` / `lg`                                                                       |
+| `width`        | Inline size against its container                   | `fit` / `full` (`Button` / `Card`)                                                       |
+| `label`        | Visible text or accessible name                     | —                                                                                        |
+| `role`         | Which ARIA role to use                              | `dialog` / `alertdialog`                                                                 |
+| `side`         | Placement against a viewport edge                   | `center` / `bottom` / `right` / `left`                                                   |
+| `placement`    | Placement relative to an anchor (`Placement`)       | `bottom-start`, …                                                                        |
+| `align`        | Alignment, in logical directions                    | `start` / `center` / `end` (`Table.Cell`; `Stack` adds `stretch`)                        |
+| `action`       | Work a press runs in a transition, shown as pending | `() => void \| Promise<void>` (`Button` / `IconButton` / `Card` / `Message.Action`)      |
+| `changeAction` | A value the user settled, run in a transition       | `(next) => void \| Promise<void>` (`Switch` / `Select` / `Tabs.Root` / `Pagination` / …) |
+| `onAction`     | Activating an item (no event arg), called as is     | `() => void` (`DropdownMenu.Item` / `ContextMenu.Item` / `CommandPaletteItem`)           |
 
 `type` is reserved for HTML attributes only (`button` / `submit` / `reset`, input types).
 Render props take a verb+noun form: `renderItem` / `renderAnchor` / `renderInput`.
@@ -161,23 +163,23 @@ open/close handlers — and the prop is required rather than optional.
 
 ### Event handler value types
 
-For form components, `onChange` takes **the element's meaningful value as its
-first argument** — not the event object — except for the thin wrappers around a
-native element (`TextField` / `Textarea` / `Select` / `PasswordInput`). Four
-components also pass **the DOM event as a second argument**, so callers that
-need it are not stuck:
+`changeAction` takes **the value alone** — the checked state, the option, the
+tab's `id`, the page, `string[]` for a group or a multi-select — never an
+event: it runs in a transition, after the event is gone. A field that holds
+nothing chosen passes `''` (`Combobox`, `DatePicker`) or `null` (`Message.Feedback`).
 
-- `Checkbox` / `Switch`: `(checked: boolean, event: ChangeEvent<HTMLInputElement>) => void`
-- `Radio`: `(value: string, event: ChangeEvent<HTMLInputElement>) => void`
+`onChange` takes **the element's meaningful value as its first argument** —
+not the event object — except for the thin wrappers around a native element
+(`TextField` / `Textarea` / `PasswordInput`), which pass the event. One
+component also passes **the DOM event as a second argument**:
+
 - `FileField`: `(files: FileList | null, event?: ChangeEvent<HTMLInputElement>) => void` (`files` is the whole list the field holds, not only the files just picked or dropped; no `event` when files are dropped or removed from the list)
 
 The rest pass the value only, even when a real `<input>` is underneath:
 
 - `Slider`: `(value: number) => void`
 - `NumberField`: `(value: number | null) => void` (`null` is an empty field)
-- `CheckboxGroup` / `CheckboxCard` / `Autocomplete`: `(value: string[]) => void`
 - `Tree`'s `onExpandedIdsChange`: `(ids: string[]) => void`
-- `RadioCard` (notifies per group rather than per option input): `(value: string) => void`
 - `ListBox`: `(value) => void`
 
 The second argument can be added without breaking anyone — `(value) => void` is
@@ -416,10 +418,13 @@ field that puts the `id` on a text input (`ColorPicker`, `DatePicker`,
 A component reads its own wording with `getMessages()` (`src/i18n/current.ts`),
 which looks the dictionary up in the current locale `@k8ordo/i18n`'s set
 resolves — English when the application has no `@k8ordo/i18n` or has defined
-no set. `@k8ordo/i18n` is an optional peer and never imported: the locale is
-read through `@k8ordo/contracts`' `currentLocale()`, which both bundle, and
-`registerMessages` takes the tag as a `string`, refusing one that is not
-BCP 47, since no type of `@k8ordo/i18n` can be named here. It is a plain function, not a
+no set. `@k8ordo/i18n` is an optional peer whose values are never imported:
+the locale is read through `@k8ordo/contracts`' `currentLocale()`, which both
+bundle. `registerMessages` takes the tag as `@k8ordo/i18n`'s
+`RegisteredLocale`, a type-only import (`pnpm check:principles` allows
+one), so a locale the application does not serve is a type error, and refuses
+one that is not BCP 47 at run time. The tests register the locales they pass
+in `src/test-locales.d.ts`, which the build leaves out. It is a plain function, not a
 hook, so wording never makes a component a client module:
 `src/components/compound-rsc.test.ts` keeps the ones that only read wording
 (`Spinner`, `Anchor`, `Card`, `Breadcrumb`, `Code`, `Alert`, `Callout`, `Reasoning`, `ToolInvocation`) free
@@ -434,7 +439,15 @@ from `usage.ts`, and the same mapping into `docs/props.generated.json`
 
 `Button` / `IconButton` waiting on their own action — an `action` promise, or
 the form's action for a submit button — take `aria-busy` and `aria-disabled` and
-ignore presses in the click handler, but never native `disabled`. Chromium
+ignore presses in the click handler, but never native `disabled`. A component
+waiting on its `changeAction` does the same through the form-pending path it
+already has (`pending = formPending || busy`: `aria-disabled`, `ignoreClick` /
+`ignoreSelectKeys`, `readOnly` on a text input), with `aria-busy` on the
+element that holds the value. Where the value is set by buttons (`Pagination`,
+`Message.Feedback`), the pressed one shows a `Spinner` and the other one takes
+native `disabled`, which is safe since it does not hold focus. `busy` is set
+only when `changeAction` returns a promise, so a plain `setState` never
+flashes the pending look. Chromium
 moves focus to `body` once the focused element is disabled, so a keyboard user
 who pressed the button would lose their place. Native `disabled` is kept for a
 `disabled` the caller passed. The click handler covers implicit submission too:
@@ -448,15 +461,26 @@ animation frames before `toHaveFocus()`.
 An element that gets swapped (`Tabs`' panels) is drawn from a deferred copy
 of the selection (`useDeferredValue`), while the selection's own marks — the
 selected tab, its indicator — follow the value at once. The swapped element
-is wrapped in `<ViewTransition default="none" enter="auto" exit="auto">`:
-React animates the deferred swap with the platform's own cross-fade, and a
-panel that suspends keeps the current one on screen until it is ready. Both
-hold when the controlled value arrives in a synchronous update (a store read
-through `useSyncExternalStore`, `@k8ordo/state` included), which a setter
-wrapped in `startTransition` could not promise. `default="none"` is what
-keeps an unrelated transition inside the panel — a `Button`'s action — from
-animating it. `base.css` turns every view transition off under
-`prefers-reduced-motion`, so a component never checks it itself.
+is wrapped in a `<ViewTransition>` whose `enter` / `exit` are keyed on the
+component's own transition types and `none` otherwise: `Tabs` tags a
+selection `tabs` plus `tabs-forward` / `tabs-backward` (by document order),
+and its panels slide a little from the side the new tab lies on
+(`tabs-motion.module.css`, one class per physical side, picked by the writing
+mode and direction `Tabs.Root` reads from itself). So a page change
+(`navigation-*`) or an application's own transition never moves them, and
+`default="none"` keeps an unrelated transition inside the panel — a
+`Button`'s action — from animating it. A panel that suspends keeps the current
+one on screen until it is ready, also when the controlled value arrives in a
+synchronous update (a store read through `useSyncExternalStore`,
+`@k8ordo/state` included). React keeps `addTransitionType`'s types only while
+a transition lane is pending on the root, so `useChangeAction` always sets its
+own state in the transition, controlled or not; without it a store's
+synchronous update would drop the types. The motion rules sit inside
+`@media (prefers-reduced-motion: no-preference)`: `base.css` turns every view
+transition off under `prefers-reduced-motion` from the `base` layer, which a
+rule in `components` would override. The tests run with `reducedMotion:
+'reduce'`, so a story checks the types React passes to `startViewTransition`
+and the `view-transition-class` it puts on the panels, not the animation.
 
 ## Design Token System
 

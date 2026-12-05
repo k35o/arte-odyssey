@@ -50,7 +50,7 @@ function Choice() {
         <Radio
           aria-labelledby={labelId}
           name="color-scheme-demo"
-          onChange={(value) => {
+          changeAction={(value) => {
             if (isPreference(value)) {
               update({ preference: value === 'system' ? undefined : value });
             }

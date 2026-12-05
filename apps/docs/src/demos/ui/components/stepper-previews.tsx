@@ -18,7 +18,7 @@ export function StepperInteractivePreview() {
       <Stepper
         aria-label="Sign-up"
         interactive
-        onChange={setStep}
+        changeAction={setStep}
         steps={STEPS}
         value={step}
       />

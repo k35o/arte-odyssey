@@ -44,7 +44,7 @@ export default function CalendarPage() {
           <Heading level="h2">
             <Rich>{m.components.common.usageTitle()}</Rich>
           </Heading>
-          <ComponentPreview code='<Calendar defaultValue="2026-09-25" onChange={setDay} />'>
+          <ComponentPreview code='<Calendar defaultValue="2026-09-25" changeAction={setDay} />'>
             <Calendar defaultValue="2026-09-25" />
           </ComponentPreview>
         </div>

@@ -36,11 +36,11 @@ const [hiddenColumnIds, setHiddenColumnIds] = useState<string[]>([]);
   hiddenColumnIds={hiddenColumnIds}
   label="Members"
   onHiddenColumnIdsChange={setHiddenColumnIds}
-  onSelectedIdsChange={setSelectedIds}
-  onSortChange={setSort}
   rows={sortMembers(members, sort)}
   selectedIds={selectedIds}
+  selectedIdsChangeAction={setSelectedIds}
   sort={sort}
+  sortChangeAction={setSort}
 />`;
 
 const URL_STATE = `// members-state.ts
@@ -61,7 +61,9 @@ const rows = sortMembers(members, current);
   columns={columns}
   getRowId={(m) => m.id}
   label="Members"
-  onSortChange={(next) => {
+  rows={rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)}
+  sort={current}
+  sortChangeAction={(next) => {
     update(
       next === null
         ? { sort: '', dir: 'ascending', page: 1 }
@@ -69,11 +71,11 @@ const rows = sortMembers(members, current);
       { history: 'push' },
     );
   }}
-  rows={rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)}
-  sort={current}
 />
 <Pagination
-  onChange={(next) => update({ page: next }, { history: 'push' })}
+  changeAction={(next) => {
+    update({ page: next }, { history: 'push' });
+  }}
   totalPages={Math.ceil(rows.length / PAGE_SIZE)}
   value={page}
 />`;

@@ -20,13 +20,10 @@ import type {
 } from 'react';
 import { useFormStatus } from 'react-dom';
 
-import {
-  useClickAway,
-  useControllableState,
-  useWritingMode,
-} from '../../../hooks';
+import { useClickAway, useWritingMode } from '../../../hooks';
 import { getMessages } from '../../../i18n/current';
 import type { Option } from '../../../types/variables';
+import { useChangeAction } from '../../_internal/change-action';
 import { FormValue } from '../../_internal/form-value';
 import { IconButton } from '../../buttons/icon-button';
 import { XIcon } from '../../icons/x';
@@ -63,14 +60,24 @@ type BaseProps = {
 
 type ControlledProps = {
   value: readonly string[];
-  onChange: (value: string[]) => void;
+  /**
+   * Called in a transition with the options selected after the user added or
+   * removed one. The tags show them at once and, until a returned promise
+   * settles, the field sets `aria-busy` and stays read-only.
+   */
+  changeAction: (value: string[]) => void | Promise<void>;
   defaultValue?: never;
 };
 
 type UncontrolledProps = {
   defaultValue?: readonly string[];
   value?: never;
-  onChange?: (value: string[]) => void;
+  /**
+   * Called in a transition with the options selected after the user added or
+   * removed one. Until a returned promise settles, the field sets `aria-busy`
+   * and stays read-only.
+   */
+  changeAction?: (value: string[]) => void | Promise<void>;
 };
 
 type Props = BaseProps & (ControlledProps | UncontrolledProps);
@@ -85,7 +92,7 @@ export const Autocomplete: FC<Props> = ({
   options,
   value,
   defaultValue,
-  onChange,
+  changeAction,
   placeholder,
   onBlur,
   onClick,
@@ -94,13 +101,12 @@ export const Autocomplete: FC<Props> = ({
   ...rest
 }) => {
   const messages = getMessages();
-  const [currentValue, setCurrentValue] = useControllableState<
-    readonly string[]
-  >({ value, defaultValue: defaultValue ?? [] });
-  const handleChange = (next: string[]) => {
-    setCurrentValue(next);
-    onChange?.(next);
-  };
+  const selection = useChangeAction<readonly string[], string[]>({
+    value,
+    defaultValue: defaultValue ?? [],
+    changeAction,
+  });
+  const currentValue = selection.value;
   const baseId = useId();
   const listboxId = `${baseId}-listbox`;
   const optionId = (index: number) => `${baseId}-option-${String(index)}`;
@@ -140,7 +146,8 @@ export const Autocomplete: FC<Props> = ({
     selectIndex === undefined || filteredOptions.length === 0
       ? undefined
       : Math.min(selectIndex, filteredOptions.length - 1);
-  const { pending } = useFormStatus();
+  const { pending: formPending } = useFormStatus();
+  const pending = formPending || selection.busy;
   // 送信中は disabled にしない。Chromium はフォーカスのある要素が無効になると
   // フォーカスを body へ落とすので、Enter で送った人が欄を見失う
   const locked = readOnly || pending;
@@ -189,7 +196,7 @@ export const Autocomplete: FC<Props> = ({
     }
     if (e.key === 'Backspace' && text.length === 0) {
       reset();
-      handleChange(currentValue.slice(0, -1));
+      selection.change(currentValue.slice(0, -1));
       return;
     }
     if (e.key === 'Escape') {
@@ -234,11 +241,11 @@ export const Autocomplete: FC<Props> = ({
         return;
       }
       if (currentValue.includes(selected.value)) {
-        handleChange(currentValue.filter((v) => v !== selected.value));
+        selection.change(currentValue.filter((v) => v !== selected.value));
         reset();
         return;
       }
-      handleChange([...currentValue, selected.value]);
+      selection.change([...currentValue, selected.value]);
       reset();
     }
   };
@@ -263,7 +270,7 @@ export const Autocomplete: FC<Props> = ({
         onReset={() => {
           reset();
           if (value === undefined) {
-            handleChange([...(defaultValue ?? [])]);
+            selection.reset(defaultValue ?? []);
           }
         }}
         required={required}
@@ -291,7 +298,7 @@ export const Autocomplete: FC<Props> = ({
                   onClick={(e) => {
                     e.stopPropagation();
                     reset();
-                    handleChange(
+                    selection.change(
                       currentValue.filter((v) => v !== selectedValue),
                     );
                   }}
@@ -310,6 +317,7 @@ export const Autocomplete: FC<Props> = ({
                 : undefined
             }
             aria-autocomplete="list"
+            aria-busy={selection.busy || undefined}
             aria-controls={expanded ? listboxId : undefined}
             aria-expanded={expanded}
             aria-invalid={invalid}
@@ -340,7 +348,7 @@ export const Autocomplete: FC<Props> = ({
             label={messages.autocompleteClear}
             onClick={(e) => {
               e.stopPropagation();
-              handleChange([]);
+              selection.change([]);
             }}
             size="sm"
           >
@@ -380,12 +388,12 @@ export const Autocomplete: FC<Props> = ({
                     e.stopPropagation();
                     reset();
                     if (selected) {
-                      handleChange(
+                      selection.change(
                         currentValue.filter((v) => v !== option.value),
                       );
                       return;
                     }
-                    handleChange([...currentValue, option.value]);
+                    selection.change([...currentValue, option.value]);
                   }}
                   onKeyDown={(e) => {
                     e.preventDefault();

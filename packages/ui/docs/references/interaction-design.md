@@ -26,7 +26,8 @@ Restrained, natural motion.
 | Hover color change             | the colors over `--duration-fast` with `--easing-out`    |
 | Opacity change                 | `opacity` over `--duration-moderate` with `--easing-out` |
 | When size changes are involved | the changing properties over `--duration-fast`           |
-| A page or a panel replaced     | `<ViewTransition>` — the browser's cross-fade            |
+| A page replaced                | `<ViewTransition>` — the browser's cross-fade            |
+| A tab's panel replaced         | a short slide and fade, only for `tabs-*` transitions    |
 
 `--duration-fast` is 150ms, `--duration-moderate` 200ms and `--duration-slow`
 300ms. `--easing-out` and `--easing-in-out` are Tailwind's curves
@@ -74,7 +75,7 @@ duration-150 ease-out`.
 - Keep the focus ring consistent with `--shadow-ring-info`
 - Clear the default outline before applying the ring, and give it back under forced colors, where the ring (a shadow) disappears
 - Keep focus on a button that is waiting on its own action: show the wait with `aria-busy` and `aria-disabled` and ignore presses, rather than setting `disabled`. Chromium moves focus to `body` when the focused element becomes disabled, so the keyboard user who pressed it loses their place. `Button` and `IconButton` do this for `action`
-- For the same reason, a text field whose form's action is pending turns `readOnly`, not `disabled`, and ignores the keys that would change its value, so the user who pressed Enter in it keeps their place. `TextField`, `Textarea`, `PasswordInput`, `NumberField`, `DatePicker`, `ColorPicker`, `Combobox`, and `Autocomplete` do this. `readOnly` does not apply to a checkbox, radio, range, or select, yet Enter in one still submits the form through its submit button, so `Checkbox`, `Radio`, `Switch`, `CheckboxCard`, `RadioCard`, `Slider`, `RangeSlider`, and `Select` take `aria-disabled` instead and ignore what would change their value. A checkbox or radio cancels the click in the capture phase and stops it there: cancelled any later, React's change tracking has already recorded the toggle the browser then undoes, calls `onChange` for it, and misses the next real one. A range ignores the arrow, Home, End, and Page keys and the pointer; a select ignores those keys, Space, F4, typed characters, and the pointer
+- For the same reason, a text field whose form's action is pending turns `readOnly`, not `disabled`, and ignores the keys that would change its value, so the user who pressed Enter in it keeps their place. `TextField`, `Textarea`, `PasswordInput`, `NumberField`, `DatePicker`, `ColorPicker`, `Combobox`, and `Autocomplete` do this. `readOnly` does not apply to a checkbox, radio, range, or select, yet Enter in one still submits the form through its submit button, so `Checkbox`, `Radio`, `Switch`, `CheckboxCard`, `RadioCard`, `Slider`, `RangeSlider`, and `Select` take `aria-disabled` instead and ignore what would change their value. A checkbox or radio cancels the click in the capture phase and stops it there: cancelled any later, React's change tracking has already recorded the toggle the browser then undoes, calls the input's `onChange` for it, and misses the next real one. A range ignores the arrow, Home, End, and Page keys and the pointer; a select ignores those keys, Space, F4, typed characters, and the pointer
 
 ```css
 .control:focus-visible {

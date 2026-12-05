@@ -37,7 +37,7 @@ export function ProductsDemo() {
       <Checkbox
         checked={current.inStock}
         label={t.tryInStock()}
-        onChange={(checked) => {
+        changeAction={(checked) => {
           update({ inStock: checked, page: 1 });
         }}
       />

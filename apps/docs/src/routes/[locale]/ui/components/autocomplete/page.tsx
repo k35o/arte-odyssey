@@ -71,7 +71,7 @@ const options = [
   disabled={false}
   invalid={false}
   required={false}
-  onChange={setValue}
+  changeAction={setValue}
   options={options}
   value={value}
 />`}
@@ -91,7 +91,7 @@ const options = [
   disabled={false}
   invalid={false}
   required
-  onChange={setValue}
+  changeAction={setValue}
   options={options}
   value={value}
 />`}
@@ -113,7 +113,7 @@ const options = [
   disabled={false}
   invalid={false}
   required={false}
-  onChange={setValue}
+  changeAction={setValue}
   options={options}
   value={value}
 />`}
@@ -133,7 +133,7 @@ const options = [
   disabled
   invalid={false}
   required={false}
-  onChange={setValue}
+  changeAction={setValue}
   options={options}
   value={['apple']}
 />`}
@@ -153,7 +153,7 @@ const options = [
   disabled={false}
   invalid
   required={false}
-  onChange={setValue}
+  changeAction={setValue}
   options={options}
   value={value}
 />`}

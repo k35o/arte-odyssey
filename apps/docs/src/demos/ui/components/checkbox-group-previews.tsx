@@ -22,7 +22,7 @@ export function CheckboxGroupControlledPreview() {
       <CheckboxGroup
         aria-labelledby="cg-controlled-label"
         name="frameworks"
-        onChange={setValue}
+        changeAction={setValue}
         options={FRAMEWORKS}
         value={value}
       />

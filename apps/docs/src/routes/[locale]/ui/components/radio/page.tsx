@@ -94,7 +94,7 @@ const options = [
 <Radio
   disabled={false}
   aria-labelledby="radio-controlled-label"
-  onChange={(value) => setValue(value)}
+  changeAction={(value) => setValue(value)}
   options={options}
   value={value}
 />`}

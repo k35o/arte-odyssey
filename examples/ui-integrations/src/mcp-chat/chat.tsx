@@ -127,7 +127,7 @@ export function McpChat() {
 
   return (
     <Stack gap="md">
-      <Switch checked={isDark} label="暗い配色" onChange={setIsDark} />
+      <Switch changeAction={setIsDark} checked={isDark} label="暗い配色" />
       {url === null && (
         <Alert
           message="MCP App を描くサンドボックスは dev サーバーが配ります。pnpm dev で起動してください。"

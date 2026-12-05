@@ -7,6 +7,10 @@ import { expect, fn, waitFor } from 'storybook/test';
 
 import { ActionForm } from '../../../../.storybook/action-form';
 import {
+  changeUntilFinished,
+  finishChange,
+} from '../../../../.storybook/pending-change';
+import {
   finishPending,
   PendingForm,
 } from '../../../../.storybook/pending-form';
@@ -55,7 +59,7 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
-  args: { onChange: fn() },
+  args: { changeAction: fn() },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole('combobox', { name: '都道府県' });
     await userEvent.type(input, '京');
@@ -75,7 +79,7 @@ export const Default = meta.story({
     );
     await userEvent.keyboard('{Enter}');
 
-    await expect(args.onChange).toHaveBeenCalledWith('kyoto');
+    await expect(args.changeAction).toHaveBeenCalledWith('kyoto');
     await expect(input).toHaveValue('京都府');
     await expect(input).toHaveAttribute('aria-expanded', 'false');
   },
@@ -115,7 +119,7 @@ export const Keyboard = meta.story({
 
 // 日本語入力の変換を確定する Enter で、候補を選ばない
 export const Composition = meta.story({
-  args: { onChange: fn() },
+  args: { changeAction: fn() },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole('combobox', { name: '都道府県' });
     await userEvent.type(input, '京');
@@ -130,14 +134,14 @@ export const Composition = meta.story({
       }),
     );
 
-    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(args.changeAction).not.toHaveBeenCalled();
     await expect(input).toHaveAttribute('aria-expanded', 'true');
   },
 });
 
 // 打ちかけで離れたら選んだ候補の表示名に戻し、空にして離れたら選択を外す
 export const Blur = meta.story({
-  args: { defaultValue: 'osaka', onChange: fn() },
+  args: { defaultValue: 'osaka', changeAction: fn() },
   decorators: [
     (Story) => (
       <>
@@ -152,17 +156,17 @@ export const Blur = meta.story({
     await userEvent.type(input, '福');
     await userEvent.tab();
     await expect(input).toHaveValue('大阪府');
-    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(args.changeAction).not.toHaveBeenCalled();
 
     await userEvent.clear(input);
     await userEvent.tab();
     await expect(input).toHaveValue('');
-    await expect(args.onChange).toHaveBeenCalledWith('');
+    await expect(args.changeAction).toHaveBeenCalledWith('');
   },
 });
 
 export const Mouse = meta.story({
-  args: { onChange: fn() },
+  args: { changeAction: fn() },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole('combobox', { name: '都道府県' });
     await userEvent.click(canvas.getByRole('button', { name: '候補を開く' }));
@@ -171,7 +175,7 @@ export const Mouse = meta.story({
 
     await userEvent.click(canvas.getByRole('option', { name: '福岡県' }));
 
-    await expect(args.onChange).toHaveBeenCalledWith('fukuoka');
+    await expect(args.changeAction).toHaveBeenCalledWith('fukuoka');
     await expect(input).toHaveValue('福岡県');
     await expect(input).toHaveFocus();
   },
@@ -194,7 +198,7 @@ export const AsyncSearch = meta.story({
     'aria-label': '都市',
     options: [],
     search: searchCities,
-    onChange: fn(),
+    changeAction: fn(),
   },
   beforeEach: () => {
     searched.length = 0;
@@ -216,7 +220,7 @@ export const AsyncSearch = meta.story({
     await expect(canvas.getByRole('listbox')).not.toHaveAttribute('aria-busy');
 
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
-    await expect(args.onChange).toHaveBeenCalledWith('kanazawa');
+    await expect(args.changeAction).toHaveBeenCalledWith('kanazawa');
     // 次の検索で一覧から消えても、選んだ候補の表示名を見せ続ける
     await expect(input).toHaveValue('Kanazawa');
   },
@@ -243,7 +247,7 @@ const ControlledCombobox = () => {
     <div className={styles.column}>
       <Combobox
         aria-label="都道府県"
-        onChange={setPrefecture}
+        changeAction={setPrefecture}
         options={PREFECTURES}
         value={prefecture}
       />
@@ -307,6 +311,39 @@ export const PendingKeepsFocus = meta.story({
     await waitFor(async () => {
       await expect(input).not.toHaveAttribute('readonly');
     });
+  },
+});
+
+/**
+ * `changeAction` が返した Promise を待つ間、欄は選んだ候補を見せ、`aria-busy`
+ * を立てて読み取り専用になり、一覧を開かない。
+ */
+export const ChangeActionPending = meta.story({
+  args: { changeAction: fn(changeUntilFinished) },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole('combobox', { name: '都道府県' });
+
+    try {
+      await userEvent.type(input, '京都府');
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+      await waitFor(async () => {
+        await expect(input).toHaveAttribute('aria-busy', 'true');
+      });
+      await expect(input).toHaveValue('京都府');
+      await expect(input).toHaveAttribute('readonly');
+
+      await userEvent.keyboard('{ArrowDown}');
+      await expect(input).toHaveAttribute('aria-expanded', 'false');
+      await expect(args.changeAction).toHaveBeenCalledOnce();
+      await expect(args.changeAction).toHaveBeenCalledWith('kyoto');
+    } finally {
+      finishChange();
+    }
+    await waitFor(async () => {
+      await expect(input).not.toHaveAttribute('aria-busy');
+    });
+    await expect(input).not.toHaveAttribute('readonly');
+    await expect(input).toHaveValue('京都府');
   },
 });
 

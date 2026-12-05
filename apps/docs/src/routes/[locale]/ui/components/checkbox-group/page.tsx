@@ -70,7 +70,7 @@ const [value, setValue] = useState(['react']);
 <CheckboxGroup
   aria-labelledby="frameworks-label"
   name="frameworks"
-  onChange={setValue}
+  changeAction={setValue}
   options={FRAMEWORKS}
   value={value}
 />`}

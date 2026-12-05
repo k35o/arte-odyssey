@@ -1,8 +1,12 @@
 import { useState } from 'react';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 
 import { Tree } from '.';
 import type { TreeItem } from '.';
+import {
+  changeUntilFinished,
+  finishChange,
+} from '../../../../.storybook/pending-change';
 import preview from '../../../../.storybook/preview';
 
 import styles from './tree.stories.module.css';
@@ -105,7 +109,7 @@ export const ClickToSelectAndToggle = meta.story({
   args: {
     items: FILES,
     label: 'ファイル',
-    onChange: change,
+    changeAction: change,
   },
   play: async ({ canvas, userEvent }) => {
     const byName = item(canvas);
@@ -122,6 +126,40 @@ export const ClickToSelectAndToggle = meta.story({
   },
 });
 
+/**
+ * `changeAction` が返した Promise を待つ間、選んだ項目を見せ、ツリーは
+ * `aria-busy` を立てて、ほかの項目を押されても選び直さない。
+ */
+export const ChangeActionPending = meta.story({
+  args: {
+    items: FILES,
+    label: 'ファイル',
+    changeAction: fn(changeUntilFinished),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const tree = canvas.getByRole('tree', { name: 'ファイル' });
+    const byName = item(canvas);
+
+    try {
+      await userEvent.click(canvas.getByText('src'));
+      await waitFor(async () => {
+        await expect(tree).toHaveAttribute('aria-busy', 'true');
+      });
+      await expect(byName('src')).toHaveAttribute('aria-selected', 'true');
+
+      await userEvent.click(canvas.getByText('index.ts'));
+      await expect(byName('src')).toHaveAttribute('aria-selected', 'true');
+      await expect(args.changeAction).toHaveBeenCalledOnce();
+      await expect(args.changeAction).toHaveBeenCalledWith('src');
+    } finally {
+      finishChange();
+    }
+    await waitFor(async () => {
+      await expect(tree).not.toHaveAttribute('aria-busy');
+    });
+  },
+});
+
 const ControlledTree = () => {
   const [expandedIds, setExpandedIds] = useState<readonly string[]>([
     'src',
@@ -134,7 +172,7 @@ const ControlledTree = () => {
         expandedIds={expandedIds}
         items={FILES}
         label="ファイル"
-        onChange={setSelectedId}
+        changeAction={setSelectedId}
         onExpandedIdsChange={setExpandedIds}
         selectedId={selectedId}
       />

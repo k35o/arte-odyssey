@@ -1,8 +1,12 @@
 import { useState } from 'react';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 
 import { DataTable } from '.';
 import type { DataTableColumn, DataTableSort } from '.';
+import {
+  changeUntilFinished,
+  finishChange,
+} from '../../../../.storybook/pending-change';
 import preview from '../../../../.storybook/preview';
 import { EmptyState } from '../../feedback/empty-state';
 import { Badge } from '../badge';
@@ -71,8 +75,8 @@ const Controlled = () => {
       hiddenColumnIds={hiddenColumnIds}
       label="メンバー"
       onHiddenColumnIdsChange={setHiddenColumnIds}
-      onSelectedIdsChange={setSelectedIds}
-      onSortChange={setSort}
+      selectedIdsChangeAction={setSelectedIds}
+      sortChangeAction={setSort}
       rows={sortMembers(MEMBERS, sort)}
       selectedIds={selectedIds}
       sort={sort}
@@ -97,11 +101,16 @@ export const Sorting = meta.story({
     // 押すたびに 昇順 → 降順 → 並べ替えなし と巡る
     await userEvent.click(canvas.getByRole('button', { name: 'プロジェクト' }));
     await expect(header).toHaveAttribute('aria-sort', 'ascending');
-    await expect(namesInOrder(table)).toStrictEqual(['青木', '上田', '井上']);
+    // 行は sortChangeAction が更新した state で並べ直すので、transition の後に入れ替わる
+    await waitFor(async () => {
+      await expect(namesInOrder(table)).toStrictEqual(['青木', '上田', '井上']);
+    });
 
     await userEvent.click(canvas.getByRole('button', { name: 'プロジェクト' }));
     await expect(header).toHaveAttribute('aria-sort', 'descending');
-    await expect(namesInOrder(table)).toStrictEqual(['井上', '上田', '青木']);
+    await waitFor(async () => {
+      await expect(namesInOrder(table)).toStrictEqual(['井上', '上田', '青木']);
+    });
 
     await userEvent.click(canvas.getByRole('button', { name: 'プロジェクト' }));
     await expect(header).toHaveAttribute('aria-sort', 'none');
@@ -137,6 +146,59 @@ export const Selection = meta.story({
   },
 });
 
+const pendingSelection = fn(changeUntilFinished);
+
+const PendingSelection = () => {
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  return (
+    <DataTable
+      columns={COLUMNS}
+      getRowId={(member) => member.id}
+      label="メンバー"
+      rows={MEMBERS}
+      selectedIds={selectedIds}
+      selectedIdsChangeAction={async (ids) => {
+        await pendingSelection(ids);
+        setSelectedIds(ids);
+      }}
+    />
+  );
+};
+
+/**
+ * `selectedIdsChangeAction` が返した Promise を待つ間、付けた印を見せ、表は
+ * `aria-busy` を立てて、ほかの行の箱は押されても何もしない。
+ */
+export const SelectionPending = meta.story({
+  render: () => <PendingSelection />,
+  play: async ({ canvas, userEvent }) => {
+    pendingSelection.mockClear();
+    const table = canvas.getByRole('table', { name: 'メンバー' });
+    const inoue = canvas.getByRole('checkbox', { name: '行を選択 井上' });
+    const aoki = canvas.getByRole('checkbox', { name: '行を選択 青木' });
+
+    try {
+      await userEvent.click(inoue);
+      await waitFor(async () => {
+        await expect(table).toHaveAttribute('aria-busy', 'true');
+      });
+      await expect(inoue).toBeChecked();
+      await expect(aoki).toHaveAttribute('aria-disabled', 'true');
+
+      await userEvent.click(aoki);
+      await expect(aoki).not.toBeChecked();
+      await expect(pendingSelection).toHaveBeenCalledOnce();
+      await expect(pendingSelection).toHaveBeenCalledWith(['m2']);
+    } finally {
+      finishChange();
+    }
+    await waitFor(async () => {
+      await expect(table).not.toHaveAttribute('aria-busy');
+    });
+    await expect(inoue).toBeChecked();
+  },
+});
+
 export const ColumnVisibility = meta.story({
   render: () => <Controlled />,
   play: async ({ canvas, userEvent }) => {
@@ -165,7 +227,7 @@ export const Empty = meta.story({
       emptyState={<EmptyState title="メンバーがいません" />}
       getRowId={(member) => member.id}
       label="メンバー"
-      onSelectedIdsChange={() => undefined}
+      selectedIdsChangeAction={() => undefined}
       rows={[]}
       selectedIds={[]}
     />
